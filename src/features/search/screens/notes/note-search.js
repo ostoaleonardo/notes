@@ -97,7 +97,10 @@ export const NoteSearch = ({ onClose, initialQuery = '' }) => {
         SEARCH_PROGRESS_DELAY_MS,
         SEARCH_PROGRESS_MIN_MS
     )
-    const highlights = useMemo(() => collectHighlights(deferredAst), [deferredAst])
+    const highlights = useMemo(
+        () => collectHighlights(deferredAst, matchCase),
+        [deferredAst, matchCase]
+    )
 
     const onTogglePanel = useCallback(() => setPanelOpen((open) => !open), [])
     const isSaved = saved.some((entry) => entry.query === trimmedQuery)

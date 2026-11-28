@@ -68,6 +68,7 @@ export const ESCAPE_CHAR = '\\'
 export const PROPERTY_SEPARATOR = ':'
 
 export const REGEX_FLAGS = { INSENSITIVE: 'i', SENSITIVE: '' }
+export const REGEX_GLOBAL_FLAG = 'g'
 
 export const SNIPPET_LIMIT = 3
 export const SNIPPET_EXTENDED_LIMIT = 8

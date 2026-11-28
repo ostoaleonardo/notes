@@ -1,4 +1,5 @@
 import {
+    REGEX_GLOBAL_FLAG,
     SEARCH_NODE_TYPES,
     SEARCH_OPERATORS,
     SNIPPET_ELLIPSIS,
@@ -16,25 +17,32 @@ const SCOPED_OPERATORS = [
     ...TASK_OPERATORS
 ]
 
-const collect = (node, highlights) => {
+const caseOf = (node, sensitive) => {
+    if (node.name === SEARCH_OPERATORS.MATCH_CASE) return true
+    if (node.name === SEARCH_OPERATORS.IGNORE_CASE) return false
+
+    return sensitive
+}
+
+const collect = (node, highlights, sensitive) => {
     if (node.type === SEARCH_NODE_TYPES.AND || node.type === SEARCH_NODE_TYPES.OR) {
-        node.children.forEach((child) => collect(child, highlights))
+        node.children.forEach((child) => collect(child, highlights, sensitive))
     } else if (node.type === SEARCH_NODE_TYPES.TEXT && node.value) {
-        highlights.texts.push(node.lower)
+        highlights.texts.push({ value: sensitive ? node.value : node.lower, sensitive })
     } else if (node.type === SEARCH_NODE_TYPES.REGEX) {
-        highlights.regexes.push(node.regexes.insensitive)
+        highlights.regexes.push(sensitive ? node.regexes.sensitive : node.regexes.insensitive)
     } else if (
         node.type === SEARCH_NODE_TYPES.FILTER
         && node.argument
         && SCOPED_OPERATORS.includes(node.name)
     ) {
-        collect(node.argument, highlights)
+        collect(node.argument, highlights, caseOf(node, sensitive))
     }
 
     return highlights
 }
 
-export const collectHighlights = (ast) => collect(ast, { texts: [], regexes: [] })
+export const collectHighlights = (ast, matchCase = false) => collect(ast, { texts: [], regexes: [] }, matchCase)
 
 const hasHighlights = ({ texts, regexes }) => texts.length > 0 || regexes.length > 0
 
@@ -42,14 +50,16 @@ const findRanges = (line, { texts, regexes }) => {
     const lower = line.toLowerCase()
     const ranges = []
 
-    texts.forEach((text) => {
-        for (let index = lower.indexOf(text); index !== -1; index = lower.indexOf(text, index + text.length)) {
-            ranges.push([index, index + text.length])
+    texts.forEach(({ value, sensitive }) => {
+        const source = sensitive ? line : lower
+
+        for (let index = source.indexOf(value); index !== -1; index = source.indexOf(value, index + value.length)) {
+            ranges.push([index, index + value.length])
         }
     })
 
     regexes.forEach((regex) => {
-        const global = new RegExp(regex.source, 'gi')
+        const global = new RegExp(regex.source, `${regex.flags}${REGEX_GLOBAL_FLAG}`)
 
         for (const match of line.matchAll(global)) {
             if (match[0]) ranges.push([match.index, match.index + match[0].length])
