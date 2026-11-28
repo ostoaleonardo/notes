@@ -8,7 +8,6 @@ import { Dialog } from '@/ui/dialog'
 import { FilledButton } from '@/ui/button/filled-button'
 import { PositionGroup } from '@/ui/position-group'
 import { FilledTextField } from '@/ui/input/filled-text-field'
-import { useTheme } from '@/ui/hooks/use-theme'
 
 import { useStorage } from '@/shared/hooks/use-storage'
 import { useStorageEffect } from '@/shared/hooks/use-storage-effect'
@@ -30,7 +29,6 @@ const PDF_EMBED_VALUES = Object.values(PDF_EMBED_MODES)
 
 export const AttachmentsOption = () => {
     const { t } = useTranslation()
-    const { colors } = useTheme()
     const { setItem } = useStorage()
 
     const [location, setLocation] = useState(DEFAULT_ATTACHMENT_LOCATION)
@@ -84,7 +82,7 @@ export const AttachmentsOption = () => {
                     <ListItem
                         title={t('settings.attachments.folder')}
                         description={folderName}
-                        rightContent={<ArrowForward color={colors.onBackground} />}
+                        trailingIcon={ArrowForward}
                         onPress={onOpenDialog}
                     />
                 )}

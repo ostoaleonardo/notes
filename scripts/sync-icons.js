@@ -72,7 +72,19 @@ const COMPOSE_ICONS = [
     'tune',
     'match-case',
     'schedule',
-    'title'
+    'title',
+    'format-h2',
+    'format-h3',
+    'format-h4',
+    'format-h5',
+    'format-h6',
+    'format-list-numbered',
+    'table',
+    'folder-code',
+    'sell',
+    'history',
+    'keyboard-arrow-down',
+    'chevron-right'
 ].map((name) => name.replace(/-/g, '_'))
 
 const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8')

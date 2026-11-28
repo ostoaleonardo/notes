@@ -34,7 +34,7 @@ export const WidgetsOption = () => {
             <ListItem
                 title={t('settings.widgets.glass.title')}
                 description={t('settings.widgets.glass.description')}
-                rightContent={(
+                trailingContent={(
                     <Switch
                         value={glass}
                         onValueChange={onToggleGlass}

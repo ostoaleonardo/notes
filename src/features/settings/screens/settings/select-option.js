@@ -4,7 +4,6 @@ import { ListItem } from '@/ui/list-item'
 import { Menu } from '@/ui/menu/menu'
 import { MenuGroup } from '@/ui/menu/menu-group'
 import { SelectMenuItem } from '@/ui/menu/select-menu-item'
-import { useTheme } from '@/ui/hooks/use-theme'
 
 import { useMenuAction } from '@/shared/hooks/use-menu-action'
 
@@ -21,7 +20,6 @@ export const SelectOption = ({
     testID,
     onSelect
 }) => {
-    const { colors } = useTheme()
     const menu = useMenuAction()
     const maxHeight = items.length * SIZE.lg > SIZE.xxxxxl ? SIZE.xxxxxl : undefined
 
@@ -30,7 +28,7 @@ export const SelectOption = ({
             <ListItem
                 title={title}
                 description={description}
-                rightContent={<ArrowForward color={colors.onBackground} />}
+                trailingIcon={ArrowForward}
                 onPress={menu.onOpen}
                 testID={testID}
             />

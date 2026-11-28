@@ -47,10 +47,6 @@ export const ICON_BUTTON = {
     remove: { tooltip: false, icon: ICON_SIZE.md, box: SIZE.xs }
 }
 
-export const RIPPLE = {
-    iconRadius: ICON_SIZE.lg
-}
-
 export const SEGMENT_RADIUS = {
     outer: RADIUS.xl,
     inner: RADIUS.md
@@ -98,7 +94,8 @@ export const MENU_ALIGN = {
 export const COMPOSE_LIST_ITEM = {
     matchContents: { vertical: true },
     hostStyle: { width: '100%' },
-    textPadding: 13
+    textPadding: 13,
+    actionArea: SIZE.sm
 }
 
 export const COMPOSE_DIVIDER = {

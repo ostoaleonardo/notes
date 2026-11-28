@@ -2,8 +2,8 @@ import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { SearchListSection } from './search-list-section'
-import { SearchRemoveAction } from './search-remove-action'
 
+import { Close } from '@/icons/close'
 import { History } from '@/icons/history'
 
 const getTerm = (term) => term
@@ -11,9 +11,11 @@ const getTerm = (term) => term
 export const RecentSearches = ({ recent, onSelect, onDelete }) => {
     const { t } = useTranslation()
 
-    const renderTrailing = useCallback((term) => (
-        <SearchRemoveAction onPress={() => onDelete(term)} />
-    ), [onDelete])
+    const getTrailingAction = useCallback((term) => ({
+        icon: Close,
+        label: t('button.delete'),
+        onPress: () => onDelete(term)
+    }), [t, onDelete])
 
     return (
         <SearchListSection
@@ -23,7 +25,7 @@ export const RecentSearches = ({ recent, onSelect, onDelete }) => {
             icon={History}
             getLabel={getTerm}
             onSelect={onSelect}
-            renderTrailing={renderTrailing}
+            getTrailingAction={getTrailingAction}
         />
     )
 }

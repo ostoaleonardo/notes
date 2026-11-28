@@ -1,12 +1,12 @@
 import { memo, useCallback, useMemo, useState } from 'react'
-import { StyleSheet, View } from 'react-native'
+import { View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 
-import { ListItemAction } from '@/ui/button/list-item-action'
 import { ListItem } from '@/ui/list-item'
 import { ListSheet } from '@/ui/modal/list-sheet'
 import { useTheme } from '@/ui/hooks/use-theme'
 
+import { ChevronRight } from '@/ui/icons/chevron-right'
 import { KeyboardArrowDown } from '@/ui/icons/keyboard-arrow-down'
 
 import { toggleInSet } from '@/shared/utils/toggle-in-set'
@@ -28,6 +28,13 @@ const TreeItem = memo(({
     const handleSelect = useCallback(() => onSelect(item.key), [onSelect, item.key])
     const handleToggle = useCallback(() => onToggle(item.key), [onToggle, item.key])
 
+    const toggleAction = useMemo(() => ({
+        icon: collapsed ? ChevronRight : KeyboardArrowDown,
+        label: t(toggleKey),
+        size: TREE_CHEVRON_SIZE,
+        onPress: handleToggle
+    }), [collapsed, t, toggleKey, handleToggle])
+
     return (
         <View style={{ marginLeft: item.depth * TREE_INDENT }}>
             <ListItem
@@ -36,27 +43,8 @@ const TreeItem = memo(({
                 background={colors.surfaceVariant}
                 testID={testID}
                 emphasized={item.emphasized}
-                leftContent={item.leftContent}
                 onPress={item.disabled ? undefined : handleSelect}
-                rightContent={(item.hasChildren || item.rightContent) ? (
-                    <View style={styles.right}>
-                        {item.rightContent}
-                        {item.hasChildren && (
-                            <ListItemAction
-                                label={t(toggleKey)}
-                                accessibilityState={{ expanded: !collapsed }}
-                                onPress={handleToggle}
-                                style={collapsed && styles.collapsed}
-                            >
-                                <KeyboardArrowDown
-                                    width={TREE_CHEVRON_SIZE}
-                                    height={TREE_CHEVRON_SIZE}
-                                    color={colors.onBackground}
-                                />
-                            </ListItemAction>
-                        )}
-                    </View>
-                ) : undefined}
+                trailingAction={item.hasChildren ? toggleAction : undefined}
             />
         </View>
     )
@@ -103,13 +91,3 @@ export const CollapsibleTreeSheet = memo(({
 })
 
 const getItemKey = (item) => String(item.key)
-
-const styles = StyleSheet.create({
-    right: {
-        flexDirection: 'row',
-        alignItems: 'center'
-    },
-    collapsed: {
-        transform: [{ rotate: '-90deg' }]
-    }
-})

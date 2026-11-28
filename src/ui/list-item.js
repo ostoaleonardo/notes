@@ -1,10 +1,18 @@
 import { useMemo } from 'react'
 import { StyleSheet, View } from 'react-native'
-import { Column, ListItem as ComposeListItem, RNHostView, Text } from '@expo/ui/jetpack-compose'
-import { Shapes, clickable, clip, padding, testID as testIdModifier } from '@expo/ui/jetpack-compose/modifiers'
+import { Box, Column, ListItem as ComposeListItem, Text } from '@expo/ui/jetpack-compose'
+import {
+    Shapes,
+    clickable,
+    clip,
+    offset,
+    padding,
+    testID as testIdModifier
+} from '@expo/ui/jetpack-compose/modifiers'
 
-import { ComposeHost } from '@/ui/compose-context'
+import { ComposeContext, ComposeHost } from '@/ui/compose-context'
 import { ComposeIcon } from '@/ui/compose-icon'
+import { Touchable } from '@/ui/touchable'
 import { useTheme } from '@/ui/hooks/use-theme'
 import { useGroupPosition } from '@/ui/hooks/use-group-position'
 import { getCornerRadii } from '@/ui/utils/group-position'
@@ -18,9 +26,11 @@ import { UI_TEST_IDS } from '@/ui/tokens/test-ids'
 export const ListItem = ({
     title,
     description,
-    leftContent,
     leadingIcon,
-    rightContent,
+    trailingIcon,
+    trailingIconSize = ICON_SIZE.xxl,
+    trailingAction,
+    trailingContent,
     children,
     onPress,
     background,
@@ -42,7 +52,7 @@ export const ListItem = ({
             bottomStart: radii.bottomLeft,
             bottomEnd: radii.bottomRight
         }))]),
-        ...(onPress ? [clickable(onPress)] : [])
+        ...(onPress && !stacked ? [clickable(onPress)] : [])
     ], [
         stacked,
         radii.topLeft,
@@ -51,6 +61,21 @@ export const ListItem = ({
         radii.bottomRight,
         onPress
     ])
+
+    const actionSize = trailingAction?.size ?? ICON_SIZE.lg
+    const actionOnPress = trailingAction?.onPress
+    const actionModifiers = useMemo(() => {
+        if (!actionOnPress) return undefined
+
+        const inset = (COMPOSE_LIST_ITEM.actionArea - actionSize) / 2
+
+        return [
+            offset(inset, 0),
+            clip(Shapes.Circle),
+            clickable(actionOnPress),
+            padding(inset, inset, inset, inset)
+        ]
+    }, [actionOnPress, actionSize])
 
     const listColors = useMemo(() => ({
         containerColor: stacked ? TRANSPARENT.color : container,
@@ -131,18 +156,32 @@ export const ListItem = ({
                         />
                     </ComposeListItem.LeadingContent>
                 )}
-                {!!leftContent && (
-                    <ComposeListItem.LeadingContent>
-                        <RNHostView matchContents>
-                            {leftContent}
-                        </RNHostView>
-                    </ComposeListItem.LeadingContent>
-                )}
-                {!!rightContent && (
+                {!!trailingIcon && (
                     <ComposeListItem.TrailingContent>
-                        <RNHostView matchContents>
-                            {rightContent}
-                        </RNHostView>
+                        <ComposeIcon
+                            icon={trailingIcon}
+                            size={trailingIconSize}
+                            color={colors.onBackground}
+                        />
+                    </ComposeListItem.TrailingContent>
+                )}
+                {!!trailingAction && (
+                    <ComposeListItem.TrailingContent>
+                        <Box modifiers={actionModifiers}>
+                            <ComposeIcon
+                                icon={trailingAction.icon}
+                                size={actionSize}
+                                color={colors.onBackground}
+                                contentDescription={trailingAction.label}
+                            />
+                        </Box>
+                    </ComposeListItem.TrailingContent>
+                )}
+                {!!trailingContent && (
+                    <ComposeListItem.TrailingContent>
+                        <ComposeContext.Provider value>
+                            {trailingContent}
+                        </ComposeContext.Provider>
                     </ComposeListItem.TrailingContent>
                 )}
             </ComposeListItem>
@@ -151,12 +190,16 @@ export const ListItem = ({
 
     if (!stacked) return row
 
+    const Card = onPress ? Touchable : View
+
     return (
         <View style={[styles.stacked, stackedStyle]}>
-            {row}
-            <View style={styles.content}>
-                {children}
-            </View>
+            <Card onPress={onPress}>
+                {row}
+                <View style={styles.content}>
+                    {children}
+                </View>
+            </Card>
         </View>
     )
 }

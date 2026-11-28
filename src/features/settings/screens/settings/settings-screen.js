@@ -9,7 +9,6 @@ import { HeadingFontOption } from '@/features/settings/screens/settings/heading-
 import { ThemeOption } from '@/features/settings/screens/settings/theme-option'
 import { AppVersionCard } from '@/features/settings/screens/settings/app-version-card'
 import { ListItem } from '@/ui/list-item'
-import { useTheme } from '@/ui/hooks/use-theme'
 import { WidgetsOption } from '@/features/settings/screens/settings/widgets-option'
 import { WikiLinksOption } from '@/features/settings/screens/settings/wiki-links-option'
 import { AttachmentsOption } from '@/features/settings/screens/settings/attachments-option'
@@ -29,7 +28,6 @@ import { EDITOR_SELECT_OPTIONS, HISTORY_SELECT_OPTIONS, NOTES_SELECT_OPTIONS } f
 
 export const SettingsScreen = () => {
     const { t } = useTranslation()
-    const { colors } = useTheme()
     const { bottom } = useSafeAreaInsets()
 
     return (
@@ -138,13 +136,13 @@ export const SettingsScreen = () => {
                     <ListItem
                         title={t('settings.about.github')}
                         description={t('settings.about.features')}
-                        rightContent={<OpenInNew color={colors.onBackground} />}
+                        trailingIcon={OpenInNew}
                         onPress={() => Linking.openURL(LINKS.GITHUB)}
                     />
                     <ListItem
                         title={t('settings.about.contribute')}
                         description={t('settings.about.translate')}
-                        rightContent={<OpenInNew color={colors.onBackground} />}
+                        trailingIcon={OpenInNew}
                         onPress={() => Linking.openURL(LINKS.TRANSLATIONS)}
                     />
                     <AppVersionCard />

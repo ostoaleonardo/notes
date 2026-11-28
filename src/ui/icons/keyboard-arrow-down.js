@@ -9,3 +9,5 @@ export const KeyboardArrowDown = (props) => (
         <Path d={KEYBOARD_ARROW_DOWN_ICON_PATH} />
     </IconSvg>
 )
+
+KeyboardArrowDown.source = require('./xml/keyboard_arrow_down_sharp_wght100.xml')

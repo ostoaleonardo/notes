@@ -3,7 +3,6 @@ import { ErrorCode, finishTransaction, useIAP } from 'expo-iap'
 import { useTranslation } from 'react-i18next'
 
 import { Progress } from '@/ui/progress'
-import { useTheme } from '@/ui/hooks/use-theme'
 import { ListItem } from '@/ui/list-item'
 import { Section } from '@/ui/section'
 import { showSnackbar } from '@/ui/snackbar/snackbar-host'
@@ -23,7 +22,6 @@ import { logError } from '@/shared/utils/log-error'
 
 export const ProSection = () => {
     const { t } = useTranslation()
-    const { colors } = useTheme()
     const { setItem } = useStorage()
     const { pro, setPro } = usePro()
     const [loading, setLoading] = useState(false)
@@ -129,20 +127,15 @@ export const ProSection = () => {
             <ListItem
                 title={t(pro ? 'pro.pro' : 'pro.get')}
                 description={t(pro ? 'pro.success' : 'pro.features')}
-                rightContent={
-                    pro ? <Check color={colors.onBackground} />
-                        : <ArrowForward color={colors.onBackground} />
-                }
+                trailingIcon={pro ? Check : ArrowForward}
                 onPress={pro ? null : purcharsePro}
             />
             {!pro && (
                 <ListItem
                     title={t('pro.restore')}
                     description={t('pro.purchased')}
-                    rightContent={
-                        loading ? <Progress />
-                            : <ArrowForward color={colors.onBackground} />
-                    }
+                    trailingIcon={loading ? undefined : ArrowForward}
+                    trailingContent={loading ? <Progress /> : undefined}
                     onPress={restorePurchases}
                 />
             )}

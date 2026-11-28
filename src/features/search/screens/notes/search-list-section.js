@@ -10,10 +10,10 @@ export const SearchListSection = ({
     title,
     items,
     keyExtractor,
-    icon: Icon,
+    icon,
     getLabel,
     onSelect,
-    renderTrailing
+    getTrailingAction
 }) => {
     const { colors } = useTheme()
 
@@ -31,13 +31,9 @@ export const SearchListSection = ({
                         title={getLabel(item)}
                         background={colors.surfaceVariant}
                         onPress={() => onSelect(item)}
-                        rightContent={renderTrailing?.(item) ?? (
-                            <Icon
-                                width={ICON_SIZE.lg}
-                                height={ICON_SIZE.lg}
-                                color={colors.onBackground}
-                            />
-                        )}
+                        trailingIcon={getTrailingAction ? undefined : icon}
+                        trailingIconSize={ICON_SIZE.lg}
+                        trailingAction={getTrailingAction?.(item)}
                     />
                 </View>
             ))}

@@ -2,8 +2,8 @@ import { memo, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { SearchListSection } from './search-list-section'
-import { SearchRemoveAction } from './search-remove-action'
 
+import { Close } from '@/icons/close'
 import { Search } from '@/icons/search'
 
 const getEntryKey = (entry) => entry.id
@@ -18,9 +18,11 @@ export const SavedSearches = memo(({
 
     const onSelectEntry = useCallback((entry) => onSelect(entry.query), [onSelect])
 
-    const renderTrailing = useCallback((entry) => (
-        <SearchRemoveAction onPress={() => onDelete(entry.id)} />
-    ), [onDelete])
+    const getTrailingAction = useCallback((entry) => ({
+        icon: Close,
+        label: t('button.delete'),
+        onPress: () => onDelete(entry.id)
+    }), [t, onDelete])
 
     return (
         <SearchListSection
@@ -30,7 +32,7 @@ export const SavedSearches = memo(({
             icon={Search}
             getLabel={getEntryLabel}
             onSelect={onSelectEntry}
-            renderTrailing={renderTrailing}
+            getTrailingAction={getTrailingAction}
         />
     )
 })

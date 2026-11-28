@@ -39,7 +39,7 @@ export const WikiLinksOption = () => {
             <ListItem
                 title={t('settings.links.wikilinks.title')}
                 description={t('settings.links.wikilinks.description')}
-                rightContent={(
+                trailingContent={(
                     <Switch
                         value={useWikilinks}
                         onValueChange={onToggleFormat}
@@ -50,7 +50,7 @@ export const WikiLinksOption = () => {
             <ListItem
                 title={t('settings.links.auto_update.title')}
                 description={t('settings.links.auto_update.description')}
-                rightContent={(
+                trailingContent={(
                     <Switch
                         value={autoUpdateLinks}
                         onValueChange={onToggleAutoUpdate}

@@ -22,7 +22,7 @@ const GroupItem = memo(({
             uppercase={false}
             background={colors.surfaceVariant}
             title={t(`markdown_action.${action}`)}
-            leftContent={<Icon color={colors.onBackground} />}
+            leadingIcon={Icon}
             onPress={() => onSelect(action)}
         />
     )

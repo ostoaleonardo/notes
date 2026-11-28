@@ -24,7 +24,7 @@ const OutgoingLinkItem = memo(({ item, onPress }) => {
             title={item.title}
             background={colors.surfaceVariant}
             onPress={resolved ? handlePress : undefined}
-            rightContent={resolved ? <ArrowForward color={colors.onBackground} /> : undefined}
+            trailingIcon={resolved ? ArrowForward : undefined}
         />
     )
 })

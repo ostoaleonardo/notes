@@ -16,7 +16,7 @@ import { Folder } from '@/icons/folder'
 import { Share } from '@/icons/share'
 
 import { EXPORT_FORMATS, PRO_EXPORT_FORMATS } from '@/features/editor/native/constants/export'
-import { ICON_SIZE, BOTTOM_GAP, SPACING } from '@/shared/constants/theme'
+import { BOTTOM_GAP, ICON_SIZE, SPACING } from '@/shared/constants/theme'
 
 export const ExportSheet = memo(({
     sheet,
@@ -73,14 +73,16 @@ export const ExportSheet = memo(({
                         title={t('button.share')}
                         background={colors.surfaceVariant}
                         onPress={() => run(onShare)}
-                        rightContent={<Share width={ICON_SIZE.lg} height={ICON_SIZE.lg} color={colors.onBackground} />}
+                        trailingIcon={Share}
+                        trailingIconSize={ICON_SIZE.lg}
                     />
                     <ListItem
                         uppercase={false}
                         title={t('export.save_to_device')}
                         background={colors.surfaceVariant}
                         onPress={() => run(onExport)}
-                        rightContent={<Folder width={ICON_SIZE.lg} height={ICON_SIZE.lg} color={colors.onBackground} />}
+                        trailingIcon={Folder}
+                        trailingIconSize={ICON_SIZE.lg}
                     />
                 </PositionGroup>
             </View>

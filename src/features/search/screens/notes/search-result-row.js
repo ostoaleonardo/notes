@@ -1,5 +1,5 @@
 import { memo, useCallback, useMemo } from 'react'
-import { Pressable, StyleSheet } from 'react-native'
+import { StyleSheet, View } from 'react-native'
 
 import { SearchSnippet } from './search-snippet'
 import { ListItem } from '@/ui/list-item'
@@ -42,10 +42,7 @@ export const SearchResultRow = memo(({
             onPress={handlePress}
         >
             {snippets.length > 0 ? (
-                <Pressable
-                    style={styles.snippets}
-                    onPress={handlePress}
-                >
+                <View style={styles.snippets}>
                     {snippets.map((snippet) => (
                         <SearchSnippet
                             key={snippet.text}
@@ -54,7 +51,7 @@ export const SearchResultRow = memo(({
                             background={colors.accentText + TINT.fill}
                         />
                     ))}
-                </Pressable>
+                </View>
             ) : undefined}
         </ListItem>
     )

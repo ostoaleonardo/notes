@@ -36,7 +36,7 @@ export const StorageSwitchOption = ({
     return (
         <ListItem
             title={title}
-            rightContent={(
+            trailingContent={(
                 <Switch
                     value={enabled}
                     onValueChange={onToggle}

@@ -21,7 +21,7 @@ const DetailRow = memo(({
     icon,
     onPress,
     testID,
-    rightContent
+    trailingContent
 }) => {
     const { colors } = useTheme()
 
@@ -31,7 +31,7 @@ const DetailRow = memo(({
             background={colors.surfaceVariant}
             title={title}
             onPress={onPress}
-            rightContent={rightContent}
+            trailingContent={trailingContent}
             leadingIcon={icon}
             testID={testID}
         />
@@ -80,7 +80,7 @@ export const NoteDetailsSheet = memo(({
                         testID={TEST_IDS.DETAILS_BACKLINKS}
                         icon={Link}
                         onPress={onToggleShowBacklinks}
-                        rightContent={(
+                        trailingContent={(
                             <Switch
                                 value={showBacklinks}
                                 onValueChange={onToggleShowBacklinks}
