@@ -1,17 +1,16 @@
+import { memo, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { StyleSheet, View } from 'react-native'
-import { FadeInUp, FadeOutUp } from 'react-native-reanimated'
 
 import { SearchResultRow } from './search-result-row'
-import { AnimatedList } from '@/ui/animated/animated-list'
-import { AnimatedView } from '@/ui/animated/animated-view'
-import { GroupedList } from '@/ui/grouped-list'
+import { GroupedList, GroupSeparator } from '@/ui/grouped-list'
+import { ListEmptyLabel } from '@/ui/list-empty-label'
 import { BOTTOM_GAP, SPACING } from '@/shared/constants/theme'
 import { TEST_IDS } from '@/shared/constants/test-ids'
 
 const getNotePath = (note) => note.path
 
-export const SearchResults = ({
+export const SearchResults = memo(({
     results,
     aliasById,
     highlights,
@@ -22,7 +21,18 @@ export const SearchResults = ({
 }) => {
     const { t } = useTranslation()
 
-    const onPress = (entity) => onOpenResult(entity.id)
+    const onPress = useCallback((entity) => onOpenResult(entity.id), [onOpenResult])
+
+    const renderItem = useCallback(({ item }) => (
+        <SearchResultRow
+            note={item}
+            title={item.title || t('notes.untitled')}
+            caption={aliasById.get(item.folderId)}
+            highlights={highlights}
+            snippetLimit={snippetLimit}
+            onPress={onPress}
+        />
+    ), [t, aliasById, highlights, snippetLimit, onPress])
 
     return (
         <View
@@ -30,40 +40,29 @@ export const SearchResults = ({
             testID={TEST_IDS.SEARCH_RESULTS}
         >
             <GroupedList
-                paged
-                component={AnimatedList}
-                gap={SPACING.xxxs}
+                style={styles.container}
                 data={results}
-                onEndReached={onLoadMore}
                 keyExtractor={getNotePath}
-                emptyLabel={loading ? '' : t('search.empty')}
+                ItemSeparatorComponent={GroupSeparator}
+                ListEmptyComponent={<ListEmptyLabel label={loading ? '' : t('search.empty')} />}
+                showsVerticalScrollIndicator={false}
+                removeClippedSubviews={false}
                 keyboardShouldPersistTaps='handled'
                 contentContainerStyle={[styles.list, { paddingBottom: BOTTOM_GAP }]}
-                renderItem={({ item }) => (
-                    <AnimatedView
-                        entering={FadeInUp}
-                        exiting={FadeOutUp}
-                    >
-                        <SearchResultRow
-                            note={item}
-                            title={item.title || t('notes.untitled')}
-                            caption={aliasById.get(item.folderId)}
-                            highlights={highlights}
-                            snippetLimit={snippetLimit}
-                            onPress={onPress}
-                        />
-                    </AnimatedView>
-                )}
+                renderItem={renderItem}
+                onEndReached={onLoadMore}
             />
         </View>
     )
-}
+})
 
 const styles = StyleSheet.create({
     container: {
+        flex: 1,
         width: '100%'
     },
     list: {
+        flexGrow: 1,
         paddingHorizontal: SPACING.lg
     }
 })

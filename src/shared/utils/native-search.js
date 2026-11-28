@@ -52,6 +52,7 @@ const collectFolders = (notes, folderPathByNote) => {
 
 export const createNativeCursor = ({ fs, id, notesByPath, size, isCancelled }) => {
     let exhausted = false
+    let progress = { scanned: 0, total: 0 }
     const buffer = []
 
     const next = async (target, onProgress) => {
@@ -59,13 +60,12 @@ export const createNativeCursor = ({ fs, id, notesByPath, size, isCancelled }) =
 
         const take = () => {
             const part = buffer.splice(0, target - found.length)
-            if (!part.length) return
 
             found.push(...part)
-            onProgress?.(part)
+            onProgress?.(part, progress)
         }
 
-        take()
+        if (buffer.length) take()
 
         while (!exhausted && found.length < target) {
             if (isCancelled()) return null
@@ -74,6 +74,7 @@ export const createNativeCursor = ({ fs, id, notesByPath, size, isCancelled }) =
             if (isCancelled()) return null
 
             exhausted = step.done
+            progress = { scanned: step.scanned ?? 0, total: step.total ?? 0 }
 
             step.filenames.forEach((filename, index) => {
                 const note = notesByPath.get(buildNotePath(step.folderIds[index], filename))
@@ -83,7 +84,7 @@ export const createNativeCursor = ({ fs, id, notesByPath, size, isCancelled }) =
             take()
         }
 
-        return { found, done: exhausted && buffer.length === 0 }
+        return { found, done: exhausted && buffer.length === 0, progress }
     }
 
     return { next, close: () => fs.searchClose(id) }

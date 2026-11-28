@@ -1,9 +1,9 @@
-import { StyleSheet, View } from 'react-native'
+import { StyleSheet } from 'react-native'
 import Animated, { LinearTransition } from 'react-native-reanimated'
 
-import { Typography } from '@/ui/typography'
+import { ListEmptyLabel } from '@/ui/list-empty-label'
 
-import { OPACITY, SPACING } from '@/ui/tokens/theme'
+import { SPACING } from '@/ui/tokens/theme'
 
 export const AnimatedList = ({
     emptyLabel,
@@ -18,17 +18,7 @@ export const AnimatedList = ({
             showsVerticalScrollIndicator={false}
             showsHorizontalScrollIndicator={false}
             itemLayoutAnimation={LinearTransition}
-            ListEmptyComponent={() => (
-                <View style={styles.empty}>
-                    <Typography
-                        opacity={OPACITY.muted}
-                        variant='bodySmall'
-                        textAlign='center'
-                    >
-                        {emptyLabel}
-                    </Typography>
-                </View>
-            )}
+            ListEmptyComponent={<ListEmptyLabel label={emptyLabel} />}
             {...props}
         />
     )
@@ -40,9 +30,5 @@ const styles = StyleSheet.create({
     },
     list: {
         flexGrow: 1
-    },
-    empty: {
-        flex: 1,
-        justifyContent: 'center'
     }
 })

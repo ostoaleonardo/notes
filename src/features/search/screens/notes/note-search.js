@@ -78,7 +78,7 @@ export const NoteSearch = ({ onClose, initialQuery = '' }) => {
     const hasResultsQuery = !isEmptySearch(deferredAst)
     const { sort, matchCase, moreContext } = options
 
-    const { results, done, scanning, loading, loadMore } = useSearchResults({
+    const { results, count, scanning, progress, loading, loadMore } = useSearchResults({
         enabled: hasResultsQuery,
         ast: deferredAst,
         notes,
@@ -177,10 +177,9 @@ export const NoteSearch = ({ onClose, initialQuery = '' }) => {
                 {panelOpen ? null : hasResultsQuery ? (
                     <>
                         <SearchResultsToolbar
-                            count={visibleResults.length}
-                            partial={!done}
-                            searching={pending}
-                            showLoader={showProgress}
+                            count={pending ? 0 : count}
+                            progress={progress}
+                            showProgress={showProgress}
                             sort={sort}
                             moreContext={moreContext}
                             isSaved={isSaved}

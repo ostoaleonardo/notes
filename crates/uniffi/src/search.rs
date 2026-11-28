@@ -11,6 +11,8 @@ pub struct SearchStepReport {
 	pub folder_ids: Vec<String>,
 	pub filenames: Vec<String>,
 	pub done: bool,
+	pub scanned: u64,
+	pub total: u64,
 }
 
 #[derive(uniffi::Object)]
@@ -32,6 +34,8 @@ impl SearchHandle {
 			folder_ids,
 			filenames,
 			done: step.done,
+			scanned: step.scanned as u64,
+			total: step.total as u64,
 		})
 	}
 

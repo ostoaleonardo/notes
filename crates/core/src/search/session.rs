@@ -33,6 +33,8 @@ pub struct SearchRequest {
 pub struct SearchStep {
 	pub matches: Vec<NoteRef>,
 	pub done: bool,
+	pub scanned: usize,
+	pub total: usize,
 }
 
 pub struct SearchSession {
@@ -110,6 +112,8 @@ impl SearchSession {
 			return Ok(SearchStep {
 				matches: Vec::new(),
 				done: true,
+				scanned: start.min(self.candidates.len()),
+				total: self.candidates.len(),
 			});
 		}
 
@@ -143,6 +147,8 @@ impl SearchSession {
 		Ok(SearchStep {
 			matches,
 			done: end >= self.candidates.len(),
+			scanned: end,
+			total: self.candidates.len(),
 		})
 	}
 

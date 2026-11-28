@@ -53,8 +53,7 @@ export const ProgressBar = ({
                 <Animated.View
                     style={[
                         styles.bar,
-                        sliding,
-                        {
+                        sliding, {
                             width: `${SEGMENT * 100}%`,
                             backgroundColor: colors.onBackground
                         }
@@ -63,8 +62,7 @@ export const ProgressBar = ({
             ) : (
                 <View
                     style={[
-                        styles.bar,
-                        {
+                        styles.bar, {
                             width: `${progress * 100}%`,
                             backgroundColor: colors.onBackground
                         }

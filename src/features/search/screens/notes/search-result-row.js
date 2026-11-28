@@ -2,7 +2,7 @@ import { memo, useCallback, useMemo } from 'react'
 import { Pressable, StyleSheet } from 'react-native'
 
 import { SearchSnippet } from './search-snippet'
-import { EntityRow } from '@/features/connections/screens/connections/entity-row'
+import { ListItem } from '@/ui/list-item'
 import { useTheme } from '@/ui/hooks/use-theme'
 import { useNoteBodies } from '@/shared/hooks/use-note-bodies'
 
@@ -35,12 +35,11 @@ export const SearchResultRow = memo(({
     const handlePress = useCallback(() => onPress(entity), [onPress, entity])
 
     return (
-        <EntityRow
-            entity={entity}
+        <ListItem
             title={title}
-            caption={caption}
+            description={caption}
             background={colors.surfaceVariant}
-            onPress={onPress}
+            onPress={handlePress}
         >
             {snippets.length > 0 ? (
                 <Pressable
@@ -57,7 +56,7 @@ export const SearchResultRow = memo(({
                     ))}
                 </Pressable>
             ) : undefined}
-        </EntityRow>
+        </ListItem>
     )
 })
 

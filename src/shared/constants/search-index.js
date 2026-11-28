@@ -1,2 +1,3 @@
+export const SEARCH_NATIVE_STEP_SIZE = 100
 export const SEARCH_PAGE_SIZE = 50
-export const SEARCH_NATIVE_STEP_SIZE = 500
+export const SEARCH_COUNT_INTERVAL_MS = 100

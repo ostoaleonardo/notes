@@ -42,7 +42,9 @@ internal class SearchRegistry {
         return mapOf(
             SearchKeys.FOLDER_IDS to (step?.folderIds ?: emptyList()),
             SearchKeys.FILENAMES to (step?.filenames ?: emptyList()),
-            SearchKeys.DONE to (step?.done ?: true)
+            SearchKeys.DONE to (step?.done ?: true),
+            SearchKeys.SCANNED to (step?.scanned?.toDouble() ?: 0.0),
+            SearchKeys.TOTAL to (step?.total?.toDouble() ?: 0.0)
         )
     }
 
@@ -74,6 +76,8 @@ internal object SearchKeys {
     const val FOLDER_IDS = "folderIds"
     const val FILENAMES = "filenames"
     const val DONE = "done"
+    const val SCANNED = "scanned"
+    const val TOTAL = "total"
 }
 
 internal const val FIRST_SEARCH_ID = 1

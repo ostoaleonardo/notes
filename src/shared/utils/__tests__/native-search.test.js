@@ -16,10 +16,12 @@ const createFs = (steps, id = 7) => ({
     searchClose: jest.fn()
 })
 
-const step = (matches, done) => ({
+const step = (matches, done, scanned = 0, total = 0) => ({
     folderIds: matches.map(([folderId]) => folderId),
     filenames: matches.map(([, filename]) => filename),
-    done
+    done,
+    scanned,
+    total
 })
 
 describe('native search query', () => {
@@ -172,8 +174,8 @@ describe('open native search', () => {
         const first = await cursor.next(1, progress)
         const second = await cursor.next(5, progress)
 
-        expect(first).toEqual({ found: [NOTES[0]], done: false })
-        expect(second).toEqual({ found: [NOTES[1], NOTES[2]], done: true })
+        expect(first).toEqual(expect.objectContaining({ found: [NOTES[0]], done: false }))
+        expect(second).toEqual(expect.objectContaining({ found: [NOTES[1], NOTES[2]], done: true }))
         expect(fs.searchStep).toHaveBeenCalledWith(7, 2)
         expect(progress).toHaveBeenCalledTimes(2)
     })
@@ -185,16 +187,31 @@ describe('open native search', () => {
         const first = await cursor.next(2)
         const second = await cursor.next(2)
 
-        expect(first).toEqual({ found: [NOTES[0], NOTES[1]], done: false })
-        expect(second).toEqual({ found: [NOTES[2]], done: true })
+        expect(first).toEqual(expect.objectContaining({ found: [NOTES[0], NOTES[1]], done: false }))
+        expect(second).toEqual(expect.objectContaining({ found: [NOTES[2]], done: true }))
         expect(fs.searchStep).toHaveBeenCalledTimes(1)
+    })
+
+    test('reports how many notes the core has scanned', async () => {
+        const fs = createFs([
+            step([['a', 'one.md']], false, 2, 4),
+            step([], true, 4, 4)
+        ])
+        const cursor = await open(fs)
+        const progress = jest.fn()
+
+        const result = await cursor.next(10, progress)
+
+        expect(progress).toHaveBeenNthCalledWith(1, [NOTES[0]], { scanned: 2, total: 4 })
+        expect(progress).toHaveBeenNthCalledWith(2, [], { scanned: 4, total: 4 })
+        expect(result.progress).toEqual({ scanned: 4, total: 4 })
     })
 
     test('ignores matches for notes the app does not have', async () => {
         const fs = createFs([step([['z', 'ghost.md'], ['a', 'one.md']], true)])
         const cursor = await open(fs)
 
-        expect(await cursor.next(5)).toEqual({ found: [NOTES[0]], done: true })
+        expect(await cursor.next(5)).toEqual(expect.objectContaining({ found: [NOTES[0]], done: true }))
     })
 
     test('closes the search it opened', async () => {

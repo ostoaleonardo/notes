@@ -214,6 +214,55 @@ impl NoteReader for CountingSource {
 	}
 }
 
+#[test]
+fn reports_how_many_candidates_each_step_scanned() {
+	let directory = TempDir::new().unwrap();
+	let engine = Engine::new(directory.path().join("index.db"), "en").unwrap();
+	let source: Arc<dyn NoteReader> = Arc::new(CountingSource {
+		text: "hello".to_string(),
+		reads: AtomicUsize::new(0),
+	});
+	let notes = (0..5)
+		.map(|index| NoteInput {
+			filename: format!("{index}.md"),
+			location: format!("file:///{index}.md"),
+			modified: 1,
+			size: 5,
+			text: "hello".to_string(),
+		})
+		.collect();
+
+	engine.write(ROOT_FOLDER, notes).unwrap();
+
+	let session = engine
+		.search(
+			SearchRequest {
+				query: Node::Text {
+					value: "hello".to_string(),
+					phrase: false,
+				},
+				sort: Sort::NameAsc,
+				folder_ids: vec![ROOT_FOLDER.to_string()],
+				folder_path_by_id: HashMap::new(),
+				pinned: HashSet::new(),
+				match_case: false,
+				unindexed: Vec::new(),
+			},
+			source,
+		)
+		.unwrap();
+
+	let first = session.step(2).unwrap();
+	let second = session.step(2).unwrap();
+	let last = session.step(2).unwrap();
+	let after = session.step(2).unwrap();
+
+	assert_eq!((first.scanned, first.total, first.done), (2, 5, false));
+	assert_eq!((second.scanned, second.total, second.done), (4, 5, false));
+	assert_eq!((last.scanned, last.total, last.done), (5, 5, true));
+	assert_eq!((after.scanned, after.total, after.done), (5, 5, true));
+}
+
 fn note_at(modified: i64) -> NoteInput {
 	NoteInput {
 		filename: "a.md".to_string(),

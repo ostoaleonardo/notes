@@ -3,25 +3,22 @@ import { useTranslation } from 'react-i18next'
 import { StyleSheet, View } from 'react-native'
 
 import { ButtonGroup } from '@/ui/button/button-group'
-import { Progress } from '@/ui/progress'
 import { Typography } from '@/ui/typography'
+import { ProgressBar } from '@/ui/progress-bar'
 import { DrawerSortMenu } from '@/features/drawer/components/drawer/drawer-sort-menu'
-import { getSearchSummary } from '@/features/search/utils/search-summary'
 
 import { Check } from '@/ui/icons/check'
 import { Add } from '@/icons/add'
 import { Notes } from '@/icons/notes'
 
 import { CONTROL_TOUCH_INSET } from '@/ui/tokens/components'
-import { ICON_SIZE } from '@/ui/tokens/theme'
 import { SPACING } from '@/shared/constants/theme'
 import { TEST_IDS } from '@/shared/constants/test-ids'
 
 export const SearchResultsToolbar = ({
     count,
-    partial,
-    searching,
-    showLoader,
+    progress,
+    showProgress,
     sort,
     moreContext,
     isSaved,
@@ -48,23 +45,45 @@ export const SearchResultsToolbar = ({
             testID: TEST_IDS.SEARCH_SAVE,
             onPress: onToggleSave
         }
-    ], [t, moreContext, isSaved, canSave, onToggleMoreContext, onToggleSave])
-
-    const { loader, key } = getSearchSummary({ showLoader, searching, partial, count })
+    ], [
+        t,
+        moreContext,
+        isSaved,
+        canSave,
+        onToggleMoreContext,
+        onToggleSave
+    ])
 
     return (
-        <View style={styles.container}>
-            <View style={styles.summary}>
-                {loader && <Progress dimension={ICON_SIZE.md} />}
-                <Typography variant='bodySmall'>{t(key, { count })}</Typography>
+        <View>
+            <View style={styles.container}>
+                <View style={styles.summary}>
+                    <Typography
+                        variant='bodySmall'
+                    >
+                        {t('search.results', { count })}
+                    </Typography>
+                </View>
+
+                <View style={styles.actions}>
+                    <ButtonGroup buttons={buttons} />
+                    <DrawerSortMenu
+                        sort={sort}
+                        testID={TEST_IDS.SEARCH_SORT}
+                        onChange={onChangeSort}
+                    />
+                </View>
             </View>
 
-            <View style={styles.actions}>
-                <ButtonGroup buttons={buttons} />
-                <DrawerSortMenu
-                    sort={sort}
-                    testID={TEST_IDS.SEARCH_SORT}
-                    onChange={onChangeSort}
+            <View
+                style={[
+                    styles.progress,
+                    !showProgress && { opacity: 0 }
+                ]}
+            >
+                <ProgressBar
+                    progress={progress ?? 0}
+                    indeterminate={progress === null}
                 />
             </View>
         </View>
@@ -84,6 +103,12 @@ const styles = StyleSheet.create({
         gap: SPACING.xs,
         alignItems: 'center',
         flexDirection: 'row'
+    },
+    progress: {
+        position: 'absolute',
+        top: '100%',
+        left: SPACING.lg,
+        right: SPACING.lg
     },
     actions: {
         gap: SPACING.xs,

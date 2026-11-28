@@ -6,10 +6,36 @@ import { nativeSearch } from '@/shared/utils/native-search'
 
 import { BOOT_MARKS } from '@/shared/constants/boot-marks'
 import { LOG_MESSAGES } from '@/shared/constants/log-messages'
-import { SEARCH_PAGE_SIZE } from '@/shared/constants/search-index'
+import { SEARCH_COUNT_INTERVAL_MS, SEARCH_PAGE_SIZE } from '@/shared/constants/search-index'
 
 const NO_MATCHES = []
-const IDLE = { matches: NO_MATCHES, done: true, scanning: false, settledAst: null }
+const NO_PROGRESS = null
+const IDLE = {
+    results: NO_MATCHES,
+    count: 0,
+    done: true,
+    scanning: false,
+    progress: NO_PROGRESS,
+    settledAst: null
+}
+
+const toFraction = ({ scanned, total }) => (total > 0 ? scanned / total : NO_PROGRESS)
+
+const shownResults = (session) => {
+    const shown = Math.min(session.limit, session.matches.length)
+    if (session.results.length < shown) session.results = session.matches.slice(0, shown)
+
+    return session.results
+}
+
+const snapshot = (session, scanning, progress) => ({
+    results: shownResults(session),
+    count: session.matches.length,
+    done: session.done,
+    scanning,
+    progress,
+    settledAst: session.ast
+})
 
 export function useSearchResults({
     enabled,
@@ -25,24 +51,30 @@ export function useSearchResults({
 
     const finish = useCallback((session) => {
         session.done = true
-        setState({ matches: session.matches, done: true, scanning: false, settledAst: session.ast })
+        setState(snapshot(session, false, NO_PROGRESS))
     }, [])
 
-    const fill = useCallback(async (session, target) => {
+    const scan = useCallback(async (session) => {
         if (session.running || session.done || !session.cursor) return
 
         session.running = true
         setState((current) => ({ ...current, scanning: true }))
 
-        const publish = (batch) => {
+        const publish = (batch, progress) => {
             if (session.cancelled) return
 
-            session.matches = [...session.matches, ...batch]
-            setState({ matches: session.matches, done: false, scanning: true, settledAst: session.ast })
+            const shown = session.results
+            session.matches.push(...batch)
+
+            const now = Date.now()
+            if (shownResults(session) === shown && now - session.publishedAt < SEARCH_COUNT_INTERVAL_MS) return
+
+            session.publishedAt = now
+            setState(snapshot(session, true, toFraction(progress)))
         }
 
         try {
-            const result = await session.cursor.next(target, publish)
+            const result = await session.cursor.next(Infinity, publish)
             if (!result || session.cancelled) return
 
             session.done = result.done
@@ -56,12 +88,7 @@ export function useSearchResults({
                 })
             }
 
-            setState({
-                matches: session.matches,
-                done: result.done,
-                scanning: false,
-                settledAst: session.ast
-            })
+            setState(snapshot(session, false, NO_PROGRESS))
         } catch (error) {
             if (session.cancelled) return
 
@@ -71,6 +98,15 @@ export function useSearchResults({
             session.running = false
         }
     }, [finish])
+
+    const loadMore = useCallback(() => {
+        const session = sessionRef.current
+        if (!session || session.cancelled || session.limit >= session.matches.length) return
+
+        session.limit += SEARCH_PAGE_SIZE
+        const results = shownResults(session)
+        setState((current) => ({ ...current, results }))
+    }, [])
 
     useEffect(() => {
         if (!enabled) {
@@ -84,7 +120,10 @@ export function useSearchResults({
             cancelled: false,
             running: false,
             done: false,
-            matches: NO_MATCHES,
+            matches: [],
+            results: NO_MATCHES,
+            limit: SEARCH_PAGE_SIZE,
+            publishedAt: 0,
             cursor: null,
             reported: false,
             startedAt: Date.now()
@@ -121,7 +160,7 @@ export function useSearchResults({
                 return
             }
 
-            fill(session, SEARCH_PAGE_SIZE)
+            scan(session)
         }
 
         sessionRef.current = session
@@ -131,19 +170,16 @@ export function useSearchResults({
             session.cancelled = true
             session.cursor?.close()
         }
-    }, [enabled, ast, notes, folderPathByNote, pinned, matchCase, sort, fill, finish])
-
-    const loadMore = useCallback(() => {
-        const session = sessionRef.current
-        if (session) fill(session, SEARCH_PAGE_SIZE)
-    }, [fill])
+    }, [enabled, ast, notes, folderPathByNote, pinned, matchCase, sort, scan, finish])
 
     const loading = enabled && state.settledAst !== ast
 
     return {
-        results: loading ? NO_MATCHES : state.matches,
+        results: loading ? NO_MATCHES : state.results,
+        count: loading ? 0 : state.count,
         done: state.done,
         scanning: state.scanning,
+        progress: state.progress,
         loading,
         loadMore
     }

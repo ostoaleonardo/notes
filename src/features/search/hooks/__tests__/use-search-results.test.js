@@ -7,6 +7,7 @@ import { parseSearchQuery } from '@/shared/utils/search-parser'
 import { MOCK_FOLDER_PATH_BY_NOTE, MOCK_SEARCH_NOTES } from '@/shared/utils/__fixtures__/search-query'
 
 import { NOTE_SORTS } from '@/shared/constants/note-sort'
+import { SEARCH_PAGE_SIZE } from '@/shared/constants/search-index'
 
 jest.mock('@/shared/utils/log-error', () => ({ logError: jest.fn() }))
 jest.mock('@/shared/utils/native-search', () => ({
@@ -14,6 +15,10 @@ jest.mock('@/shared/utils/native-search', () => ({
 }))
 
 const PINNED = new Set()
+const MANY_NOTES = Array.from(
+    { length: SEARCH_PAGE_SIZE * 2 + 1 },
+    (_, index) => ({ path: `many-${index}` })
+)
 
 const buildProps = (query, overrides = {}) => ({
     enabled: true,
@@ -81,12 +86,17 @@ describe('search results', () => {
         expect(result.current.scanning).toBe(false)
     })
 
-    test('loads one more page each time it is asked', async () => {
-        const cursor = createCursor([
-            { found: [MOCK_SEARCH_NOTES[0]], done: false },
-            { found: [MOCK_SEARCH_NOTES[1]], done: true }
-        ])
-        nativeSearch.open.mockResolvedValue(cursor)
+    test('scans until everything was found and shows matches as they arrive', async () => {
+        let release
+        const gate = new Promise((resolve) => { release = resolve })
+        const next = jest.fn(async (target, onProgress) => {
+            onProgress([MOCK_SEARCH_NOTES[0]], { scanned: 1, total: 2 })
+            await gate
+            onProgress([MOCK_SEARCH_NOTES[1]], { scanned: 2, total: 2 })
+
+            return { found: [MOCK_SEARCH_NOTES[0], MOCK_SEARCH_NOTES[1]], done: true }
+        })
+        nativeSearch.open.mockResolvedValue({ next, close: jest.fn() })
 
         const props = buildProps('happy')
         const { result } = await renderHook(() => useSearchResults(props))
@@ -94,31 +104,104 @@ describe('search results', () => {
         await flush()
 
         expect(paths(result)).toEqual([MOCK_SEARCH_NOTES[0].path])
-        expect(result.current.done).toBe(false)
+        expect(result.current.scanning).toBe(true)
+        expect(result.current.progress).toBe(0.5)
 
         await act(async () => {
-            result.current.loadMore()
+            release()
             await jest.runAllTimersAsync()
         })
 
         expect(paths(result)).toEqual([MOCK_SEARCH_NOTES[0].path, MOCK_SEARCH_NOTES[1].path])
         expect(result.current.done).toBe(true)
+        expect(result.current.progress).toBeNull()
+        expect(next).toHaveBeenCalledTimes(1)
+        expect(next.mock.calls[0][0]).toBe(Infinity)
     })
 
-    test('does not ask for more once everything was found', async () => {
-        const cursor = createCursor([{ found: [MOCK_SEARCH_NOTES[2]], done: true }])
-        nativeSearch.open.mockResolvedValue(cursor)
+    test('counts every match but only shows the first page', async () => {
+        nativeSearch.open.mockResolvedValue(
+            createCursor([{ found: MANY_NOTES, done: true }])
+        )
 
         const props = buildProps('happy')
         const { result } = await renderHook(() => useSearchResults(props))
 
         await flush()
+
+        expect(result.current.count).toBe(MANY_NOTES.length)
+        expect(result.current.results).toHaveLength(SEARCH_PAGE_SIZE)
+    })
+
+    test('keeps the shown page while more matches arrive', async () => {
+        let release
+        const gate = new Promise((resolve) => { release = resolve })
+        const firstPage = MANY_NOTES.slice(0, SEARCH_PAGE_SIZE)
+        const next = jest.fn(async (target, onProgress) => {
+            onProgress(firstPage, { scanned: 1, total: 2 })
+            await gate
+            onProgress(MANY_NOTES.slice(SEARCH_PAGE_SIZE), { scanned: 2, total: 2 })
+
+            return { found: MANY_NOTES, done: true }
+        })
+        nativeSearch.open.mockResolvedValue({ next, close: jest.fn() })
+
+        const props = buildProps('happy')
+        const { result } = await renderHook(() => useSearchResults(props))
+
+        await flush()
+        const shown = result.current.results
+
         await act(async () => {
-            result.current.loadMore()
+            release()
             await jest.runAllTimersAsync()
         })
 
-        expect(cursor.next).toHaveBeenCalledTimes(1)
+        expect(result.current.count).toBe(MANY_NOTES.length)
+        expect(result.current.results).toBe(shown)
+    })
+
+    test('shows one more page each time the list asks for more', async () => {
+        nativeSearch.open.mockResolvedValue(
+            createCursor([{ found: MANY_NOTES, done: true }])
+        )
+
+        const props = buildProps('happy')
+        const { result } = await renderHook(() => useSearchResults(props))
+
+        await flush()
+        await act(async () => result.current.loadMore())
+
+        expect(result.current.results).toHaveLength(SEARCH_PAGE_SIZE * 2)
+
+        await act(async () => result.current.loadMore())
+        await act(async () => result.current.loadMore())
+
+        expect(result.current.results).toHaveLength(MANY_NOTES.length)
+    })
+
+    test('has no progress while the core does not know how many notes it will scan', async () => {
+        let release
+        const gate = new Promise((resolve) => { release = resolve })
+        const next = jest.fn(async (target, onProgress) => {
+            onProgress([], { scanned: 0, total: 0 })
+            await gate
+
+            return { found: [], done: true }
+        })
+        nativeSearch.open.mockResolvedValue({ next, close: jest.fn() })
+
+        const props = buildProps('happy')
+        const { result } = await renderHook(() => useSearchResults(props))
+
+        await flush()
+
+        expect(result.current.progress).toBeNull()
+
+        await act(async () => {
+            release()
+            await jest.runAllTimersAsync()
+        })
     })
 
     test('finishes with no results when the core cannot evaluate the query', async () => {
