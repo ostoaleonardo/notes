@@ -12,8 +12,7 @@ appId: com.monospace.notes
 - tapOn:
     id: search-input
 - inputText: maestro-fix
-- tapOn:
-    point: 50%,70%
+- hideKeyboard
 - waitForAnimationToEnd
 - assertNotVisible:
     id: search-suggestions

@@ -13,5 +13,8 @@ appId: com.monospace.notes
 - inputText: '- one'
 - pressKey: Enter
 - inputText: two
+- extendedWaitUntil:
+    visible: two
+    timeout: 15000
 - hideKeyboard
 - waitForAnimationToEnd

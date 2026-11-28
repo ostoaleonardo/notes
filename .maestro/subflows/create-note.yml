@@ -8,10 +8,16 @@ appId: com.monospace.notes
 - tapOn:
     id: home-create-note
 - waitForAnimationToEnd
-- tapOn:
-    id: editor-title
-- eraseText: 30
-- inputText: ${TITLE}
+- retry:
+    maxRetries: 3
+    commands:
+      - tapOn:
+          id: editor-title
+      - eraseText: 30
+      - inputText: ${TITLE}
+      - extendedWaitUntil:
+          visible: ${TITLE}
+          timeout: 15000
 - hideKeyboard
 - waitForAnimationToEnd
 - tapOn:
