@@ -205,7 +205,7 @@ describe('update note', () => {
         await act(async () => {
             first = result.current.updateNote({ ...MOCK_GROCERIES_NOTE, note: 'one' })
             second = result.current.updateNote({ ...MOCK_GROCERIES_NOTE, note: 'two' })
-            await new Promise((resolve) => setTimeout(resolve, 0))
+            await new Promise((resolve) => { setTimeout(resolve, 0) })
             releaseFirst()
             await Promise.all([first, second])
         })

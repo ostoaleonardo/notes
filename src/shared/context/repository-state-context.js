@@ -20,11 +20,11 @@ export const RepositoryStateProvider = ({ children }) => {
     useEffect(() => {
         const getRepositories = async () => {
             try {
-                const folders = await getItem(STORAGE_KEYS.REPOSITORIES)
-                const activeFolderId = await getItem(STORAGE_KEYS.ACTIVE_REPOSITORY)
+                const storedFolders = await getItem(STORAGE_KEYS.REPOSITORIES)
+                const storedActiveId = await getItem(STORAGE_KEYS.ACTIVE_REPOSITORY)
 
-                if (folders) setFolders(JSON.parse(folders))
-                if (activeFolderId) setActiveFolderId(activeFolderId)
+                if (storedFolders) setFolders(JSON.parse(storedFolders))
+                if (storedActiveId) setActiveFolderId(storedActiveId)
             } catch (error) {
                 logError(LOG_MESSAGES.ERROR_LOADING_REPOSITORIES, error)
             } finally {

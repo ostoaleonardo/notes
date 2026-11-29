@@ -25,7 +25,7 @@ export function useTemplates() {
 
     const getTemplatesUri = useCallback(async () => {
         if (!activeFolder) return null
-        return await ensureTemplatesFolder(activeFolder)
+        return ensureTemplatesFolder(activeFolder)
     }, [activeFolder, ensureTemplatesFolder])
 
     const getFolderUri = useCallback(async (dir = '') => {

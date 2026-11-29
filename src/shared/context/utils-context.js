@@ -15,11 +15,11 @@ export const UtilsProvider = ({ children }) => {
 
     useEffect(() => {
         const getUtils = async () => {
-            const pinned = await getItem(STORAGE_KEYS.PINNED)
-            const collapsedFolders = await getItem(STORAGE_KEYS.COLLAPSED_FOLDERS)
+            const storedPinned = await getItem(STORAGE_KEYS.PINNED)
+            const storedCollapsed = await getItem(STORAGE_KEYS.COLLAPSED_FOLDERS)
 
-            if (pinned) setPinned(new Set(JSON.parse(pinned)))
-            if (collapsedFolders) setCollapsedFolders(new Set(JSON.parse(collapsedFolders)))
+            if (storedPinned) setPinned(new Set(JSON.parse(storedPinned)))
+            if (storedCollapsed) setCollapsedFolders(new Set(JSON.parse(storedCollapsed)))
         }
 
         getUtils()

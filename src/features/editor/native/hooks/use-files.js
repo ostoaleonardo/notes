@@ -72,7 +72,7 @@ export function useFiles() {
     const getFileData = async (note, format) => {
         if (format === EXPORT_FORMATS.PDF) {
             const { uri } = await Print.printToFileAsync({ html: await buildHtml(note) })
-            return await new File(uri).bytes()
+            return new File(uri).bytes()
         }
 
         if (format === EXPORT_FORMATS.HTML) {

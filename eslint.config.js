@@ -59,8 +59,13 @@ module.exports = [
         plugins: { react, 'react-hooks': reactHooks },
         rules: {
             'react/jsx-uses-vars': 'error',
-            'react-hooks/exhaustive-deps': 'warn',
-            'no-unused-vars': ['error', { ignoreRestSiblings: true }]
+            'react-hooks/rules-of-hooks': 'error',
+            'react-hooks/exhaustive-deps': 'error',
+            'no-unused-vars': ['error', { ignoreRestSiblings: true }],
+            'eqeqeq': ['error', 'always', { null: 'ignore' }],
+            'no-shadow': 'error',
+            'no-return-await': 'error',
+            'no-promise-executor-return': 'error'
         },
         languageOptions: {
             ecmaVersion: 'latest',

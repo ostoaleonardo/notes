@@ -49,25 +49,25 @@ export const ThemeProvider = ({ initialTheme, children }) => {
     }, [pro, setItem])
 
     useEffect(() => {
-        const theme = mode !== THEME_MODES.SYSTEM ? mode : colorScheme
-        setName(theme)
+        const themeName = mode !== THEME_MODES.SYSTEM ? mode : colorScheme
+        setName(themeName)
 
-        if (accent && theme) {
-            setTheme(updateTheme(theme, accent))
+        if (accent && themeName) {
+            setTheme(updateTheme(themeName, accent))
         } else {
-            setTheme(THEMES[theme])
+            setTheme(THEMES[themeName])
         }
 
     }, [mode, accent, colorScheme])
 
-    const updateTheme = (mode, accent) => {
-        const { colors } = THEMES[mode]
-        const { background, onBackground } = accent === FREE_ACCENT
+    const updateTheme = (themeName, themeAccent) => {
+        const { colors } = THEMES[themeName]
+        const { background, onBackground } = themeAccent === FREE_ACCENT
             ? { background: colors.onBackground, onBackground: colors.background }
-            : ACCENT_COLORS[accent]
+            : ACCENT_COLORS[themeAccent]
 
         return {
-            ...THEMES[mode],
+            ...THEMES[themeName],
             colors: {
                 ...colors,
                 tertiary: background,

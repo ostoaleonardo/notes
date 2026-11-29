@@ -15,7 +15,7 @@ const insertWikiLinkSnippet = snippet('[[${}]]')
 const buildTableTemplate = (cols, rows) => {
     const header = Array.from({ length: cols }, (_, c) => `\${Column ${c + 1}}`).join(' | ')
     const separator = Array(cols).fill('---').join(' | ')
-    const bodyLines = Array.from({ length: rows }, (_, r) => (
+    const bodyLines = Array.from({ length: rows }, (_row, r) => (
         Array.from({ length: cols }, (_, c) => `\${Cell ${r * cols + c + 1}}`).join(' | ')
     ))
 

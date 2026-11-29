@@ -109,18 +109,19 @@ export const NoteScreen = () => {
         filename
     })
 
-    const applySaved = ({ path, filename }) => {
-        if (path !== pathRef.current) {
-            pathRef.current = path
-            setFilename(filename)
-            registerCurrent(path)
+    const applySaved = (saved) => {
+        if (saved.path !== pathRef.current) {
+            pathRef.current = saved.path
+            setFilename(saved.filename)
+            registerCurrent(saved.path)
         }
     }
 
-    const onMoved = ({ path, filename, folderId }) => {
+    const onMoved = (moved) => {
+        const { path } = moved
         pathRef.current = path
-        setFilename(filename)
-        setFolderId(folderId)
+        setFilename(moved.filename)
+        setFolderId(moved.folderId)
         registerCurrent(path)
         router.setParams({ slug: path })
     }

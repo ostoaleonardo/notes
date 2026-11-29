@@ -64,8 +64,8 @@ export function useWikiLinkRenameConfirm() {
         return { savedNote, path, filename, createdAt, updatedAt }
     }
 
-    const propagatePending = ({ targetPath, newTitle, notesSnapshot, folderPathByNote }) => (
-        propagateWikiLinkRename(targetPath, newTitle, notesSnapshot, folderPathByNote)
+    const propagatePending = ({ targetPath, newTitle, notesSnapshot, folderPathByNote: pathsSnapshot }) => (
+        propagateWikiLinkRename(targetPath, newTitle, notesSnapshot, pathsSnapshot)
     )
 
     const onDismiss = () => setPending(null)

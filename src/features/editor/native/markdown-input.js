@@ -87,8 +87,8 @@ export const MarkdownInput = ({
         if (ready) editorRef.current?.setMetaLines(metaLines)
     }, [ready, metaLines])
 
-    useStorageEffect(STORAGE_KEYS.LINK_FORMAT, (value) => {
-        if (value === WIKI_LINK_FORMATS.MARKDOWN) setLinkFormat(WIKI_LINK_FORMATS.MARKDOWN)
+    useStorageEffect(STORAGE_KEYS.LINK_FORMAT, (format) => {
+        if (format === WIKI_LINK_FORMATS.MARKDOWN) setLinkFormat(WIKI_LINK_FORMATS.MARKDOWN)
     })
 
     const {

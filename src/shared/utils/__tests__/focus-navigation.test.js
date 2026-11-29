@@ -79,7 +79,7 @@ describe('get satellites', () => {
 })
 
 describe('paginate', () => {
-    const items = Array.from({ length: 18 }, (_, index) => index)
+    const items = Array.from({ length: 18 }, (_, position) => position)
 
     test('splits the items into pages of the requested size', () => {
         expect(paginate(items, 0, 7)).toEqual({ items: [0, 1, 2, 3, 4, 5, 6], page: 0, pages: 3 })

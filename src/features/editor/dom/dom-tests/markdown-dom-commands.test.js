@@ -285,8 +285,8 @@ describe('fold', () => {
 })
 
 describe('search', () => {
-    const setQuery = (view, search, replace = '') => {
-        view.dispatch({ effects: setSearchQuery.of(new SearchQuery({ search, replace })) })
+    const setQuery = (view, query, replace = '') => {
+        view.dispatch({ effects: setSearchQuery.of(new SearchQuery({ search: query, replace })) })
     }
 
     test('search-next selects the next match', () => {

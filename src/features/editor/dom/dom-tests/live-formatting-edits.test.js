@@ -92,11 +92,11 @@ describe('live formatting document edits', () => {
             }).state
 
             if (!syntaxTreeAvailable(state, state.doc.length) || !syntaxTreeAvailable(reference, reference.doc.length)) {
-                const doc = state.doc.toString()
+                const text = state.doc.toString()
                 const anchor = state.selection.main.head
 
-                state = createState(doc, anchor)
-                reference = createState(doc, anchor)
+                state = createState(text, anchor)
+                reference = createState(text, anchor)
                 continue
             }
 

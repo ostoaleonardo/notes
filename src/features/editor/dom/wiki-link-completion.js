@@ -102,7 +102,7 @@ export const blockCompletionSource = async (context) => {
                 }
             }
 
-            const { path, index, preview } = suggestion
+            const { path: blockPath, index, preview } = suggestion
 
             return {
                 label: preview,
@@ -110,7 +110,7 @@ export const blockCompletionSource = async (context) => {
                     const id = generateBlockId(taken)
 
                     applyBlockId(view, from, to, id)
-                    view.state.facet(blockIdCreatorFacet)?.current?.({ path, index, preview, id })
+                    view.state.facet(blockIdCreatorFacet)?.current?.({ path: blockPath, index, preview, id })
                 }
             }
         })

@@ -16,16 +16,16 @@ export function useToggleMode() {
     const { pro } = usePro()
     const { setItem } = useStorage()
 
-    const toggleMode = async (mode) => {
-        await setItem(STORAGE_KEYS.THEME, mode)
-        setMode(mode)
+    const toggleMode = async (nextMode) => {
+        await setItem(STORAGE_KEYS.THEME, nextMode)
+        setMode(nextMode)
     }
 
-    const toggleAccent = async (accent) => {
-        if (!isAccentAllowed(accent, pro)) return
+    const toggleAccent = async (nextAccent) => {
+        if (!isAccentAllowed(nextAccent, pro)) return
 
-        await setItem(STORAGE_KEYS.ACCENT, accent)
-        setAccent(accent)
+        await setItem(STORAGE_KEYS.ACCENT, nextAccent)
+        setAccent(nextAccent)
     }
 
     return {
