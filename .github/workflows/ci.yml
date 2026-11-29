@@ -20,6 +20,7 @@ jobs:
       - run: npm run test:perf -- --ci
       - run: npm run audit:dead
       - run: npm run audit:dupes
+      - run: npm run audit:compiler
 
   kotlin:
     runs-on: ubuntu-latest

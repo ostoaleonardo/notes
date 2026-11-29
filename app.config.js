@@ -7,6 +7,9 @@ export default {
   icon: './assets/icon.png',
   userInterfaceStyle: 'automatic',
   newArchEnabled: true,
+  experiments: {
+    reactCompiler: true
+  },
   android: {
     adaptiveIcon: {
       foregroundImage: './assets/adaptive-foreground.png',
