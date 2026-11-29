@@ -16,7 +16,13 @@ internal fun ModuleDefinitionBuilder.defineNames(runtime: RepositoryRuntime) = w
         uniqueFilename(existing, stem, extension, current)
     }
 
-    Function("composeNote") { tags: List<String>, propertiesJson: String, invalidFrontmatter: String?, rawFrontmatter: String?, body: String ->
+    Function("composeNote") {
+            tags: List<String>,
+            propertiesJson: String,
+            invalidFrontmatter: String?,
+            rawFrontmatter: String?,
+            body: String
+        ->
         composeNote(NoteFieldsRequest(tags, propertiesJson, invalidFrontmatter, rawFrontmatter), body)
     }
 

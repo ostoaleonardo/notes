@@ -61,8 +61,11 @@ internal fun saveReportToMap(report: SaveReport): Map<String, Any> = when (repor
         SaveKeys.MODIFIED to report.stamp.modified,
         SaveKeys.SIZE to report.stamp.size
     )
+
     is SaveReport.Conflict -> mapOf(SaveKeys.STATUS to SaveKeys.CONFLICT, SaveKeys.DISK_MODIFIED to report.diskModified)
+
     is SaveReport.Missing -> mapOf(SaveKeys.STATUS to SaveKeys.MISSING)
+
     is SaveReport.Failed -> mapOf(SaveKeys.STATUS to SaveKeys.FAILED)
 }
 
@@ -81,6 +84,8 @@ internal fun moveReportToMap(report: MoveReport): Map<String, Any> = when (repor
         MoveKeys.MODIFIED to report.stamp.modified,
         MoveKeys.SIZE to report.stamp.size
     )
+
     is MoveReport.TargetExists -> mapOf(MoveKeys.STATUS to MoveKeys.TARGET_EXISTS)
+
     is MoveReport.SourceMissing -> mapOf(MoveKeys.STATUS to MoveKeys.SOURCE_MISSING)
 }

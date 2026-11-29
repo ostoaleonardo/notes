@@ -29,7 +29,8 @@ class ProviderRepositoryTest {
         repository().writeText(".notes/deep/file.json", "{}")
 
         val notes = findChild(fixture.context, fixture.root, ".notes")!!
-        val deep = findChild(fixture.context, android.net.Uri.parse((notes[EntryKeys.URI] as String).trimEnd('/')), "deep")
+        val deep =
+            findChild(fixture.context, android.net.Uri.parse((notes[EntryKeys.URI] as String).trimEnd('/')), "deep")
 
         assertEquals(true, deep?.get(EntryKeys.IS_DIRECTORY))
     }

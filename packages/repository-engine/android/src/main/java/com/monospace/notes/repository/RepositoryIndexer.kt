@@ -27,7 +27,9 @@ fun scanNotes(context: Context, directoryUri: String): List<ScannedFile> =
     listDirectory(context, Uri.parse(directoryUri)).mapNotNull { entry ->
         val name = entry[EntryKeys.NAME] as String
 
-        if (entry[EntryKeys.IS_DIRECTORY] == true || !name.endsWith(NOTE_EXTENSION, ignoreCase = true) || name.startsWith(HIDDEN_PREFIX)) {
+        if (entry[EntryKeys.IS_DIRECTORY] == true || !name.endsWith(NOTE_EXTENSION, ignoreCase = true) ||
+            name.startsWith(HIDDEN_PREFIX)
+        ) {
             return@mapNotNull null
         }
 

@@ -12,7 +12,10 @@ internal fun ModuleDefinitionBuilder.defineStorage(runtime: RepositoryRuntime) =
     Function("hasDirectAccess") { hasDirectAccess() }
 
     Function("requestDirectAccess") {
-        val intent = Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.parse("package:${context.packageName}"))
+        val intent = Intent(
+            Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
+            Uri.parse("package:${context.packageName}")
+        )
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 
         context.startActivity(intent)

@@ -13,13 +13,13 @@ import android.os.ParcelFileDescriptor
 import android.provider.DocumentsContract
 import android.provider.DocumentsContract.Document
 import androidx.annotation.RequiresApi
-import java.io.File
-import java.nio.file.Files
-import java.nio.file.attribute.BasicFileAttributes
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import java.io.File
+import java.nio.file.Files
+import java.nio.file.attribute.BasicFileAttributes
 
 internal fun revokePermissions(context: Context) {
     val resolver = context.contentResolver
@@ -30,9 +30,14 @@ internal fun revokePermissions(context: Context) {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
 
     val packageManager = context.packageManager
-    val info = packageManager.getPackageInfo(context.packageName, PackageManager.PackageInfoFlags.of(PackageManager.GET_PERMISSIONS.toLong()))
+    val info = packageManager.getPackageInfo(
+        context.packageName,
+        PackageManager.PackageInfoFlags.of(PackageManager.GET_PERMISSIONS.toLong())
+    )
     val runtimePermissions = granted(info).filter { name ->
-        runCatching { packageManager.getPermissionInfo(name, 0).protection == PermissionInfo.PROTECTION_DANGEROUS }.getOrDefault(false)
+        runCatching {
+            packageManager.getPermissionInfo(name, 0).protection == PermissionInfo.PROTECTION_DANGEROUS
+        }.getOrDefault(false)
     }
 
     if (runtimePermissions.isNotEmpty()) context.revokeSelfPermissionsOnKill(runtimePermissions)
@@ -75,9 +80,10 @@ internal fun directNotesTarget(context: Context, uri: Uri): DirectNotesTarget? {
     return DirectNotesTarget(directory.path, childPrefix.toString())
 }
 
-internal fun listDirectory(context: Context, uri: Uri): List<Map<String, Any?>> =
-    directFile(context, uri)?.takeIf { it.isDirectory && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O }?.let { listDirectDirectory(uri, documentIdOf(context, uri), it) }
-        ?: listProviderDirectory(context, uri)
+internal fun listDirectory(context: Context, uri: Uri): List<Map<String, Any?>> = directFile(context, uri)?.takeIf {
+    it.isDirectory && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+}?.let { listDirectDirectory(uri, documentIdOf(context, uri), it) }
+    ?: listProviderDirectory(context, uri)
 
 @RequiresApi(Build.VERSION_CODES.O)
 private fun listDirectDirectory(uri: Uri, documentId: String, directory: File): List<Map<String, Any?>> =
@@ -99,7 +105,12 @@ private fun listDirectDirectory(uri: Uri, documentId: String, directory: File): 
         )
     }
 
-internal fun walkAttachments(context: Context, uri: Uri, folder: String, found: MutableList<Triple<String, String, String>>) {
+internal fun walkAttachments(
+    context: Context,
+    uri: Uri,
+    folder: String,
+    found: MutableList<Triple<String, String, String>>
+) {
     listDirectory(context, uri).forEach { entry ->
         val name = entry[EntryKeys.NAME] as String
         val entryUri = entry[EntryKeys.URI] as String
@@ -107,7 +118,12 @@ internal fun walkAttachments(context: Context, uri: Uri, folder: String, found: 
         if (name.startsWith(HIDDEN_PREFIX)) return@forEach
 
         if (entry[EntryKeys.IS_DIRECTORY] == true) {
-            walkAttachments(context, Uri.parse(entryUri), if (folder.isEmpty()) name else "$folder$PATH_SEPARATOR$name", found)
+            walkAttachments(
+                context,
+                Uri.parse(entryUri),
+                if (folder.isEmpty()) name else "$folder$PATH_SEPARATOR$name",
+                found
+            )
         } else if (!name.endsWith(NOTE_EXTENSION, ignoreCase = true)) {
             found.add(Triple(entryUri, name, folder))
         }
@@ -122,7 +138,14 @@ internal fun toColumns(entries: List<Map<String, Any?>>): Map<String, List<Any?>
     ColumnKeys.SIZES to entries.map { it[EntryKeys.SIZE] }
 )
 
-private fun entryOf(uri: Uri, documentId: String, name: String, isDirectory: Boolean, lastModified: Long?, size: Long?): Map<String, Any?> {
+private fun entryOf(
+    uri: Uri,
+    documentId: String,
+    name: String,
+    isDirectory: Boolean,
+    lastModified: Long?,
+    size: Long?
+): Map<String, Any?> {
     val childUri = DocumentsContract.buildDocumentUriUsingTree(uri, documentId).toString()
 
     return mapOf(
@@ -139,7 +162,18 @@ internal fun findChild(context: Context, uri: Uri, name: String): Map<String, An
     val file = directFile(context, uri)?.let { File(it, name) }
 
     if (file != null) {
-        return if (file.exists()) entryOf(uri, childId, name, file.isDirectory, file.lastModified(), file.length()) else null
+        return if (file.exists()) {
+            entryOf(
+                uri,
+                childId,
+                name,
+                file.isDirectory,
+                file.lastModified(),
+                file.length()
+            )
+        } else {
+            null
+        }
     }
 
     val childUri = DocumentsContract.buildDocumentUriUsingTree(uri, childId)
@@ -208,7 +242,11 @@ suspend fun <T> readAll(
         coroutineScope {
             documents.map { uri ->
                 async(dispatcher) {
-                    (directFile(context, uri)?.let(::readText) ?: client.value?.let { readText(it, uri) })?.let(transform)
+                    (
+                        directFile(context, uri)?.let(::readText) ?: client.value?.let {
+                            readText(it, uri)
+                        }
+                        )?.let(transform)
                 }
             }.awaitAll()
         }

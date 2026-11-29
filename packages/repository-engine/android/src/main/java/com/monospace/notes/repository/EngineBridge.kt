@@ -1,11 +1,11 @@
 package com.monospace.notes.repository
 
 import android.content.Context
-import java.io.File
-import java.util.Locale
 import uniffi.engine.Engine
 import uniffi.engine.NoteRefsReport
 import uniffi.engine.Value
+import java.io.File
+import java.util.Locale
 
 fun openEngine(context: Context): Engine {
     val directory = File(context.filesDir, DATABASE_DIRECTORY).apply { mkdirs() }
@@ -15,10 +15,21 @@ fun openEngine(context: Context): Engine {
 
 fun toValue(raw: Any?): Value = when (raw) {
     null -> Value.Null
+
     is Boolean -> Value.Integer(if (raw) 1L else 0L)
+
     is Int -> Value.Integer(raw.toLong())
+
     is Long -> Value.Integer(raw)
-    is Double -> if (raw % 1.0 == 0.0 && Math.abs(raw) < Long.MAX_VALUE) Value.Integer(raw.toLong()) else Value.Real(raw)
+
+    is Double -> if (raw % 1.0 == 0.0 &&
+        Math.abs(raw) < Long.MAX_VALUE
+    ) {
+        Value.Integer(raw.toLong())
+    } else {
+        Value.Real(raw)
+    }
+
     else -> Value.Text(raw.toString())
 }
 

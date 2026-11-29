@@ -23,19 +23,9 @@ object WidgetLinks {
     const val HOME = "notes://home"
 }
 
-data class WidgetPalette(
-    val background: Color,
-    val surface: Color,
-    val text: Color,
-    val muted: Color
-)
+data class WidgetPalette(val background: Color, val surface: Color, val text: Color, val muted: Color)
 
-data class WidgetLabels(
-    val newNote: String,
-    val dailyNote: String,
-    val pinned: String,
-    val empty: String
-)
+data class WidgetLabels(val newNote: String, val dailyNote: String, val pinned: String, val empty: String)
 
 data class WidgetNote(val title: String, val extract: String, val link: String)
 

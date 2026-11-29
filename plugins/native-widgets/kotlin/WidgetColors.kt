@@ -1,8 +1,8 @@
 package __PACKAGE__
 
 import androidx.compose.ui.graphics.Color
-import androidx.glance.color.ColorProvider as DayNightColorProvider
 import androidx.glance.unit.ColorProvider
+import androidx.glance.color.ColorProvider as DayNightColorProvider
 
 fun WidgetState.provider(alpha: Float = 1f, select: (WidgetPalette) -> Color): ColorProvider {
     val day = select(light).let { it.copy(alpha = it.alpha * alpha) }
@@ -23,5 +23,4 @@ fun WidgetState.text() = provider { it.text }
 
 fun WidgetState.muted() = provider { it.muted }
 
-fun WidgetState.headline(): Int =
-    if (WidgetData.isGeist(this)) R.font.geist_regular else R.font.n_type82_headline
+fun WidgetState.headline(): Int = if (WidgetData.isGeist(this)) R.font.geist_regular else R.font.n_type82_headline

@@ -28,7 +28,12 @@ internal fun renameDirectory(context: Context, directoryUri: String, parentUri: 
     return renamed.toString().let { if (it.endsWith("/")) it else "$it/" }
 }
 
-internal fun moveFile(context: Context, sourceDirectoryUri: String, filename: String, destinationDirectoryUri: String): Boolean {
+internal fun moveFile(
+    context: Context,
+    sourceDirectoryUri: String,
+    filename: String,
+    destinationDirectoryUri: String
+): Boolean {
     val sourceDirectory = Uri.parse(sourceDirectoryUri.trimEnd('/'))
     val destinationDirectory = Uri.parse(destinationDirectoryUri.trimEnd('/'))
     val entry = findChild(context, sourceDirectory, filename) ?: return false
@@ -44,8 +49,14 @@ internal fun moveFile(context: Context, sourceDirectoryUri: String, filename: St
         return direct.renameTo(target)
     }
 
-    val sourceParent = DocumentsContract.buildDocumentUriUsingTree(sourceDirectory, documentIdOf(context, sourceDirectory))
-    val destinationParent = DocumentsContract.buildDocumentUriUsingTree(destinationDirectory, documentIdOf(context, destinationDirectory))
+    val sourceParent = DocumentsContract.buildDocumentUriUsingTree(
+        sourceDirectory,
+        documentIdOf(context, sourceDirectory)
+    )
+    val destinationParent = DocumentsContract.buildDocumentUriUsingTree(
+        destinationDirectory,
+        documentIdOf(context, destinationDirectory)
+    )
 
     return runCatching {
         DocumentsContract.moveDocument(context.contentResolver, file, sourceParent, destinationParent) != null

@@ -8,8 +8,6 @@ import android.net.Uri
 import android.os.Environment
 import android.provider.DocumentsContract
 import androidx.test.core.app.ApplicationProvider
-import java.io.File
-import java.io.IOException
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -18,9 +16,11 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.Shadows.shadowOf
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import java.io.File
+import java.io.IOException
 
 private const val REPOSITORY_NAME = "repository"
 private const val EXTERNAL_AUTHORITY = "com.android.externalstorage.documents"
@@ -44,18 +44,21 @@ class DirectAccessTest {
             Intent(DocumentsContract.PROVIDER_INTERFACE),
             ResolveInfo().apply { providerInfo = ProviderInfo().apply { authority = EXTERNAL_AUTHORITY } }
         )
-        repository = File(Environment.getExternalStorageDirectory(), REPOSITORY_NAME).also { it.deleteRecursively(); it.mkdirs() }
+        repository =
+            File(Environment.getExternalStorageDirectory(), REPOSITORY_NAME).also {
+                it.deleteRecursively()
+                it.mkdirs()
+            }
     }
 
     private fun allowAllFiles(allowed: Boolean) {
         hasDirectAccess = { allowed }
     }
 
-    private fun uriOf(relative: String): String =
-        DocumentsContract.buildDocumentUriUsingTree(
-            DocumentsContract.buildTreeDocumentUri(EXTERNAL_AUTHORITY, "primary:$REPOSITORY_NAME"),
-            "primary:$REPOSITORY_NAME" + if (relative.isEmpty()) "" else "/$relative"
-        ).toString()
+    private fun uriOf(relative: String): String = DocumentsContract.buildDocumentUriUsingTree(
+        DocumentsContract.buildTreeDocumentUri(EXTERNAL_AUTHORITY, "primary:$REPOSITORY_NAME"),
+        "primary:$REPOSITORY_NAME" + if (relative.isEmpty()) "" else "/$relative"
+    ).toString()
 
     private fun rootUri(): Uri = DocumentsContract.buildTreeDocumentUri(EXTERNAL_AUTHORITY, "primary:$REPOSITORY_NAME")
 

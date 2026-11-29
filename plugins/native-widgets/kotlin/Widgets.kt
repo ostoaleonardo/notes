@@ -6,12 +6,11 @@ import android.net.Uri
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.longPreferencesKey
-import androidx.glance.currentState
-import androidx.compose.ui.unit.DpSize
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.LocalContext
@@ -25,6 +24,7 @@ import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.cornerRadius
 import androidx.glance.appwidget.provideContent
 import androidx.glance.background
+import androidx.glance.currentState
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Box
 import androidx.glance.layout.Column
@@ -78,13 +78,7 @@ private fun Dp.px(): Float = value
 private fun today(): String = SimpleDateFormat(WidgetMetrics.DATE_PATTERN, Locale.US).format(Date())
 
 @Composable
-private fun ActionTile(
-    state: WidgetState,
-    link: String,
-    icon: Int,
-    title: String,
-    subtitle: String?
-) {
+private fun ActionTile(state: WidgetState, link: String, icon: Int, title: String, subtitle: String?) {
     val context = LocalContext.current
     val size = LocalSize.current
     val compact = size.width < WidgetMetrics.compactWidth
@@ -102,11 +96,13 @@ private fun ActionTile(
     ) {
         when {
             compact -> WidgetIcon(icon, state.text(), WidgetMetrics.ICON)
+
             tall -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 WidgetIcon(icon, state.text(), WidgetMetrics.ICON)
                 Spacer(GlanceModifier.height(WidgetMetrics.GAP.dp))
                 TileTexts(state, title, subtitle, textWidth, Alignment.CenterHorizontally)
             }
+
             else -> Row(verticalAlignment = Alignment.CenterVertically) {
                 WidgetIcon(icon, state.text(), WidgetMetrics.ICON)
                 Spacer(GlanceModifier.width(WidgetMetrics.GAP.dp))
@@ -211,8 +207,11 @@ private fun QuickBar(state: WidgetState) {
         R.drawable.widget_note_stack to WidgetLinks.HOME,
         R.drawable.widget_keep to (state.note?.link ?: WidgetLinks.HOME)
     ).take(
-        if (size.width >= WidgetMetrics.barFullWidth) WidgetMetrics.BAR_FULL_ACTIONS
-        else WidgetMetrics.BAR_COMPACT_ACTIONS
+        if (size.width >= WidgetMetrics.barFullWidth) {
+            WidgetMetrics.BAR_FULL_ACTIONS
+        } else {
+            WidgetMetrics.BAR_COMPACT_ACTIONS
+        }
     )
 
     Box(
@@ -252,6 +251,7 @@ private fun WidgetContent(kind: WidgetKind, state: WidgetState, date: String) {
     when (kind) {
         WidgetKind.NEW_NOTE ->
             ActionTile(state, WidgetLinks.NEW_NOTE, R.drawable.widget_add, state.labels.newNote, null)
+
         WidgetKind.DAILY_NOTE -> ActionTile(
             state,
             WidgetLinks.DAILY_NOTE,
@@ -259,7 +259,9 @@ private fun WidgetContent(kind: WidgetKind, state: WidgetState, date: String) {
             state.labels.dailyNote,
             date
         )
+
         WidgetKind.PINNED_NOTE -> PinnedTile(state)
+
         WidgetKind.QUICK_BAR -> QuickBar(state)
     }
 }

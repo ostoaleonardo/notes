@@ -8,10 +8,8 @@ import uniffi.engine.EngineException
 import uniffi.engine.NoteReader
 import uniffi.engine.SearchHandle
 
-internal class LocationNoteReader(
-    private val context: Context,
-    private val dispatcher: CoroutineDispatcher
-) : NoteReader {
+internal class LocationNoteReader(private val context: Context, private val dispatcher: CoroutineDispatcher) :
+    NoteReader {
     override fun read(locations: List<String>): List<String?> =
         runBlocking { readAll(context, locations, dispatcher) { it } }
 }
@@ -21,12 +19,7 @@ internal class SearchRegistry {
     private val warming = java.util.concurrent.atomic.AtomicBoolean(false)
     private val counter = java.util.concurrent.atomic.AtomicInteger(FIRST_SEARCH_ID)
 
-    fun open(
-        context: Context,
-        engine: Engine,
-        dispatcher: CoroutineDispatcher,
-        requestJson: String
-    ): Int? {
+    fun open(context: Context, engine: Engine, dispatcher: CoroutineDispatcher, requestJson: String): Int? {
         val handle = try {
             engine.search(requestJson, LocationNoteReader(context, dispatcher))
         } catch (error: EngineException.InvalidQuery) {
@@ -52,12 +45,7 @@ internal class SearchRegistry {
         handles.remove(id)?.cancel()
     }
 
-    fun warm(
-        context: Context,
-        engine: Engine,
-        dispatcher: CoroutineDispatcher,
-        folderIds: List<String>
-    ) {
+    fun warm(context: Context, engine: Engine, dispatcher: CoroutineDispatcher, folderIds: List<String>) {
         if (!warming.compareAndSet(false, true)) return
 
         try {

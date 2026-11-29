@@ -18,7 +18,11 @@ internal fun ModuleDefinitionBuilder.defineIndex(runtime: RepositoryRuntime) = w
                     val stats = indexRepository(context, engine, folderId, uri, readDispatcher) { done, total ->
                         sendEvent(
                             INDEX_PROGRESS_EVENT,
-                            mapOf(ProgressKeys.FOLDER_ID to folderId, ProgressKeys.DONE to done, ProgressKeys.TOTAL to total)
+                            mapOf(
+                                ProgressKeys.FOLDER_ID to folderId,
+                                ProgressKeys.DONE to done,
+                                ProgressKeys.TOTAL to total
+                            )
                         )
                     }
 

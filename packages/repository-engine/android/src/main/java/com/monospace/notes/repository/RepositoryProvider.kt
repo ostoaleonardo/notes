@@ -4,12 +4,12 @@ import android.content.Context
 import android.net.Uri
 import android.provider.DocumentsContract
 import android.provider.DocumentsContract.Document
-import java.io.IOException
 import uniffi.engine.DirEntry
 import uniffi.engine.EngineException
 import uniffi.engine.FsRepositoryHandle
 import uniffi.engine.MoveResult
 import uniffi.engine.RepositoryFiles
+import java.io.IOException
 
 internal class ProviderRepository(private val context: Context, private val root: Uri) : RepositoryFiles {
     override fun readText(path: String): String? {
@@ -27,7 +27,9 @@ internal class ProviderRepository(private val context: Context, private val root
         val bytes = text.toByteArray(Charsets.UTF_8)
 
         repeat(WRITE_ATTEMPTS) {
-            val target = child(parent, name)?.let { Uri.parse(it[EntryKeys.URI] as String) } ?: create(parent, name, REPOSITORY_JSON_MIME)
+            val target =
+                child(parent, name)?.let { Uri.parse(it[EntryKeys.URI] as String) }
+                    ?: create(parent, name, REPOSITORY_JSON_MIME)
 
             context.contentResolver.openOutputStream(target, WRITE_TRUNCATE_MODE)?.use { it.write(bytes) }
 
@@ -42,7 +44,9 @@ internal class ProviderRepository(private val context: Context, private val root
     override fun deleteFile(path: String) {
         val file = resolve(path) ?: return
 
-        runCatching { DocumentsContract.deleteDocument(context.contentResolver, Uri.parse(file[EntryKeys.URI] as String)) }
+        runCatching {
+            DocumentsContract.deleteDocument(context.contentResolver, Uri.parse(file[EntryKeys.URI] as String))
+        }
     }
 
     override fun listFiles(directory: String): List<String> {
@@ -90,7 +94,7 @@ internal class ProviderRepository(private val context: Context, private val root
         val sourceDirectory = directoryUri(source.dropLast(1)) ?: return MoveResult.SOURCE_MISSING
         val entry = child(sourceDirectory, source.last())?.takeIf { it[EntryKeys.IS_DIRECTORY] != true }
             ?: return MoveResult.SOURCE_MISSING
-        val targetDirectory = directoryUri(target.dropLast(1)) ?: throw IOException("missing ${to}")
+        val targetDirectory = directoryUri(target.dropLast(1)) ?: throw IOException("missing $to")
 
         if (child(targetDirectory, target.last()) != null) return MoveResult.TARGET_EXISTS
 
@@ -121,18 +125,22 @@ internal class ProviderRepository(private val context: Context, private val root
 
     private fun child(directory: Uri, name: String) = findChild(context, directory, name)
 
-    private fun directoryUri(segments: List<String>): Uri? =
-        segments.fold(root as Uri?) { current, name ->
-            current?.let { child(it, name) }?.takeIf { it[EntryKeys.IS_DIRECTORY] == true }
-                ?.let { Uri.parse((it[EntryKeys.URI] as String).trimEnd('/')) }
-        }
+    private fun directoryUri(segments: List<String>): Uri? = segments.fold(root as Uri?) { current, name ->
+        current?.let { child(it, name) }?.takeIf { it[EntryKeys.IS_DIRECTORY] == true }
+            ?.let { Uri.parse((it[EntryKeys.URI] as String).trimEnd('/')) }
+    }
 
-    private fun ensureDirectory(segments: List<String>): Uri =
-        segments.fold(root) { current, name ->
-            val existing = child(current, name)
+    private fun ensureDirectory(segments: List<String>): Uri = segments.fold(root) { current, name ->
+        val existing = child(current, name)
 
-            if (existing != null) Uri.parse((existing[EntryKeys.URI] as String).trimEnd('/')) else create(current, name, Document.MIME_TYPE_DIR)
+        if (existing !=
+            null
+        ) {
+            Uri.parse((existing[EntryKeys.URI] as String).trimEnd('/'))
+        } else {
+            create(current, name, Document.MIME_TYPE_DIR)
         }
+    }
 
     private fun resolve(path: String): Map<String, Any?>? {
         val segments = segmentsOf(path)

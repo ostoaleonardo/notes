@@ -9,10 +9,10 @@ import android.os.ParcelFileDescriptor
 import android.provider.DocumentsContract.Document
 import android.provider.DocumentsContract.Root
 import android.provider.DocumentsProvider
-import java.io.File
-import java.io.FileNotFoundException
 import org.robolectric.Robolectric
 import org.robolectric.Shadows.shadowOf
+import java.io.File
+import java.io.FileNotFoundException
 
 const val FAKE_AUTHORITY = "fake.documents"
 const val FAKE_ROOT_ID = "root"
@@ -60,14 +60,13 @@ class FakeDocumentsProvider : DocumentsProvider() {
         return true
     }
 
-    override fun queryRoots(projection: Array<String>?): Cursor =
-        MatrixCursor(projection ?: ROOT_COLUMNS).apply {
-            newRow()
-                .add(Root.COLUMN_ROOT_ID, FAKE_ROOT_ID)
-                .add(Root.COLUMN_DOCUMENT_ID, FAKE_ROOT_ID)
-                .add(Root.COLUMN_TITLE, "fake")
-                .add(Root.COLUMN_FLAGS, Root.FLAG_SUPPORTS_CREATE)
-        }
+    override fun queryRoots(projection: Array<String>?): Cursor = MatrixCursor(projection ?: ROOT_COLUMNS).apply {
+        newRow()
+            .add(Root.COLUMN_ROOT_ID, FAKE_ROOT_ID)
+            .add(Root.COLUMN_DOCUMENT_ID, FAKE_ROOT_ID)
+            .add(Root.COLUMN_TITLE, "fake")
+            .add(Root.COLUMN_FLAGS, Root.FLAG_SUPPORTS_CREATE)
+    }
 
     override fun queryDocument(documentId: String, projection: Array<String>?): Cursor =
         MatrixCursor(projection ?: DOCUMENT_COLUMNS).also { addRow(it, documentId) }
@@ -106,7 +105,11 @@ class FakeDocumentsProvider : DocumentsProvider() {
         return relocate(documentId, target, displayName)
     }
 
-    override fun moveDocument(sourceDocumentId: String, sourceParentDocumentId: String, targetParentDocumentId: String): String {
+    override fun moveDocument(
+        sourceDocumentId: String,
+        sourceParentDocumentId: String,
+        targetParentDocumentId: String
+    ): String {
         val name = node(sourceDocumentId).name
 
         return relocate(sourceDocumentId, "$targetParentDocumentId/$name", name, targetParentDocumentId)
@@ -175,10 +178,16 @@ class FakeDocumentsProvider : DocumentsProvider() {
 class ProxyProvider : android.content.ContentProvider() {
     override fun onCreate() = true
 
-    override fun query(uri: android.net.Uri, projection: Array<String>?, selection: String?, selectionArgs: Array<String>?, sortOrder: String?): Cursor? =
-        target.query(uri, projection, android.os.Bundle.EMPTY, null)
+    override fun query(
+        uri: android.net.Uri,
+        projection: Array<String>?,
+        selection: String?,
+        selectionArgs: Array<String>?,
+        sortOrder: String?
+    ): Cursor? = target.query(uri, projection, android.os.Bundle.EMPTY, null)
 
-    override fun call(method: String, arg: String?, extras: android.os.Bundle?): android.os.Bundle? = target.call(method, arg, extras)
+    override fun call(method: String, arg: String?, extras: android.os.Bundle?): android.os.Bundle? =
+        target.call(method, arg, extras)
 
     override fun openFile(uri: android.net.Uri, mode: String): ParcelFileDescriptor? = target.openFile(uri, mode)
 
@@ -188,7 +197,12 @@ class ProxyProvider : android.content.ContentProvider() {
 
     override fun delete(uri: android.net.Uri, selection: String?, selectionArgs: Array<String>?) = 0
 
-    override fun update(uri: android.net.Uri, values: android.content.ContentValues?, selection: String?, selectionArgs: Array<String>?) = 0
+    override fun update(
+        uri: android.net.Uri,
+        values: android.content.ContentValues?,
+        selection: String?,
+        selectionArgs: Array<String>?
+    ) = 0
 
     companion object {
         lateinit var target: FakeDocumentsProvider

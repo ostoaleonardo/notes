@@ -3,7 +3,6 @@ package __PACKAGE__
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
-import android.graphics.Color as AndroidColor
 import android.graphics.Paint
 import android.text.StaticLayout
 import android.text.TextPaint
@@ -26,6 +25,7 @@ import androidx.glance.layout.size
 import androidx.glance.layout.width
 import androidx.glance.unit.ColorProvider
 import kotlin.math.ceil
+import android.graphics.Color as AndroidColor
 
 private class RenderedText(val bitmap: Bitmap, val widthDp: Float, val heightDp: Float)
 
