@@ -285,7 +285,6 @@
 		"pin": "Vastpinnen",
 		"unpin": "Losmaken",
 		"show_backlinks": "Backlinks tonen",
-		"hide_backlinks": "Backlinks verbergen",
 		"link_mention": "Koppelen",
 		"export": "Exporteren",
 		"share": "Delen",
@@ -316,7 +315,8 @@
 		"random_note": "Willekeurige notitie",
 		"previous_daily": "Vorige dagelijkse notitie",
 		"next_daily": "Volgende dagelijkse notitie",
-		"clear": "Wissen"
+		"clear": "Wissen",
+		"remove": "Verwijderen"
 	},
 	"count": {
 		"notes_one": "{{count}} notitie",
@@ -620,5 +620,25 @@
 			"example": "bijv. {{value}}",
 			"title_example": "Vergadernotities"
 		}
+	},
+	"widget_picker": {
+		"new_note": {
+			"label": "Nieuwe notitie",
+			"description": "Maak een notitie vanaf het startscherm"
+		},
+		"daily_note": {
+			"label": "Dagnotitie",
+			"description": "Open de notitie van vandaag"
+		},
+		"pinned_note": {
+			"label": "Vastgezette notitie",
+			"description": "Je laatst vastgezette notitie"
+		},
+		"quick_bar": {
+			"label": "Snelle acties",
+			"description": "Nieuwe notitie, dagnotitie, start en vastgezette notitie"
+		},
+		"preview_note_title": "Projectideeën",
+		"preview_note_extract": "Het voorstel doornemen en de donderdagmeeting met het team plannen."
 	}
 }

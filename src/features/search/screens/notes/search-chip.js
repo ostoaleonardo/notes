@@ -27,6 +27,7 @@ export const SearchChip = memo(({ chip, query, setQuery }) => {
                 selected={!chip.negate}
                 strikethrough={chip.negate}
                 trailingIcon={Close}
+                trailingLabel={t('button.remove')}
                 onPress={onToggle}
                 onTrailingPress={onRemove}
             >

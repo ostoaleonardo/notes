@@ -285,7 +285,6 @@
 		"pin": "Pin",
 		"unpin": "Unpin",
 		"show_backlinks": "Show backlinks",
-		"hide_backlinks": "Hide backlinks",
 		"link_mention": "Link",
 		"export": "Export",
 		"share": "Share",
@@ -316,7 +315,8 @@
 		"update_once": "Update once",
 		"update_always": "Always update",
 		"move": "Move to",
-		"clear": "Clear"
+		"clear": "Clear",
+		"remove": "Remove"
 	},
 	"count": {
 		"notes_one": "{{count}} note",
@@ -620,5 +620,25 @@
 	"direct_access": {
 		"title": "Faster loading",
 		"message": "Allow access to all files so large repositories load faster. Notes works without it."
+	},
+	"widget_picker": {
+		"new_note": {
+			"label": "New note",
+			"description": "Create a note from the home screen"
+		},
+		"daily_note": {
+			"label": "Daily note",
+			"description": "Open today's note"
+		},
+		"pinned_note": {
+			"label": "Pinned note",
+			"description": "Your latest pinned note"
+		},
+		"quick_bar": {
+			"label": "Quick actions",
+			"description": "New note, daily note, home and pinned note"
+		},
+		"preview_note_title": "Project ideas",
+		"preview_note_extract": "Review the proposal and schedule the Thursday meeting with the team."
 	}
 }

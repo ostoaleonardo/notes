@@ -291,7 +291,6 @@
 		"pin": "Připnout",
 		"unpin": "Odepnout",
 		"show_backlinks": "Zobrazit zpětné odkazy",
-		"hide_backlinks": "Skrýt zpětné odkazy",
 		"link_mention": "Propojit",
 		"export": "Exportovat",
 		"share": "Sdílet",
@@ -322,7 +321,8 @@
 		"random_note": "Náhodná poznámka",
 		"previous_daily": "Předchozí denní poznámka",
 		"next_daily": "Další denní poznámka",
-		"clear": "Vymazat"
+		"clear": "Vymazat",
+		"remove": "Odebrat"
 	},
 	"count": {
 		"notes_one": "{{count}} poznámka",
@@ -636,5 +636,25 @@
 			"example": "např. {{value}}",
 			"title_example": "Poznámky ze schůzky"
 		}
+	},
+	"widget_picker": {
+		"new_note": {
+			"label": "Nová poznámka",
+			"description": "Vytvořte poznámku z domovské obrazovky"
+		},
+		"daily_note": {
+			"label": "Denní poznámka",
+			"description": "Otevřete dnešní poznámku"
+		},
+		"pinned_note": {
+			"label": "Připnutá poznámka",
+			"description": "Vaše poslední připnutá poznámka"
+		},
+		"quick_bar": {
+			"label": "Rychlé akce",
+			"description": "Nová poznámka, denní poznámka, domů a připnutá poznámka"
+		},
+		"preview_note_title": "Nápady na projekt",
+		"preview_note_extract": "Projít návrh a naplánovat čtvrteční schůzku s týmem."
 	}
 }

@@ -285,7 +285,6 @@
 		"pin": "Fixar",
 		"unpin": "Desafixar",
 		"show_backlinks": "Mostrar backlinks",
-		"hide_backlinks": "Ocultar backlinks",
 		"link_mention": "Vincular",
 		"export": "Exportar",
 		"share": "Compartilhar",
@@ -316,7 +315,8 @@
 		"random_note": "Nota aleatória",
 		"previous_daily": "Nota diária anterior",
 		"next_daily": "Próxima nota diária",
-		"clear": "Limpar"
+		"clear": "Limpar",
+		"remove": "Remover"
 	},
 	"count": {
 		"notes_one": "{{count}} nota",
@@ -620,5 +620,25 @@
 			"example": "ex.: {{value}}",
 			"title_example": "Notas da reunião"
 		}
+	},
+	"widget_picker": {
+		"new_note": {
+			"label": "Nova nota",
+			"description": "Crie uma nota a partir da tela inicial"
+		},
+		"daily_note": {
+			"label": "Nota diária",
+			"description": "Abra a nota de hoje"
+		},
+		"pinned_note": {
+			"label": "Nota fixada",
+			"description": "Sua última nota fixada"
+		},
+		"quick_bar": {
+			"label": "Ações rápidas",
+			"description": "Nova nota, nota diária, início e nota fixada"
+		},
+		"preview_note_title": "Ideias de projeto",
+		"preview_note_extract": "Revisar a proposta e agendar a reunião de quinta com a equipe."
 	}
 }

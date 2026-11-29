@@ -297,7 +297,6 @@
 		"pin": "تثبيت",
 		"unpin": "إلغاء التثبيت",
 		"show_backlinks": "إظهار الروابط العكسية",
-		"hide_backlinks": "إخفاء الروابط العكسية",
 		"link_mention": "ربط",
 		"export": "تصدير",
 		"share": "مشاركة",
@@ -328,7 +327,8 @@
 		"random_note": "ملاحظة عشوائية",
 		"previous_daily": "الملاحظة اليومية السابقة",
 		"next_daily": "الملاحظة اليومية التالية",
-		"clear": "مسح"
+		"clear": "مسح",
+		"remove": "إزالة"
 	},
 	"count": {
 		"notes_one": "{{count}} ملاحظة",
@@ -652,5 +652,25 @@
 			"example": "مثال: {{value}}",
 			"title_example": "ملاحظات الاجتماع"
 		}
+	},
+	"widget_picker": {
+		"new_note": {
+			"label": "ملاحظة جديدة",
+			"description": "أنشئ ملاحظة من الشاشة الرئيسية"
+		},
+		"daily_note": {
+			"label": "الملاحظة اليومية",
+			"description": "افتح ملاحظة اليوم"
+		},
+		"pinned_note": {
+			"label": "ملاحظة مثبتة",
+			"description": "آخر ملاحظة قمت بتثبيتها"
+		},
+		"quick_bar": {
+			"label": "إجراءات سريعة",
+			"description": "ملاحظة جديدة وملاحظة يومية والرئيسية وملاحظة مثبتة"
+		},
+		"preview_note_title": "أفكار المشروع",
+		"preview_note_extract": "راجع المقترح وحدد موعد اجتماع الخميس مع الفريق."
 	}
 }

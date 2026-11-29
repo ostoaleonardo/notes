@@ -11,6 +11,7 @@ import { ICON_SIZE, SIZE } from '@/ui/tokens/theme'
 export const InputChip = ({
     children,
     trailingIcon,
+    trailingLabel,
     colors: overrides,
     selected = false,
     enabled = true,
@@ -51,6 +52,7 @@ export const InputChip = ({
                             <ComposeIcon
                                 icon={trailingIcon}
                                 size={ICON_SIZE.md}
+                                contentDescription={trailingLabel}
                             />
                         </IconButton>
                     </ComposeInputChip.TrailingIcon>

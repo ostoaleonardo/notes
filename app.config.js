@@ -82,21 +82,15 @@ export default {
         widgets: [
           {
             name: 'NewNote',
-            label: 'New note',
-            description: 'Create a note from the home screen',
             ...SMALL_WIDGET_SIZE
           },
           {
             name: 'DailyNote',
-            label: 'Daily note',
-            description: "Open today's note",
             ...SMALL_WIDGET_SIZE,
             updatePeriodMillis: 1800000
           },
           {
             name: 'PinnedNote',
-            label: 'Pinned note',
-            description: 'Your latest pinned note',
             minWidth: '110dp',
             minHeight: '110dp',
             targetCellWidth: 2,
@@ -107,8 +101,6 @@ export default {
           },
           {
             name: 'QuickBar',
-            label: 'Quick actions',
-            description: 'New note, daily note, home and pinned note',
             minWidth: '250dp',
             minHeight: '40dp',
             targetCellWidth: 4,
@@ -125,10 +117,6 @@ export default {
           widget_calendar_today: 'calendar_today_sharp_wght100',
           widget_note_stack: 'note_stack_sharp_wght100',
           widget_keep: 'keep_sharp_fill_wght100'
-        },
-        strings: {
-          widget_preview_note_title: 'Project ideas',
-          widget_preview_note_extract: 'Review the proposal and schedule the Thursday meeting with the team.'
         },
         fonts: {
           geist_regular: 'Geist-Regular.ttf',

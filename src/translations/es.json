@@ -285,7 +285,6 @@
 		"pin": "Fijar",
 		"unpin": "Desfijar",
 		"show_backlinks": "Mostrar enlaces entrantes",
-		"hide_backlinks": "Ocultar enlaces entrantes",
 		"link_mention": "Enlazar",
 		"export": "Exportar",
 		"share": "Compartir",
@@ -316,7 +315,8 @@
 		"update_once": "Solo una vez",
 		"update_always": "Siempre actualizar",
 		"move": "Mover a",
-		"clear": "Borrar"
+		"clear": "Borrar",
+		"remove": "Quitar"
 	},
 	"count": {
 		"notes_one": "{{count}} nota",
@@ -620,5 +620,25 @@
 	"direct_access": {
 		"title": "Carga más rápida",
 		"message": "Permite el acceso a todos los archivos para que los repositorios grandes carguen más rápido. Notes funciona sin él."
+	},
+	"widget_picker": {
+		"new_note": {
+			"label": "Nota nueva",
+			"description": "Crea una nota desde la pantalla de inicio"
+		},
+		"daily_note": {
+			"label": "Nota diaria",
+			"description": "Abre la nota de hoy"
+		},
+		"pinned_note": {
+			"label": "Nota fijada",
+			"description": "Tu última nota fijada"
+		},
+		"quick_bar": {
+			"label": "Acciones rápidas",
+			"description": "Nota nueva, nota diaria, inicio y nota fijada"
+		},
+		"preview_note_title": "Ideas de proyecto",
+		"preview_note_extract": "Revisar la propuesta y agendar la reunión del jueves con el equipo."
 	}
 }

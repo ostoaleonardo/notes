@@ -285,7 +285,6 @@
 		"pin": "Fäst",
 		"unpin": "Lossa",
 		"show_backlinks": "Visa bakåtlänkar",
-		"hide_backlinks": "Dölj bakåtlänkar",
 		"link_mention": "Länka",
 		"export": "Exportera",
 		"share": "Dela",
@@ -316,7 +315,8 @@
 		"random_note": "Slumpmässig anteckning",
 		"previous_daily": "Föregående dagsanteckning",
 		"next_daily": "Nästa dagsanteckning",
-		"clear": "Rensa"
+		"clear": "Rensa",
+		"remove": "Ta bort"
 	},
 	"count": {
 		"notes_one": "{{count}} anteckning",
@@ -620,5 +620,25 @@
 			"example": "t.ex. {{value}}",
 			"title_example": "Mötesanteckningar"
 		}
+	},
+	"widget_picker": {
+		"new_note": {
+			"label": "Ny anteckning",
+			"description": "Skapa en anteckning från hemskärmen"
+		},
+		"daily_note": {
+			"label": "Daglig anteckning",
+			"description": "Öppna dagens anteckning"
+		},
+		"pinned_note": {
+			"label": "Fäst anteckning",
+			"description": "Din senast fästa anteckning"
+		},
+		"quick_bar": {
+			"label": "Snabbåtgärder",
+			"description": "Ny anteckning, daglig anteckning, hem och fäst anteckning"
+		},
+		"preview_note_title": "Projektidéer",
+		"preview_note_extract": "Gå igenom förslaget och boka torsdagsmötet med teamet."
 	}
 }

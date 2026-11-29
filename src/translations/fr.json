@@ -285,7 +285,6 @@
 		"pin": "Épingler",
 		"unpin": "Désépingler",
 		"show_backlinks": "Afficher les rétroliens",
-		"hide_backlinks": "Masquer les rétroliens",
 		"link_mention": "Lier",
 		"export": "Exporter",
 		"share": "Partager",
@@ -316,7 +315,8 @@
 		"random_note": "Note aléatoire",
 		"previous_daily": "Note quotidienne précédente",
 		"next_daily": "Note quotidienne suivante",
-		"clear": "Effacer"
+		"clear": "Effacer",
+		"remove": "Retirer"
 	},
 	"count": {
 		"notes_one": "{{count}} note",
@@ -620,5 +620,25 @@
 			"example": "ex. {{value}}",
 			"title_example": "Notes de réunion"
 		}
+	},
+	"widget_picker": {
+		"new_note": {
+			"label": "Nouvelle note",
+			"description": "Crée une note depuis l'écran d'accueil"
+		},
+		"daily_note": {
+			"label": "Note du jour",
+			"description": "Ouvre la note d'aujourd'hui"
+		},
+		"pinned_note": {
+			"label": "Note épinglée",
+			"description": "Ta dernière note épinglée"
+		},
+		"quick_bar": {
+			"label": "Actions rapides",
+			"description": "Nouvelle note, note du jour, accueil et note épinglée"
+		},
+		"preview_note_title": "Idées de projet",
+		"preview_note_extract": "Relire la proposition et planifier la réunion de jeudi avec l’équipe."
 	}
 }

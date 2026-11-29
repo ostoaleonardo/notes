@@ -285,7 +285,6 @@
 		"pin": "ピン留め",
 		"unpin": "ピン留め解除",
 		"show_backlinks": "バックリンクを表示",
-		"hide_backlinks": "バックリンクを非表示",
 		"link_mention": "リンク",
 		"export": "エクスポート",
 		"share": "共有",
@@ -316,7 +315,8 @@
 		"random_note": "ランダムなメモ",
 		"previous_daily": "前のデイリーノート",
 		"next_daily": "次のデイリーノート",
-		"clear": "クリア"
+		"clear": "クリア",
+		"remove": "削除"
 	},
 	"count": {
 		"notes_one": "{{count}} 件のメモ",
@@ -620,5 +620,25 @@
 			"example": "例: {{value}}",
 			"title_example": "会議メモ"
 		}
+	},
+	"widget_picker": {
+		"new_note": {
+			"label": "新規ノート",
+			"description": "ホーム画面からノートを作成"
+		},
+		"daily_note": {
+			"label": "デイリーノート",
+			"description": "今日のノートを開く"
+		},
+		"pinned_note": {
+			"label": "固定したノート",
+			"description": "最後に固定したノート"
+		},
+		"quick_bar": {
+			"label": "クイック操作",
+			"description": "新規ノート、デイリーノート、ホーム、固定したノート"
+		},
+		"preview_note_title": "プロジェクトのアイデア",
+		"preview_note_extract": "提案を見直し、木曜日のチームミーティングを予定する。"
 	}
 }

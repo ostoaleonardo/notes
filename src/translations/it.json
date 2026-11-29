@@ -285,7 +285,6 @@
 		"pin": "Fissa",
 		"unpin": "Sblocca",
 		"show_backlinks": "Mostra backlink",
-		"hide_backlinks": "Nascondi backlink",
 		"link_mention": "Collega",
 		"export": "Esporta",
 		"share": "Condividi",
@@ -316,7 +315,8 @@
 		"random_note": "Nota casuale",
 		"previous_daily": "Nota giornaliera precedente",
 		"next_daily": "Nota giornaliera successiva",
-		"clear": "Cancella"
+		"clear": "Cancella",
+		"remove": "Rimuovi"
 	},
 	"count": {
 		"notes_one": "{{count}} nota",
@@ -620,5 +620,25 @@
 			"example": "es. {{value}}",
 			"title_example": "Appunti della riunione"
 		}
+	},
+	"widget_picker": {
+		"new_note": {
+			"label": "Nuova nota",
+			"description": "Crea una nota dalla schermata home"
+		},
+		"daily_note": {
+			"label": "Nota del giorno",
+			"description": "Apri la nota di oggi"
+		},
+		"pinned_note": {
+			"label": "Nota fissata",
+			"description": "La tua ultima nota fissata"
+		},
+		"quick_bar": {
+			"label": "Azioni rapide",
+			"description": "Nuova nota, nota del giorno, home e nota fissata"
+		},
+		"preview_note_title": "Idee di progetto",
+		"preview_note_extract": "Rivedere la proposta e fissare la riunione di giovedì con il team."
 	}
 }

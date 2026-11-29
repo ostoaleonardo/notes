@@ -285,7 +285,6 @@
 		"pin": "고정",
 		"unpin": "고정 해제",
 		"show_backlinks": "백링크 표시",
-		"hide_backlinks": "백링크 숨기기",
 		"link_mention": "연결",
 		"export": "내보내기",
 		"share": "공유",
@@ -316,7 +315,8 @@
 		"random_note": "무작위 노트",
 		"previous_daily": "이전 데일리 노트",
 		"next_daily": "다음 데일리 노트",
-		"clear": "지우기"
+		"clear": "지우기",
+		"remove": "제거"
 	},
 	"count": {
 		"notes_one": "노트 {{count}}개",
@@ -620,5 +620,25 @@
 			"example": "예: {{value}}",
 			"title_example": "회의록"
 		}
+	},
+	"widget_picker": {
+		"new_note": {
+			"label": "새 노트",
+			"description": "홈 화면에서 노트 만들기"
+		},
+		"daily_note": {
+			"label": "데일리 노트",
+			"description": "오늘의 노트 열기"
+		},
+		"pinned_note": {
+			"label": "고정된 노트",
+			"description": "마지막으로 고정한 노트"
+		},
+		"quick_bar": {
+			"label": "빠른 작업",
+			"description": "새 노트, 데일리 노트, 홈, 고정된 노트"
+		},
+		"preview_note_title": "프로젝트 아이디어",
+		"preview_note_extract": "제안서를 검토하고 목요일 팀 회의 일정을 잡기."
 	}
 }

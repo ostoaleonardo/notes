@@ -12,6 +12,11 @@ const TEMPLATES_DIR = path.join(__dirname, 'native-widgets')
 const ICONS_DIR = path.join('src', 'icons', 'xml')
 const FONTS_DIR = path.join('assets', 'fonts')
 const PREVIEWS_DIR = path.join('assets', 'widget-previews')
+const TRANSLATIONS_DIR = path.join('src', 'translations')
+const DEFAULT_LANGUAGE = 'en'
+const WIDGET_STRINGS_SECTION = 'widget_picker'
+const WIDGET_STRINGS_FILE = 'native_widgets.xml'
+const PREVIEW_STRINGS = ['preview_note_title', 'preview_note_extract']
 const TINT_ATTRIBUTE = /\s*android:tint="[^"]*"/
 const PACKAGE_PLACEHOLDER = /__PACKAGE__/g
 const COMPOSE_PLUGIN = 'org.jetbrains.kotlin.plugin.compose'
@@ -48,17 +53,49 @@ ${lines} />
 `
 }
 
-const escapeAndroidString = (value) => value.replace(/'/g, "\\'")
+const escapeAndroidString = (value) => value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/'/g, "\\'")
 
-const buildStringsXml = (widgets, strings) => `<?xml version="1.0" encoding="utf-8"?>
+const buildStringsXml = (strings) => `<?xml version="1.0" encoding="utf-8"?>
 <resources>
-${widgets.map((widget) => (
-    `    <string name="widget_${toSnakeCase(widget.name)}_description">${escapeAndroidString(widget.description)}</string>`
-)).concat(Object.entries(strings).map(([name, value]) => (
+${Object.entries(strings).map(([name, value]) => (
     `    <string name="${name}">${escapeAndroidString(value)}</string>`
-))).join('\n')}
+)).join('\n')}
 </resources>
 `
+
+const collectWidgetStrings = (widgets, section = {}) => {
+    const strings = {}
+
+    widgets.forEach((widget) => {
+        const snake = toSnakeCase(widget.name)
+        const texts = section[snake] || {}
+
+        if (texts.label) strings[`widget_${snake}_label`] = texts.label
+        if (texts.description) strings[`widget_${snake}_description`] = texts.description
+    })
+    PREVIEW_STRINGS.forEach((key) => {
+        if (section[key]) strings[`widget_${key}`] = section[key]
+    })
+
+    return strings
+}
+
+const writeWidgetStrings = (projectRoot, main, widgets) => {
+    const directory = path.join(projectRoot, TRANSLATIONS_DIR)
+
+    fs.readdirSync(directory).filter((file) => file.endsWith('.json')).forEach((file) => {
+        const language = path.basename(file, '.json')
+        const translations = JSON.parse(fs.readFileSync(path.join(directory, file), 'utf8'))
+        const strings = collectWidgetStrings(widgets, translations[WIDGET_STRINGS_SECTION])
+        const values = path.join(main, 'res', language === DEFAULT_LANGUAGE ? 'values' : `values-${language}`)
+
+        fs.mkdirSync(values, { recursive: true })
+        fs.writeFileSync(path.join(values, WIDGET_STRINGS_FILE), buildStringsXml(strings))
+    })
+}
 
 const copyPreview = (projectRoot, main, snake) => {
     const day = path.join(projectRoot, PREVIEWS_DIR, `${snake}.png`)
@@ -76,7 +113,7 @@ const copyPreview = (projectRoot, main, snake) => {
     return `@drawable/${drawable}`
 }
 
-const withNativeWidgetFiles = (config, { widgets, icons, fonts, strings }) => withDangerousMod(config, [
+const withNativeWidgetFiles = (config, { widgets, icons, fonts }) => withDangerousMod(config, [
     'android',
     (config) => {
         const androidPackage = AndroidConfig.Package.getPackage(config)
@@ -106,10 +143,7 @@ const withNativeWidgetFiles = (config, { widgets, icons, fonts, strings }) => wi
                 buildInfoXml({ ...widget, previewImage: preview })
             )
         })
-        fs.writeFileSync(
-            path.join(main, 'res/values/native_widgets.xml'),
-            buildStringsXml(widgets, strings)
-        )
+        writeWidgetStrings(projectRoot, main, widgets)
 
         Object.entries(icons).forEach(([drawable, source]) => {
             const xml = fs.readFileSync(path.join(projectRoot, ICONS_DIR, `${source}.xml`), 'utf8')
@@ -142,7 +176,7 @@ const withNativeWidgetManifest = (config, { widgets }) => withAndroidManifest(co
             $: {
                 'android:name': `.${widget.name}WidgetReceiver`,
                 'android:exported': 'true',
-                'android:label': widget.label
+                'android:label': `@string/widget_${toSnakeCase(widget.name)}_label`
             },
             'intent-filter': [{
                 action: [{ $: { 'android:name': 'android.appwidget.action.APPWIDGET_UPDATE' } }]

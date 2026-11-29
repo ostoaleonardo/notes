@@ -285,7 +285,6 @@
 		"pin": "Sabitle",
 		"unpin": "Sabitlemeyi kaldır",
 		"show_backlinks": "Geri bağlantıları göster",
-		"hide_backlinks": "Geri bağlantıları gizle",
 		"link_mention": "Bağla",
 		"export": "Dışa aktar",
 		"share": "Paylaş",
@@ -316,7 +315,8 @@
 		"random_note": "Rastgele not",
 		"previous_daily": "Önceki günlük not",
 		"next_daily": "Sonraki günlük not",
-		"clear": "Temizle"
+		"clear": "Temizle",
+		"remove": "Kaldır"
 	},
 	"count": {
 		"notes_one": "{{count}} not",
@@ -620,5 +620,25 @@
 			"example": "ör. {{value}}",
 			"title_example": "Toplantı notları"
 		}
+	},
+	"widget_picker": {
+		"new_note": {
+			"label": "Yeni not",
+			"description": "Ana ekrandan bir not oluşturun"
+		},
+		"daily_note": {
+			"label": "Günlük not",
+			"description": "Bugünün notunu açın"
+		},
+		"pinned_note": {
+			"label": "Sabitlenmiş not",
+			"description": "En son sabitlediğiniz not"
+		},
+		"quick_bar": {
+			"label": "Hızlı işlemler",
+			"description": "Yeni not, günlük not, ana sayfa ve sabitlenmiş not"
+		},
+		"preview_note_title": "Proje fikirleri",
+		"preview_note_extract": "Teklifi gözden geçir ve ekiple perşembe toplantısını planla."
 	}
 }

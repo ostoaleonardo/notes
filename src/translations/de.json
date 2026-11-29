@@ -285,7 +285,6 @@
 		"pin": "Anheften",
 		"unpin": "Lösen",
 		"show_backlinks": "Backlinks anzeigen",
-		"hide_backlinks": "Backlinks ausblenden",
 		"link_mention": "Verlinken",
 		"export": "Exportieren",
 		"share": "Teilen",
@@ -316,7 +315,8 @@
 		"random_note": "Zufällige Notiz",
 		"previous_daily": "Vorherige tägliche Notiz",
 		"next_daily": "Nächste tägliche Notiz",
-		"clear": "Leeren"
+		"clear": "Leeren",
+		"remove": "Entfernen"
 	},
 	"count": {
 		"notes_one": "{{count}} Notiz",
@@ -620,5 +620,25 @@
 			"example": "z. B. {{value}}",
 			"title_example": "Besprechungsnotizen"
 		}
+	},
+	"widget_picker": {
+		"new_note": {
+			"label": "Neue Notiz",
+			"description": "Erstelle eine Notiz vom Startbildschirm aus"
+		},
+		"daily_note": {
+			"label": "Tagesnotiz",
+			"description": "Öffne die Notiz von heute"
+		},
+		"pinned_note": {
+			"label": "Angeheftete Notiz",
+			"description": "Deine zuletzt angeheftete Notiz"
+		},
+		"quick_bar": {
+			"label": "Schnellaktionen",
+			"description": "Neue Notiz, Tagesnotiz, Start und angeheftete Notiz"
+		},
+		"preview_note_title": "Projektideen",
+		"preview_note_extract": "Den Vorschlag prüfen und das Treffen am Donnerstag mit dem Team planen."
 	}
 }
