@@ -62,7 +62,7 @@ export const CollapsibleTreeSheet = memo(({
 }) => {
     const [collapsed, setCollapsed] = useState(() => new Set())
 
-    const visible = useMemo(() => getVisibleTree(items, collapsed, getItemKey), [items, collapsed])
+    const visible = useMemo(() => getVisibleTree(items, collapsed, getTreeKey), [items, collapsed])
 
     const onToggle = useCallback((key) => setCollapsed((prev) => toggleInSet(prev, key)), [])
 
@@ -90,4 +90,5 @@ export const CollapsibleTreeSheet = memo(({
     )
 })
 
+const getTreeKey = (item) => item.key
 const getItemKey = (item) => String(item.key)

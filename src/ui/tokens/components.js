@@ -93,7 +93,7 @@ export const MENU_ALIGN = {
 
 export const COMPOSE_LIST_ITEM = {
     matchContents: { vertical: true },
-    hostStyle: { width: '100%' },
+    hostStyle: { width: '100%', minHeight: SIZE.xl },
     textPadding: 13,
     actionArea: SIZE.sm
 }
