@@ -1,13 +1,20 @@
 import { act, renderHook } from '@testing-library/react-native'
 
 import { useStorageEffect } from '../use-storage-effect'
+import { logError } from '@/shared/utils/log-error'
 
 let resolveGetItem
-const mockGetItem = jest.fn(() => new Promise((resolve) => { resolveGetItem = resolve }))
+let rejectGetItem
+const mockGetItem = jest.fn(() => new Promise((resolve, reject) => {
+    resolveGetItem = resolve
+    rejectGetItem = reject
+}))
 
 jest.mock('../use-storage', () => ({
     useStorage: () => ({ getItem: mockGetItem })
 }))
+
+jest.mock('@/shared/utils/log-error', () => ({ logError: jest.fn() }))
 
 beforeEach(() => {
     jest.clearAllMocks()
@@ -23,6 +30,19 @@ test('calls onValue with the resolved storage value', async () => {
     })
 
     expect(onValue).toHaveBeenCalledWith('stored-value')
+})
+
+test('logs a failed read without calling onValue', async () => {
+    const onValue = jest.fn()
+
+    await renderHook(() => useStorageEffect('some-key', onValue))
+
+    await act(async () => {
+        rejectGetItem(new Error('read failed'))
+    })
+
+    expect(onValue).not.toHaveBeenCalled()
+    expect(logError).toHaveBeenCalled()
 })
 
 test('does nothing when the key is falsy', async () => {

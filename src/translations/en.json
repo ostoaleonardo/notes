@@ -18,6 +18,8 @@
 			}
 		},
 		"save_failed": "Couldn't save this note",
+		"load_failed": "Couldn't open this note",
+		"link_open_failed": "Couldn't open this link",
 		"title_duplicated": "A note with this name already exists",
 		"title_breaks_links": "The characters # ^ [ ] stop links to this note from working",
 		"migration_notice": "Migration finished with issues: {{renamed}} notes were renamed and {{images}} images couldn't be recovered.",
@@ -545,6 +547,7 @@
 			"success": "Template saved",
 			"failed": "Couldn't save the template"
 		},
+		"load_failed": "Couldn't open the template",
 		"delete": {
 			"title": "Delete template",
 			"failed": "Couldn't delete the template",

@@ -15,6 +15,8 @@ jest.mock('@/shared/hooks/use-note-versions', () => ({
     useNoteVersions: () => ({ getVersions: mockGetVersions })
 }))
 
+jest.mock('@/shared/utils/log-error', () => ({ logError: jest.fn() }))
+
 const LOCATION = {
     rootUri: 'uri',
     folderUri: 'uri',
@@ -55,6 +57,17 @@ describe('version list', () => {
         }))
 
         await waitFor(() => expect(mockGetVersions).toHaveBeenCalledWith(LOCATION, 'note-1', Infinity))
+    })
+
+    test('stops loading with an empty list when the versions fail to load', async () => {
+        mockGetVersions.mockRejectedValue(new Error('read failed'))
+
+        const { result } = await renderHook(() => useVersionList({
+            location: LOCATION, noteId: 'note-1'
+        }))
+
+        await waitFor(() => expect(result.current.loading).toBe(false))
+        expect(result.current.versions).toEqual([])
     })
 
     test('stays empty without a location', async () => {

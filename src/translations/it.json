@@ -18,6 +18,8 @@
 			}
 		},
 		"save_failed": "Impossibile salvare questa nota",
+		"load_failed": "Impossibile aprire questa nota",
+		"link_open_failed": "Impossibile aprire questo link",
 		"title_duplicated": "Esiste già una nota con questo nome",
 		"title_breaks_links": "I caratteri # ^ [ ] impediscono ai link a questa nota di funzionare",
 		"migration_notice": "Migrazione completata con problemi: {{renamed}} note sono state rinominate e {{images}} immagini non sono state recuperate.",
@@ -603,6 +605,7 @@
 			"success": "Modello salvato",
 			"failed": "Impossibile salvare il modello"
 		},
+		"load_failed": "Impossibile aprire il modello",
 		"delete": {
 			"title": "Elimina modello",
 			"failed": "Impossibile eliminare il modello",

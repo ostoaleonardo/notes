@@ -18,6 +18,8 @@
 			}
 		},
 		"save_failed": "Det gick inte att spara anteckningen",
+		"load_failed": "Det gick inte att öppna anteckningen",
+		"link_open_failed": "Det gick inte att öppna länken",
 		"title_duplicated": "Det finns redan en anteckning med det här namnet",
 		"title_breaks_links": "Tecknen # ^ [ ] gör att länkar till den här anteckningen slutar fungera",
 		"migration_notice": "Migreringen slutfördes med problem: {{renamed}} anteckningar döptes om och {{images}} bilder kunde inte återställas.",
@@ -603,6 +605,7 @@
 			"success": "Mallen sparades",
 			"failed": "Det gick inte att spara mallen"
 		},
+		"load_failed": "Det gick inte att öppna mallen",
 		"delete": {
 			"title": "Radera mall",
 			"failed": "Det gick inte att radera mallen",

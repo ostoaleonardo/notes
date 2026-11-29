@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
 
 import { useStorage } from '@/shared/hooks/use-storage'
+import { logError } from '@/shared/utils/log-error'
 
 import { EDITOR_DISPLAY_OPTIONS } from '@/shared/constants/editor-display'
+import { LOG_MESSAGES } from '@/shared/constants/log-messages'
 
 const OPTIONS = EDITOR_DISPLAY_OPTIONS.map(({ name, storageKey, options, defaultValue }) => (
     [name, storageKey, options, defaultValue]
@@ -31,13 +33,15 @@ export function useEditorDisplay() {
     useEffect(() => {
         let cancelled = false
 
-        multiGet(KEYS).then((entries) => {
-            if (cancelled) return
+        multiGet(KEYS)
+            .then((entries) => {
+                if (cancelled) return
 
-            const next = resolveDisplay(Object.fromEntries(entries))
-            lastKnown = next
-            setDisplay((current) => (isSameDisplay(current, next) ? current : next))
-        })
+                const next = resolveDisplay(Object.fromEntries(entries))
+                lastKnown = next
+                setDisplay((current) => (isSameDisplay(current, next) ? current : next))
+            })
+            .catch((error) => logError(LOG_MESSAGES.ERROR_READING_SETTING, error))
 
         return () => { cancelled = true }
     }, [multiGet])

@@ -18,6 +18,8 @@
 			}
 		},
 		"save_failed": "Deze notitie kon niet worden opgeslagen",
+		"load_failed": "Deze notitie kon niet worden geopend",
+		"link_open_failed": "Deze link kon niet worden geopend",
 		"title_duplicated": "Er bestaat al een notitie met deze naam",
 		"title_breaks_links": "De tekens # ^ [ ] zorgen ervoor dat links naar deze notitie niet meer werken",
 		"migration_notice": "Migratie voltooid met problemen: {{renamed}} notities zijn hernoemd en {{images}} afbeeldingen konden niet worden hersteld.",
@@ -603,6 +605,7 @@
 			"success": "Sjabloon opgeslagen",
 			"failed": "Kan de sjabloon niet opslaan"
 		},
+		"load_failed": "De sjabloon kon niet worden geopend",
 		"delete": {
 			"title": "Sjabloon verwijderen",
 			"failed": "Kan de sjabloon niet verwijderen",

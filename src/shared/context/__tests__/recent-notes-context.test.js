@@ -2,6 +2,8 @@ import { useContext } from 'react'
 import { act, renderHook, waitFor } from '@testing-library/react-native'
 
 import { RecentNotesContext, RecentNotesProvider } from '../recent-notes-context'
+import { logError } from '@/shared/utils/log-error'
+
 import { STORAGE_KEYS } from '@/shared/constants/storage-keys'
 
 const mockStorage = {
@@ -12,6 +14,8 @@ const mockStorage = {
 jest.mock('@/shared/hooks/use-storage', () => ({
     useStorage: () => mockStorage
 }))
+
+jest.mock('@/shared/utils/log-error', () => ({ logError: jest.fn() }))
 
 const setup = async (stored) => {
     mockStorage.getItem.mockResolvedValue(stored)
@@ -31,6 +35,13 @@ describe('recent notes context', () => {
     test('starts empty when nothing is stored', async () => {
         const { result } = await setup(null)
 
+        expect(result.current.recent).toEqual([])
+    })
+
+    test('starts empty when the stored value is corrupt', async () => {
+        const { result } = await setup('{not json')
+
+        await waitFor(() => expect(logError).toHaveBeenCalled())
         expect(result.current.recent).toEqual([])
     })
 

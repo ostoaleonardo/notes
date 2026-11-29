@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react'
 
 import { noteBodies } from '@/shared/utils/note-body'
+import { logError } from '@/shared/utils/log-error'
+
+import { LOG_MESSAGES } from '@/shared/constants/log-messages'
 
 const NO_BODIES = new Map()
 
@@ -10,9 +13,11 @@ export const useNoteBodies = (notes, loader = noteBodies) => {
     useEffect(() => {
         let cancelled = false
 
-        loader.load(notes).then((loaded) => {
-            if (!cancelled) setBodies(loaded)
-        })
+        loader.load(notes)
+            .then((loaded) => {
+                if (!cancelled) setBodies(loaded)
+            })
+            .catch((error) => logError(LOG_MESSAGES.ERROR_LOADING_NOTE_BODIES, error))
 
         return () => { cancelled = true }
     }, [notes, loader])

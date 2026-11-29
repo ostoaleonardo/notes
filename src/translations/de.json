@@ -18,6 +18,8 @@
 			}
 		},
 		"save_failed": "Diese Notiz konnte nicht gespeichert werden",
+		"load_failed": "Diese Notiz konnte nicht geöffnet werden",
+		"link_open_failed": "Dieser Link konnte nicht geöffnet werden",
 		"title_duplicated": "Eine Notiz mit diesem Namen existiert bereits",
 		"title_breaks_links": "Die Zeichen # ^ [ ] verhindern, dass Links zu dieser Notiz funktionieren",
 		"migration_notice": "Migration mit Problemen abgeschlossen: {{renamed}} Notizen wurden umbenannt und {{images}} Bilder konnten nicht wiederhergestellt werden.",
@@ -603,6 +605,7 @@
 			"success": "Vorlage gespeichert",
 			"failed": "Vorlage konnte nicht gespeichert werden"
 		},
+		"load_failed": "Die Vorlage konnte nicht geöffnet werden",
 		"delete": {
 			"title": "Vorlage löschen",
 			"failed": "Vorlage konnte nicht gelöscht werden",

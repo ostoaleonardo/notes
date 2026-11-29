@@ -1,5 +1,6 @@
 import { useCallback } from 'react'
 import { Linking } from 'react-native'
+import { useTranslation } from 'react-i18next'
 
 import { useAttachmentFiles } from '@/shared/hooks/use-attachment-files'
 import { useMentionLinker } from './use-mention-linker'
@@ -9,11 +10,15 @@ import { findFileByTarget } from '@/shared/utils/attachments'
 import { getEditorPath } from '@/shared/utils/editor-path'
 import { resolveLinkPress } from '@/features/editor/native/utils/link-press'
 import { pushOnce } from '@/shared/utils/navigation'
+import { logError } from '@/shared/utils/log-error'
+import { showSnackbar } from '@/ui/snackbar/snackbar-host'
 
 import { LINK_TYPES } from '@/features/editor/native/constants/link-types'
 import { ROUTES } from '@/shared/constants/routes'
+import { LOG_MESSAGES } from '@/shared/constants/log-messages'
 
 export function useEditorLinkHandlers({ id, onTagPress, onJumpToAnchor }) {
+    const { t } = useTranslation()
     const missingNote = useMissingNote()
     const linkMention = useMentionLinker(id)
     const listFiles = useAttachmentFiles()
@@ -43,10 +48,14 @@ export function useEditorLinkHandlers({ id, onTagPress, onJumpToAnchor }) {
                 openFile(findFileByTarget(await listFiles(), link.target))
                 break
             default:
-                Linking.openURL(link.url)
+                Linking.openURL(link.url).catch((error) => {
+                    logError(LOG_MESSAGES.ERROR_OPENING_LINK, error)
+                    showSnackbar(t('notes.link_open_failed'))
+                })
         }
     }, [
         id,
+        t,
         onJumpToAnchor,
         onTagPress,
         setMissing,

@@ -4,6 +4,7 @@ import { router, useLocalSearchParams } from 'expo-router'
 
 import { NoteEditorScreen } from '@/features/editor/native/screens/notes/note-editor-screen'
 import { LoadingOverlay } from '@/ui/layout'
+import { showSnackbar } from '@/ui/snackbar/snackbar-host'
 import { RenameLinksDialog } from '@/features/editor/native/screens/notes/rename-links-dialog'
 
 import { useAutosave } from '@/shared/hooks/use-autosave'
@@ -17,9 +18,11 @@ import { useExternalNoteSync } from '@/features/editor/native/hooks/use-external
 import { noteBodies } from '@/shared/utils/note-body'
 import { planHeadingRenames } from '@/shared/utils/headings'
 import { isDraftSaved, toDraft, toSavedSnapshot } from '@/shared/utils/note-draft'
+import { logError } from '@/shared/utils/log-error'
 
 import { ANCHOR_PARAM } from '@/shared/constants/block-refs'
 import { ROUTES } from '@/shared/constants/routes'
+import { LOG_MESSAGES } from '@/shared/constants/log-messages'
 
 export const NoteScreen = () => {
     const { t } = useTranslation()
@@ -65,10 +68,24 @@ export const NoteScreen = () => {
     const savedTitleRef = useRef(null)
     const savedRef = useRef(null)
 
+    const movedPathRef = useRef(null)
+
     const loadNote = useEffectEvent(async () => {
         const path = pathRef.current
         const stored = getNote(path)
-        const body = await noteBodies.get(stored)
+        let body
+
+        try {
+            body = await noteBodies.get(stored)
+        } catch (error) {
+            if (pathRef.current !== path) return
+
+            logError(LOG_MESSAGES.ERROR_LOADING_NOTE, error)
+            showSnackbar(t('notes.load_failed'))
+            router.replace(ROUTES.HOME)
+            return
+        }
+
         if (pathRef.current !== path) return
 
         noteBodies.pin(stored, body)
@@ -84,6 +101,11 @@ export const NoteScreen = () => {
 
     useEffect(() => {
         if (notesLoading || repositoriesLoading) return
+
+        if (slug === movedPathRef.current) {
+            movedPathRef.current = null
+            return
+        }
 
         loadNote()
     }, [
@@ -123,6 +145,7 @@ export const NoteScreen = () => {
         setFilename(moved.filename)
         setFolderId(moved.folderId)
         registerCurrent(path)
+        movedPathRef.current = path
         router.setParams({ slug: path })
     }
 

@@ -113,23 +113,29 @@ export const TemplateScreen = () => {
     }), [onOpenPlaceholders, onOpenDeleteDialog])
 
     const loadTemplate = useEffectEvent((isCancelled) => {
-        getTemplate(filename).then((template) => {
-            if (isCancelled()) return
+        getTemplate(filename)
+            .catch((error) => {
+                logError(LOG_MESSAGES.ERROR_LOADING_TEMPLATE, error)
+                if (!isCancelled()) showSnackbar(t('templates.load_failed'))
+                return null
+            })
+            .then((template) => {
+                if (isCancelled()) return
 
-            if (!template) {
-                router.replace(ROUTES.HOME)
-                return
-            }
+                if (!template) {
+                    router.replace(ROUTES.HOME)
+                    return
+                }
 
-            const displayName = t(`templates.names.${template.name}`, template.name)
+                const displayName = t(`templates.names.${template.name}`, template.name)
 
-            setName(displayName)
-            setContent(template.content)
-            originalName.current = displayName
-            originalContent.current = template.content
+                setName(displayName)
+                setContent(template.content)
+                originalName.current = displayName
+                originalContent.current = template.content
 
-            setLoading(false)
-        })
+                setLoading(false)
+            })
     })
 
     useEffect(() => {
@@ -154,7 +160,9 @@ export const TemplateScreen = () => {
     useEffect(() => {
         if (!activeFolder) return
 
-        getFolderUri(splitTemplatePath(filename).dir).then((uri) => setFolderUri(uri || ''))
+        getFolderUri(splitTemplatePath(filename).dir)
+            .then((uri) => setFolderUri(uri || ''))
+            .catch((error) => logError(LOG_MESSAGES.ERROR_RESOLVING_FOLDER_URI, error))
     }, [activeFolder, filename, getFolderUri])
 
     if (loading) return <LoadingOverlay />

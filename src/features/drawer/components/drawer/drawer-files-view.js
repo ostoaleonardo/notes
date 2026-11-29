@@ -6,8 +6,11 @@ import { DrawerFileItem } from './drawer-file-item'
 
 import { useAttachmentFiles } from '@/shared/hooks/use-attachment-files'
 import { useOpenFile } from '@/shared/hooks/use-open-file'
+import { logError } from '@/shared/utils/log-error'
 
 import { FILE_KINDS } from '@/shared/constants/file-types'
+import { LOG_MESSAGES } from '@/shared/constants/log-messages'
+
 export const DrawerFilesView = ({ closeDrawer }) => {
     const listFiles = useAttachmentFiles()
     const [rows, setRows] = useState([])
@@ -15,9 +18,11 @@ export const DrawerFilesView = ({ closeDrawer }) => {
     useEffect(() => {
         let cancelled = false
 
-        listFiles().then((files) => {
-            if (!cancelled) setRows(files)
-        })
+        listFiles()
+            .then((files) => {
+                if (!cancelled) setRows(files)
+            })
+            .catch((error) => logError(LOG_MESSAGES.ERROR_LISTING_ATTACHMENTS, error))
 
         return () => { cancelled = true }
     }, [listFiles])

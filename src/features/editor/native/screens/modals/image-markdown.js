@@ -49,7 +49,9 @@ export const ImageMarkdown = ({
     const isDeviceImage = deviceImageName !== ''
 
     useEffect(() => {
-        getCameraPermission().then(setCameraPermission)
+        getCameraPermission()
+            .then(setCameraPermission)
+            .catch((error) => logError(LOG_MESSAGES.ERROR_READING_CAMERA_PERMISSION, error))
     }, [])
 
     const onRequestCameraPermission = async () => {

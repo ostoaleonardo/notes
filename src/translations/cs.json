@@ -18,6 +18,8 @@
 			}
 		},
 		"save_failed": "Tuto poznámku se nepodařilo uložit",
+		"load_failed": "Tuto poznámku nelze otevřít",
+		"link_open_failed": "Tento odkaz nelze otevřít",
 		"title_duplicated": "Poznámka s tímto názvem již existuje",
 		"title_breaks_links": "Znaky # ^ [ ] způsobí, že odkazy na tuto poznámku přestanou fungovat",
 		"migration_notice": "Migrace skončila s problémy: přejmenováno bylo {{renamed}} poznámek a {{images}} obrázků se nepodařilo obnovit.",
@@ -619,6 +621,7 @@
 			"success": "Šablona uložena",
 			"failed": "Šablonu se nepodařilo uložit"
 		},
+		"load_failed": "Šablonu nelze otevřít",
 		"delete": {
 			"title": "Smazat šablonu",
 			"failed": "Šablonu se nepodařilo smazat",

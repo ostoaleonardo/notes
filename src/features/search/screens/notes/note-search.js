@@ -27,6 +27,7 @@ import { isEmptySearch, parseSearchQuery } from '@/shared/utils/search-parser'
 import { getEditorPath } from '@/shared/utils/editor-path'
 import { toggleSavedSearch, removeSavedSearch, parseStoredList } from '@/features/search/utils/saved-searches'
 import { pushOnce } from '@/shared/utils/navigation'
+import { logError } from '@/shared/utils/log-error'
 
 import { RECENT_SEARCHES_LIMIT } from '@/shared/constants/default-values'
 import { STORAGE_KEYS } from '@/shared/constants/storage-keys'
@@ -34,6 +35,7 @@ import { SEARCH_DEBOUNCE_MS, SEARCH_PROGRESS_DELAY_MS, SEARCH_PROGRESS_MIN_MS } 
 import { SNIPPET_EXTENDED_LIMIT, SNIPPET_LIMIT } from '@/shared/constants/search-query'
 import { SPACING } from '@/shared/constants/theme'
 import { TEST_IDS } from '@/shared/constants/test-ids'
+import { LOG_MESSAGES } from '@/shared/constants/log-messages'
 
 const isBlankQuery = (value) => value.trim() === ''
 const NO_RESULTS = []
@@ -56,13 +58,19 @@ export const NoteSearch = ({ onClose, initialQuery = '' }) => {
     const trimmedQuery = query.trim()
 
     useEffect(() => {
-        getItem(STORAGE_KEYS.RECENT_SEARCHES).then((value) => {
-            if (value) setRecent(parseStoredList(value))
-        })
+        const logReadError = (error) => logError(LOG_MESSAGES.ERROR_READING_SETTING, error)
 
-        getItem(STORAGE_KEYS.SAVED_SEARCHES).then((value) => {
-            if (value) setSaved(parseStoredList(value))
-        })
+        getItem(STORAGE_KEYS.RECENT_SEARCHES)
+            .then((value) => {
+                if (value) setRecent(parseStoredList(value))
+            })
+            .catch(logReadError)
+
+        getItem(STORAGE_KEYS.SAVED_SEARCHES)
+            .then((value) => {
+                if (value) setSaved(parseStoredList(value))
+            })
+            .catch(logReadError)
     }, [getItem])
 
     const aliasById = useMemo(() => (

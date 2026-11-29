@@ -2,6 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 
 import { useLatestRef } from '../../shared/use-latest-ref'
 import { createReadCache, resolveReadContext } from '../read-resolution'
+import { logError } from '@/shared/utils/log-error'
+
+import { LOG_MESSAGES } from '@/shared/constants/log-messages'
 
 const EMPTY_CONTEXT = { details: new Map(), media: new Map(), local: new Map(), embeds: new Map() }
 
@@ -21,9 +24,14 @@ export const useReadContext = (parsed, services, linkVersion) => {
 
         let cancelled = false
 
-        resolveReadContext(parsed, servicesRef.current, cache).then((context) => {
-            if (!cancelled) setState({ parsed, context })
-        })
+        resolveReadContext(parsed, servicesRef.current, cache)
+            .catch((error) => {
+                logError(LOG_MESSAGES.ERROR_RESOLVING_READ_CONTEXT, error)
+                return EMPTY_CONTEXT
+            })
+            .then((context) => {
+                if (!cancelled) setState({ parsed, context })
+            })
 
         return () => {
             cancelled = true

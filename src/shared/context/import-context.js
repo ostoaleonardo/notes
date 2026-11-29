@@ -54,7 +54,9 @@ export const ImportProvider = ({ children }) => {
             importFile(url)
         }
 
-        Linking.getInitialURL().then(handleUrl)
+        Linking.getInitialURL()
+            .then(handleUrl)
+            .catch((error) => logError(LOG_MESSAGES.ERROR_READING_INITIAL_URL, error))
         const subscription = Linking.addEventListener('url', ({ url }) => handleUrl(url))
 
         return () => subscription.remove()

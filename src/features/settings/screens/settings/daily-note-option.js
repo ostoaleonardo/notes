@@ -12,7 +12,9 @@ import { useTemplates } from '@/shared/hooks/use-templates'
 import { scopedStorageKey } from '@/shared/utils/scoped-storage-key'
 
 import { STORAGE_KEYS } from '@/shared/constants/storage-keys'
+import { LOG_MESSAGES } from '@/shared/constants/log-messages'
 import { getSettingTestId } from '@/features/settings/utils/test-ids'
+import { logError } from '@/shared/utils/log-error'
 
 export const DailyNoteOption = () => {
     const { t } = useTranslation()
@@ -38,7 +40,11 @@ export const DailyNoteOption = () => {
         if (!activeFolder) return
 
         let cancelled = false
-        listTemplates({ withContent: false }).then((value) => { if (!cancelled) setTemplates(value) })
+        listTemplates({ withContent: false })
+            .then((value) => {
+                if (!cancelled) setTemplates(value)
+            })
+            .catch((error) => logError(LOG_MESSAGES.ERROR_LISTING_TEMPLATES, error))
 
         return () => { cancelled = true }
     }, [activeFolder, listTemplates])

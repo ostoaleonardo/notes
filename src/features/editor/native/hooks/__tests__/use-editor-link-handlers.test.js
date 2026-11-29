@@ -3,6 +3,8 @@ import { act, renderHook } from '@testing-library/react-native'
 
 import { useEditorLinkHandlers } from '../use-editor-link-handlers'
 import { pushOnce } from '@/shared/utils/navigation'
+import { logError } from '@/shared/utils/log-error'
+import { showSnackbar } from '@/ui/snackbar/snackbar-host'
 import { LINK_TYPES } from '@/features/editor/native/constants/link-types'
 import { ROUTES } from '@/shared/constants/routes'
 
@@ -30,6 +32,10 @@ jest.mock('@/features/editor/native/utils/link-press', () => ({
 }))
 jest.mock('@/shared/utils/navigation', () => ({
     pushOnce: jest.fn()
+}))
+jest.mock('@/shared/utils/log-error', () => ({ logError: jest.fn() }))
+jest.mock('@/ui/snackbar/snackbar-host', () => ({
+    showSnackbar: jest.fn()
 }))
 
 const setup = async () => {
@@ -108,6 +114,17 @@ describe('link press', () => {
         await act(async () => result.current.onLinkPress('x'))
 
         expect(Linking.openURL).toHaveBeenCalledWith('https://example.com')
+    })
+
+    test('warns when no app can open an external url', async () => {
+        Linking.openURL.mockRejectedValue(new Error('no activity'))
+        mockResolveLinkPress.mockReturnValue({ type: 'web', url: 'unknown://x' })
+        const { result } = await setup()
+
+        await act(async () => result.current.onLinkPress('x'))
+
+        expect(logError).toHaveBeenCalled()
+        expect(showSnackbar).toHaveBeenCalled()
     })
 })
 

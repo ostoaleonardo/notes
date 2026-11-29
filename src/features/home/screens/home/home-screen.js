@@ -19,10 +19,12 @@ import { useTemplates } from '@/shared/hooks/use-templates'
 import { useUtils } from '@/shared/hooks/use-utils'
 import { getRecentIds } from '@/shared/utils/recent-ids'
 import { pushOnce } from '@/shared/utils/navigation'
+import { logError } from '@/shared/utils/log-error'
 
 import { ROUTES } from '@/shared/constants/routes'
 import { APP_BAR_MODES } from '@/shared/constants/app-bar'
 import { APP_NAME, APP_NAME_PRO_SUFFIX } from '@/shared/constants/app-name'
+import { LOG_MESSAGES } from '@/shared/constants/log-messages'
 
 export const HomeScreen = () => {
     const { notes } = useNotes()
@@ -50,7 +52,9 @@ export const HomeScreen = () => {
     )
 
     const loadTemplates = useEffectEvent(() => {
-        listTemplates({ withContent: false }).then(setTemplates)
+        listTemplates({ withContent: false })
+            .then(setTemplates)
+            .catch((error) => logError(LOG_MESSAGES.ERROR_LISTING_TEMPLATES, error))
     })
 
     useEffect(() => {

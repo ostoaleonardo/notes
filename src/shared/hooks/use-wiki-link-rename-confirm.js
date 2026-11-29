@@ -6,7 +6,9 @@ import { linkIndex } from '@/shared/utils/link-index'
 import { renameLinksInBodies } from '@/shared/utils/link-rewrite'
 import { STORAGE_KEYS } from '@/shared/constants/storage-keys'
 import { STORAGE_BOOLEAN } from '@/shared/constants/storage-values'
+import { LOG_MESSAGES } from '@/shared/constants/log-messages'
 import { useSingleFlight } from '@/shared/hooks/use-single-flight'
+import { logError } from '@/shared/utils/log-error'
 
 export function useWikiLinkRenameConfirm() {
     const {
@@ -22,9 +24,11 @@ export function useWikiLinkRenameConfirm() {
     const [pending, setPending] = useState(null)
 
     useEffect(() => {
-        getItem(STORAGE_KEYS.ALWAYS_UPDATE_WIKI_LINKS).then((value) => {
-            if (value === STORAGE_BOOLEAN.TRUE) setAlwaysUpdate(true)
-        })
+        getItem(STORAGE_KEYS.ALWAYS_UPDATE_WIKI_LINKS)
+            .then((value) => {
+                if (value === STORAGE_BOOLEAN.TRUE) setAlwaysUpdate(true)
+            })
+            .catch((error) => logError(LOG_MESSAGES.ERROR_READING_SETTING, error))
     }, [getItem])
 
     const saveWithLinkCheck = async (note, previousTitle) => {

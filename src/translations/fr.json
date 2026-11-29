@@ -18,6 +18,8 @@
 			}
 		},
 		"save_failed": "Impossible d'enregistrer cette note",
+		"load_failed": "Impossible d'ouvrir cette note",
+		"link_open_failed": "Impossible d'ouvrir ce lien",
 		"title_duplicated": "Une note portant ce nom existe déjà",
 		"title_breaks_links": "Les caractères # ^ [ ] empêchent les liens vers cette note de fonctionner",
 		"migration_notice": "Migration terminée avec des problèmes : {{renamed}} notes ont été renommées et {{images}} images n'ont pas pu être récupérées.",
@@ -603,6 +605,7 @@
 			"success": "Modèle enregistré",
 			"failed": "Impossible d'enregistrer le modèle"
 		},
+		"load_failed": "Impossible d'ouvrir le modèle",
 		"delete": {
 			"title": "Supprimer le modèle",
 			"failed": "Impossible de supprimer le modèle",

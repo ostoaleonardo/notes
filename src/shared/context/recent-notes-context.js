@@ -1,8 +1,10 @@
 import { createContext, useCallback, useEffect, useMemo, useState } from 'react'
 
 import { useStorage } from '@/shared/hooks/use-storage'
+import { logError } from '@/shared/utils/log-error'
 
 import { STORAGE_KEYS } from '@/shared/constants/storage-keys'
+import { LOG_MESSAGES } from '@/shared/constants/log-messages'
 
 export const RecentNotesContext = createContext()
 
@@ -11,9 +13,14 @@ export const RecentNotesProvider = ({ children }) => {
     const [recent, setRecent] = useState([])
 
     const refresh = useCallback(() => (
-        getItem(STORAGE_KEYS.RECENT_NOTES).then((value) => {
-            setRecent(value ? JSON.parse(value) : [])
-        })
+        getItem(STORAGE_KEYS.RECENT_NOTES)
+            .then((value) => {
+                setRecent(value ? JSON.parse(value) : [])
+            })
+            .catch((error) => {
+                logError(LOG_MESSAGES.ERROR_READING_SETTING, error)
+                setRecent([])
+            })
     ), [getItem])
 
     useEffect(() => {

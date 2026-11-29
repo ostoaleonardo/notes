@@ -2,10 +2,12 @@ import { useCallback, useEffect, useRef } from 'react'
 
 import { useNoteVersions } from './use-note-versions'
 import { useStorage } from './use-storage'
-import { readHistorySettings } from '@/shared/utils/history-settings'
+import { DEFAULT_HISTORY_SETTINGS, readHistorySettings } from '@/shared/utils/history-settings'
 import { openVersionHistory } from '@/shared/utils/version-history-session'
+import { logError } from '@/shared/utils/log-error'
 
 import { VERSION_UNMOUNT_COMMIT_DELAY } from '@/shared/constants/default-values'
+import { LOG_MESSAGES } from '@/shared/constants/log-messages'
 
 export function useVersionHistory({ location, latestContent, onRestore }) {
     const { commitVersion } = useNoteVersions()
@@ -42,9 +44,14 @@ export function useVersionHistory({ location, latestContent, onRestore }) {
         let interval = null
         let cancelled = false
 
-        readHistorySettings(getItem).then(({ intervalMs }) => {
-            if (!cancelled) interval = setInterval(() => commitLatest.current(), intervalMs)
-        })
+        readHistorySettings(getItem)
+            .catch((error) => {
+                logError(LOG_MESSAGES.ERROR_READING_SETTING, error)
+                return DEFAULT_HISTORY_SETTINGS
+            })
+            .then(({ intervalMs }) => {
+                if (!cancelled) interval = setInterval(() => commitLatest.current(), intervalMs)
+            })
 
         return () => {
             cancelled = true

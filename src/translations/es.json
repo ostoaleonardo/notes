@@ -18,6 +18,8 @@
 			}
 		},
 		"save_failed": "No se pudo guardar esta nota",
+		"load_failed": "No se pudo abrir esta nota",
+		"link_open_failed": "No se pudo abrir este enlace",
 		"title_duplicated": "Ya existe una nota con este nombre",
 		"title_breaks_links": "Los caracteres # ^ [ ] hacen que los enlaces a esta nota no funcionen",
 		"migration_notice": "La migración terminó con avisos: {{renamed}} notas se renombraron y {{images}} imágenes no se pudieron recuperar.",
@@ -545,6 +547,7 @@
 			"success": "Plantilla guardada",
 			"failed": "No se pudo guardar la plantilla"
 		},
+		"load_failed": "No se pudo abrir la plantilla",
 		"delete": {
 			"title": "Borrar plantilla",
 			"failed": "No se pudo borrar la plantilla",

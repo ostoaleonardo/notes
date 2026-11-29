@@ -4,6 +4,9 @@ import { useAttachmentFiles } from './use-attachment-files'
 import { useNotes } from './use-notes'
 import { useFolders } from './use-folders'
 import { getConnectionModel } from '@/shared/utils/connection-model-cache'
+import { logError } from '@/shared/utils/log-error'
+
+import { LOG_MESSAGES } from '@/shared/constants/log-messages'
 
 const NO_FILES = []
 
@@ -16,9 +19,11 @@ export function useConnectionModel() {
     useEffect(() => {
         let cancelled = false
 
-        listFiles().then((rows) => {
-            if (!cancelled) setFiles(rows)
-        })
+        listFiles()
+            .then((rows) => {
+                if (!cancelled) setFiles(rows)
+            })
+            .catch((error) => logError(LOG_MESSAGES.ERROR_LISTING_ATTACHMENTS, error))
 
         return () => { cancelled = true }
     }, [listFiles, notes])
