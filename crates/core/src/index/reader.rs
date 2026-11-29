@@ -1,5 +1,5 @@
 use super::sql;
-use crate::error::Result;
+use crate::error::{Error, Result};
 use crate::model::{FileMeta, IndexedNotes, QueryResult, Value};
 use rusqlite::types::{Value as SqlValue, ValueRef};
 use rusqlite::{Connection, params_from_iter};
@@ -51,6 +51,10 @@ pub fn query(
 	params: &[Value],
 ) -> Result<QueryResult> {
 	let mut statement = connection.prepare(statement_sql)?;
+	if !statement.readonly() {
+		return Err(Error::InvalidQuery(statement_sql.to_string()));
+	}
+
 	let columns: Vec<String> = statement.column_names().map(str::to_string).collect();
 	let bound: Vec<SqlValue> = params.iter().map(to_sql).collect();
 	let mut rows = statement.query(params_from_iter(bound))?;

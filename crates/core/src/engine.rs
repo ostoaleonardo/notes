@@ -129,6 +129,10 @@ impl Engine {
 		self.open()?.delete_folder(folder_id)
 	}
 
+	pub fn mark_stale(&self, folder_id: &str, limit: u32) -> Result<usize> {
+		self.open()?.mark_stale(folder_id, limit)
+	}
+
 	pub fn prune(&self, keep: &HashSet<String>) -> Result<()> {
 		self.open()?.prune(keep)
 	}

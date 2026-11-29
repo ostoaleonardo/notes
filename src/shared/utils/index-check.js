@@ -149,11 +149,7 @@ export const checkIndex = async (folders, scanMarkdownFiles) => {
     const warm = await timed(() => repositoryEngine.indexRepository(folder.id, folder.uri))
     log(describe('unchanged reconcile', warm.ms, warm.result))
 
-    await queryIndex(
-        INDEX_CHECK_SQL.TOUCH,
-        folder.id,
-        INDEX_CHECK_TOUCHED_NOTES
-    )
+    await repositoryEngine.markNotesStale(folder.id, INDEX_CHECK_TOUCHED_NOTES)
 
     const touched = await timed(() => repositoryEngine.indexRepository(folder.id, folder.uri))
     log(describe(`reconcile after touching ${INDEX_CHECK_TOUCHED_NOTES} notes`, touched.ms, touched.result))

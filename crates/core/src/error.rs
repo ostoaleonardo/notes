@@ -15,7 +15,7 @@ pub enum Error {
 	AlreadyExists(String),
 	#[error("invalid name: {0}")]
 	InvalidName(String),
-	#[error("invalid search query: {0}")]
+	#[error("invalid query: {0}")]
 	InvalidQuery(String),
 }
 

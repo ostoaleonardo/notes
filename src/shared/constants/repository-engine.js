@@ -13,6 +13,7 @@ export const REPOSITORY_ENGINE_METHODS = [
     'listDirectory',
     'listIndexedNotes',
     'listNoteMetadata',
+    'markNotesStale',
     'moveNote',
     'pruneRepositoryIndex',
     'queryIndex',

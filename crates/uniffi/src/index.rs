@@ -40,6 +40,10 @@ impl Engine {
 		Ok(self.inner.delete_folder(&folder_id)?)
 	}
 
+	pub fn mark_stale(&self, folder_id: String, limit: u32) -> Result<u32, EngineError> {
+		Ok(self.inner.mark_stale(&folder_id, limit)? as u32)
+	}
+
 	pub fn prune(&self, keep: Vec<String>) -> Result<(), EngineError> {
 		Ok(self
 			.inner

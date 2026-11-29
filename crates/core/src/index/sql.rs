@@ -111,6 +111,7 @@ pub const DELETE_NOTE: &str = "DELETE FROM notes WHERE id = ?1";
 pub const DELETE_FTS_BY_FOLDER: &str =
 	"DELETE FROM note_fts WHERE rowid IN (SELECT id FROM notes WHERE folder_id = ?1)";
 pub const DELETE_NOTES_BY_FOLDER: &str = "DELETE FROM notes WHERE folder_id = ?1";
+pub const MARK_NOTES_STALE: &str = "UPDATE notes SET modified = 0 WHERE id IN (SELECT id FROM notes WHERE folder_id = ?1 LIMIT ?2)";
 
 pub const INSERT_NOTE: &str = "INSERT INTO notes(
 	folder_id, filename, location, title, sort_key, modified, size, invalid_frontmatter, frontmatter

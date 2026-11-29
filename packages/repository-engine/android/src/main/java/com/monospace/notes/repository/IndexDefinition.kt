@@ -70,6 +70,12 @@ internal fun ModuleDefinitionBuilder.defineIndex(runtime: RepositoryRuntime) = w
         }
     }
 
+    AsyncFunction("markNotesStale") Coroutine { folderId: String, limit: Int ->
+        indexLock.withLock {
+            withContext(Dispatchers.IO) { engine().markStale(folderId, limit.toUInt()).toInt() }
+        }
+    }
+
     AsyncFunction("deleteFolderIndex") Coroutine { folderId: String ->
         indexLock.withLock {
             withContext(Dispatchers.IO) { engine().deleteFolder(folderId) }

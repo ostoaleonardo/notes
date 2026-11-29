@@ -85,6 +85,14 @@ impl Index {
 		Ok(())
 	}
 
+	pub fn mark_stale(&mut self, folder_id: &str, limit: u32) -> Result<usize> {
+		let transaction = self.immediate()?;
+		let changed = writer::mark_stale(&transaction, folder_id, limit)?;
+		transaction.commit()?;
+
+		Ok(changed)
+	}
+
 	pub fn prune(&mut self, keep: &HashSet<String>) -> Result<()> {
 		let stale: Vec<String> = reader::folders(&self.connection)?
 			.into_iter()

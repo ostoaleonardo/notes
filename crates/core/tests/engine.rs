@@ -424,3 +424,39 @@ fn stores_the_raw_frontmatter_and_null_when_there_is_no_block() {
 		]
 	);
 }
+
+#[test]
+fn rejects_raw_queries_that_would_change_the_index() {
+	let directory = TempDir::new().unwrap();
+	let engine = engine(&directory, "en");
+	engine.write("repo", vec![input("A.md", "body")]).unwrap();
+
+	for statement in [
+		"DELETE FROM notes",
+		"DROP TABLE notes",
+		"UPDATE notes SET title = 'x'",
+	] {
+		let error = engine.query(statement, &[]).unwrap_err();
+
+		assert_eq!(error.code(), engine::error::ErrorCode::InvalidQuery);
+	}
+
+	assert_eq!(count(&engine, "notes"), 1);
+}
+
+#[test]
+fn marks_notes_stale_so_the_next_reconcile_reads_them_again() {
+	let directory = TempDir::new().unwrap();
+	let engine = engine(&directory, "en");
+	engine
+		.write("repo", vec![input("A.md", "a"), input("B.md", "b")])
+		.unwrap();
+
+	let changed = engine.mark_stale("repo", 1).unwrap();
+	let stale = engine
+		.query("SELECT COUNT(*) FROM notes WHERE modified = 0", &[])
+		.unwrap();
+
+	assert_eq!(changed, 1);
+	assert_eq!(stale.rows[0][0], Value::Integer(1));
+}

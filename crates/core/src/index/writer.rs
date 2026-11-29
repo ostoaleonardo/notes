@@ -31,6 +31,10 @@ pub fn delete_folder(transaction: &Transaction<'_>, folder_id: &str) -> Result<(
 	Ok(())
 }
 
+pub fn mark_stale(transaction: &Transaction<'_>, folder_id: &str, limit: u32) -> Result<usize> {
+	Ok(transaction.execute(sql::MARK_NOTES_STALE, params![folder_id, limit])?)
+}
+
 fn delete_existing(transaction: &Transaction<'_>, folder_id: &str, filename: &str) -> Result<()> {
 	let id: Option<i64> = transaction
 		.prepare_cached(sql::SELECT_NOTE_ID)?
