@@ -13,6 +13,7 @@ import { useFileStorage } from '@/shared/hooks/use-file-storage'
 import { useRepositoryData } from '@/shared/hooks/use-repository-data'
 import { useFolders } from '@/shared/hooks/use-folders'
 import { useStableMap } from '@/shared/hooks/use-stable-map'
+import { useStableList } from '@/shared/hooks/use-stable-list'
 import { useUtils } from '@/shared/hooks/use-utils'
 import { useRecentNotes } from '@/shared/hooks/use-recent-notes'
 import { collectTags } from '@/shared/utils/note-tags'
@@ -201,7 +202,7 @@ export const NoteProvider = ({ children }) => {
         setNotes([])
     }, [])
 
-    const tags = useMemo(() => collectTags(notes), [notes])
+    const tags = useStableList(useMemo(() => collectTags(notes), [notes]))
     const notesByPath = useMemo(() => new Map(notes.map((note) => [note.path, note])), [notes])
 
     const folderPathByNote = useStableMap(useMemo(() => getFolderPathByNote(notes, folders), [notes, folders]))
@@ -214,7 +215,14 @@ export const NoteProvider = ({ children }) => {
         tags,
         loading,
         clear
-    }), [notes, notesByPath, folderPathByNote, tags, loading, clear])
+    }), [
+        notes,
+        notesByPath,
+        folderPathByNote,
+        tags,
+        loading,
+        clear
+    ])
 
     return (
         <NoteContext.Provider value={value}>

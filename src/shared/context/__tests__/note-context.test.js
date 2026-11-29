@@ -339,6 +339,45 @@ describe('clear', () => {
     })
 })
 
+describe('tags across saves', () => {
+    const loadOneNote = async () => {
+        const root = { id: 'repo-1', uri: 'content://repo-1' }
+        mockActiveFolder = root
+        mockActiveFolderTree = [root]
+        mockLoadRepositoryData.mockResolvedValue({
+            notes: [{ path: 'repo-1::A.md', title: 'A', note: 'one', tags: ['work'] }],
+            changed: true
+        })
+
+        const rendered = await renderNoteContext()
+        await waitFor(() => expect(rendered.result.current.notes).toHaveLength(1))
+
+        return rendered
+    }
+
+    test('keeps the same tags list when a save does not change any tag', async () => {
+        const { result } = await loadOneNote()
+        const before = result.current.tags
+
+        await act(async () => {
+            result.current.setNotes((notes) => notes.map((note) => ({ ...note, note: 'two' })))
+        })
+
+        expect(result.current.notes[0].note).toBe('two')
+        expect(result.current.tags).toBe(before)
+    })
+
+    test('returns a new tags list when a save adds a tag', async () => {
+        const { result } = await loadOneNote()
+
+        await act(async () => {
+            result.current.setNotes((notes) => notes.map((note) => ({ ...note, tags: ['work', 'home'] })))
+        })
+
+        expect(result.current.tags).toEqual(['home', 'work'])
+    })
+})
+
 describe('loading a large repository without note bodies', () => {
     const root = { id: 'repo-1', uri: 'content://repo-1' }
     const listed = [{ path: 'repo-1::A.md', title: 'A' }]
