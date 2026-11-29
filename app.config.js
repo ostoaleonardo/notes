@@ -73,6 +73,8 @@ export default {
     ],
     './plugins/with-text-handle-color',
     './plugins/with-release-permissions',
+    ['expo-secure-store', { configureAndroidBackup: false }],
+    './plugins/with-backup-rules',
     './plugins/with-transparent-navigation-bar',
     [
       './plugins/with-native-widgets',

@@ -8,21 +8,19 @@ import { Section } from '@/ui/section'
 import { showSnackbar } from '@/ui/snackbar/snackbar-host'
 
 import { usePro } from '@/shared/hooks/use-pro'
-import { useStorage } from '@/shared/hooks/use-storage'
 import { findProPurchase } from '@/shared/utils/iap'
+import { writeProPurchase } from '@/shared/utils/pro-purchase'
 
 import { ArrowForward } from '@/icons/arrow-forward'
 import { Check } from '@/ui/icons/check'
 
 import { PRODUCT_ID } from '@/shared/constants/iap'
-import { STORAGE_KEYS } from '@/shared/constants/storage-keys'
 import { SPACING } from '@/shared/constants/theme'
 import { LOG_MESSAGES } from '@/shared/constants/log-messages'
 import { logError } from '@/shared/utils/log-error'
 
 export const ProSection = () => {
     const { t } = useTranslation()
-    const { setItem } = useStorage()
     const { pro, setPro } = usePro()
     const [loading, setLoading] = useState(false)
 
@@ -64,10 +62,7 @@ export const ProSection = () => {
     }
 
     const onSuccessfulPurchase = async (purchase) => {
-        await setItem(
-            STORAGE_KEYS.PRO,
-            purchase.transactionId
-        )
+        writeProPurchase(purchase.transactionId)
 
         await finishTransaction({
             purchase,
@@ -104,7 +99,7 @@ export const ProSection = () => {
 
             if (proPurchase) {
                 setPro(true)
-                await setItem(STORAGE_KEYS.PRO, proPurchase.transactionId)
+                writeProPurchase(proPurchase.transactionId)
                 showSnackbar(t('pro.messages.success'))
             } else {
                 showSnackbar(t('pro.messages.no_purchased'))

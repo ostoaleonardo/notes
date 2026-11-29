@@ -2,13 +2,9 @@ import { act, renderHook } from '@testing-library/react-native'
 import { finishTransaction, getAvailablePurchases, initConnection } from 'expo-iap'
 
 import { usePurchasedPro } from '../use-purchased-pro'
-import { STORAGE_KEYS } from '@/shared/constants/storage-keys'
+import { clearProPurchase, writeProPurchase } from '@/shared/utils/pro-purchase'
 
-const mockStorage = {
-    getItem: jest.fn(),
-    setItem: jest.fn(),
-    removeItem: jest.fn()
-}
+let mockStored = null
 let mockForegroundCallback = null
 let mockIsDevice = true
 
@@ -22,13 +18,15 @@ jest.mock('expo-iap', () => ({
     getAvailablePurchases: jest.fn(),
     finishTransaction: jest.fn()
 }))
-jest.mock('../use-storage', () => ({
-    useStorage: () => mockStorage
-}))
 jest.mock('../use-on-foreground', () => ({
     useOnForeground: (callback) => {
         mockForegroundCallback = callback
     }
+}))
+jest.mock('@/shared/utils/pro-purchase', () => ({
+    readProPurchase: () => mockStored,
+    writeProPurchase: jest.fn(),
+    clearProPurchase: jest.fn(async () => {})
 }))
 jest.mock('@/shared/utils/iap', () => ({
     findProPurchase: (purchases) => purchases.find((purchase) => purchase.isPro)
@@ -48,9 +46,7 @@ describe('purchased pro', () => {
         jest.clearAllMocks()
         jest.spyOn(console, 'warn').mockImplementation(() => {})
         mockIsDevice = true
-        mockStorage.getItem.mockResolvedValue(null)
-        mockStorage.setItem.mockResolvedValue()
-        mockStorage.removeItem.mockResolvedValue()
+        mockStored = null
         initConnection.mockResolvedValue()
         getAvailablePurchases.mockResolvedValue([])
     })
@@ -63,11 +59,11 @@ describe('purchased pro', () => {
         const { result } = await setup()
 
         expect(result.current).toBe(false)
-        expect(mockStorage.removeItem).toHaveBeenCalledWith(STORAGE_KEYS.PRO)
+        expect(clearProPurchase).toHaveBeenCalled()
     })
 
     test('is pro right away when a purchase was stored', async () => {
-        mockStorage.getItem.mockResolvedValue('tx-old')
+        mockStored = 'tx-old'
         getAvailablePurchases.mockReturnValue(new Promise(() => {}))
 
         const { result } = await setup()
@@ -81,7 +77,7 @@ describe('purchased pro', () => {
         const { result } = await setup()
 
         expect(result.current).toBe(true)
-        expect(mockStorage.setItem).toHaveBeenCalledWith(STORAGE_KEYS.PRO, 'tx-1')
+        expect(writeProPurchase).toHaveBeenCalledWith('tx-1')
         expect(finishTransaction).not.toHaveBeenCalled()
     })
 
@@ -95,12 +91,12 @@ describe('purchased pro', () => {
     })
 
     test('revokes pro when the stored purchase is no longer available', async () => {
-        mockStorage.getItem.mockResolvedValue('tx-old')
+        mockStored = 'tx-old'
 
         const { result } = await setup()
 
         expect(result.current).toBe(false)
-        expect(mockStorage.removeItem).toHaveBeenCalledWith(STORAGE_KEYS.PRO)
+        expect(clearProPurchase).toHaveBeenCalled()
     })
 
     test('skips store checks on emulators', async () => {
@@ -112,7 +108,7 @@ describe('purchased pro', () => {
     })
 
     test('keeps the stored state and logs when the store check fails', async () => {
-        mockStorage.getItem.mockResolvedValue('tx-old')
+        mockStored = 'tx-old'
         initConnection.mockRejectedValue(new Error('offline'))
 
         const { result } = await setup()

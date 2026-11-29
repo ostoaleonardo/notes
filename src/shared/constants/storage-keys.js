@@ -26,7 +26,6 @@ export const STORAGE_KEYS = {
     DIRECT_ACCESS_DISMISSED: 'direct-access-dismissed',
     WIDGET_GLASS: 'widget-glass',
     WIDGET_GLASS_ALPHA: 'widget-glass-alpha',
-    PRO: 'pro',
     NOTES: 'notes',
     CATEGORIES: 'categories',
     PINNED: 'pinned',

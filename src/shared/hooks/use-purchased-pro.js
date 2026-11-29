@@ -3,15 +3,13 @@ import { isDevice } from 'expo-device'
 import { finishTransaction, getAvailablePurchases, initConnection } from 'expo-iap'
 
 import { useOnForeground } from './use-on-foreground'
-import { useStorage } from './use-storage'
 import { findProPurchase } from '@/shared/utils/iap'
+import { clearProPurchase, readProPurchase, writeProPurchase } from '@/shared/utils/pro-purchase'
 
-import { STORAGE_KEYS } from '@/shared/constants/storage-keys'
 import { LOG_MESSAGES } from '@/shared/constants/log-messages'
 import { logError } from '@/shared/utils/log-error'
 
 export function usePurchasedPro() {
-    const { getItem, setItem, removeItem } = useStorage()
     const [isPro, setIsPro] = useState(false)
     const connectedRef = useRef(false)
 
@@ -29,25 +27,25 @@ export function usePurchasedPro() {
 
             if (proPurchase) {
                 setIsPro(true)
-                await setItem(STORAGE_KEYS.PRO, proPurchase.transactionId)
+                writeProPurchase(proPurchase.transactionId)
 
                 if (!proPurchase.isAcknowledgedAndroid) {
                     await finishTransaction({ purchase: proPurchase, isConsumable: false })
                 }
             } else {
                 setIsPro(false)
-                await removeItem(STORAGE_KEYS.PRO)
+                await clearProPurchase()
             }
         } catch (error) {
             connectedRef.current = false
             logError(LOG_MESSAGES.ERROR_CHECKING_PRO_PURCHASE, error)
         }
-    }, [setItem, removeItem])
+    }, [])
 
     useEffect(() => {
         const hydrate = async () => {
             try {
-                if (await getItem(STORAGE_KEYS.PRO)) setIsPro(true)
+                if (readProPurchase()) setIsPro(true)
             } catch (error) {
                 logError(LOG_MESSAGES.ERROR_READING_STORED_PRO_PURCHASE, error)
             }
@@ -56,7 +54,7 @@ export function usePurchasedPro() {
         }
 
         hydrate()
-    }, [getItem, checkPurchases])
+    }, [checkPurchases])
 
     useOnForeground(checkPurchases)
 
