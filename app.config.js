@@ -1,15 +1,3 @@
-const SMALL_WIDGET_SIZE = {
-  minWidth: '40dp',
-  minHeight: '40dp',
-  targetCellWidth: 2,
-  targetCellHeight: 1,
-  minResizeWidth: '40dp',
-  minResizeHeight: '40dp',
-  maxResizeWidth: '180dp',
-  maxResizeHeight: '190dp',
-  resizeMode: 'horizontal|vertical'
-}
-
 export default {
   name: 'Notes',
   slug: 'notes',
@@ -79,39 +67,7 @@ export default {
     [
       './plugins/with-native-widgets',
       {
-        widgets: [
-          {
-            name: 'NewNote',
-            ...SMALL_WIDGET_SIZE
-          },
-          {
-            name: 'DailyNote',
-            ...SMALL_WIDGET_SIZE,
-            updatePeriodMillis: 1800000
-          },
-          {
-            name: 'PinnedNote',
-            minWidth: '110dp',
-            minHeight: '110dp',
-            targetCellWidth: 2,
-            targetCellHeight: 2,
-            minResizeWidth: '40dp',
-            minResizeHeight: '40dp',
-            resizeMode: 'horizontal|vertical'
-          },
-          {
-            name: 'QuickBar',
-            minWidth: '250dp',
-            minHeight: '40dp',
-            targetCellWidth: 4,
-            targetCellHeight: 1,
-            minResizeWidth: '110dp',
-            minResizeHeight: '40dp',
-            maxResizeWidth: '420dp',
-            maxResizeHeight: '40dp',
-            resizeMode: 'horizontal'
-          }
-        ],
+        widgets: ['NewNote', 'DailyNote', 'PinnedNote', 'QuickBar'],
         icons: {
           widget_add: 'add_sharp_wght100',
           widget_calendar_today: 'calendar_today_sharp_wght100',

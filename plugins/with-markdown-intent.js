@@ -1,69 +1,87 @@
 const { withAndroidManifest, withInfoPlist, AndroidConfig } = require('expo/config-plugins')
 
+const VIEW_ACTION = 'android.intent.action.VIEW'
+const DEFAULT_CATEGORY = 'android.intent.category.DEFAULT'
+const BROWSABLE_CATEGORY = 'android.intent.category.BROWSABLE'
+const MARKDOWN_MIME_TYPES = ['text/markdown', 'text/x-markdown']
+const ANY_MIME_TYPE = '*/*'
+const ANY_HOST = '*'
+const PATH_SCHEMES = ['content', 'file']
+const CONTENT_SCHEME = 'content'
+const MARKDOWN_PATH_PATTERN = '.*\\\\.md'
+
 const MARKDOWN_UTI = 'net.daringfireball.markdown'
+const MARKDOWN_DOCUMENT = 'Markdown Document'
+const PLAIN_TEXT_UTI = 'public.plain-text'
+const MARKDOWN_EXTENSIONS = ['md', 'markdown']
+const EDITOR_ROLE = 'Editor'
+const ALTERNATE_RANK = 'Alternate'
+
+const actionOf = (name) => ({ $: { 'android:name': name } })
 
 const withMarkdownIntent = (config) => {
-    config = withAndroidManifest(config, (config) => {
-        const mainActivity = AndroidConfig.Manifest.getMainActivityOrThrow(config.modResults)
+    const withAndroid = withAndroidManifest(config, (modConfig) => {
+        const mainActivity = AndroidConfig.Manifest.getMainActivityOrThrow(modConfig.modResults)
 
         mainActivity['intent-filter'] = mainActivity['intent-filter'] || []
 
         mainActivity['intent-filter'].push({
-            action: [{ $: { 'android:name': 'android.intent.action.VIEW' } }],
-            category: [
-                { $: { 'android:name': 'android.intent.category.DEFAULT' } },
-                { $: { 'android:name': 'android.intent.category.BROWSABLE' } }
-            ],
+            action: [actionOf(VIEW_ACTION)],
+            category: [actionOf(DEFAULT_CATEGORY), actionOf(BROWSABLE_CATEGORY)],
             data: [
-                { $: { 'android:scheme': 'content', 'android:host': '*', 'android:mimeType': 'text/markdown' } },
-                { $: { 'android:scheme': 'content', 'android:host': '*', 'android:mimeType': 'text/x-markdown' } },
-                { $: { 'android:scheme': 'content', 'android:host': '*', 'android:mimeType': '*/*', 'android:pathPattern': '.*\\\\.md' } },
-                { $: { 'android:scheme': 'file', 'android:host': '*', 'android:mimeType': '*/*', 'android:pathPattern': '.*\\\\.md' } }
+                ...MARKDOWN_MIME_TYPES.map((mimeType) => ({
+                    $: {
+                        'android:scheme': CONTENT_SCHEME,
+                        'android:host': ANY_HOST,
+                        'android:mimeType': mimeType
+                    }
+                })),
+                ...PATH_SCHEMES.map((scheme) => ({
+                    $: {
+                        'android:scheme': scheme,
+                        'android:host': ANY_HOST,
+                        'android:mimeType': ANY_MIME_TYPE,
+                        'android:pathPattern': MARKDOWN_PATH_PATTERN
+                    }
+                }))
             ]
         })
 
         // "Open with" matches by mimeType only, no scheme allowed here
         mainActivity['intent-filter'].push({
-            action: [{ $: { 'android:name': 'android.intent.action.VIEW' } }],
-            category: [
-                { $: { 'android:name': 'android.intent.category.DEFAULT' } }
-            ],
-            data: [
-                { $: { 'android:mimeType': 'text/markdown' } },
-                { $: { 'android:mimeType': 'text/x-markdown' } }
-            ]
+            action: [actionOf(VIEW_ACTION)],
+            category: [actionOf(DEFAULT_CATEGORY)],
+            data: MARKDOWN_MIME_TYPES.map((mimeType) => ({ $: { 'android:mimeType': mimeType } }))
         })
 
-        return config
+        return modConfig
     })
 
-    config = withInfoPlist(config, (config) => {
-        config.modResults.CFBundleDocumentTypes = [
-            ...(config.modResults.CFBundleDocumentTypes || []),
+    return withInfoPlist(withAndroid, (modConfig) => {
+        modConfig.modResults.CFBundleDocumentTypes = [
+            ...(modConfig.modResults.CFBundleDocumentTypes || []),
             {
-                CFBundleTypeName: 'Markdown Document',
-                CFBundleTypeRole: 'Editor',
-                LSHandlerRank: 'Alternate',
+                CFBundleTypeName: MARKDOWN_DOCUMENT,
+                CFBundleTypeRole: EDITOR_ROLE,
+                LSHandlerRank: ALTERNATE_RANK,
                 LSItemContentTypes: [MARKDOWN_UTI]
             }
         ]
 
-        config.modResults.UTImportedTypeDeclarations = [
-            ...(config.modResults.UTImportedTypeDeclarations || []),
+        modConfig.modResults.UTImportedTypeDeclarations = [
+            ...(modConfig.modResults.UTImportedTypeDeclarations || []),
             {
                 UTTypeIdentifier: MARKDOWN_UTI,
-                UTTypeDescription: 'Markdown Document',
-                UTTypeConformsTo: ['public.plain-text'],
+                UTTypeDescription: MARKDOWN_DOCUMENT,
+                UTTypeConformsTo: [PLAIN_TEXT_UTI],
                 UTTypeTagSpecification: {
-                    'public.filename-extension': ['md', 'markdown']
+                    'public.filename-extension': MARKDOWN_EXTENSIONS
                 }
             }
         ]
 
-        return config
+        return modConfig
     })
-
-    return config
 }
 
 module.exports = withMarkdownIntent

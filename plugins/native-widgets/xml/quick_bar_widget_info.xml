@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:minWidth="250dp"
+    android:minHeight="40dp"
+    android:targetCellWidth="4"
+    android:targetCellHeight="1"
+    android:minResizeWidth="110dp"
+    android:minResizeHeight="40dp"
+    android:maxResizeWidth="420dp"
+    android:maxResizeHeight="40dp"
+    android:resizeMode="horizontal"
+    android:initialLayout="@layout/glance_default_loading_layout"
+    android:description="@string/widget_quick_bar_description"
+    android:widgetCategory="home_screen" />

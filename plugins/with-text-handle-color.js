@@ -10,27 +10,27 @@ const HANDLE_COLORS = { day: '#06080a', night: '#f0f2f1' }
 const THEME_ITEMS = ['colorControlActivated', 'colorAccent']
 
 const withTextHandleColor = (config) => {
-    config = withAndroidColors(config, (config) => {
-        config.modResults = AndroidConfig.Colors.assignColorValue(config.modResults, {
+    config = withAndroidColors(config, (modConfig) => {
+        modConfig.modResults = AndroidConfig.Colors.assignColorValue(modConfig.modResults, {
             name: HANDLE_COLOR_NAME,
             value: HANDLE_COLORS.day
         })
 
-        return config
+        return modConfig
     })
 
-    config = withAndroidColorsNight(config, (config) => {
-        config.modResults = AndroidConfig.Colors.assignColorValue(config.modResults, {
+    config = withAndroidColorsNight(config, (modConfig) => {
+        modConfig.modResults = AndroidConfig.Colors.assignColorValue(modConfig.modResults, {
             name: HANDLE_COLOR_NAME,
             value: HANDLE_COLORS.night
         })
 
-        return config
+        return modConfig
     })
 
-    return withAndroidStyles(config, (config) => {
+    return withAndroidStyles(config, (modConfig) => {
         THEME_ITEMS.forEach((name) => {
-            config.modResults = AndroidConfig.Styles.assignStylesValue(config.modResults, {
+            modConfig.modResults = AndroidConfig.Styles.assignStylesValue(modConfig.modResults, {
                 add: true,
                 parent: AndroidConfig.Styles.getAppThemeGroup(),
                 name,
@@ -38,7 +38,7 @@ const withTextHandleColor = (config) => {
             })
         })
 
-        return config
+        return modConfig
     })
 }
 
