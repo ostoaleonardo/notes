@@ -1,7 +1,7 @@
 import { Fragment, memo, useCallback, useMemo, useRef } from 'react'
 import { ScrollView, StyleSheet } from 'react-native'
 
-import { EntityIcon } from './entity-icon'
+import { getEntityIcon } from './entity-icon'
 import { Chip } from '@/ui/chip'
 import { useTheme } from '@/ui/hooks/use-theme'
 
@@ -23,6 +23,7 @@ const Crumb = memo(({
     const onPress = useCallback(() => {
         if (!active) onJump(index)
     }, [active, onJump, index])
+
     const chipColors = useMemo(() => ({
         selectedContainerColor: colors.tertiary + TRANSPARENT[20],
         selectedLabelColor: colors.accentText
@@ -33,15 +34,7 @@ const Crumb = memo(({
             selected={active}
             colors={chipColors}
             onPress={onPress}
-            leading={(
-                <EntityIcon
-                    entity={entity}
-                    title={title}
-                    width={ICON_SIZE.md}
-                    height={ICON_SIZE.md}
-                    color={active ? colors.accentText : colors.onBackground}
-                />
-            )}
+            leadingIcon={getEntityIcon(entity, title)}
         >
             {title.toLocaleUpperCase()}
         </Chip>
