@@ -12,8 +12,6 @@ import {
 } from '@/shared/constants/file-storage'
 import { MIME_TYPES } from '@/shared/constants/mime-types'
 
-const listEntries = (directoryUri) => repositoryEngine.listDirectorySync(directoryUri)
-
 const isMarkdownFile = (entry) => (
     !entry.isDirectory &&
     entry.name.toLowerCase().endsWith(NOTE_FILE_EXTENSION)
@@ -67,10 +65,6 @@ export const getOrCreateImagesFolder = (directoryUri) => (
 export const getOrCreateNotesFolder = (directoryUri) => (
     findDirectory(directoryUri, NOTES_FOLDER_NAME) || createSubdirectory(directoryUri, NOTES_FOLDER_NAME)
 )
-
-export const listMarkdownFiles = (directoryUri) => listEntries(directoryUri).filter(isMarkdownFile)
-
-export const listSubdirectories = (directoryUri) => listEntries(directoryUri).filter(isNoteFolder)
 
 const pendingScans = new Map()
 

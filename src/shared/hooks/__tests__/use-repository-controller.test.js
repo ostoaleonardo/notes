@@ -8,8 +8,7 @@ let mockPro = false
 let mockUuidCounter = 0
 
 const mockFileStorage = {
-    listMarkdownFiles: jest.fn(() => []),
-    listSubdirectories: jest.fn(() => []),
+    scanMarkdownFiles: jest.fn(() => []),
     scanSubdirectories: jest.fn(async () => []),
     deleteFolderIndex: jest.fn(),
     writeNoteFile: jest.fn(),

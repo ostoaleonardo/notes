@@ -1,5 +1,5 @@
 jest.mock('repository-engine', () => {
-    const listDirectorySync = (uri) => {
+    const listEntries = (uri) => {
         const { Directory } = require('expo-file-system')
 
         return new Directory(uri).list().map((entry) => ({
@@ -18,9 +18,8 @@ jest.mock('repository-engine', () => {
     return {
         __esModule: true,
         default: {
-            listDirectorySync,
             listDirectory: async (uri) => {
-                const entries = listDirectorySync(uri)
+                const entries = listEntries(uri)
 
                 return {
                     uris: entries.map((entry) => entry.uri),
@@ -110,7 +109,7 @@ jest.mock('repository-engine', () => {
                 }
             },
             findChild: (uri, name) => (
-                listDirectorySync(uri).find((entry) => entry.name === name) ?? null
+                listEntries(uri).find((entry) => entry.name === name) ?? null
             ),
             hasDirectAccess: () => false,
             requestDirectAccess: () => {},

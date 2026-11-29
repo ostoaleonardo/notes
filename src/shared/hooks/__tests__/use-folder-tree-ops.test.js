@@ -24,7 +24,7 @@ jest.mock('expo-crypto', () => ({
 const dir = (name, uri = `file:///${name}`) => ({ name, uri })
 
 const makeFileStorage = ({ existing = [], subdirectories = {} } = {}) => ({
-    listMarkdownFiles: jest.fn(() => existing.map((name) => ({ name }))),
+    fileExists: jest.fn((_uri, name) => existing.includes(name)),
     scanSubdirectories: jest.fn(async (uri) => {
         const entry = subdirectories[uri]
         if (entry instanceof Error) throw entry

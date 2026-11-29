@@ -18,7 +18,7 @@ import { parseFrontmatter } from '@/shared/utils/frontmatter'
 
 const mockFileStorage = {
     fileExists: jest.fn(),
-    listMarkdownFiles: jest.fn(() => []),
+    scanMarkdownFiles: jest.fn(() => []),
     writeNoteFile: jest.fn(),
     saveNoteFile: jest.fn(),
     saveNoteFiles: jest.fn(),
@@ -91,7 +91,7 @@ beforeEach(() => {
 
     jest.clearAllMocks()
     mockFileStorage.fileExists.mockImplementation((_uri, name) => files.has(name))
-    mockFileStorage.listMarkdownFiles.mockImplementation(() => (
+    mockFileStorage.scanMarkdownFiles.mockImplementation(() => (
         [...files.keys()].map((name) => ({ name }))
     ))
     mockFileStorage.getExistingFile.mockImplementation((name) => (
@@ -191,7 +191,7 @@ describe('save note', () => {
         })
 
         expect(result.current.notes).toHaveLength(1)
-        expect(mockFileStorage.listMarkdownFiles).not.toHaveBeenCalled()
+        expect(mockFileStorage.scanMarkdownFiles).not.toHaveBeenCalled()
         expect(mockFileStorage.writeNoteFile).not.toHaveBeenCalled()
     })
 })
@@ -250,7 +250,7 @@ describe('update note', () => {
             await result.current.updateNote({ ...MOCK_OLD_TITLE_NOTE, title: 'New title' })
         })
 
-        expect(mockFileStorage.listMarkdownFiles).toHaveBeenCalledWith(MOCK_REPO_URI)
+        expect(mockFileStorage.scanMarkdownFiles).toHaveBeenCalledWith(MOCK_REPO_URI)
         expect(mockFileStorage.findFile).toHaveBeenCalledTimes(1)
     })
 

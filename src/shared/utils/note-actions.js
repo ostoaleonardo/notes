@@ -39,7 +39,7 @@ export const createNoteActions = ({ latest, setNotes, fileStorage, getItem, save
             return unchanged
         }
 
-        const plan = planNoteUpdate({ note, previous, uri }, fileStorage)
+        const plan = await planNoteUpdate({ note, previous, uri }, fileStorage)
         const { filename, path, existing } = plan
 
         const optimistic = {

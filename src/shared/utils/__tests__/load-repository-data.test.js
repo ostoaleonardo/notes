@@ -63,7 +63,6 @@ const createFakeFileStorage = (deviceCache = new Map()) => {
     }
 
     return {
-        listMarkdownFiles,
         scanMarkdownFiles: async (uri) => listMarkdownFiles(uri),
         readTextFiles: async (fileUris) => fileUris.map(readTextFile),
         writeNoteFile: (uri, filename, content) => { filesFor(uri).set(filename, content) },
@@ -174,7 +173,7 @@ describe('legacy per-note storage entries', () => {
 
     const readMigrated = async (storage, fileStorage) => {
         await loadRepositoryData([folder], folder, storage, fileStorage)
-        const file = fileStorage.listMarkdownFiles(REPO_URI).find((item) => item.name === 'Note.md')
+        const file = (await fileStorage.scanMarkdownFiles(REPO_URI)).find((item) => item.name === 'Note.md')
         return parseFrontmatter(await file.text())
     }
 
@@ -349,7 +348,7 @@ describe('steady state (no legacy data)', () => {
         expect(notes[0].invalidFrontmatter).toBe('tags: [unterminated')
         expect(notes[0].note).toBe('content')
 
-        const noteFile = fileStorage.listMarkdownFiles(REPO_URI).find(
+        const noteFile = (await fileStorage.scanMarkdownFiles(REPO_URI)).find(
             (file) => file.name === 'Note.md'
         )
         expect(await noteFile.text()).toBe(rawContent)

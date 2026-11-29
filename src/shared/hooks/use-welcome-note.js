@@ -13,7 +13,7 @@ import { STORAGE_BOOLEAN } from '@/shared/constants/storage-values'
 
 export function useWelcomeNote() {
     const { getItem, setItem } = useStorage()
-    const { listMarkdownFiles, writeNoteFile } = useFileStorage()
+    const { scanMarkdownFiles, writeNoteFile } = useFileStorage()
 
     const seedWelcomeNote = useCallback(async (uri, folderId) => {
         const alreadyCreated = await getItem(STORAGE_KEYS.WELCOME_NOTE_CREATED)
@@ -22,7 +22,7 @@ export function useWelcomeNote() {
         await setItem(STORAGE_KEYS.WELCOME_NOTE_CREATED, STORAGE_BOOLEAN.TRUE)
 
         const { title, content } = getWelcomeNote()
-        const names = listMarkdownFiles(uri).map((entry) => entry.name)
+        const names = (await scanMarkdownFiles(uri)).map((entry) => entry.name)
         const filename = getUniqueFilename(names, title, null)
 
         writeNoteFile(uri, filename, composeNoteFile({ tags: [] }, content))
@@ -32,7 +32,7 @@ export function useWelcomeNote() {
         getItem,
         setItem,
         writeNoteFile,
-        listMarkdownFiles
+        scanMarkdownFiles
     ])
 
     return { seedWelcomeNote }

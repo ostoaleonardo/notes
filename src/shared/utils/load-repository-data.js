@@ -78,7 +78,7 @@ const migrateStorageNotesToFiles = async (rootRepository, storage, fileStorage, 
     const entries = await storage.multiGet(noteKeys)
     const tagNameById = await loadTagNameById()
 
-    const existingNames = fileStorage.listMarkdownFiles(rootRepository.uri).map((file) => file.name)
+    const existingNames = (await fileStorage.scanMarkdownFiles(rootRepository.uri)).map((file) => file.name)
     const imagesUri = fileStorage.getOrCreateImagesFolder(rootRepository.uri).uri
 
     for (const [key, value] of entries) {

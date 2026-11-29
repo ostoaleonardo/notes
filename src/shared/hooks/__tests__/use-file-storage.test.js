@@ -119,7 +119,7 @@ describe('list markdown files', () => {
             new Directory('content://repo/templates')
         ])
 
-        const files = result.current.listMarkdownFiles('content://repo')
+        const files = await result.current.scanMarkdownFiles('content://repo')
 
         expect(files.map((f) => f.name)).toEqual(['note.md', 'NOTE-UPPER.MD'])
     })
@@ -137,7 +137,7 @@ describe('list subdirectories', () => {
             new File('content://repo/note.md')
         ])
 
-        const directories = result.current.listSubdirectories('content://repo')
+        const directories = await result.current.scanSubdirectories('content://repo')
 
         expect(directories.map((d) => d.name)).toEqual(['subfolder'])
     })
@@ -322,7 +322,7 @@ describe('notes folder', () => {
         seedDirectory('content://root', [])
         result.current.writeNotesJson('content://root', 'tags.json', [])
 
-        expect(result.current.listSubdirectories('content://root')).toEqual([])
+        expect(await result.current.scanSubdirectories('content://root')).toEqual([])
     })
 })
 

@@ -11,7 +11,7 @@ const mockStorage = {
     setItem: jest.fn()
 }
 const mockFileStorage = {
-    listMarkdownFiles: jest.fn(() => []),
+    scanMarkdownFiles: jest.fn(() => []),
     writeNoteFile: jest.fn()
 }
 
@@ -33,7 +33,7 @@ describe('seed welcome note', () => {
     beforeEach(() => {
         jest.clearAllMocks()
         mockStorage.getItem.mockResolvedValue(null)
-        mockFileStorage.listMarkdownFiles.mockReturnValue([])
+        mockFileStorage.scanMarkdownFiles.mockReturnValue([])
     })
 
     test('writes the welcome note and returns its path', async () => {
@@ -71,7 +71,7 @@ describe('seed welcome note', () => {
     })
 
     test('picks a unique filename when the title is taken', async () => {
-        mockFileStorage.listMarkdownFiles.mockReturnValue([{ name: 'Welcome.md' }])
+        mockFileStorage.scanMarkdownFiles.mockReturnValue([{ name: 'Welcome.md' }])
         const { result } = await setup()
 
         const path = await result.current.seedWelcomeNote('file:///repo', 'r1')

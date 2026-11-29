@@ -26,7 +26,7 @@ const createFakeStorage = (initialFiles = {}) => {
         files,
         calls,
         fileExists: jest.fn((_uri, name) => files.has(name)),
-        listMarkdownFiles: jest.fn(() => [...files.keys()].map((name) => ({ name }))),
+        scanMarkdownFiles: jest.fn(() => [...files.keys()].map((name) => ({ name }))),
         findFile: jest.fn((_uri, name) => (
             files.has(name)
                 ? { name, uri: `${REPO_URI}/${name}`, delete: () => files.delete(name) }
@@ -118,53 +118,53 @@ describe('plan note update', () => {
         filename: 'Groceries.md'
     }
 
-    test('keeps the filename when the title is unchanged', () => {
+    test('keeps the filename when the title is unchanged', async () => {
         const storage = createFakeStorage({ 'Groceries.md': 'x' })
 
-        const plan = planNoteUpdate({ note: previous, previous, uri: REPO_URI }, storage)
+        const plan = await planNoteUpdate({ note: previous, previous, uri: REPO_URI }, storage)
 
         expect(plan.renamed).toBe(false)
         expect(plan.filename).toBe('Groceries.md')
         expect(plan.existing).toMatchObject({ name: 'Groceries.md' })
     })
 
-    test('reuses the known file without looking it up by name when the title is unchanged', () => {
+    test('reuses the known file without looking it up by name when the title is unchanged', async () => {
         const storage = createFakeStorage({ 'Groceries.md': 'x' })
         const located = { ...previous, fileUri: HANDLE.uri }
 
-        const plan = planNoteUpdate({ note: located, previous: located, uri: REPO_URI }, storage)
+        const plan = await planNoteUpdate({ note: located, previous: located, uri: REPO_URI }, storage)
 
         expect(plan.existing).toMatchObject(HANDLE)
         expect(plan.path).toBe(previous.path)
         expect(storage.findFile).not.toHaveBeenCalled()
     })
 
-    test('looks the file up by name when the known file is gone', () => {
+    test('looks the file up by name when the known file is gone', async () => {
         const storage = createFakeStorage({ 'Groceries.md': 'x' })
         const stale = { ...previous, fileUri: 'file:///repo/stale.md' }
 
-        const plan = planNoteUpdate({ note: stale, previous: stale, uri: REPO_URI }, storage)
+        const plan = await planNoteUpdate({ note: stale, previous: stale, uri: REPO_URI }, storage)
 
         expect(plan.existing).toMatchObject({ name: 'Groceries.md' })
         expect(storage.findFile).toHaveBeenCalledTimes(1)
     })
 
-    test('checks the new name against the listed notes when the title changes', () => {
+    test('checks the new name against the listed notes when the title changes', async () => {
         const storage = createFakeStorage({ 'Groceries.md': 'x' })
         const located = { ...previous, fileUri: HANDLE.uri }
 
-        planNoteUpdate(
+        await planNoteUpdate(
             { note: { ...located, title: 'Shopping' }, previous: located, uri: REPO_URI },
             storage
         )
 
-        expect(storage.listMarkdownFiles).toHaveBeenCalledWith(REPO_URI)
+        expect(storage.scanMarkdownFiles).toHaveBeenCalledWith(REPO_URI)
     })
 
-    test('flags a rename when the title changes', () => {
+    test('flags a rename when the title changes', async () => {
         const storage = createFakeStorage({ 'Groceries.md': 'x' })
 
-        const plan = planNoteUpdate(
+        const plan = await planNoteUpdate(
             { note: { ...previous, title: 'Shopping' }, previous, uri: REPO_URI },
             storage
         )
@@ -173,13 +173,13 @@ describe('plan note update', () => {
         expect(plan.path).toBe('repo-1::Shopping.md')
     })
 
-    test('throws a duplicate title error when another note owns the title', () => {
+    test('throws a duplicate title error when another note owns the title', async () => {
         const storage = createFakeStorage({ 'Groceries.md': 'x', 'Shopping.md': 'y' })
 
-        expect(() => planNoteUpdate(
+        await expect(planNoteUpdate(
             { note: { ...previous, title: 'Shopping' }, previous, uri: REPO_URI },
             storage
-        )).toThrow(expect.objectContaining({ code: 'DUPLICATE_TITLE' }))
+        )).rejects.toMatchObject({ code: 'DUPLICATE_TITLE' })
     })
 })
 
@@ -193,7 +193,7 @@ describe('persist note update', () => {
     test('renames the file and moves its versions in the same call', async () => {
         const storage = createFakeStorage({ 'Groceries.md': 'x' })
         const note = { ...previous, title: 'Shopping', note: 'bread' }
-        const plan = planNoteUpdate({ note, previous, uri: REPO_URI }, storage)
+        const plan = await planNoteUpdate({ note, previous, uri: REPO_URI }, storage)
 
         const times = await persistNoteUpdate(
             { note, previous, uri: REPO_URI, plan, folders: REPOSITORIES },
@@ -213,7 +213,7 @@ describe('persist note update', () => {
     test('only rewrites the content when the title is unchanged', async () => {
         const storage = createFakeStorage({ 'Groceries.md': 'x' })
         const note = { ...previous, note: 'bread' }
-        const plan = planNoteUpdate({ note, previous, uri: REPO_URI }, storage)
+        const plan = await planNoteUpdate({ note, previous, uri: REPO_URI }, storage)
 
         await persistNoteUpdate(
             { note, previous, uri: REPO_URI, plan, folders: REPOSITORIES },

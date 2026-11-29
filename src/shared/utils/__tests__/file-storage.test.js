@@ -173,22 +173,22 @@ describe('finding entries', () => {
         expect(fileStorage.directoryExists(`${ROOT}/nope`)).toBe(false)
     })
 
-    test('lists markdown files case-insensitively and skips other entries', () => {
+    test('lists markdown files case-insensitively and skips other entries', async () => {
         seedFile(`${FOLDER}/a.md`)
         seedFile(`${FOLDER}/B.MD`)
         seedFile(`${FOLDER}/c.txt`)
         seedDir(`${FOLDER}/d.md`)
 
-        expect(names(fileStorage.listMarkdownFiles(FOLDER))).toEqual(['B.MD', 'a.md'])
+        expect(names(await fileStorage.scanMarkdownFiles(FOLDER))).toEqual(['B.MD', 'a.md'])
     })
 
-    test('lists subdirectories without hidden or reserved folders', () => {
+    test('lists subdirectories without hidden or reserved folders', async () => {
         seedDir(`${FOLDER}/visible`)
         seedDir(`${FOLDER}/.hidden`)
         seedDir(`${FOLDER}/${RESERVED_FOLDER_NAMES[0]}`)
         seedFile(`${FOLDER}/file.md`)
 
-        expect(names(fileStorage.listSubdirectories(FOLDER))).toEqual(['visible'])
+        expect(names(await fileStorage.scanSubdirectories(FOLDER))).toEqual(['visible'])
     })
 })
 
@@ -303,7 +303,7 @@ describe('clearing a repository', () => {
 
         await fileStorage.clearRepository(FOLDER, { rootUri: ROOT, folderPath: 'work' })
 
-        expect(names(fileStorage.listMarkdownFiles(FOLDER))).toEqual([])
+        expect(names(await fileStorage.scanMarkdownFiles(FOLDER))).toEqual([])
         expect(mockFs.has(`${FOLDER}/keep.txt`)).toBe(true)
         expect(native.versionsDelete).toHaveBeenCalledWith(ROOT, 'work/a.md')
         expect(native.versionsDelete).toHaveBeenCalledWith(ROOT, 'work/b.md')
@@ -514,7 +514,7 @@ describe('copying images', () => {
 
 describe('looking up entries by name', () => {
     test('finds a file without listing the folder', () => {
-        const listDirectory = jest.spyOn(RepositoryEngine, 'listDirectorySync')
+        const listDirectory = jest.spyOn(RepositoryEngine, 'listDirectory')
         seedFile(`${FOLDER}/a.md`)
 
         expect(fileStorage.findFile(FOLDER, 'a.md').name).toBe('a.md')

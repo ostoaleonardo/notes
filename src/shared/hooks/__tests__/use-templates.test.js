@@ -7,8 +7,8 @@ import { subscribeTemplatesChanged } from '@/shared/utils/templates-events'
 const mockFileStorage = {
     findFile: jest.fn(),
     findDirectory: jest.fn(),
-    listMarkdownFiles: jest.fn(),
-    listSubdirectories: jest.fn(() => []),
+    scanMarkdownFiles: jest.fn(),
+    scanSubdirectories: jest.fn(() => []),
     readTextFiles: jest.fn(),
     createSubdirectory: jest.fn(),
     writeNoteFile: jest.fn(),
@@ -40,7 +40,7 @@ beforeEach(() => {
     mockFileStorage.findFile.mockImplementation((_uri, filename) => (
         files.has(filename) ? { text: async () => files.get(filename) } : undefined
     ))
-    mockFileStorage.listMarkdownFiles.mockImplementation(() => (
+    mockFileStorage.scanMarkdownFiles.mockImplementation(() => (
         Array.from(files.keys()).map((name) => ({ name, uri: name }))
     ))
     mockFileStorage.readTextFiles.mockImplementation(async (names) => (

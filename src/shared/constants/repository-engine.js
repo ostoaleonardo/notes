@@ -11,7 +11,6 @@ export const REPOSITORY_ENGINE_METHODS = [
     'indexRepository',
     'listAttachments',
     'listDirectory',
-    'listDirectorySync',
     'listIndexedNotes',
     'listNoteMetadata',
     'moveNote',

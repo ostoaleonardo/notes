@@ -5,18 +5,17 @@ import { getDefaultTemplates } from '@/shared/utils/default-templates'
 
 export function useFolderTreeOps({ folders, fileStorage }) {
     const {
-        listMarkdownFiles,
+        fileExists,
         scanSubdirectories,
         writeNoteFile,
         getOrCreateTemplatesFolder
     } = fileStorage
 
     const seedTemplates = useCallback((templatesUri) => {
-        const existingNames = new Set(listMarkdownFiles(templatesUri).map((file) => file.name))
         getDefaultTemplates().forEach(({ filename, content }) => {
-            if (!existingNames.has(filename)) writeNoteFile(templatesUri, filename, content)
+            if (!fileExists(templatesUri, filename)) writeNoteFile(templatesUri, filename, content)
         })
-    }, [listMarkdownFiles, writeNoteFile])
+    }, [fileExists, writeNoteFile])
 
     const buildFolder = useCallback((
         directory,

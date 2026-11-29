@@ -14,8 +14,8 @@ export function useTemplates() {
     const {
         findFile,
         findDirectory,
-        listMarkdownFiles,
-        listSubdirectories,
+        scanMarkdownFiles,
+        scanSubdirectories,
         readTextFiles,
         createSubdirectory,
         writeNoteFile,
@@ -40,7 +40,7 @@ export function useTemplates() {
     }, [getTemplatesUri, findDirectory])
 
     const collectTemplates = useCallback(async (uri, dir, withContent) => {
-        const files = listMarkdownFiles(uri)
+        const files = await scanMarkdownFiles(uri)
         const contents = withContent ? await readTextFiles(files.map((file) => file.uri)) : []
 
         const own = files.map((file, index) => ({
@@ -50,19 +50,21 @@ export function useTemplates() {
             content: contents[index] ?? ''
         }))
 
-        const nested = await Promise.all(listSubdirectories(uri).map((directory) => (
+        const nested = await Promise.all((await scanSubdirectories(uri)).map((directory) => (
             collectTemplates(directory.uri, joinTemplatePath(dir, directory.name), withContent)
         )))
 
         return [...own, ...nested.flat()]
-    }, [listMarkdownFiles, listSubdirectories, readTextFiles])
+    }, [scanMarkdownFiles, scanSubdirectories, readTextFiles])
 
-    const collectFolders = useCallback((uri, dir) => (
-        listSubdirectories(uri).flatMap((directory) => {
+    const collectFolders = useCallback(async (uri, dir) => {
+        const nested = await Promise.all((await scanSubdirectories(uri)).map(async (directory) => {
             const path = joinTemplatePath(dir, directory.name)
-            return [path, ...collectFolders(directory.uri, path)]
-        })
-    ), [listSubdirectories])
+            return [path, ...await collectFolders(directory.uri, path)]
+        }))
+
+        return nested.flat()
+    }, [scanSubdirectories])
 
     const listTemplates = useCallback(async ({ withContent = true } = {}) => {
         const uri = await getTemplatesUri()
@@ -92,7 +94,7 @@ export function useTemplates() {
         const uri = await getFolderUri(dir)
         if (!uri || !findFile(uri, base)) return currentPath
 
-        const existingNames = listMarkdownFiles(uri).map((file) => file.name)
+        const existingNames = (await scanMarkdownFiles(uri)).map((file) => file.name)
         const filename = getUniqueFilename(existingNames, name, base)
 
         if (filename !== base) {
@@ -102,7 +104,7 @@ export function useTemplates() {
         writeNoteFile(uri, filename, content)
         notifyTemplatesChanged()
         return joinTemplatePath(dir, filename)
-    }, [getFolderUri, findFile, listMarkdownFiles, renameNoteFile, writeNoteFile])
+    }, [getFolderUri, findFile, scanMarkdownFiles, renameNoteFile, writeNoteFile])
 
     const deleteTemplate = useCallback(async (path) => {
         const { dir, base } = splitTemplatePath(path)
@@ -113,13 +115,13 @@ export function useTemplates() {
 
     const addTemplate = useCallback(async (name, content = '', folder = '') => {
         const uri = await getFolderUri(folder)
-        const existingNames = listMarkdownFiles(uri).map((file) => file.name)
+        const existingNames = (await scanMarkdownFiles(uri)).map((file) => file.name)
         const filename = getUniqueFilename(existingNames, name, null)
 
         writeNoteFile(uri, filename, content)
         notifyTemplatesChanged()
         return joinTemplatePath(folder, filename)
-    }, [getFolderUri, listMarkdownFiles, writeNoteFile])
+    }, [getFolderUri, scanMarkdownFiles, writeNoteFile])
 
     const importTemplate = useCallback(async (fileUri, name, folder = '') => {
         const file = new File(fileUri)
