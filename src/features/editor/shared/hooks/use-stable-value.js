@@ -1,15 +1,16 @@
-import { useRef } from 'react'
+import { useState } from 'react'
 
 export const useStableValue = (value) => {
-    const ref = useRef(null)
+    const [stable, setStable] = useState(() => ({ value, json: JSON.stringify(value) }))
 
-    if (!ref.current) {
-        ref.current = { value, json: JSON.stringify(value) }
-    } else if (ref.current.value !== value) {
+    if (stable.value !== value) {
         const json = JSON.stringify(value)
 
-        if (json !== ref.current.json) ref.current = { value, json }
+        if (json !== stable.json) {
+            setStable({ value, json })
+            return value
+        }
     }
 
-    return ref.current.value
+    return stable.value
 }

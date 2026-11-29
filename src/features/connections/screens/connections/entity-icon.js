@@ -1,3 +1,5 @@
+import { createElement } from 'react'
+
 import { getFileKind } from '@/shared/utils/attachments'
 
 import { ArrowBack } from '@/icons/arrow-back'
@@ -44,8 +46,4 @@ export const EntityIcon = ({
     entity,
     title,
     ...props
-}) => {
-    const Icon = getEntityIcon(entity, title)
-
-    return <Icon {...props} />
-}
+}) => createElement(getEntityIcon(entity, title), props)

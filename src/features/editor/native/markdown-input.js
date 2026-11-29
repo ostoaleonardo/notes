@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { LoadingOverlay } from '@/ui/layout'
 
 import RawMarkdownDomEditor from '../dom/markdown-dom-editor'
-import { useLatestRef } from '../shared/use-latest-ref'
+import { useLatestRef } from '@/ui/hooks/use-latest-ref'
 
 import { MissingNoteDialog } from '@/shared/components/missing-note-dialog'
 

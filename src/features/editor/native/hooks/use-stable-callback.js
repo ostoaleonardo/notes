@@ -1,8 +1,9 @@
-import { useCallback, useRef } from 'react'
+import { useCallback } from 'react'
+
+import { useLatestRef } from '@/ui/hooks/use-latest-ref'
 
 export const useStableCallback = (callback) => {
-    const ref = useRef(callback)
-    ref.current = callback
+    const ref = useLatestRef(callback)
 
-    return useCallback((...args) => ref.current?.(...args), [])
+    return useCallback((...args) => ref.current?.(...args), [ref])
 }

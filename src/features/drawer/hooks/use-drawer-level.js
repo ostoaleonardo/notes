@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useEffectEvent, useMemo, useRef } from 'react'
+import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
 import { BackHandler } from 'react-native'
 import { SlideInLeft, SlideInRight } from 'react-native-reanimated'
 
@@ -23,7 +23,7 @@ export const useDrawerLevel = ({ sort, drawerOpen }) => {
     const { activeFolderTree } = useFolders()
     const { drawerFolderId, setDrawerFolderId } = useUtils()
 
-    const direction = useRef(null)
+    const [direction, setDirection] = useState(null)
     const listRef = useRef(null)
 
     const notesByFolder = useMemo(() => {
@@ -46,7 +46,7 @@ export const useDrawerLevel = ({ sort, drawerOpen }) => {
     const isRoot = !parentId
 
     const goToFolder = useCallback((id, next) => {
-        direction.current = next
+        setDirection(next)
         setDrawerFolderId(id)
     }, [setDrawerFolderId])
 
@@ -68,6 +68,7 @@ export const useDrawerLevel = ({ sort, drawerOpen }) => {
     })
 
     useEffect(() => {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- the drawer folder lives in UtilsProvider
         revealCurrentNote()
     }, [currentId])
 
@@ -88,7 +89,7 @@ export const useDrawerLevel = ({ sort, drawerOpen }) => {
         folderId,
         isRoot,
         listRef,
-        entering: ENTERINGS[direction.current],
+        entering: ENTERINGS[direction],
         onEnterFolder,
         onUpLevel
     }

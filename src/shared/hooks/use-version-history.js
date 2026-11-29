@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useRef } from 'react'
+import { useCallback, useEffect, useEffectEvent } from 'react'
 
+import { useLatestRef } from '@/ui/hooks/use-latest-ref'
 import { useNoteVersions } from './use-note-versions'
 import { useStorage } from './use-storage'
 import { DEFAULT_HISTORY_SETTINGS, readHistorySettings } from '@/shared/utils/history-settings'
@@ -15,27 +16,24 @@ export function useVersionHistory({ location, latestContent, onRestore }) {
 
     const folderUri = location?.folderUri
 
-    const commitSnapshot = useRef(null)
-    commitSnapshot.current = ({ noteId, title, content }) => {
+    const commitSnapshot = useEffectEvent(({ noteId, title, content }) => {
         if (!noteId) return
 
         commitVersion(location, noteId, title, content)
-    }
+    })
 
-    const readLatest = useRef(null)
-    readLatest.current = () => latestContent.current
+    const commitLatest = useEffectEvent(() => commitSnapshot(latestContent.current))
 
-    const commitLatest = useRef(null)
-    commitLatest.current = () => commitSnapshot.current(readLatest.current())
+    const commitOnLeave = useEffectEvent(() => {
+        const snapshot = latestContent.current
+
+        setTimeout(() => commitSnapshot(snapshot), VERSION_UNMOUNT_COMMIT_DELAY)
+    })
 
     useEffect(() => {
         if (!folderUri) return
 
-        return () => {
-            const snapshot = readLatest.current()
-
-            setTimeout(() => commitSnapshot.current(snapshot), VERSION_UNMOUNT_COMMIT_DELAY)
-        }
+        return () => commitOnLeave()
     }, [folderUri])
 
     useEffect(() => {
@@ -50,7 +48,7 @@ export function useVersionHistory({ location, latestContent, onRestore }) {
                 return DEFAULT_HISTORY_SETTINGS
             })
             .then(({ intervalMs }) => {
-                if (!cancelled) interval = setInterval(() => commitLatest.current(), intervalMs)
+                if (!cancelled) interval = setInterval(() => commitLatest(), intervalMs)
             })
 
         return () => {
@@ -59,8 +57,7 @@ export function useVersionHistory({ location, latestContent, onRestore }) {
         }
     }, [folderUri, getItem])
 
-    const onRestoreRef = useRef(onRestore)
-    onRestoreRef.current = onRestore
+    const onRestoreRef = useLatestRef(onRestore)
 
     const onOpen = useCallback(() => {
         openVersionHistory({
@@ -69,7 +66,7 @@ export function useVersionHistory({ location, latestContent, onRestore }) {
             contentRef: latestContent,
             onRestore: (version) => onRestoreRef.current?.(version)
         })
-    }, [location, latestContent])
+    }, [location, latestContent, onRestoreRef])
 
     return { onOpen }
 }

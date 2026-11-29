@@ -17,18 +17,17 @@ export const ShareIntentHandler = () => {
     const [content, setContent] = useState('')
     const { addToNew, addToDaily, addToNote } = useShareDestinations(content)
 
+    const shared = hasShareIntent && !loading ? buildSharedContent(shareIntent) : ''
+
+    if (shared && shared !== content) setContent(shared)
+
     useEffect(() => {
         if (!hasShareIntent || loading) return
 
-        const shared = buildSharedContent(shareIntent)
-
         resetShareIntent()
 
-        if (!shared) return
-
-        setContent(shared)
-        sheet.onOpen()
-    }, [hasShareIntent, loading, shareIntent, resetShareIntent, sheet])
+        if (shared) sheet.onOpen()
+    }, [hasShareIntent, loading, shared, resetShareIntent, sheet])
 
     return (
         <>

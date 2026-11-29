@@ -26,6 +26,14 @@ SplashScreen.preventAutoHideAsync()
 
 export { ErrorBoundary }
 
+const readInitialTheme = async (getItem, colorScheme) => {
+    const accent = await getItem(STORAGE_KEYS.ACCENT) || FREE_ACCENT
+    const mode = await getItem(STORAGE_KEYS.THEME) || THEME_MODES.SYSTEM
+    const name = mode !== THEME_MODES.SYSTEM ? mode : colorScheme
+
+    return { mode, name, theme: THEMES[name], accent }
+}
+
 export default function MainLayout() {
     const colorScheme = useColorScheme()
     const { initLanguage, syncSystemLanguage } = useLanguage()
@@ -38,7 +46,12 @@ export default function MainLayout() {
     const isPro = usePurchasedPro()
 
     const init = useEffectEvent(() => {
-        initTheme()
+        readInitialTheme(getItem, colorScheme)
+            .then(async (theme) => {
+                setInitialTheme(theme)
+                await initLanguage()
+                await loadBundledContent()
+            })
             .catch((error) => logError(LOG_MESSAGES.ERROR_LOADING_APP, error))
             .finally(() => setIsReady(true))
     })
@@ -54,17 +67,6 @@ export default function MainLayout() {
     useEffect(() => {
         syncLanguage()
     }, [locales])
-
-    const initTheme = async () => {
-        const accent = await getItem(STORAGE_KEYS.ACCENT) || FREE_ACCENT
-        const mode = await getItem(STORAGE_KEYS.THEME) || THEME_MODES.SYSTEM
-        const name = mode !== THEME_MODES.SYSTEM ? mode : colorScheme
-        const theme = THEMES[name]
-
-        setInitialTheme({ mode, name, theme, accent })
-        await initLanguage()
-        await loadBundledContent()
-    }
 
     if (!isReady) {
         return null

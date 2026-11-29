@@ -1,5 +1,6 @@
-import { useCallback, useRef } from 'react'
+import { useCallback } from 'react'
 
+import { useLatestRef } from '@/ui/hooks/use-latest-ref'
 import { useNoteActions } from '@/shared/hooks/use-note-actions'
 import { addBlockId } from '@/features/editor/shared/utils/block-refs'
 import { noteBodies } from '@/shared/utils/note-body'
@@ -13,8 +14,7 @@ export function useBlockIdCreator() {
         if (text !== null) await updateNote({ ...note, note: text })
     }
 
-    const latest = useRef(create)
-    latest.current = create
+    const latest = useLatestRef(create)
 
-    return useCallback((target) => latest.current(target), [])
+    return useCallback((target) => latest.current(target), [latest])
 }

@@ -1,13 +1,15 @@
-import { createContext, useEffect, useMemo, useState } from 'react'
+import { createContext, useMemo, useState } from 'react'
 
 export const ProContext = createContext()
 
 export const ProProvider = ({ isPro = false, children }) => {
-    const [pro, setPro] = useState(false)
+    const [pro, setPro] = useState(isPro || __DEV__)
+    const [syncedIsPro, setSyncedIsPro] = useState(isPro)
 
-    useEffect(() => {
+    if (isPro !== syncedIsPro) {
+        setSyncedIsPro(isPro)
         setPro(isPro || __DEV__)
-    }, [isPro])
+    }
 
     const value = useMemo(() => ({
         pro, setPro

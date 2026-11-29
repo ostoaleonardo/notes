@@ -1,11 +1,13 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 
 export function useCreateDialogInput(visible) {
     const [value, setValue] = useState('')
+    const [shownVisible, setShownVisible] = useState(visible)
 
-    useEffect(() => {
+    if (visible !== shownVisible) {
+        setShownVisible(visible)
         if (visible) setValue('')
-    }, [visible])
+    }
 
     const disabled = !value || !value.trim()
 
@@ -13,16 +15,17 @@ export function useCreateDialogInput(visible) {
 }
 
 export function useEditDialogInput(key, getInitialValue) {
-    const [value, setValue] = useState('')
-    const [placeholder, setPlaceholder] = useState('')
-    const getInitialValueRef = useRef(getInitialValue)
-    getInitialValueRef.current = getInitialValue
+    const [loadedKey, setLoadedKey] = useState(key)
+    const [placeholder, setPlaceholder] = useState(() => getInitialValue(key) || '')
+    const [value, setValue] = useState(placeholder)
 
-    useEffect(() => {
-        const initial = getInitialValueRef.current(key) || ''
-        setValue(initial)
+    if (key !== loadedKey) {
+        const initial = getInitialValue(key) || ''
+
+        setLoadedKey(key)
         setPlaceholder(initial)
-    }, [key])
+        setValue(initial)
+    }
 
     const disabled = !value || !value.trim() || value.trim() === placeholder
 

@@ -1,5 +1,6 @@
-import { useCallback, useRef } from 'react'
+import { useCallback } from 'react'
 
+import { useLatestRef } from '@/ui/hooks/use-latest-ref'
 import { useNoteActions } from '@/shared/hooks/use-note-actions'
 import { linkMentions } from '@/features/editor/native/utils/unlinked-mentions'
 import { noteBodies } from '@/shared/utils/note-body'
@@ -17,8 +18,7 @@ export function useMentionLinker(targetPath) {
         if (text !== body) await updateNote({ ...source, note: text })
     }
 
-    const latest = useRef(link)
-    latest.current = link
+    const latest = useLatestRef(link)
 
-    return useCallback((path) => latest.current(path), [])
+    return useCallback((path) => latest.current(path), [latest])
 }

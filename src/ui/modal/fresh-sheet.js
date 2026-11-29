@@ -13,9 +13,11 @@ export const FreshSheet = ({
         if (index >= 0) setOpenCount((count) => count + 1)
     }, [])
 
+    const { ref: sheetRef } = sheet
+
     return (
         <ModalBottomSheet
-            ref={sheet.ref}
+            ref={sheetRef}
             snapPoints={snapPoints}
             onChange={onChange}
         >

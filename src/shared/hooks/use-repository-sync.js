@@ -1,4 +1,6 @@
-import { useCallback, useRef } from 'react'
+import { useCallback } from 'react'
+
+import { useLatestRef } from '@/ui/hooks/use-latest-ref'
 
 export function useRepositorySync({
     folders,
@@ -12,10 +14,9 @@ export function useRepositorySync({
     persistFolders,
     persistActiveFolder
 }) {
-    const foldersRef = useRef(folders)
-    foldersRef.current = folders
+    const foldersRef = useLatestRef(folders)
 
-    const reconcileTree = useCallback(async (folder) => {
+    const reconcileTree = useCallback(async function reconcile(folder) {
         if (!directoryExists(folder.uri)) return []
 
         let diskSubdirectories
@@ -33,7 +34,7 @@ export function useRepositorySync({
         const survivingDescendants = await Promise.all(
             trackedChildren
                 .filter((child) => diskUris.has(child.uri))
-                .map(reconcileTree)
+                .map(reconcile)
         )
 
         const newDescendants = await Promise.all(
@@ -75,15 +76,7 @@ export function useRepositorySync({
             const remainingRoots = reconciled.filter((r) => !r.parentId)
             await persistActiveFolder(remainingRoots[0]?.id || '')
         }
-    }, [
-        folders,
-        activeFolderId,
-        reconcileTree,
-        deleteFolderIndex,
-        persistFolders,
-        persistActiveFolder,
-        busyRef
-    ])
+    }, [busyRef, folders, reconcileTree, foldersRef, activeFolderId, persistFolders, deleteFolderIndex, persistActiveFolder])
 
     return { reconcileFolders }
 }

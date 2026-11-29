@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 
-import { useLatestRef } from '../../shared/use-latest-ref'
+import { useLatestRef } from '@/ui/hooks/use-latest-ref'
 import { createReadCache, resolveReadContext } from '../read-resolution'
 import { logError } from '@/shared/utils/log-error'
 

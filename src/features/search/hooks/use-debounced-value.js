@@ -8,10 +8,11 @@ export function useDebouncedValue(value, delay, isImmediate) {
     const [debounced, setDebounced] = useState(value)
     const immediate = isImmediate?.(value) ?? false
 
+    if (immediate && debounced !== value) setDebounced(value)
+
     useEffect(() => {
         if (immediate) {
             cancel()
-            setDebounced(value)
             return
         }
 

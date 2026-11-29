@@ -23,10 +23,12 @@ export const ListSheet = ({
 }) => {
     const isEmpty = data.length === 0
 
+    const { ref: sheetRef } = sheet
+
     return (
         <ModalBottomSheet
             key={isEmpty ? 'empty' : 'list'}
-            ref={sheet.ref}
+            ref={sheetRef}
             onClose={onClose}
             onChange={onChange}
             enableDynamicSizing={isEmpty}

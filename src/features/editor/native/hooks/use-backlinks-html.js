@@ -10,7 +10,7 @@ import {
     getMentionNames
 } from '@/features/editor/native/utils/unlinked-mentions'
 
-const EMPTY_HTML = { backlinks: '', mentions: '' }
+const EMPTY_HTML = { id: null, backlinks: '', mentions: '' }
 
 export function useBacklinksHtml(id, enabled) {
     const { t } = useTranslation()
@@ -18,10 +18,7 @@ export function useBacklinksHtml(id, enabled) {
     const [html, setHtml] = useState(EMPTY_HTML)
 
     useEffect(() => {
-        if (!enabled) {
-            setHtml(EMPTY_HTML)
-            return undefined
-        }
+        if (!enabled) return undefined
 
         let cancelled = false
         let task = null
@@ -57,6 +54,7 @@ export function useBacklinksHtml(id, enabled) {
             if (cancelled) return
 
             setHtml({
+                id,
                 backlinks: buildBacklinksHtml(backlinks, t('title.backlinks'), folderPathByNote),
                 mentions: ''
             })
@@ -72,5 +70,5 @@ export function useBacklinksHtml(id, enabled) {
         }
     }, [enabled, id, notes, folderPathByNote, t])
 
-    return html.backlinks + html.mentions
+    return enabled && html.id === id ? html.backlinks + html.mentions : ''
 }

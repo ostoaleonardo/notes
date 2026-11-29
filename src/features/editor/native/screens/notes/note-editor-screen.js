@@ -1,6 +1,7 @@
-import { useCallback, useMemo, useRef, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { useLatestRef } from '@/ui/hooks/use-latest-ref'
 import { OutgoingLinksSheet } from './outgoing-links-sheet'
 import { MoveNoteSheet } from './move-note-sheet'
 import { OutlineSheet } from './outline-sheet'
@@ -116,8 +117,7 @@ export const NoteEditorScreen = ({
 
     const titleField = useTitleField({ id, title, note, mode })
 
-    const latestContent = useRef({ noteId: filename, title, content: note })
-    latestContent.current = { noteId: filename, title, content: note }
+    const latestContent = useLatestRef({ noteId: filename, title, content: note })
 
     const noteTemplates = useNoteTemplates({ latestContent, setNote })
 

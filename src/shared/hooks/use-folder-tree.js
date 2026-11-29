@@ -13,11 +13,11 @@ export function useFolderTree({ folders, activeFolder }) {
         return current
     }, [folders])
 
-    const buildSubtree = useCallback((parentId, depth = 0) => (
-        folders
+    const buildSubtree = useCallback(function build(parentId, depth = 0) {
+        return folders
             .filter((folder) => (folder.parentId || null) === parentId)
-            .flatMap((folder) => [{ ...folder, depth }, ...buildSubtree(folder.id, depth + 1)])
-    ), [folders])
+            .flatMap((folder) => [{ ...folder, depth }, ...build(folder.id, depth + 1)])
+    }, [folders])
 
     const getDescendants = useCallback((rootId) => buildSubtree(rootId, 0), [buildSubtree])
 

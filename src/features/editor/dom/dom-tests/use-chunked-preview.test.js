@@ -9,11 +9,13 @@ const buildReader = (count) => ({
     render: jest.fn((index) => `<p data-chunk="${index}">chunk ${index}</p>`)
 })
 
-const Harness = ({ reader, backlinksHtml, onComplete, onFlush }) => {
+const Harness = ({ reader, backlinksHtml, onComplete, flushRef }) => {
     const previewRef = React.useRef(null)
     const { firstHtml, flushAll } = useChunkedPreview({ previewRef, reader, backlinksHtml, onComplete })
 
-    onFlush.current = flushAll
+    React.useEffect(() => {
+        flushRef.current = flushAll
+    })
 
     return <div ref={previewRef} dangerouslySetInnerHTML={{ __html: firstHtml }} />
 }
@@ -24,7 +26,7 @@ const mount = async (props) => {
     const root = createRoot(host)
 
     await act(async () => {
-        root.render(<Harness onFlush={flush} {...props} />)
+        root.render(<Harness flushRef={flush} {...props} />)
     })
 
     return { host, flush, root, container: () => host.firstElementChild }
@@ -96,9 +98,9 @@ describe('chunked preview', () => {
         const root = createRoot(host)
         const reader = buildReader(3)
 
-        await act(async () => { root.render(<Harness onFlush={flush} reader={reader} backlinksHtml='<div class="backlinks">A</div>' />) })
+        await act(async () => { root.render(<Harness flushRef={flush} reader={reader} backlinksHtml='<div class="backlinks">A</div>' />) })
         await act(async () => { jest.advanceTimersByTime(200) })
-        await act(async () => { root.render(<Harness onFlush={flush} reader={reader} backlinksHtml='<div class="backlinks">B</div>' />) })
+        await act(async () => { root.render(<Harness flushRef={flush} reader={reader} backlinksHtml='<div class="backlinks">B</div>' />) })
 
         const nodes = host.firstElementChild.querySelectorAll('.backlinks')
 
@@ -113,8 +115,8 @@ describe('chunked preview', () => {
         const first = buildReader(5)
         const second = buildReader(1)
 
-        await act(async () => { root.render(<Harness onFlush={flush} reader={first} backlinksHtml='' />) })
-        await act(async () => { root.render(<Harness onFlush={flush} reader={second} backlinksHtml='' />) })
+        await act(async () => { root.render(<Harness flushRef={flush} reader={first} backlinksHtml='' />) })
+        await act(async () => { root.render(<Harness flushRef={flush} reader={second} backlinksHtml='' />) })
         await act(async () => { jest.advanceTimersByTime(200) })
 
         expect(first.render).toHaveBeenCalledTimes(1)

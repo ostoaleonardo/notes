@@ -8,6 +8,7 @@ import {
     useState
 } from 'react'
 
+import { useLatestRef } from '@/ui/hooks/use-latest-ref'
 import { useOnForeground } from '@/shared/hooks/use-on-foreground'
 import { useFileStorage } from '@/shared/hooks/use-file-storage'
 import { useRepositoryData } from '@/shared/hooks/use-repository-data'
@@ -55,8 +56,7 @@ export const NoteProvider = ({ children }) => {
     const treeKey = activeFolderTree.map((folder) => folder.uri).join('|')
     const previousFolderIdRef = useRef(null)
 
-    const pruneStaleFavoritesRef = useRef(null)
-    pruneStaleFavoritesRef.current = (loadedNotes) => {
+    const pruneStaleFavoritesRef = useLatestRef((loadedNotes) => {
         const folderPathByNote = new Set(loadedNotes.map((note) => note.path))
         const isStale = (entry) => !entry.startsWith(TEMPLATE_TAB_PREFIX) && !folderPathByNote.has(entry)
 
@@ -68,7 +68,7 @@ export const NoteProvider = ({ children }) => {
         }
 
         recent.filter(isStale).forEach((entry) => removeRecent(entry))
-    }
+    })
 
     const loadRunRef = useRef({ id: 0, running: false })
     const bodylessRef = useRef(false)
@@ -95,8 +95,7 @@ export const NoteProvider = ({ children }) => {
         return readRepositoryIndex(rootId)
     }
 
-    const getNotesRef = useRef(null)
-    getNotesRef.current = async (isRepositorySwitch) => {
+    const getNotesRef = useLatestRef(async (isRepositorySwitch) => {
         if (!activeFolder) return
 
         const run = loadRunRef.current
@@ -155,7 +154,7 @@ export const NoteProvider = ({ children }) => {
                 setIndexSyncRequest((request) => request + 1)
             }
         }
-    }
+    })
 
     const reloadForTree = useEffectEvent(() => {
         if (!activeFolder) return

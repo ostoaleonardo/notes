@@ -19,7 +19,7 @@ import { buildEditorExtensions, buildUpdateListener } from './markdown-dom-edito
 import { shouldApplyExternalValue } from './markdown-dom-external-value'
 import { useEditorCompartments } from './hooks/use-editor-compartments'
 import { useEditorFonts } from './hooks/use-editor-fonts'
-import { useLatestRef } from '../shared/use-latest-ref'
+import { useLatestRef } from '@/ui/hooks/use-latest-ref'
 import { useEditorSearch } from './hooks/use-editor-search'
 import { usePdfEmbeds } from './hooks/use-pdf-embeds'
 import { usePreviewClicks } from './hooks/use-preview-clicks'

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 
 import { useFolders } from '@/shared/hooks/use-folders'
 import { useStorage } from '@/shared/hooks/use-storage'
@@ -11,17 +11,17 @@ export function useFolderSetting(storageKey, rootLabel) {
     const { setItem } = useStorage()
     const { activeFolder, getDescendants } = useFolders()
 
-    const [folderId, setFolderId] = useState('')
-
     const scopedKey = activeFolder ? scopedStorageKey(storageKey, activeFolder.id) : null
 
-    useEffect(() => setFolderId(''), [scopedKey])
+    const [stored, setStored] = useState({ key: null, id: '' })
+    const folderId = stored.key === scopedKey ? stored.id : ''
+
     useStorageEffect(scopedKey, (value) => {
-        if (value) setFolderId(value)
+        if (value) setStored({ key: scopedKey, id: value })
     })
 
     const onSelect = useCallback((id) => {
-        setFolderId(id)
+        setStored({ key: scopedKey, id })
         if (scopedKey) setItem(scopedKey, id)
     }, [scopedKey, setItem])
 

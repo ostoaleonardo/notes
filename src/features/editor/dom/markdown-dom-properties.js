@@ -1,4 +1,4 @@
-import { useCallback, useContext, useEffect, useRef, useState } from 'react'
+import { useCallback, useContext, useEffect, useEffectEvent, useRef, useState } from 'react'
 
 import { DomIcon } from './properties/dom-icon'
 import { DraftRow } from './properties/draft-row'
@@ -43,18 +43,19 @@ export const PropertiesPanel = ({
     const onAddTags = useCallback(() => setTagsAdded(true), [])
     const onCloseDraft = useCallback(() => setDrafting(false), [])
     const onOpenDraft = useCallback(() => setDrafting(true), [])
-    const visibleRef = useRef(visible)
     const lastRequestRef = useRef(addRequest)
 
-    visibleRef.current = visible
+    const openDraft = useEffectEvent(() => {
+        if (!visible) onToggleVisible()
+        setDrafting(true)
+    })
 
     useEffect(() => {
         if (addRequest === lastRequestRef.current) return
         lastRequestRef.current = addRequest
 
-        if (!visibleRef.current) onToggleVisible()
-        setDrafting(true)
-    }, [addRequest, onToggleVisible])
+        openDraft()
+    }, [addRequest])
 
     if (tags.length === 0 && !tagsAdded && rows.length === 0 && !drafting) return null
 

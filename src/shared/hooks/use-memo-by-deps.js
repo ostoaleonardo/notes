@@ -1,13 +1,15 @@
-import { useRef } from 'react'
+import { useState } from 'react'
 
 const sameDeps = (a, b) => a.length === b.length && a.every((item, index) => Object.is(item, b[index]))
 
 export const useMemoByDeps = (factory, deps) => {
-    const ref = useRef(null)
+    const [memo, setMemo] = useState(() => ({ deps, value: factory() }))
 
-    if (!ref.current || !sameDeps(ref.current.deps, deps)) {
-        ref.current = { deps, value: factory() }
+    if (!sameDeps(memo.deps, deps)) {
+        const next = { deps, value: factory() }
+        setMemo(next)
+        return next.value
     }
 
-    return ref.current.value
+    return memo.value
 }

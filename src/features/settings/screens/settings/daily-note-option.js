@@ -22,7 +22,7 @@ export const DailyNoteOption = () => {
     const { activeFolder } = useFolders()
     const { listTemplates } = useTemplates()
 
-    const [dailyTemplate, setDailyTemplate] = useState('')
+    const [storedTemplate, setStoredTemplate] = useState({ key: null, filename: '' })
     const [templates, setTemplates] = useState([])
 
     const folder = useFolderSetting(STORAGE_KEYS.DAILY_NOTE_FOLDER, t('settings.daily_note.folder.root'))
@@ -31,9 +31,10 @@ export const DailyNoteOption = () => {
         ? scopedStorageKey(STORAGE_KEYS.DAILY_NOTE_TEMPLATE, activeFolder.id)
         : null
 
-    useEffect(() => setDailyTemplate(''), [templateStorageKey])
+    const dailyTemplate = storedTemplate.key === templateStorageKey ? storedTemplate.filename : ''
+
     useStorageEffect(templateStorageKey, (value) => {
-        if (value) setDailyTemplate(value)
+        if (value) setStoredTemplate({ key: templateStorageKey, filename: value })
     })
 
     useEffect(() => {
@@ -50,7 +51,7 @@ export const DailyNoteOption = () => {
     }, [activeFolder, listTemplates])
 
     const onSelectTemplate = (filename) => {
-        setDailyTemplate(filename)
+        setStoredTemplate({ key: templateStorageKey, filename })
         if (templateStorageKey) setItem(templateStorageKey, filename)
     }
 

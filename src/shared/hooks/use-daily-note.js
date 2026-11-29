@@ -1,5 +1,6 @@
 import { useCallback, useRef } from 'react'
 
+import { useLatestRef } from '@/ui/hooks/use-latest-ref'
 import { useNotes } from './use-notes'
 import { useFolders } from './use-folders'
 import { useTemplates } from './use-templates'
@@ -73,8 +74,7 @@ export function useDailyNote() {
         }
     }
 
-    const latest = useRef(open)
-    latest.current = open
+    const latest = useLatestRef(open)
 
-    return useCallback((options) => latest.current(options), [])
+    return useCallback((options) => latest.current(options), [latest])
 }

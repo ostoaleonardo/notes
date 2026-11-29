@@ -1,16 +1,17 @@
 import { useCallback, useEffect, useRef } from 'react'
 import { useNativeState } from '@expo/ui/jetpack-compose'
 
+import { useLatestRef } from '@/ui/hooks/use-latest-ref'
+
 export function useTextState(value, syncWhileFocused = false) {
     const text = useNativeState(value)
     const focused = useRef(false)
-    const latest = useRef(value)
+    const latestRef = useLatestRef(value)
     const typed = useRef(value)
-    latest.current = value
 
     const sync = useCallback(() => {
-        if (text.value !== latest.current) text.value = latest.current
-    }, [text])
+        if (text.get() !== latestRef.current) text.set(latestRef.current)
+    }, [latestRef, text])
 
     useEffect(() => {
         if (!focused.current || (syncWhileFocused && value !== typed.current)) sync()

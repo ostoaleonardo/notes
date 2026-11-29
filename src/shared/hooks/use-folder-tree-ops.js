@@ -40,18 +40,18 @@ export function useFolderTreeOps({ folders, fileStorage }) {
         }
     }, [getOrCreateTemplatesFolder, seedTemplates])
 
-    const discoverSubfolders = useCallback(async (directory, parentId) => {
+    const discoverSubfolders = useCallback(async function discover(directory, parentId) {
         const subdirectories = await scanSubdirectories(directory.uri)
 
         const discovered = await Promise.all(subdirectories.map(async (subdirectory) => {
             const entry = buildFolder(subdirectory, parentId, false)
-            return [entry, ...await discoverSubfolders(subdirectory, entry.id)]
+            return [entry, ...await discover(subdirectory, entry.id)]
         }))
 
         return discovered.flat()
     }, [scanSubdirectories, buildFolder])
 
-    const relinkUris = useCallback(async (folder) => {
+    const relinkUris = useCallback(async function relink(folder) {
         let diskChildren
 
         try {
@@ -68,7 +68,7 @@ export function useFolderTreeOps({ folders, fileStorage }) {
             if (!disk) return []
 
             const relinkedChild = { ...child, uri: disk.uri }
-            return [relinkedChild, ...await relinkUris(relinkedChild)]
+            return [relinkedChild, ...await relink(relinkedChild)]
         }))
 
         return relinked.flat()

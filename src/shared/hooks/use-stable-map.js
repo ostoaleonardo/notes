@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useStableBy } from './use-stable-by'
 
 const areMapsEqual = (a, b) => {
     if (a.size !== b.size) return false
@@ -10,10 +10,4 @@ const areMapsEqual = (a, b) => {
     return true
 }
 
-export const useStableMap = (map) => {
-    const ref = useRef(map)
-
-    if (ref.current !== map && !areMapsEqual(ref.current, map)) ref.current = map
-
-    return ref.current
-}
+export const useStableMap = (map) => useStableBy(map, areMapsEqual)

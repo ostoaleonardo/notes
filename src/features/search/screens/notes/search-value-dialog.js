@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Dialog } from '@/ui/dialog'
@@ -11,10 +11,12 @@ import { SEARCH_FILTER_KINDS } from '@/features/search/constants/search-filters'
 export const SearchValueDialog = ({ option, onDismiss, onSubmit }) => {
     const { t } = useTranslation()
     const [value, setValue] = useState('')
+    const [shownOption, setShownOption] = useState(option)
 
-    useEffect(() => {
+    if (option !== shownOption) {
+        setShownOption(option)
         if (option) setValue('')
-    }, [option])
+    }
 
     const disabled = !value.trim()
     const isProperty = option?.kind === SEARCH_FILTER_KINDS.PROPERTY

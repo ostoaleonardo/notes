@@ -111,7 +111,6 @@ export function useSearchResults({
     useEffect(() => {
         if (!enabled) {
             sessionRef.current = null
-            setState(IDLE)
             return undefined
         }
 
@@ -172,14 +171,15 @@ export function useSearchResults({
         }
     }, [enabled, ast, notes, folderPathByNote, pinned, matchCase, sort, scan, finish])
 
-    const loading = enabled && state.settledAst !== ast
+    const current = enabled ? state : IDLE
+    const loading = enabled && current.settledAst !== ast
 
     return {
-        results: loading ? NO_MATCHES : state.results,
-        count: loading ? 0 : state.count,
-        done: state.done,
-        scanning: state.scanning,
-        progress: state.progress,
+        results: loading ? NO_MATCHES : current.results,
+        count: loading ? 0 : current.count,
+        done: current.done,
+        scanning: current.scanning,
+        progress: current.progress,
         loading,
         loadMore
     }

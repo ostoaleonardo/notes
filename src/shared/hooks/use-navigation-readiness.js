@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useState } from 'react'
 
 export function useNavigationReadiness({
     loading,
@@ -8,17 +8,16 @@ export function useNavigationReadiness({
     const isReady = !loading && !!activeFolder && !notesLoading
     const needsGate = !loading && !activeFolder
 
-    const hasNeededGate = useRef(false)
-    const hasBeenReady = useRef(false)
-    if (needsGate) {
-        hasNeededGate.current = true
-        hasBeenReady.current = false
+    const [history, setHistory] = useState({ neededGate: false, beenReady: false })
+    const neededGate = history.neededGate || needsGate
+    const beenReady = !needsGate && (history.beenReady || isReady)
+
+    if (neededGate !== history.neededGate || beenReady !== history.beenReady) {
+        setHistory({ neededGate, beenReady })
     }
 
-    if (isReady) hasBeenReady.current = true
-
-    const showDrawer = !needsGate && hasBeenReady.current
-    const hasResolvedOnce = isReady || needsGate || hasNeededGate.current || hasBeenReady.current
+    const showDrawer = !needsGate && beenReady
+    const hasResolvedOnce = isReady || needsGate || neededGate || beenReady
 
     return {
         isReady,

@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useRef } from 'react'
+import { useEffect, useEffectEvent } from 'react'
 
 import { useFolders } from '@/shared/hooks/use-folders'
 import { useNotes } from '@/shared/hooks/use-notes'
@@ -26,8 +26,6 @@ export const useExternalNoteSync = ({
     const { folders } = useFolders()
     const { commitVersion } = useNoteVersions()
 
-    const contentRef = useRef(content)
-    contentRef.current = content
 
     const syncExternalChanges = useEffectEvent(async () => {
         if (!enabled || isSavingRef.current) return
@@ -37,7 +35,7 @@ export const useExternalNoteSync = ({
         if (isSavingRef.current || pathRef.current !== incoming?.path) return
 
         const synced = planExternalSync({
-            draft: contentRef.current,
+            draft: content,
             original: fromSavedSnapshot(savedRef.current),
             incoming: incomingShape
         })

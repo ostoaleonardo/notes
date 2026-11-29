@@ -1,4 +1,3 @@
-import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { useBottomSheet } from '@/shared/hooks/use-bottom-sheet'
@@ -21,36 +20,32 @@ export function useNoteMove({ id, busyRef, flush, onMoved }) {
     const sheet = useBottomSheet()
     const { onClose } = sheet
 
-    const latest = useRef({})
-    latest.current = { id, busyRef, flush, onMoved, moveNote, pinned, updatePinned, removeRecent, t }
-
     const [onSelect] = useSingleFlight(async (destinationId) => {
         onClose()
 
-        const current = latest.current
-        if (current.busyRef) current.busyRef.current = true
+        if (busyRef) busyRef.current = true
 
         try {
-            await current.flush?.()
+            await flush?.()
 
-            const moved = await current.moveNote(current.id, destinationId)
+            const moved = await moveNote(id, destinationId)
             if (!moved) return
 
-            if (current.pinned.has(current.id)) {
-                current.updatePinned(replaceInSet(current.pinned, current.id, moved.path))
+            if (pinned.has(id)) {
+                updatePinned(replaceInSet(pinned, id, moved.path))
             }
 
-            current.removeRecent(current.id)
-            current.onMoved?.(moved)
+            removeRecent(id)
+            onMoved?.(moved)
         } catch (error) {
             if (error.code === DUPLICATE_TITLE_ERROR) {
-                showSnackbar(current.t('notes.move.duplicate'))
+                showSnackbar(t('notes.move.duplicate'))
             } else {
                 logError(LOG_MESSAGES.ERROR_MOVING_NOTE, error)
-                showSnackbar(current.t('notes.move.failed'))
+                showSnackbar(t('notes.move.failed'))
             }
         } finally {
-            if (current.busyRef) current.busyRef.current = false
+            if (busyRef) busyRef.current = false
         }
     })
 

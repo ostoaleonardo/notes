@@ -1,5 +1,6 @@
-import { useContext, useMemo, useRef } from 'react'
+import { useContext, useMemo, useState } from 'react'
 
+import { useLatestRef } from '@/ui/hooks/use-latest-ref'
 import { useFileStorage } from './use-file-storage'
 import { useFolders } from './use-folders'
 import { useStorage } from './use-storage'
@@ -7,6 +8,25 @@ import { NoteContext } from '@/shared/context/note-context'
 import { createNoteActions } from '@/shared/utils/note-actions'
 import { createLinkPropagation } from '@/shared/utils/note-link-propagation'
 import { createNoteSaveQueue } from '@/shared/utils/note-save-queue'
+
+const buildActions = ({ latestRef, setNotes, fileStorage, getItem, saveQueue }) => {
+    const latest = () => latestRef.current
+    const links = createLinkPropagation({ latest, setNotes, fileStorage })
+    const noteActions = createNoteActions({
+        latest,
+        setNotes,
+        fileStorage,
+        getItem,
+        saveQueue,
+        links
+    })
+
+    return {
+        ...noteActions,
+        propagateWikiLinkRename: links.propagateWikiLinkRename,
+        propagateHeadingRename: links.propagateHeadingRename
+    }
+}
 
 export function useNotesController() {
     const fileStorage = useFileStorage()
@@ -21,30 +41,14 @@ export function useNotesController() {
         loading
     } = useContext(NoteContext)
 
-    const saveQueue = useRef(null)
-    saveQueue.current ??= createNoteSaveQueue()
+    const [saveQueue] = useState(createNoteSaveQueue)
 
-    const latestRef = useRef(null)
-    latestRef.current = { notes, notesByPath, folderPathByNote, folders, activeFolder }
+    const latestRef = useLatestRef({ notes, notesByPath, folderPathByNote, folders, activeFolder })
 
-    const actions = useMemo(() => {
-        const latest = () => latestRef.current
-        const links = createLinkPropagation({ latest, setNotes, fileStorage })
-        const noteActions = createNoteActions({
-            latest,
-            setNotes,
-            fileStorage,
-            getItem,
-            saveQueue: saveQueue.current,
-            links
-        })
-
-        return {
-            ...noteActions,
-            propagateWikiLinkRename: links.propagateWikiLinkRename,
-            propagateHeadingRename: links.propagateHeadingRename
-        }
-    }, [fileStorage, getItem, setNotes])
+    const actions = useMemo(
+        () => buildActions({ latestRef, setNotes, fileStorage, getItem, saveQueue }),
+        [fileStorage, getItem, latestRef, saveQueue, setNotes]
+    )
 
     const api = useMemo(() => ({
         notes,

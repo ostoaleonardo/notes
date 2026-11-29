@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react'
 
+import { useLatestRef } from '@/ui/hooks/use-latest-ref'
 import { embedPdfLinks } from './use-pdf-embeds'
 
 import { BACKLINKS_CLASS } from '@/shared/constants/backlinks'
@@ -22,11 +23,9 @@ const replaceBacklinks = (container, backlinksHtml) => {
 export const useChunkedPreview = ({ previewRef, reader, backlinksHtml, onComplete }) => {
     const flushRef = useRef(NO_FLUSH)
     const completedRef = useRef(false)
-    const backlinksRef = useRef(backlinksHtml)
-    const onCompleteRef = useRef(onComplete)
+    const backlinksRef = useLatestRef(backlinksHtml)
+    const onCompleteRef = useLatestRef(onComplete)
 
-    backlinksRef.current = backlinksHtml
-    onCompleteRef.current = onComplete
 
     const isChunked = !!reader && reader.count > 1
     const inlineBacklinks = isChunked ? '' : backlinksHtml || ''
@@ -95,7 +94,7 @@ export const useChunkedPreview = ({ previewRef, reader, backlinksHtml, onComplet
             cancelSchedule()
             flushRef.current = NO_FLUSH
         }
-    }, [previewRef, reader, firstHtml, isChunked])
+    }, [previewRef, reader, firstHtml, isChunked, backlinksRef, onCompleteRef])
 
     useEffect(() => {
         const container = previewRef.current

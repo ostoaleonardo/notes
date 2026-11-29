@@ -1,19 +1,17 @@
-import { useDeferredValue, useMemo, useRef } from 'react'
+import { useDeferredValue, useMemo } from 'react'
 
 import { useNotes } from '@/shared/hooks/use-notes'
+import { useStableBy } from '@/shared/hooks/use-stable-by'
 import { areNoteEntriesEqual, buildNoteEntries } from '@/features/editor/shared/utils/note-entries'
 
 export function useNoteEntries() {
     const { notes, folderPathByNote } = useNotes()
     const deferredNotes = useDeferredValue(notes)
     const deferredPaths = useDeferredValue(folderPathByNote)
-    const cacheRef = useRef([])
+    const entries = useMemo(
+        () => buildNoteEntries(deferredNotes, deferredPaths),
+        [deferredNotes, deferredPaths]
+    )
 
-    return useMemo(() => {
-        const entries = buildNoteEntries(deferredNotes, deferredPaths)
-
-        if (!areNoteEntriesEqual(cacheRef.current, entries)) cacheRef.current = entries
-
-        return cacheRef.current
-    }, [deferredNotes, deferredPaths])
+    return useStableBy(entries, areNoteEntriesEqual)
 }

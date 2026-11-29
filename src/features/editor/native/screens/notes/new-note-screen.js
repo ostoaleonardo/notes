@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useFocusEffect, useLocalSearchParams } from 'expo-router'
 
+import { useLatestRef } from '@/ui/hooks/use-latest-ref'
 import { NoteEditorScreen } from '@/features/editor/native/screens/notes/note-editor-screen'
 import { RenameLinksDialog } from '@/features/editor/native/screens/notes/rename-links-dialog'
 
@@ -30,16 +31,14 @@ export const NewNoteScreen = () => {
     const { saveWithLinkCheck, ...renameDialogProps } = useWikiLinkRenameConfirm()
     const defaultFolderId = useDefaultNoteFolder()
 
-    const defaultFolderRef = useRef(defaultFolderId)
-    defaultFolderRef.current = defaultFolderId
+    const defaultFolderRef = useLatestRef(defaultFolderId)
 
     const isSaved = useRef(false)
     const pathRef = useRef('')
     const notesRef = useRef(notes)
-    const autoTitleRef = useRef('')
     const savedTitleRef = useRef('')
     const savedRef = useRef(null)
-    const firstRender = useRef(true)
+    const [autoTitle, setAutoTitle] = useState(null)
 
     const [path, setPath] = useState('')
     useRegisterCurrent(path)
@@ -64,10 +63,7 @@ export const NewNoteScreen = () => {
         notesRef.current = notes
     }, [notes])
 
-    const initDraftRef = useRef(null)
-    initDraftRef.current = () => {
-        firstRender.current = false
-
+    const initDraftRef = useLatestRef(() => {
         const resolvedFolderId = resolveNewNoteFolderId({
             targetFolderId,
             defaultFolderId: defaultFolderRef.current,
@@ -75,10 +71,10 @@ export const NewNoteScreen = () => {
         })
         setFolderId(resolvedFolderId)
 
-        const autoTitle = getNewNoteTitle(notesRef.current, resolvedFolderId, t('notes.untitled'))
-        autoTitleRef.current = autoTitle
-        setTitle(autoTitle)
-    }
+        const nextTitle = getNewNoteTitle(notesRef.current, resolvedFolderId, t('notes.untitled'))
+        setAutoTitle(nextTitle)
+        setTitle(nextTitle)
+    })
 
     useEffect(() => {
         if (targetFolderId || isSaved.current || !defaultFolderId) return
@@ -87,7 +83,7 @@ export const NewNoteScreen = () => {
     }, [targetFolderId, defaultFolderId, setFolderId])
 
     useFocusEffect(
-        useCallback(() => initDraftRef.current(), [])
+        useCallback(() => initDraftRef.current(), [initDraftRef])
     )
 
     const applySaved = (saved) => {
@@ -125,7 +121,7 @@ export const NewNoteScreen = () => {
         invalidFrontmatter,
         rawFrontmatter
     ], {
-        skip: firstRender.current || (title === autoTitleRef.current && !note)
+        skip: autoTitle === null || (title === autoTitle && !note)
     })
 
     const { onTitleBlur, onRestoreVersion } = useTitleCommit({

@@ -1,11 +1,4 @@
-import { useRef } from 'react'
-
+import { useStableBy } from './use-stable-by'
 import { sameList } from '@/shared/utils/same-list'
 
-export const useStableList = (list) => {
-    const ref = useRef(list)
-
-    if (ref.current !== list && !sameList(ref.current, list)) ref.current = list
-
-    return ref.current
-}
+export const useStableList = (list) => useStableBy(list, sameList)

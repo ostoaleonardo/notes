@@ -1,4 +1,4 @@
-import { createContext, useEffect, useMemo, useRef, useState } from 'react'
+import { createContext, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
 import { useColorScheme, View } from 'react-native'
 import { StatusBar } from 'expo-status-bar'
 import * as SystemUI from 'expo-system-ui'
@@ -16,70 +16,55 @@ import { STORAGE_KEYS } from '@/shared/constants/storage-keys'
 
 export const ThemeContext = createContext()
 
+const buildTheme = (themeName, themeAccent) => {
+    const { colors } = THEMES[themeName]
+    const { background, onBackground } = themeAccent === FREE_ACCENT
+        ? { background: colors.onBackground, onBackground: colors.background }
+        : ACCENT_COLORS[themeAccent]
+
+    return {
+        ...THEMES[themeName],
+        colors: {
+            ...colors,
+            tertiary: background,
+            onTertiary: onBackground,
+            accentText: getReadableAccent({
+                accent: background,
+                surfaces: [colors.background, colors.surface, colors.surfaceVariant],
+                toward: colors.onBackground
+            })
+        }
+    }
+}
+
 export const ThemeProvider = ({ initialTheme, children }) => {
     const colorScheme = useColorScheme()
     const { setItem } = useStorage()
     const { pro } = usePro()
 
     const [mode, setMode] = useState(initialTheme.mode)
-    const [name, setName] = useState(initialTheme.name)
-    const [theme, setTheme] = useState(initialTheme.theme)
     const [accent, setAccent] = useState(initialTheme.accent || FREE_ACCENT)
     const proRef = useRef(false)
-    const accentRef = useRef(accent)
-    accentRef.current = accent
 
-    useEffect(() => {
-        setMode(initialTheme.mode)
-        setName(initialTheme.name)
-        setTheme(initialTheme.theme)
-        setAccent(initialTheme.accent || FREE_ACCENT)
-    }, [initialTheme])
+    const name = mode !== THEME_MODES.SYSTEM ? mode : colorScheme
+    const theme = useMemo(() => (
+        accent && name ? buildTheme(name, accent) : THEMES[name]
+    ), [name, accent])
 
-    useEffect(() => {
-        const currentAccent = accentRef.current
-        const nextAccent = revertAccentOnProRevoke(proRef.current, pro, currentAccent)
+    const revertAccentIfNeeded = useEffectEvent((nextPro) => {
+        const nextAccent = revertAccentOnProRevoke(proRef.current, nextPro, accent)
 
-        if (nextAccent !== currentAccent) {
+        if (nextAccent !== accent) {
             setAccent(nextAccent)
             setItem(STORAGE_KEYS.ACCENT, nextAccent)
         }
 
-        proRef.current = pro
-    }, [pro, setItem])
+        proRef.current = nextPro
+    })
 
     useEffect(() => {
-        const themeName = mode !== THEME_MODES.SYSTEM ? mode : colorScheme
-        setName(themeName)
-
-        if (accent && themeName) {
-            setTheme(updateTheme(themeName, accent))
-        } else {
-            setTheme(THEMES[themeName])
-        }
-
-    }, [mode, accent, colorScheme])
-
-    const updateTheme = (themeName, themeAccent) => {
-        const { colors } = THEMES[themeName]
-        const { background, onBackground } = themeAccent === FREE_ACCENT
-            ? { background: colors.onBackground, onBackground: colors.background }
-            : ACCENT_COLORS[themeAccent]
-
-        return {
-            ...THEMES[themeName],
-            colors: {
-                ...colors,
-                tertiary: background,
-                onTertiary: onBackground,
-                accentText: getReadableAccent({
-                    accent: background,
-                    surfaces: [colors.background, colors.surface, colors.surfaceVariant],
-                    toward: colors.onBackground
-                })
-            }
-        }
-    }
+        revertAccentIfNeeded(pro)
+    }, [pro])
 
     const backgroundColor = theme?.colors?.background
 
@@ -91,9 +76,7 @@ export const ThemeProvider = ({ initialTheme, children }) => {
         mode,
         setMode,
         name,
-        setName,
         theme,
-        setTheme,
         accent,
         setAccent
     }), [mode, name, theme, accent])

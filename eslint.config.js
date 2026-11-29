@@ -47,8 +47,8 @@ const DOM_FORBIDDEN_PATTERNS = [
         message: 'DOM and shared editor code run in the WebView: it cannot import app (React Native) code.'
     },
     {
-        group: ['@/ui/*', '!@/ui/tokens'],
-        message: 'DOM and shared editor code may only import ui/tokens.'
+        group: ['@/ui/*', '!@/ui/tokens', '!@/ui/hooks', '@/ui/hooks/*', '!@/ui/hooks/use-latest-ref'],
+        message: 'DOM and shared editor code may only import ui/tokens and ui/hooks/use-latest-ref.'
     }
 ]
 
@@ -59,7 +59,7 @@ module.exports = [
         plugins: { react, 'react-hooks': reactHooks },
         rules: {
             'react/jsx-uses-vars': 'error',
-            'react-hooks/rules-of-hooks': 'error',
+            ...reactHooks.configs.recommended.rules,
             'react-hooks/exhaustive-deps': 'error',
             'no-unused-vars': ['error', { ignoreRestSiblings: true }],
             'eqeqeq': ['error', 'always', { null: 'ignore' }],

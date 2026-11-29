@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react'
 
 import { useMemoByDeps } from './use-memo-by-deps'
 import { useTemplates } from './use-templates'
@@ -11,8 +11,6 @@ export function useTemplatesList(deps = [], { immediate = true } = {}) {
     const [loading, setLoading] = useState(true)
     const mountedRef = useRef(true)
     const depsToken = useMemoByDeps(() => ({}), deps)
-
-    const refreshRef = useRef(null)
 
     useEffect(() => () => {
         mountedRef.current = false
@@ -28,12 +26,12 @@ export function useTemplatesList(deps = [], { immediate = true } = {}) {
         })
     ), [listTemplates, listTemplateFolders])
 
-    refreshRef.current = refresh
+    const refreshNow = useEffectEvent(() => refresh())
 
     useEffect(() => subscribeTemplatesChanged(refresh), [refresh])
 
     useEffect(() => {
-        if (immediate) refreshRef.current()
+        if (immediate) refreshNow()
     }, [immediate, depsToken])
 
     return { templates, folders, loading, refresh }

@@ -39,7 +39,7 @@ export function useTemplates() {
         return uri || null
     }, [getTemplatesUri, findDirectory])
 
-    const collectTemplates = useCallback(async (uri, dir, withContent) => {
+    const collectTemplates = useCallback(async function collect(uri, dir, withContent) {
         const files = await scanMarkdownFiles(uri)
         const contents = withContent ? await readTextFiles(files.map((file) => file.uri)) : []
 
@@ -51,16 +51,16 @@ export function useTemplates() {
         }))
 
         const nested = await Promise.all((await scanSubdirectories(uri)).map((directory) => (
-            collectTemplates(directory.uri, joinTemplatePath(dir, directory.name), withContent)
+            collect(directory.uri, joinTemplatePath(dir, directory.name), withContent)
         )))
 
         return [...own, ...nested.flat()]
     }, [scanMarkdownFiles, scanSubdirectories, readTextFiles])
 
-    const collectFolders = useCallback(async (uri, dir) => {
+    const collectFolders = useCallback(async function collectNested(uri, dir) {
         const nested = await Promise.all((await scanSubdirectories(uri)).map(async (directory) => {
             const path = joinTemplatePath(dir, directory.name)
-            return [path, ...await collectFolders(directory.uri, path)]
+            return [path, ...await collectNested(directory.uri, path)]
         }))
 
         return nested.flat()

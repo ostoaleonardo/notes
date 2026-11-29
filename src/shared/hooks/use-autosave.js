@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useRef } from 'react'
+import { useCallback, useEffect, useEffectEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { useLatestRef } from '@/ui/hooks/use-latest-ref'
 import { showSnackbar } from '@/ui/snackbar/snackbar-host'
 import { useExclusiveQueue } from './use-exclusive-queue'
 import { useMemoByDeps } from './use-memo-by-deps'
@@ -17,8 +18,7 @@ export function useAutosave(
     const { runExclusive } = useExclusiveQueue()
     const { schedule, cancel, isPending } = useTimer({ cancelOnUnmount: false })
 
-    const onSaveRef = useRef(onSave)
-    onSaveRef.current = onSave
+    const onSaveRef = useLatestRef(onSave)
 
     const depsToken = useMemoByDeps(() => ({}), deps)
 
@@ -29,7 +29,7 @@ export function useAutosave(
             logError(LOG_MESSAGES.ERROR_AUTOSAVING_NOTE, error)
             showSnackbar(t('notes.save_failed'))
         }
-    }, [t, runExclusive])
+    }, [runExclusive, onSaveRef, t])
 
     useEffect(() => {
         if (skip) {
@@ -47,15 +47,14 @@ export function useAutosave(
         cancel
     ])
 
-    const saveRef = useRef(save)
-    saveRef.current = save
-
-    useEffect(() => () => {
+    const saveOnUnmount = useEffectEvent(() => {
         if (!isPending()) return
 
         cancel()
-        saveRef.current()
-    }, [isPending, cancel])
+        save()
+    })
+
+    useEffect(() => () => saveOnUnmount(), [])
 
     const flush = useCallback(async () => {
         cancel()

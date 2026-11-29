@@ -1,10 +1,11 @@
 import { useCallback, useRef, useState } from 'react'
 
+import { useLatestRef } from '@/ui/hooks/use-latest-ref'
+
 export function useSingleFlight(action) {
     const [pending, setPending] = useState(false)
     const running = useRef(false)
-    const latest = useRef(action)
-    latest.current = action
+    const latest = useLatestRef(action)
 
     const run = useCallback(async (...args) => {
         if (running.current) return undefined
@@ -17,7 +18,7 @@ export function useSingleFlight(action) {
             running.current = false
             setPending(false)
         }
-    }, [])
+    }, [latest])
 
     return [run, pending]
 }

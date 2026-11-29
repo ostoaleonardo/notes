@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
 import { router, useLocalSearchParams } from 'expo-router'
 
+import { useLatestRef } from '@/ui/hooks/use-latest-ref'
 import { EditorShell } from '@/features/editor/native/screens/notes/editor-shell'
 import { TemplateEditorForm } from '@/features/templates/screens/templates/template-editor-form'
 import { TemplatePlaceholdersDialog } from '@/features/templates/screens/templates/template-placeholders-dialog'
@@ -42,6 +43,7 @@ export const TemplateScreen = () => {
 
     const [loading, setLoading] = useState(true)
     const currentFilename = useRef(filename)
+    const [versionNoteId, setVersionNoteId] = useState(() => splitTemplatePath(filename).base)
     const originalName = useRef('')
     const originalContent = useRef('')
 
@@ -68,10 +70,7 @@ export const TemplateScreen = () => {
             : null
     ), [folderUri, activeFolder, getRootRepository, filename])
 
-    const versionNoteId = splitTemplatePath(currentFilename.current).base
-
-    const latestContent = useRef({ noteId: versionNoteId, title: name, content })
-    latestContent.current = { noteId: versionNoteId, title: name, content }
+    const latestContent = useLatestRef({ noteId: versionNoteId, title: name, content })
 
     const onRestoreVersion = useCallback((version) => {
         setName(version.title)
@@ -153,6 +152,7 @@ export const TemplateScreen = () => {
             : trimmedName
 
         currentFilename.current = await updateTemplate(currentFilename.current, nextName, content)
+        setVersionNoteId(splitTemplatePath(currentFilename.current).base)
         originalName.current = trimmedName
         originalContent.current = content
     }, [name, content], { skip: loading || !name.trim() })
