@@ -17,6 +17,22 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm test -- --ci
+      - run: npm run test:perf -- --ci
+      - run: npm run audit:dead
+      - run: npm run audit:dupes
+
+  kotlin:
+    runs-on: ubuntu-latest
+    env:
+      KTLINT_VERSION: 1.8.0
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: curl -sSLo ktlint "https://github.com/ktlint/ktlint/releases/download/${KTLINT_VERSION}/ktlint" && chmod +x ktlint
+      - run: ./ktlint "packages/repository-engine/android/src/**/*.kt" "plugins/native-widgets/kotlin/*.kt"
 
   rust:
     runs-on: ubuntu-latest
