@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 
 import { getFolderNoteCount } from '@/shared/utils/folder-note-counts'
+import { logError } from '@/shared/utils/log-error'
 
 import { REPOSITORY_COUNT_BATCH } from '@/features/repositories/constants/repository-counts'
+import { LOG_MESSAGES } from '@/shared/constants/log-messages'
 
 export function useDescendantNoteCounts(descendants, scanMarkdownFiles, enabled) {
     const cache = useRef({})
@@ -35,7 +37,10 @@ export function useDescendantNoteCounts(descendants, scanMarkdownFiles, enabled)
             setPending(false)
         }
 
-        countAll()
+        countAll().catch((error) => {
+            logError(LOG_MESSAGES.ERROR_COUNTING_FOLDER_NOTES, error)
+            if (!cancelled) setPending(false)
+        })
 
         return () => { cancelled = true }
     }, [enabled, descendants, scanMarkdownFiles])

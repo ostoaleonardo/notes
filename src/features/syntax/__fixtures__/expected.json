@@ -473,6 +473,10 @@
         {
           "text": "- # List heading",
           "insertAt": 71
+        },
+        {
+          "text": "Paragraph",
+          "insertAt": 111
         }
       ]
     },
@@ -580,7 +584,11 @@
       "labeled": [],
       "unlabeled": [
         {
-          "text": "Line one [[Crlf One]]\r\nLine two #crlf-tag\r\n# Crlf heading\r\nPara ^crlf-id\r",
+          "text": "Line one [[Crlf One]]\r\nLine two #crlf-tag\r",
+          "insertAt": 41
+        },
+        {
+          "text": "Para ^crlf-id\r",
           "insertAt": 72
         }
       ]

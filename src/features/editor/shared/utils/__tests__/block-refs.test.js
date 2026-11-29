@@ -29,6 +29,24 @@ describe('find blocks', () => {
         expect(block.text).toBe('first line\nsecond line')
     })
 
+    test('finds a paragraph that sits between headings without blank lines', () => {
+        const blocks = findBlocks('## Tasks\nBuy milk ^milk\n## Other\ntext')
+
+        expect(blocks).toEqual([expect.objectContaining({ id: 'milk', text: 'Buy milk' })])
+    })
+
+    test('keeps the heading above out of the block text', () => {
+        const [block] = findBlocks('## Tasks\nBuy milk\nand bread ^milk\n\nafter')
+
+        expect(block.text).toBe('Buy milk\nand bread')
+    })
+
+    test('attaches a standalone id right under a heading to that heading', () => {
+        const [block] = findBlocks('## Tasks\n^tasks')
+
+        expect(block).toEqual(expect.objectContaining({ id: 'tasks', text: '## Tasks' }))
+    })
+
     test('ignores an id in the middle of a paragraph', () => {
         expect(findBlocks('first ^mid\nsecond line')).toEqual([])
     })
@@ -82,6 +100,10 @@ describe('find unlabeled blocks', () => {
 
     test('skips blocks that already have an id', () => {
         expect(findUnlabeledBlocks('Done ^a\n\n- one ^b\n- two')).toHaveLength(1)
+    })
+
+    test('offers a paragraph under a heading without the heading text', () => {
+        expect(findUnlabeledBlocks('# Title\nfirst idea').map((block) => block.text)).toEqual(['first idea'])
     })
 
     test('skips headings, tables, rules and fenced code', () => {

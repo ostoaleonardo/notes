@@ -9,6 +9,7 @@ import {
     LIST_ITEM_PATTERN
 } from '@/shared/constants/block-refs'
 import { LEADING_WHITESPACE_PATTERN } from '@/shared/constants/markdown-patterns'
+import { HEADING_PREFIX_PATTERN } from '@/shared/constants/headings'
 
 import { getCodeRanges } from '@/shared/utils/outside-code'
 
@@ -38,6 +39,12 @@ const groupLines = (text) => {
         const insideCode = range < codeRanges.length && line.start >= codeRanges[range][0]
 
         if (!line.text.trim() || insideCode) {
+            current = null
+            continue
+        }
+
+        if (HEADING_PREFIX_PATTERN.test(line.text)) {
+            groups.push([line])
             current = null
             continue
         }
