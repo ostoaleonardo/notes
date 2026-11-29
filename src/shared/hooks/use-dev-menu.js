@@ -37,7 +37,7 @@ import {
     LEGACY_SEED_IMAGE_BASE64,
     LEGACY_SEED_IMAGE_FILENAME
 } from '@/shared/constants/dev-menu'
-import { logError } from '@/shared/utils/log-error'
+import { attempt } from '@/shared/utils/attempt'
 
 const devData = require.context('../../dev-data', true, /\.(md|png|txt|pdf|wav|mp4)$/)
 
@@ -139,7 +139,7 @@ export function useDevMenu() {
     }
 
     const generateTestData = async () => {
-        try {
+        await attempt(async () => {
             const plan = buildDevTestPlan(groupDevData(await loadDevData()))
             const generated = []
 
@@ -185,9 +185,8 @@ export function useDevMenu() {
             if (!activeFolderId) await setItem(STORAGE_KEYS.ACTIVE_REPOSITORY, root.id)
 
             DevSettings.reload()
-        } catch (error) {
-            logError(LOG_MESSAGES.ERROR_GENERATING_TEST_DATA, error)
-        }
+        }, { log: LOG_MESSAGES.ERROR_GENERATING_TEST_DATA })
+
     }
 
     const createWelcomeNote = async () => {

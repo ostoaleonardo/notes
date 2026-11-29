@@ -30,7 +30,7 @@ export function useDailyNote() {
 
         busy.current = true
 
-        try {
+        const run = async () => {
             const folderKey = scopedStorageKey(STORAGE_KEYS.DAILY_NOTE_FOLDER, activeFolder.id)
             const templateKey = scopedStorageKey(STORAGE_KEYS.DAILY_NOTE_TEMPLATE, activeFolder.id)
             const [folderId, templateFilename] = await Promise.all([getItem(folderKey), getItem(templateKey)])
@@ -55,23 +55,25 @@ export function useDailyNote() {
                 }
 
                 return plan.existing.path
-            }
-
-            const template = templateFilename ? await getTemplate(templateFilename) : null
-            if (templateFilename && !template) await setItem(templateKey, '')
-
-            const rendered = template ? renderTemplate(template.content, { title, language: currentLanguage }) : ''
-            const note = append ? appendSharedContent(rendered, append) : rendered
-
-            const { path } = await saveNote(
-                { title, note, tags: [], createdAt: getDate() },
-                plan.folder.id
-            )
-
-            return path
-        } finally {
-            busy.current = false
         }
+
+        const template = templateFilename ? await getTemplate(templateFilename) : null
+        if (templateFilename && !template) await setItem(templateKey, '')
+
+        const rendered = template ? renderTemplate(template.content, { title, language: currentLanguage }) : ''
+        const note = append ? appendSharedContent(rendered, append) : rendered
+
+        const { path } = await saveNote(
+            { title, note, tags: [], createdAt: getDate() },
+            plan.folder.id
+        )
+
+        return path
+        }
+
+        return run().finally(() => {
+            busy.current = false
+        })
     }
 
     const latest = useLatestRef(open)

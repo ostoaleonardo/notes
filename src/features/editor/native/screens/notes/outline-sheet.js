@@ -7,14 +7,14 @@ import { useBottomSheet } from '@/shared/hooks/use-bottom-sheet'
 import { buildOutline, findHeadings } from '@/shared/utils/headings'
 
 export const OutlineSheet = memo(({
-    contentRef,
+    content,
     onSelect,
     onClose
 }) => {
     const { t } = useTranslation()
     const sheet = useBottomSheet()
 
-    const [outline] = useState(() => buildOutline(findHeadings(contentRef.current.content || '')))
+    const [outline] = useState(() => buildOutline(findHeadings(content || '')))
 
     const items = useMemo(() => outline.map((heading) => ({
         key: heading.index,

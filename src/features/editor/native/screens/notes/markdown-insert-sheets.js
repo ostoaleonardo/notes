@@ -14,11 +14,15 @@ export const MarkdownInsertSheets = memo(({
     folderId,
     action
 }) => {
+    const { ref: linkSheetRef } = linkSheet
+    const { ref: tableSheetRef } = tableSheet
+    const { ref: imageSheetRef } = imageSheet
+
     return (
         <>
             <ModalBottomSheet
                 enableDynamicSizing
-                ref={linkSheet.ref}
+                ref={linkSheetRef}
             >
                 <LinkMarkdown
                     onClose={linkSheet.onClose}
@@ -28,7 +32,7 @@ export const MarkdownInsertSheets = memo(({
 
             <ModalBottomSheet
                 enableDynamicSizing
-                ref={tableSheet.ref}
+                ref={tableSheetRef}
                 enablePanDownToClose={false}
                 dismissOnClickOutside
                 dismissOnBackPress
@@ -41,7 +45,7 @@ export const MarkdownInsertSheets = memo(({
 
             <ModalBottomSheet
                 enableDynamicSizing
-                ref={imageSheet.ref}
+                ref={imageSheetRef}
             >
                 <ImageMarkdown
                     onClose={imageSheet.onClose}

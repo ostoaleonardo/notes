@@ -42,15 +42,15 @@ export const useChunkedPreview = ({ previewRef, reader, backlinksHtml, onComplet
         const container = previewRef.current
         if (!container || !isChunked) return undefined
 
-        let index = 1
+        const progress = { index: 1 }
         let cancelled = false
         let cancelSchedule = NO_FLUSH
 
         const appendNext = () => {
             const before = container.lastElementChild
 
-            container.insertAdjacentHTML('beforeend', reader.render(index))
-            index++
+            container.insertAdjacentHTML('beforeend', reader.render(progress.index))
+            progress.index += 1
 
             const added = []
             for (let node = before ? before.nextElementSibling : container.firstElementChild; node; node = node.nextElementSibling) {
@@ -70,7 +70,7 @@ export const useChunkedPreview = ({ previewRef, reader, backlinksHtml, onComplet
         const step = () => {
             if (cancelled) return
 
-            if (index >= reader.count) {
+            if (progress.index >= reader.count) {
                 finish()
                 return
             }
@@ -82,7 +82,7 @@ export const useChunkedPreview = ({ previewRef, reader, backlinksHtml, onComplet
         flushRef.current = () => {
             cancelSchedule()
 
-            while (index < reader.count && !cancelled) appendNext()
+            while (progress.index < reader.count && !cancelled) appendNext()
 
             if (!cancelled && !completedRef.current) finish()
         }

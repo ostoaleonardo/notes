@@ -9,6 +9,33 @@ import { notifyTemplatesChanged } from '@/shared/utils/templates-events'
 
 import { TEMPLATE_FILE_EXTENSION_PATTERN } from '@/shared/constants/markdown-patterns'
 
+const collectTemplateTree = async (uri, dir, withContent, deps) => {
+    const files = await deps.scanMarkdownFiles(uri)
+    const contents = withContent ? await deps.readTextFiles(files.map((file) => file.uri)) : []
+
+    const own = files.map((file, index) => ({
+        filename: joinTemplatePath(dir, file.name),
+        name: stripNoteExtension(file.name),
+        folder: dir,
+        content: contents[index] ?? ''
+    }))
+
+    const nested = await Promise.all((await deps.scanSubdirectories(uri)).map((directory) => (
+        collectTemplateTree(directory.uri, joinTemplatePath(dir, directory.name), withContent, deps)
+    )))
+
+    return [...own, ...nested.flat()]
+}
+
+const collectTemplateFolders = async (uri, dir, scanSubdirectories) => {
+    const nested = await Promise.all((await scanSubdirectories(uri)).map(async (directory) => {
+        const path = joinTemplatePath(dir, directory.name)
+        return [path, ...await collectTemplateFolders(directory.uri, path, scanSubdirectories)]
+    }))
+
+    return nested.flat()
+}
+
 export function useTemplates() {
     const { activeFolder, ensureTemplatesFolder } = useFolders()
     const {
@@ -39,32 +66,19 @@ export function useTemplates() {
         return uri || null
     }, [getTemplatesUri, findDirectory])
 
-    const collectTemplates = useCallback(async function collect(uri, dir, withContent) {
-        const files = await scanMarkdownFiles(uri)
-        const contents = withContent ? await readTextFiles(files.map((file) => file.uri)) : []
+    const collectTemplates = useCallback(
+        (uri, dir, withContent) => collectTemplateTree(uri, dir, withContent, {
+            scanMarkdownFiles,
+            scanSubdirectories,
+            readTextFiles
+        }),
+        [scanMarkdownFiles, scanSubdirectories, readTextFiles]
+    )
 
-        const own = files.map((file, index) => ({
-            filename: joinTemplatePath(dir, file.name),
-            name: stripNoteExtension(file.name),
-            folder: dir,
-            content: contents[index] ?? ''
-        }))
-
-        const nested = await Promise.all((await scanSubdirectories(uri)).map((directory) => (
-            collect(directory.uri, joinTemplatePath(dir, directory.name), withContent)
-        )))
-
-        return [...own, ...nested.flat()]
-    }, [scanMarkdownFiles, scanSubdirectories, readTextFiles])
-
-    const collectFolders = useCallback(async function collectNested(uri, dir) {
-        const nested = await Promise.all((await scanSubdirectories(uri)).map(async (directory) => {
-            const path = joinTemplatePath(dir, directory.name)
-            return [path, ...await collectNested(directory.uri, path)]
-        }))
-
-        return nested.flat()
-    }, [scanSubdirectories])
+    const collectFolders = useCallback(
+        (uri, dir) => collectTemplateFolders(uri, dir, scanSubdirectories),
+        [scanSubdirectories]
+    )
 
     const listTemplates = useCallback(async ({ withContent = true } = {}) => {
         const uri = await getTemplatesUri()

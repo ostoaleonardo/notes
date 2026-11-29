@@ -12,6 +12,7 @@ import { FILE_URI_SCHEMES } from '@/shared/constants/file-uri-schemes'
 import { LOG_MESSAGES } from '@/shared/constants/log-messages'
 import { logError } from '@/shared/utils/log-error'
 import { pushOnce } from '@/shared/utils/navigation'
+import { attempt } from '@/shared/utils/attempt'
 
 export const ImportContext = createContext()
 
@@ -22,7 +23,7 @@ export const ImportProvider = ({ children }) => {
     const [importing, setImporting] = useState(false)
 
     const importFile = useCallback(async (url, name, folderId) => {
-        try {
+        await attempt(async () => {
             setImporting(true)
 
             const file = new File(url)
@@ -38,11 +39,9 @@ export const ImportProvider = ({ children }) => {
             }, folderId)
 
             pushOnce(ROUTES.HOME)
-        } catch (error) {
-            logError(LOG_MESSAGES.ERROR_IMPORTING_MARKDOWN_FILE, error)
-        } finally {
-            setImporting(false)
-        }
+        }, { log: LOG_MESSAGES.ERROR_IMPORTING_MARKDOWN_FILE })
+
+        setImporting(false)
     }, [saveNote, t])
 
     useEffect(() => {

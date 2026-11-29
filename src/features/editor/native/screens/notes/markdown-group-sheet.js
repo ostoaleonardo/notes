@@ -36,10 +36,12 @@ export const MarkdownGroupSheet = memo(({
     const { t } = useTranslation()
     const items = MARKDOWN_GROUPS[group]?.items
 
+    const { ref: sheetRef } = sheet
+
     return (
         <ModalBottomSheet
             enableDynamicSizing
-            ref={sheet.ref}
+            ref={sheetRef}
         >
             {group && <SheetTitle>{t(`markdown_group.${group}`)}</SheetTitle>}
 

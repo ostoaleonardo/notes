@@ -25,4 +25,16 @@ describe('mounted sheet', () => {
 
         expect(result.current.mounted).toBe(false)
     })
+
+    test('keeps the data passed when opened until it closes', async () => {
+        const { result } = await renderHook(() => useMountedSheet())
+
+        await act(async () => result.current.onOpen('# Heading'))
+
+        expect(result.current.payload).toBe('# Heading')
+
+        await act(async () => result.current.onClose())
+
+        expect(result.current.payload).toBeUndefined()
+    })
 })

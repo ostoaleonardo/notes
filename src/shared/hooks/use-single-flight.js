@@ -12,12 +12,12 @@ export function useSingleFlight(action) {
 
         running.current = true
         setPending(true)
-        try {
-            return await latest.current(...args)
-        } finally {
-            running.current = false
-            setPending(false)
-        }
+        return Promise.resolve()
+            .then(() => latest.current(...args))
+            .finally(() => {
+                running.current = false
+                setPending(false)
+            })
     }, [latest])
 
     return [run, pending]

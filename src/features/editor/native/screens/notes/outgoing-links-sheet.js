@@ -30,7 +30,7 @@ const OutgoingLinkItem = memo(({ item, onPress }) => {
 })
 
 export const OutgoingLinksSheet = memo(({
-    contentRef,
+    content,
     selfPath,
     onClose
 }) => {
@@ -39,7 +39,7 @@ export const OutgoingLinksSheet = memo(({
     const sheet = useBottomSheet()
 
     const [links] = useState(() => (
-        findOutgoingLinks(contentRef.current.content, selfPath, notes, folderPathByNote)
+        findOutgoingLinks(content, selfPath, notes, folderPathByNote)
     ))
 
     const onPress = useCallback((path) => {

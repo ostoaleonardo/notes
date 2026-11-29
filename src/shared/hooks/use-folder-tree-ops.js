@@ -3,6 +3,40 @@ import { randomUUID } from 'expo-crypto'
 
 import { getDefaultTemplates } from '@/shared/utils/default-templates'
 
+const discoverFolderTree = async (directory, parentId, deps) => {
+    const subdirectories = await deps.scanSubdirectories(directory.uri)
+
+    const discovered = await Promise.all(subdirectories.map(async (subdirectory) => {
+        const entry = deps.buildFolder(subdirectory, parentId, false)
+        return [entry, ...await discoverFolderTree(subdirectory, entry.id, deps)]
+    }))
+
+    return discovered.flat()
+}
+
+const relinkFolderTree = async (folder, deps) => {
+    let diskChildren
+
+    try {
+        diskChildren = await deps.scanSubdirectories(folder.uri)
+    } catch {
+        diskChildren = []
+    }
+
+    const trackedChildren = deps.folders.filter((r) => r.parentId === folder.id)
+    const diskByName = new Map(diskChildren.map((d) => [d.name, d]))
+
+    const relinked = await Promise.all(trackedChildren.map(async (child) => {
+        const disk = diskByName.get(child.alias)
+        if (!disk) return []
+
+        const relinkedChild = { ...child, uri: disk.uri }
+        return [relinkedChild, ...await relinkFolderTree(relinkedChild, deps)]
+    }))
+
+    return relinked.flat()
+}
+
 export function useFolderTreeOps({ folders, fileStorage }) {
     const {
         fileExists,
@@ -40,39 +74,15 @@ export function useFolderTreeOps({ folders, fileStorage }) {
         }
     }, [getOrCreateTemplatesFolder, seedTemplates])
 
-    const discoverSubfolders = useCallback(async function discover(directory, parentId) {
-        const subdirectories = await scanSubdirectories(directory.uri)
+    const discoverSubfolders = useCallback(
+        (directory, parentId) => discoverFolderTree(directory, parentId, { scanSubdirectories, buildFolder }),
+        [scanSubdirectories, buildFolder]
+    )
 
-        const discovered = await Promise.all(subdirectories.map(async (subdirectory) => {
-            const entry = buildFolder(subdirectory, parentId, false)
-            return [entry, ...await discover(subdirectory, entry.id)]
-        }))
-
-        return discovered.flat()
-    }, [scanSubdirectories, buildFolder])
-
-    const relinkUris = useCallback(async function relink(folder) {
-        let diskChildren
-
-        try {
-            diskChildren = await scanSubdirectories(folder.uri)
-        } catch {
-            diskChildren = []
-        }
-
-        const trackedChildren = folders.filter((r) => r.parentId === folder.id)
-        const diskByName = new Map(diskChildren.map((d) => [d.name, d]))
-
-        const relinked = await Promise.all(trackedChildren.map(async (child) => {
-            const disk = diskByName.get(child.alias)
-            if (!disk) return []
-
-            const relinkedChild = { ...child, uri: disk.uri }
-            return [relinkedChild, ...await relink(relinkedChild)]
-        }))
-
-        return relinked.flat()
-    }, [scanSubdirectories, folders])
+    const relinkUris = useCallback(
+        (folder) => relinkFolderTree(folder, { scanSubdirectories, folders }),
+        [scanSubdirectories, folders]
+    )
 
     return {
         seedTemplates,

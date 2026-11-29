@@ -27,6 +27,9 @@ import { PICKER_ERROR_CODES } from '@/shared/constants/picker-errors'
 import { LOG_MESSAGES } from '@/shared/constants/log-messages'
 import { INPUT_EXAMPLES } from '@/features/editor/native/constants/input-examples'
 import { logError } from '@/shared/utils/log-error'
+import { attempt } from '@/shared/utils/attempt'
+
+const isPermissionRejected = (error) => error.code === PICKER_ERROR_CODES.PERMISSION_REJECTED
 
 export const ImageMarkdown = ({
     onClose,
@@ -64,25 +67,26 @@ export const ImageMarkdown = ({
     }
 
     const [onPickImage] = useSingleFlight(async (type) => {
-        let asset = null
+        const picked = await attempt(() => openImagePicker(type), {
+            log: LOG_MESSAGES.ERROR_PICKING_IMAGE,
+            expected: isPermissionRejected
+        })
 
-        try {
-            asset = await openImagePicker(type)
-        } catch (error) {
-            if (error.code === PICKER_ERROR_CODES.PERMISSION_REJECTED) {
+        if (picked.error) {
+            if (isPermissionRejected(picked.error)) {
                 setCameraPermission(await getCameraPermission())
                 showSnackbar(t('markdown.camera_permission.denied'))
                 return
             }
 
-            logError(LOG_MESSAGES.ERROR_PICKING_IMAGE, error)
             showSnackbar(t('markdown.image.pick_failed'))
             return
         }
 
+        const asset = picked.value
         if (!asset) return
 
-        try {
+        const saved = await attempt(async () => {
             const folder = folders.find((item) => item.id === folderId) || activeFolder
             const settings = await readAttachmentSettings(getItem)
             const attachmentsUri = ensureAttachmentsFolder(folder, settings)
@@ -92,8 +96,9 @@ export const ImageMarkdown = ({
             setUrl(file.uri)
             setDeviceImageName(file.name)
             setImageSize(null)
-        } catch (error) {
-            logError(LOG_MESSAGES.ERROR_SAVING_PICKED_IMAGE, error)
+        }, { log: LOG_MESSAGES.ERROR_SAVING_PICKED_IMAGE })
+
+        if (saved.error) {
             showSnackbar(t('markdown.image.save_failed'))
         }
     })

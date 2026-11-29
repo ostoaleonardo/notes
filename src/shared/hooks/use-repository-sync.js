@@ -2,6 +2,51 @@ import { useCallback } from 'react'
 
 import { useLatestRef } from '@/ui/hooks/use-latest-ref'
 
+const reconcileFolderTree = async (folder, deps) => {
+    const {
+        folders,
+        buildFolder,
+        directoryExists,
+        scanSubdirectories,
+        discoverSubfolders
+    } = deps
+
+    if (!directoryExists(folder.uri)) return []
+
+    let diskSubdirectories
+
+    try {
+        diskSubdirectories = await scanSubdirectories(folder.uri)
+    } catch {
+        diskSubdirectories = []
+    }
+
+    const trackedChildren = folders.filter((r) => r.parentId === folder.id)
+    const diskUris = new Set(diskSubdirectories.map((d) => d.uri))
+    const trackedUris = new Set(trackedChildren.map((r) => r.uri))
+
+    const survivingDescendants = await Promise.all(
+        trackedChildren
+            .filter((child) => diskUris.has(child.uri))
+            .map((child) => reconcileFolderTree(child, deps))
+    )
+
+    const newDescendants = await Promise.all(
+        diskSubdirectories
+            .filter((d) => !trackedUris.has(d.uri))
+            .map(async (d) => {
+                const entry = buildFolder(d, folder.id, false)
+                return [entry, ...await discoverSubfolders(d, entry.id)]
+            })
+    )
+
+    return [
+        folder,
+        ...survivingDescendants.flat(),
+        ...newDescendants.flat()
+    ]
+}
+
 export function useRepositorySync({
     folders,
     activeFolderId,
@@ -16,38 +61,13 @@ export function useRepositorySync({
 }) {
     const foldersRef = useLatestRef(folders)
 
-    const reconcileTree = useCallback(async function reconcile(folder) {
-        if (!directoryExists(folder.uri)) return []
-
-        let diskSubdirectories
-
-        try {
-            diskSubdirectories = await scanSubdirectories(folder.uri)
-        } catch {
-            diskSubdirectories = []
-        }
-
-        const trackedChildren = folders.filter((r) => r.parentId === folder.id)
-        const diskUris = new Set(diskSubdirectories.map((d) => d.uri))
-        const trackedUris = new Set(trackedChildren.map((r) => r.uri))
-
-        const survivingDescendants = await Promise.all(
-            trackedChildren
-                .filter((child) => diskUris.has(child.uri))
-                .map(reconcile)
-        )
-
-        const newDescendants = await Promise.all(
-            diskSubdirectories
-                .filter((d) => !trackedUris.has(d.uri))
-                .map(async (d) => {
-                    const entry = buildFolder(d, folder.id, false)
-                    return [entry, ...await discoverSubfolders(d, entry.id)]
-                })
-        )
-
-        return [folder, ...survivingDescendants.flat(), ...newDescendants.flat()]
-    }, [
+    const reconcileTree = useCallback((folder) => reconcileFolderTree(folder, {
+        folders,
+        buildFolder,
+        directoryExists,
+        scanSubdirectories,
+        discoverSubfolders
+    }), [
         folders,
         buildFolder,
         directoryExists,

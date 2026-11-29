@@ -33,6 +33,7 @@ import { TEMPLATE_TAB_PREFIX } from '@/shared/constants/tabs'
 import { LOG_MESSAGES } from '@/shared/constants/log-messages'
 import { logError } from '@/shared/utils/log-error'
 import { bootMark } from '@/shared/utils/boot-mark'
+import { attempt } from '@/shared/utils/attempt'
 
 export const NoteContext = createContext()
 
@@ -113,7 +114,7 @@ export const NoteProvider = ({ children }) => {
             }
         }
 
-        try {
+        const { error } = await attempt(async () => {
             let snapshot = notes
 
             if (isRepositorySwitch) {
@@ -142,17 +143,18 @@ export const NoteProvider = ({ children }) => {
 
             setNotes((current) => mergeLoadedNotes(loaded, snapshot, current))
             if (!bodylessRef.current) writeRepositoryIndex(rootRepository.id, loaded)
-        } catch (error) {
-            logError(LOG_MESSAGES.ERROR_LOADING_NOTES, error)
+        }, { log: LOG_MESSAGES.ERROR_LOADING_NOTES })
+
+        if (error) {
             if (isCurrent()) setIndexingStatus(null)
-        } finally {
-            if (isCurrent()) {
-                run.running = false
-                setLoadedFolderId(activeFolder.id)
-                bootMark(BOOT_MARKS.LOAD_END)
-                if (getIndexingStatus()) setIndexingStatus(INDEXING_COMPLETE)
-                setIndexSyncRequest((request) => request + 1)
-            }
+        }
+
+        if (isCurrent()) {
+            run.running = false
+            setLoadedFolderId(activeFolder.id)
+            bootMark(BOOT_MARKS.LOAD_END)
+            if (getIndexingStatus()) setIndexingStatus(INDEXING_COMPLETE)
+            setIndexSyncRequest((request) => request + 1)
         }
     })
 

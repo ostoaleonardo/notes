@@ -1,5 +1,9 @@
 import { useCallback, useMemo } from 'react'
 
+const collectSubtree = (folders, parentId, depth = 0) => folders
+    .filter((folder) => (folder.parentId || null) === parentId)
+    .flatMap((folder) => [{ ...folder, depth }, ...collectSubtree(folders, folder.id, depth + 1)])
+
 export function useFolderTree({ folders, activeFolder }) {
     const getRootRepository = useCallback((folder) => {
         let current = folder
@@ -13,11 +17,7 @@ export function useFolderTree({ folders, activeFolder }) {
         return current
     }, [folders])
 
-    const buildSubtree = useCallback(function build(parentId, depth = 0) {
-        return folders
-            .filter((folder) => (folder.parentId || null) === parentId)
-            .flatMap((folder) => [{ ...folder, depth }, ...build(folder.id, depth + 1)])
-    }, [folders])
+    const buildSubtree = useCallback((parentId, depth = 0) => collectSubtree(folders, parentId, depth), [folders])
 
     const getDescendants = useCallback((rootId) => buildSubtree(rootId, 0), [buildSubtree])
 

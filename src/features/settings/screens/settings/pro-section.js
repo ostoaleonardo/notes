@@ -18,6 +18,7 @@ import { PRODUCT_ID } from '@/shared/constants/iap'
 import { SPACING } from '@/shared/constants/theme'
 import { LOG_MESSAGES } from '@/shared/constants/log-messages'
 import { logError } from '@/shared/utils/log-error'
+import { attempt } from '@/shared/utils/attempt'
 
 export const ProSection = () => {
     const { t } = useTranslation()
@@ -92,7 +93,7 @@ export const ProSection = () => {
     }
 
     const restorePurchases = async () => {
-        try {
+        await attempt(async () => {
             setLoading(true)
 
             const proPurchase = findProPurchase(availablePurchases)
@@ -104,11 +105,9 @@ export const ProSection = () => {
             } else {
                 showSnackbar(t('pro.messages.no_purchased'))
             }
-        } catch (error) {
-            logError(LOG_MESSAGES.ERROR_RESTORING_PURCHASES, error)
-        } finally {
-            setLoading(false)
-        }
+        }, { log: LOG_MESSAGES.ERROR_RESTORING_PURCHASES })
+
+        setLoading(false)
     }
 
     if (!connected) return null

@@ -158,20 +158,32 @@ export const NoteEditorScreen = ({
         onOpenSearch
     ])
 
+    const { onOpen: openOutline } = outlineSheet
+    const { onOpen: openOutgoingLinks } = outgoingLinksSheet
+
+    const onOpenOutline = useCallback(
+        () => openOutline(latestContent.current.content),
+        [openOutline, latestContent]
+    )
+    const onOpenOutgoingLinks = useCallback(
+        () => openOutgoingLinks(latestContent.current.content),
+        [openOutgoingLinks, latestContent]
+    )
+
     const toggleProps = useMemo(() => ({
         showBacklinks,
         onOpenSharingDialog: sharingSheet.onOpen,
         onOpenDeleteDialog: noteDelete.onOpen,
-        onOpenOutline: outlineSheet.onOpen,
-        onOpenOutgoingLinks: outgoingLinksSheet.onOpen,
+        onOpenOutline,
+        onOpenOutgoingLinks,
         onOpenMove: noteMove.sheet.onOpen,
         onToggleShowBacklinks
     }), [
         showBacklinks,
         sharingSheet.onOpen,
         noteDelete.onOpen,
-        outlineSheet.onOpen,
-        outgoingLinksSheet.onOpen,
+        onOpenOutline,
+        onOpenOutgoingLinks,
         noteMove.sheet.onOpen,
         onToggleShowBacklinks
     ])
@@ -190,7 +202,7 @@ export const NoteEditorScreen = ({
                 <>
                     {outlineSheet.mounted && (
                         <OutlineSheet
-                            contentRef={latestContent}
+                            content={outlineSheet.payload}
                             onSelect={jump.onSelectHeading}
                             onClose={outlineSheet.onClose}
                         />
@@ -198,7 +210,7 @@ export const NoteEditorScreen = ({
 
                     {outgoingLinksSheet.mounted && (
                         <OutgoingLinksSheet
-                            contentRef={latestContent}
+                            content={outgoingLinksSheet.payload}
                             selfPath={id}
                             onClose={outgoingLinksSheet.onClose}
                         />

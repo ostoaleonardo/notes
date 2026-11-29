@@ -77,9 +77,11 @@ export const RelationsSheet = memo(({
         : ''
     const maxHeight = height * RELATIONS_SHEET.listMaxRatio
 
+    const { ref: sheetRef } = sheet
+
     return (
         <ModalBottomSheet
-            ref={sheet.ref}
+            ref={sheetRef}
             contentContainerStyle={styles.sheet}
         >
             {entity && (

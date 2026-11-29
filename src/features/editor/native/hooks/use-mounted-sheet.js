@@ -1,10 +1,15 @@
 import { useCallback, useMemo, useState } from 'react'
 
 export function useMountedSheet() {
-    const [mounted, setMounted] = useState(false)
+    const [opened, setOpened] = useState(null)
 
-    const onOpen = useCallback(() => setMounted(true), [])
-    const onClose = useCallback(() => setMounted(false), [])
+    const onOpen = useCallback((payload) => setOpened({ payload }), [])
+    const onClose = useCallback(() => setOpened(null), [])
 
-    return useMemo(() => ({ mounted, onOpen, onClose }), [mounted, onOpen, onClose])
+    return useMemo(() => ({
+        mounted: opened !== null,
+        payload: opened?.payload,
+        onOpen,
+        onClose
+    }), [opened, onOpen, onClose])
 }

@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { bootMark } from '@/shared/utils/boot-mark'
-import { logError } from '@/shared/utils/log-error'
 import { nativeSearch } from '@/shared/utils/native-search'
+import { attempt } from '@/shared/utils/attempt'
 
 import { BOOT_MARKS } from '@/shared/constants/boot-marks'
 import { LOG_MESSAGES } from '@/shared/constants/log-messages'
@@ -73,7 +73,7 @@ export function useSearchResults({
             setState(snapshot(session, true, toFraction(progress)))
         }
 
-        try {
+        const { error } = await attempt(async () => {
             const result = await session.cursor.next(Infinity, publish)
             if (!result || session.cancelled) return
 
@@ -89,14 +89,14 @@ export function useSearchResults({
             }
 
             setState(snapshot(session, false, NO_PROGRESS))
-        } catch (error) {
-            if (session.cancelled) return
+        }, {
+            log: LOG_MESSAGES.ERROR_SEARCHING_INDEX,
+            expected: () => session.cancelled
+        })
 
-            logError(LOG_MESSAGES.ERROR_SEARCHING_INDEX, error)
-            finish(session)
-        } finally {
-            session.running = false
-        }
+        if (error && !session.cancelled) finish(session)
+
+        session.running = false
     }, [finish])
 
     const loadMore = useCallback(() => {
@@ -129,36 +129,35 @@ export function useSearchResults({
         }
 
         const begin = async () => {
-            try {
-                const cursor = await nativeSearch.open({
-                    ast,
-                    notes,
-                    folderPathByNote,
-                    pinned,
-                    matchCase,
-                    sort,
-                    isCancelled: () => session.cancelled
-                })
+            const { value: cursor, error } = await attempt(() => nativeSearch.open({
+                ast,
+                notes,
+                folderPathByNote,
+                pinned,
+                matchCase,
+                sort,
+                isCancelled: () => session.cancelled
+            }), {
+                log: LOG_MESSAGES.ERROR_SEARCHING_INDEX,
+                expected: () => session.cancelled
+            })
 
-                if (session.cancelled) {
-                    cursor?.close()
-                    return
-                }
+            if (error) {
+                if (!session.cancelled) finish(session)
+                return
+            }
 
-                if (!cursor) {
-                    finish(session)
-                    return
-                }
+            if (session.cancelled) {
+                cursor?.close()
+                return
+            }
 
-                session.cursor = cursor
-            } catch (error) {
-                if (session.cancelled) return
-
-                logError(LOG_MESSAGES.ERROR_SEARCHING_INDEX, error)
+            if (!cursor) {
                 finish(session)
                 return
             }
 
+            session.cursor = cursor
             scan(session)
         }
 

@@ -54,10 +54,12 @@ export const NoteDetailsSheet = memo(({
         setTimeout(action, ANIMATION_DURATION)
     }, [sheet])
 
+    const { ref: sheetRef } = sheet
+
     return (
         <ModalBottomSheet
             enableDynamicSizing
-            ref={sheet.ref}
+            ref={sheetRef}
         >
             <SheetTitle>{t('title.details')}</SheetTitle>
 

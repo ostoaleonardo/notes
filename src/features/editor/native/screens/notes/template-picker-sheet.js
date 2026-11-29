@@ -23,10 +23,12 @@ export const TemplatePickerSheet = memo(({
         sheet.onClose()
     })
 
+    const { ref: sheetRef } = sheet
+
     return (
         <ModalBottomSheet
             enableDynamicSizing
-            ref={sheet.ref}
+            ref={sheetRef}
         >
             <SheetTitle>
                 {t('title.templates')}

@@ -8,7 +8,7 @@ import { showSnackbar } from '@/ui/snackbar/snackbar-host'
 
 import { TEMPLATE_INSERT_SEPARATOR } from '@/shared/constants/template-placeholders'
 import { LOG_MESSAGES } from '@/shared/constants/log-messages'
-import { logError } from '@/shared/utils/log-error'
+import { attempt } from '@/shared/utils/attempt'
 
 export function useNoteTemplates({ latestContent, setNote }) {
     const { t } = useTranslation()
@@ -26,13 +26,18 @@ export function useNoteTemplates({ latestContent, setNote }) {
     const onSaveAsTemplate = useCallback(async () => {
         const { title, content } = latestContent.current
 
-        try {
-            await addTemplate(title.trim() || t('placeholder.title'), content)
-            showSnackbar(t('templates.save.success'))
-        } catch (error) {
-            logError(LOG_MESSAGES.ERROR_SAVING_TEMPLATE, error)
+        const templateTitle = title.trim() || t('placeholder.title')
+        const { error } = await attempt(
+            () => addTemplate(templateTitle, content),
+            { log: LOG_MESSAGES.ERROR_SAVING_TEMPLATE }
+        )
+
+        if (error) {
             showSnackbar(t('templates.save.failed'))
+            return
         }
+
+        showSnackbar(t('templates.save.success'))
     }, [addTemplate, latestContent, t])
 
     const onOpen = useCallback(() => {

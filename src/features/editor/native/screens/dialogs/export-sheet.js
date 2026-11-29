@@ -49,10 +49,12 @@ export const ExportSheet = memo(({
         { value: EXPORT_FORMATS.PDF, label: t('export.pdf') }
     ]
 
+    const { ref: sheetRef } = sheet
+
     return (
         <ModalBottomSheet
             enableDynamicSizing
-            ref={sheet.ref}
+            ref={sheetRef}
         >
             <SheetTitle>{t('button.export_share')}</SheetTitle>
 

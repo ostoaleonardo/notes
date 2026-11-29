@@ -27,7 +27,9 @@ import { LOG_MESSAGES } from '@/shared/constants/log-messages'
 export const NoteScreen = () => {
     const { t } = useTranslation()
     const { registerCurrent } = useCurrentNote()
-    const { slug, [ANCHOR_PARAM]: anchor } = useLocalSearchParams()
+    const params = useLocalSearchParams()
+    const { slug } = params
+    const anchor = params[ANCHOR_PARAM]
     const { loading: repositoriesLoading } = useFolders()
     const { saveWithLinkCheck, ...renameDialogProps } = useWikiLinkRenameConfirm()
 
@@ -41,6 +43,7 @@ export const NoteScreen = () => {
     } = useNotes()
 
     const pathRef = useRef(slug)
+    const [currentPath, setCurrentPath] = useState(slug)
     const isSavingRef = useRef(false)
     useRegisterCurrent(slug)
 
@@ -134,6 +137,7 @@ export const NoteScreen = () => {
     const applySaved = (saved) => {
         if (saved.path !== pathRef.current) {
             pathRef.current = saved.path
+            setCurrentPath(saved.path)
             setFilename(saved.filename)
             registerCurrent(saved.path)
         }
@@ -142,6 +146,7 @@ export const NoteScreen = () => {
     const onMoved = (moved) => {
         const { path } = moved
         pathRef.current = path
+        setCurrentPath(path)
         setFilename(moved.filename)
         setFolderId(moved.folderId)
         registerCurrent(path)
@@ -170,7 +175,7 @@ export const NoteScreen = () => {
         })
     }
 
-    const noteExists = useMemo(() => notes.some((n) => n.path === pathRef.current), [notes])
+    const noteExists = useMemo(() => notes.some((n) => n.path === currentPath), [notes, currentPath])
 
     const { flush, runExclusive } = useAutosave(async () => {
         if (isDraftSaved({ note, tags, properties, invalidFrontmatter, rawFrontmatter }, savedRef.current)) return
@@ -179,12 +184,14 @@ export const NoteScreen = () => {
 
         isSavingRef.current = true
 
-        try {
-            applySaved(await updateNote(payload))
-            markSaved(note)
-        } finally {
-            isSavingRef.current = false
-        }
+        await updateNote(payload)
+            .then((saved) => {
+                applySaved(saved)
+                markSaved(note)
+            })
+            .finally(() => {
+                isSavingRef.current = false
+            })
     }, [
         note,
         tags,
@@ -215,7 +222,7 @@ export const NoteScreen = () => {
     return (
         <>
             <NoteEditorScreen
-                id={pathRef.current}
+                id={currentPath}
                 flush={flush}
                 busyRef={isSavingRef}
                 onMoved={onMoved}

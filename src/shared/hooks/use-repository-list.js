@@ -4,10 +4,12 @@ import { Directory } from 'expo-file-system'
 import { withBusy } from '@/shared/utils/with-busy'
 import { yieldToUi } from '@/shared/utils/yield-to-ui'
 import { buildFolderPathById } from '@/shared/utils/note-path'
-import { logError } from '@/shared/utils/log-error'
+import { attempt } from '@/shared/utils/attempt'
 import { REPOSITORY_RESULTS } from '@/shared/constants/repository-results'
 import { PICKER_ERROR_CODES } from '@/shared/constants/picker-errors'
 import { LOG_MESSAGES } from '@/shared/constants/log-messages'
+
+const isPickerCancelled = (error) => error.code === PICKER_ERROR_CODES.CANCELLED
 
 export function useRepositoryList({
     folders,
@@ -28,7 +30,7 @@ export function useRepositoryList({
     const { deleteDirectory, removeFolder: removeFolderFiles, deleteFolderIndex } = fileStorage
 
     const addRepository = useCallback((onPicked) => withBusy(busyRef, async () => {
-        try {
+        const { value, error } = await attempt(async () => {
             const directory = await Directory.pickDirectoryAsync()
             onPicked?.()
             await yieldToUi()
@@ -46,12 +48,14 @@ export function useRepositoryList({
             if (!activeFolderId) await persistActiveFolder(folder.id)
 
             return { ...folder, welcomeNotePath }
-        } catch (error) {
-            if (error.code === PICKER_ERROR_CODES.CANCELLED) return null
+        }, {
+            log: LOG_MESSAGES.ERROR_PICKING_REPOSITORY,
+            expected: isPickerCancelled
+        })
 
-            logError(LOG_MESSAGES.ERROR_PICKING_REPOSITORY, error)
-            return REPOSITORY_RESULTS.ERROR
-        }
+        if (error) return isPickerCancelled(error) ? null : REPOSITORY_RESULTS.ERROR
+
+        return value
     }), [
         folders,
         activeFolderId,
@@ -112,7 +116,7 @@ export function useRepositoryList({
             const path = buildFolderPathById(folders).get(id)
             const descendantIds = getDescendants(id).map((d) => d.id)
 
-            try {
+            const { error } = await attempt(async () => {
                 if (folder.parentId) {
                     await removeFolderFiles({
                         rootUri: getRootRepository(folder).uri,
@@ -123,9 +127,9 @@ export function useRepositoryList({
                 } else {
                     await deleteDirectory(folder.uri)
                 }
-            } catch {
-                return REPOSITORY_RESULTS.ERROR
-            }
+            }, { log: LOG_MESSAGES.ERROR_DELETING_FOLDER })
+
+            if (error) return REPOSITORY_RESULTS.ERROR
 
             await removeFoldersFromList([id, ...descendantIds])
 
