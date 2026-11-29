@@ -20,8 +20,8 @@ jest.mock('@/ui/snackbar/snackbar-host', () => ({
 jest.mock('@/shared/utils/log-error', () => ({
     logError: jest.fn()
 }))
-jest.mock('@/shared/hooks/use-notes', () => ({
-    useNotes: () => ({ deleteNote: mockDeleteNote })
+jest.mock('@/shared/hooks/use-note-actions', () => ({
+    useNoteActions: () => ({ deleteNote: mockDeleteNote })
 }))
 jest.mock('@/shared/hooks/use-storage', () => ({
     useStorage: () => ({ getItem: mockGetItem })

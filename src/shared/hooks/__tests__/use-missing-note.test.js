@@ -13,8 +13,8 @@ const mockRepositories = [
 jest.mock('expo-router', () => ({
     router: { push: jest.fn() }
 }))
-jest.mock('../use-notes', () => ({
-    useNotes: () => ({ saveNote: mockSaveNote })
+jest.mock('../use-note-actions', () => ({
+    useNoteActions: () => ({ saveNote: mockSaveNote })
 }))
 jest.mock('../use-folders', () => ({
     useFolders: () => ({

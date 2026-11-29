@@ -6,8 +6,8 @@ const mockGetNote = jest.fn()
 const mockUpdateNote = jest.fn()
 const mockLinkMentions = jest.fn()
 
-jest.mock('@/shared/hooks/use-notes', () => ({
-    useNotes: () => ({ getNote: mockGetNote, updateNote: mockUpdateNote })
+jest.mock('@/shared/hooks/use-note-actions', () => ({
+    useNoteActions: () => ({ getNote: mockGetNote, updateNote: mockUpdateNote })
 }))
 
 jest.mock('@/features/editor/native/utils/unlinked-mentions', () => ({

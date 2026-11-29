@@ -3,7 +3,7 @@ import { router } from 'expo-router'
 import { useTranslation } from 'react-i18next'
 
 import { useMenuAction } from '@/shared/hooks/use-menu-action'
-import { useNotes } from '@/shared/hooks/use-notes'
+import { useNoteActions } from '@/shared/hooks/use-note-actions'
 import { useStorage } from '@/shared/hooks/use-storage'
 import { showSnackbar } from '@/ui/snackbar/snackbar-host'
 import { readDeleteBehavior } from '@/shared/utils/delete-note-files'
@@ -14,7 +14,7 @@ import { logError } from '@/shared/utils/log-error'
 
 export function useNoteDelete(id, busyRef) {
     const { t } = useTranslation()
-    const { deleteNote } = useNotes()
+    const { deleteNote } = useNoteActions()
     const { getItem } = useStorage()
 
     const dialog = useMenuAction()

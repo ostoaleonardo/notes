@@ -2,12 +2,12 @@ import { useEffect, useRef } from 'react'
 import { router } from 'expo-router'
 
 import { useDailyNote } from '@/shared/hooks/use-daily-note'
-import { useNotes } from '@/shared/hooks/use-notes'
+import { useNotesLoading } from '@/shared/hooks/use-notes-loading'
 import { useFolders } from '@/shared/hooks/use-folders'
 import { getEditorPath } from '@/shared/utils/editor-path'
 
 export default function DailyNote() {
-    const { loading } = useNotes()
+    const loading = useNotesLoading()
     const { activeFolder } = useFolders()
     const openDailyNote = useDailyNote()
     const handled = useRef(false)

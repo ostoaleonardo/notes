@@ -12,6 +12,12 @@ jest.mock('@/shared/hooks/use-notes', () => ({
     })
 }))
 
+jest.mock('@/shared/hooks/use-note-actions', () => ({
+    useNoteActions: () => ({
+        getNote: (path) => mockNotes.find((note) => note.path === path) || {}
+    })
+}))
+
 beforeEach(() => {
     mockNotes = [
         { path: 'r::Alpha.md', title: 'Alpha', note: '' },

@@ -38,8 +38,10 @@ jest.mock('@react-native-async-storage/async-storage', () => ({
 jest.mock('../use-file-storage', () => ({
     useFileStorage: () => mockFileStorage
 }))
+const mockStorage = { getItem: jest.fn(async () => mockDeleteBehavior) }
+
 jest.mock('../use-storage', () => ({
-    useStorage: () => ({ getItem: jest.fn(async () => mockDeleteBehavior) })
+    useStorage: () => mockStorage
 }))
 jest.mock('../use-repository-data', () => ({
     useRepositoryData: () => async () => ({ notes: [], tags: [] })
@@ -57,7 +59,7 @@ let files
 const readFrontmatter = (filename) => parseFrontmatter(files.get(filename)).frontmatter
 const readBody = (filename) => parseFrontmatter(files.get(filename)).body
 
-const renderNotesHook = (initialNotes = []) => {
+const renderNotesHook = (initialNotes = [], select = (controller) => controller.api) => {
     const Wrapper = ({ children }) => {
         const [notes, setNotes] = useState(initialNotes)
         const [tags, setTags] = useState([])
@@ -80,7 +82,7 @@ const renderNotesHook = (initialNotes = []) => {
         )
     }
 
-    return renderHook(() => useNotesController(), { wrapper: Wrapper })
+    return renderHook(() => select(useNotesController()), { wrapper: Wrapper })
 }
 
 beforeEach(() => {
@@ -130,6 +132,20 @@ beforeEach(() => {
             }
             : undefined
     ))
+})
+
+describe('split values', () => {
+    test('keeps the same actions when the notes change', async () => {
+        const { result } = await renderNotesHook([MOCK_GROCERIES_NOTE], (controller) => controller)
+        const { actions } = result.current
+
+        await act(async () => {
+            await result.current.api.updateNote({ ...MOCK_GROCERIES_NOTE, note: 'changed' })
+        })
+
+        expect(result.current.api.notes[0].note).toBe('changed')
+        expect(result.current.actions).toBe(actions)
+    })
 })
 
 describe('save note', () => {

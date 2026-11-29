@@ -1,11 +1,11 @@
 import { useCallback, useRef } from 'react'
 
-import { useNotes } from '@/shared/hooks/use-notes'
+import { useNoteActions } from '@/shared/hooks/use-note-actions'
 import { linkMentions } from '@/features/editor/native/utils/unlinked-mentions'
 import { noteBodies } from '@/shared/utils/note-body'
 
 export function useMentionLinker(targetPath) {
-    const { getNote, updateNote } = useNotes()
+    const { getNote, updateNote } = useNoteActions()
 
     const link = async (path) => {
         const target = getNote(targetPath)

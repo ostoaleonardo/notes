@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from 'react'
 
-import { useNotes } from './use-notes'
+import { useNoteActions } from './use-note-actions'
 import { useFolders } from './use-folders'
 import { getEditorPath } from '@/shared/utils/editor-path'
 import { getDate } from '@/shared/utils/date'
@@ -8,7 +8,7 @@ import { buildFolderPathById } from '@/shared/utils/note-path'
 import { pushOnce } from '@/shared/utils/navigation'
 
 export function useMissingNote() {
-    const { saveNote } = useNotes()
+    const { saveNote } = useNoteActions()
     const { folders, activeFolderTree } = useFolders()
 
     const [missing, setMissing] = useState(null)
@@ -32,7 +32,12 @@ export function useMissingNote() {
         }, targetFolder?.id)
 
         pushOnce(getEditorPath(path))
-    }, [missing, folders, activeFolderTree, saveNote])
+    }, [
+        missing,
+        folders,
+        activeFolderTree,
+        saveNote
+    ])
 
     return useMemo(
         () => ({ missing, setMissing, dismiss, create }),

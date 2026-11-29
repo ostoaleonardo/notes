@@ -17,7 +17,7 @@ import { useConnectionModel } from '@/shared/hooks/use-connection-model'
 import { useDelayedValue } from '@/shared/hooks/use-delayed-value'
 import { useDeferredReady } from '@/shared/hooks/use-deferred-ready'
 import { useMissingNote } from '@/shared/hooks/use-missing-note'
-import { useNotes } from '@/shared/hooks/use-notes'
+import { useNotesLoading } from '@/shared/hooks/use-notes-loading'
 import { entityKey, entityTitle, summarizeConnections } from '@/shared/utils/connection-model'
 import { getEditorPath } from '@/shared/utils/editor-path'
 import { buildPendingRows } from '@/shared/utils/pending-rows'
@@ -36,10 +36,10 @@ const { NOTE } = CONNECTION_TYPES
 const ConnectionsPendingContent = () => {
     const { t } = useTranslation()
     const { bottom } = useSafeAreaInsets()
-    const params = useLocalSearchParams()
 
-    const { loading } = useNotes()
+    const loading = useNotesLoading()
     const model = useConnectionModel()
+    const params = useLocalSearchParams()
     const missingNote = useMissingNote()
     const { setMissing } = missingNote
 

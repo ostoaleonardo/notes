@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Redirect, router } from 'expo-router'
 
 import { useCurrentNote } from '@/shared/hooks/use-current-note'
-import { useNotes } from '@/shared/hooks/use-notes'
+import { useNotesLoading } from '@/shared/hooks/use-notes-loading'
 import { useFolders } from '@/shared/hooks/use-folders'
 import { useStorage } from '@/shared/hooks/use-storage'
 import { getStartupTarget } from '@/shared/utils/startup-target'
@@ -13,7 +13,7 @@ import { STORAGE_KEYS } from '@/shared/constants/storage-keys'
 import { STARTUP_BEHAVIORS } from '@/shared/constants/startup-behavior'
 
 export default function App() {
-    const { loading } = useNotes()
+    const loading = useNotesLoading()
     const { currentId } = useCurrentNote()
     const { activeFolder } = useFolders()
     const { getItem } = useStorage()
@@ -40,7 +40,11 @@ export default function App() {
 
         router.replace(ROUTES.HOME)
         pushOnce(targetPath)
-    }, [isReady, startupBehavior, currentId])
+    }, [
+        isReady,
+        currentId,
+        startupBehavior
+    ])
 
     if (!isReady) return <Redirect href={ROUTES.REPOSITORY_GATE} />
     return <Redirect href={ROUTES.HOME} />

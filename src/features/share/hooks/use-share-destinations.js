@@ -1,7 +1,7 @@
 import { useCallback } from 'react'
 
 import { useDailyNote } from '@/shared/hooks/use-daily-note'
-import { useNotes } from '@/shared/hooks/use-notes'
+import { useNoteActions } from '@/shared/hooks/use-note-actions'
 import { getDailyNoteTitle } from '@/shared/utils/daily-note'
 import { getEditorPath } from '@/shared/utils/editor-path'
 import { logError } from '@/shared/utils/log-error'
@@ -14,7 +14,7 @@ import { LOG_MESSAGES } from '@/shared/constants/log-messages'
 const reportError = (error) => logError(LOG_MESSAGES.ERROR_SHARING_TEXT, error)
 
 export function useShareDestinations(content) {
-    const { saveNote, updateNote } = useNotes()
+    const { saveNote, updateNote } = useNoteActions()
     const openDaily = useDailyNote()
 
     const open = useCallback((path) => {

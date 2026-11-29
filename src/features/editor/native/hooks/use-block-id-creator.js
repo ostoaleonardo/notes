@@ -1,11 +1,11 @@
 import { useCallback, useRef } from 'react'
 
-import { useNotes } from '@/shared/hooks/use-notes'
+import { useNoteActions } from '@/shared/hooks/use-note-actions'
 import { addBlockId } from '@/features/editor/shared/utils/block-refs'
 import { noteBodies } from '@/shared/utils/note-body'
 
 export function useBlockIdCreator() {
-    const { getNote, updateNote } = useNotes()
+    const { getNote, updateNote } = useNoteActions()
 
     const create = async ({ path, index, preview, id }) => {
         const note = getNote(path)

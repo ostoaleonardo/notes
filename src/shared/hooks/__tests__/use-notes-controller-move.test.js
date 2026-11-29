@@ -83,7 +83,7 @@ const renderNotesHook = (initialNotes, folderPathByNote) => {
         )
     }
 
-    return renderHook(() => useNotesController(), { wrapper: Wrapper })
+    return renderHook(() => useNotesController().api, { wrapper: Wrapper })
 }
 
 describe('move note', () => {

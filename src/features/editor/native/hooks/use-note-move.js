@@ -2,7 +2,7 @@ import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { useBottomSheet } from '@/shared/hooks/use-bottom-sheet'
-import { useNotes } from '@/shared/hooks/use-notes'
+import { useNoteActions } from '@/shared/hooks/use-note-actions'
 import { useRecentNotes } from '@/shared/hooks/use-recent-notes'
 import { useUtils } from '@/shared/hooks/use-utils'
 import { showSnackbar } from '@/ui/snackbar/snackbar-host'
@@ -15,7 +15,7 @@ import { useSingleFlight } from '@/shared/hooks/use-single-flight'
 
 export function useNoteMove({ id, busyRef, flush, onMoved }) {
     const { t } = useTranslation()
-    const { moveNote } = useNotes()
+    const { moveNote } = useNoteActions()
     const { pinned, updatePinned } = useUtils()
     const { removeRecent } = useRecentNotes()
     const sheet = useBottomSheet()

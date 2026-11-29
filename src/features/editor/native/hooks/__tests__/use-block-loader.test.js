@@ -8,8 +8,8 @@ const mockNotes = new Map([
 
 const ENTRIES = [{ id: 'r::A.md', title: 'A', aliases: [], path: '' }]
 
-jest.mock('@/shared/hooks/use-notes', () => ({
-    useNotes: () => ({ getNote: (path) => mockNotes.get(path) || {} })
+jest.mock('@/shared/hooks/use-note-actions', () => ({
+    useNoteActions: () => ({ getNote: (path) => mockNotes.get(path) || {} })
 }))
 
 describe('block loader', () => {

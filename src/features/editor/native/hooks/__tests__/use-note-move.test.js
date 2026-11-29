@@ -8,8 +8,8 @@ const mockMoveNote = jest.fn()
 const mockUpdatePinned = jest.fn()
 const mockRemoveRecent = jest.fn()
 
-jest.mock('@/shared/hooks/use-notes', () => ({
-    useNotes: () => ({ moveNote: mockMoveNote })
+jest.mock('@/shared/hooks/use-note-actions', () => ({
+    useNoteActions: () => ({ moveNote: mockMoveNote })
 }))
 jest.mock('@/shared/hooks/use-utils', () => ({
     useUtils: () => ({ pinned: mockPinned, updatePinned: mockUpdatePinned })

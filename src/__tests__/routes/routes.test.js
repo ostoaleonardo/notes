@@ -16,8 +16,8 @@ const mockState = {
 const mockGetItem = jest.fn(() => Promise.resolve(null))
 const mockOpenDailyNote = jest.fn(() => Promise.resolve(mockState.dailyPath))
 
-jest.mock('@/shared/hooks/use-notes', () => ({
-    useNotes: () => ({ loading: mockState.loading })
+jest.mock('@/shared/hooks/use-notes-loading', () => ({
+    useNotesLoading: () => mockState.loading
 }))
 
 jest.mock('@/shared/hooks/use-current-note', () => ({

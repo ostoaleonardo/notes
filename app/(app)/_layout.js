@@ -8,7 +8,7 @@ import { useTheme } from '@/ui/hooks/use-theme'
 import { AppBar } from '@/shared/components/app-bar/app-bar'
 import { IndexingNotice } from '@/shared/components/indexing-notice'
 
-import { useNotes } from '@/shared/hooks/use-notes'
+import { useNotesLoading } from '@/shared/hooks/use-notes-loading'
 import { useIndexingStatus } from '@/shared/hooks/use-indexing-status'
 import { useNavigationReadiness } from '@/shared/hooks/use-navigation-readiness'
 import { useFolders } from '@/shared/hooks/use-folders'
@@ -20,7 +20,7 @@ import { pushOnce } from '@/shared/utils/navigation'
 import { bootMark } from '@/shared/utils/boot-mark'
 import { BOOT_MARKS } from '@/shared/constants/boot-marks'
 
-const useDevMenu = __DEV__ ? require('@/shared/hooks/use-dev-menu').useDevMenu : () => {}
+const useDevMenu = __DEV__ ? require('@/shared/hooks/use-dev-menu').useDevMenu : () => { }
 
 const isIndexing = (status) => status !== null
 
@@ -28,8 +28,8 @@ export default function AppLayout() {
     const { t } = useTranslation()
     const { colors } = useTheme()
     const { importing } = useImportMarkdown()
-    const { loading: notesLoading } = useNotes()
     const indexing = useIndexingStatus(isIndexing)
+    const notesLoading = useNotesLoading()
 
     const {
         loading,

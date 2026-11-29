@@ -14,7 +14,7 @@ import { FocusStage } from '@/features/connections/screens/connections/focus-sta
 import { useConnectionsSession } from '@/shared/hooks/use-connections-session'
 import { useDeferredReady } from '@/shared/hooks/use-deferred-ready'
 import { useFocusNavigation } from '@/shared/hooks/use-focus-navigation'
-import { useNotes } from '@/shared/hooks/use-notes'
+import { useNotesLoading } from '@/shared/hooks/use-notes-loading'
 
 import { CONNECTION_TYPES } from '@/shared/constants/connections'
 import { BOTTOM_GAP, SPACING } from '@/shared/constants/theme'
@@ -23,10 +23,10 @@ const { NOTE, FILE, MISSING } = CONNECTION_TYPES
 
 const ConnectionsContent = () => {
     const { t } = useTranslation()
+    const loading = useNotesLoading()
     const insets = useSafeAreaInsets()
-
-    const { loading } = useNotes()
     const session = useConnectionsSession()
+
     const {
         model,
         getTitle,

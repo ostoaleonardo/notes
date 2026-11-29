@@ -9,7 +9,7 @@ import { DrawerLevelHeader } from './drawer-level-header'
 import { DrawerFolderDialogs } from './drawer-folder-dialogs'
 
 import { useCurrentNote } from '@/shared/hooks/use-current-note'
-import { useNotes } from '@/shared/hooks/use-notes'
+import { useNotesLoading } from '@/shared/hooks/use-notes-loading'
 import { useNoteSort } from '@/features/drawer/hooks/use-note-sort'
 import { useDrawerLevel } from '@/features/drawer/hooks/use-drawer-level'
 import { useFolderDialogs } from '@/features/drawer/hooks/use-folder-dialogs'
@@ -22,7 +22,7 @@ import { ROUTES } from '@/shared/constants/routes'
 import { DRAWER_ITEM_TYPES } from '@/shared/constants/drawer-views'
 
 export const DrawerNotesView = ({ closeDrawer, drawerOpen }) => {
-    const { loading } = useNotes()
+    const loading = useNotesLoading()
     const { currentId } = useCurrentNote()
     const { sort, onChangeSort } = useNoteSort()
     const dialogs = useFolderDialogs()
@@ -97,7 +97,13 @@ export const DrawerNotesView = ({ closeDrawer, drawerOpen }) => {
                 onAction={onRepositoryAction}
             />
         )
-    }, [hasFolders, onOpenNote, onUpLevel, onEnterFolder, onRepositoryAction])
+    }, [
+        hasFolders,
+        onOpenNote,
+        onUpLevel,
+        onEnterFolder,
+        onRepositoryAction
+    ])
 
     return (
         <>

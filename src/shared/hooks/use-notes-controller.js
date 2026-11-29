@@ -46,10 +46,17 @@ export function useNotesController() {
         }
     }, [fileStorage, getItem, setNotes])
 
-    return useMemo(() => ({
+    const api = useMemo(() => ({
         notes,
         folderPathByNote,
         loading,
         ...actions
-    }), [notes, folderPathByNote, loading, actions])
+    }), [
+        notes,
+        folderPathByNote,
+        loading,
+        actions
+    ])
+
+    return { api, actions, loading }
 }
