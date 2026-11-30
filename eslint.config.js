@@ -1,6 +1,5 @@
 const js = require('@eslint/js')
 const globals = require('globals')
-const react = require('eslint-plugin-react')
 const reactHooks = require('eslint-plugin-react-hooks')
 
 const UI_FORBIDDEN_PACKAGES = [
@@ -56,9 +55,8 @@ module.exports = [
     js.configs.recommended,
     { ignores: ['dist/*', 'android/*', 'ios/*', '.expo/*'] },
     {
-        plugins: { react, 'react-hooks': reactHooks },
+        plugins: { 'react-hooks': reactHooks },
         rules: {
-            'react/jsx-uses-vars': 'error',
             ...reactHooks.configs.recommended.rules,
             'react-hooks/exhaustive-deps': 'error',
             'no-unused-vars': ['error', { ignoreRestSiblings: true }],
