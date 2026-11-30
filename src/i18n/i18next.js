@@ -40,7 +40,8 @@ const languageResources = {
 i18next.use(initReactI18next).init({
     lng: DEFAULT_LANGUAGE,
     fallbackLng: DEFAULT_LANGUAGE,
-    resources: languageResources
+    resources: languageResources,
+    interpolation: { escapeValue: false }
 })
 
 export default i18next
