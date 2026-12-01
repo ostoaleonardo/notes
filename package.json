@@ -69,7 +69,7 @@
     "expo-file-system": "~58.0.13",
     "expo-font": "~58.0.11",
     "expo-haptics": "~58.0.8",
-    "expo-iap": "^3.4.13",
+    "expo-iap": "^6.7.1",
     "expo-image": "~58.0.19",
     "expo-image-picker": "~58.0.10",
     "expo-linking": "~58.0.17",
