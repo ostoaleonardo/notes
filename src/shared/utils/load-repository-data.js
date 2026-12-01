@@ -28,7 +28,9 @@ const migrateLegacyBlobNotes = async (storage) => {
     if (!legacy) return
 
     const legacyNotes = JSON.parse(legacy)
-    await storage.multiSet(legacyNotes.map((note) => [getNoteKey(note.id), JSON.stringify(note)]))
+    await storage.setMany(Object.fromEntries(
+        legacyNotes.map((note) => [getNoteKey(note.id), JSON.stringify(note)])
+    ))
     await storage.removeItem(STORAGE_KEYS.NOTES)
 }
 
@@ -75,7 +77,7 @@ const migrateStorageNotesToFiles = async (rootRepository, storage, fileStorage, 
     const report = { renamedNotes: 0, failedImages: 0 }
     if (noteKeys.length === 0) return report
 
-    const entries = await storage.multiGet(noteKeys)
+    const entries = Object.entries(await storage.getMany(noteKeys))
     const tagNameById = await loadTagNameById()
 
     const existingNames = (await fileStorage.scanMarkdownFiles(rootRepository.uri)).map((file) => file.name)

@@ -27,24 +27,24 @@ const resolveDisplay = (stored) => Object.fromEntries(OPTIONS.map(([name, key, o
 const isSameDisplay = (a, b) => OPTIONS.every(([name]) => Object.is(a[name], b[name]))
 
 export function useEditorDisplay() {
-    const { multiGet } = useStorage()
+    const { getMany } = useStorage()
     const [display, setDisplay] = useState(() => lastKnown ?? resolveDisplay({}))
 
     useEffect(() => {
         let cancelled = false
 
-        multiGet(KEYS)
-            .then((entries) => {
+        getMany(KEYS)
+            .then((values) => {
                 if (cancelled) return
 
-                const next = resolveDisplay(Object.fromEntries(entries))
+                const next = resolveDisplay(values)
                 lastKnown = next
                 setDisplay((current) => (isSameDisplay(current, next) ? current : next))
             })
             .catch((error) => logError(LOG_MESSAGES.ERROR_READING_SETTING, error))
 
         return () => { cancelled = true }
-    }, [multiGet])
+    }, [getMany])
 
     return display
 }

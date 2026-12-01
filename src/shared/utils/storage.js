@@ -5,6 +5,6 @@ export const storage = {
     getItem: (key) => AsyncStorage.getItem(key),
     removeItem: async (key) => { await AsyncStorage.removeItem(key) },
     getAllKeys: () => AsyncStorage.getAllKeys(),
-    multiGet: (keys) => AsyncStorage.multiGet(keys),
-    multiSet: async (entries) => { await AsyncStorage.multiSet(entries) }
+    getMany: (keys) => AsyncStorage.getMany(keys),
+    setMany: async (entries) => { await AsyncStorage.setMany(entries) }
 }

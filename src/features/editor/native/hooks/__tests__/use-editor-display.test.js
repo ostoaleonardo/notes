@@ -12,7 +12,7 @@ import {
 } from '@/shared/constants/editor-display'
 
 const mockStorage = {
-    multiGet: jest.fn()
+    getMany: jest.fn()
 }
 
 jest.mock('@/shared/hooks/use-storage', () => ({
@@ -20,8 +20,8 @@ jest.mock('@/shared/hooks/use-storage', () => ({
 }))
 
 const stubStorage = (values) => {
-    mockStorage.multiGet.mockImplementation(async (keys) => (
-        keys.map((key) => [key, values[key] ?? null])
+    mockStorage.getMany.mockImplementation(async (keys) => (
+        Object.fromEntries(keys.map((key) => [key, values[key] ?? null]))
     ))
 }
 
