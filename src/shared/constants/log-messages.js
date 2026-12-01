@@ -19,6 +19,8 @@ export const LOG_MESSAGES = {
     ERROR_PICKING_IMAGE: 'error picking image',
     ERROR_PICKING_REPOSITORY: 'error picking repository',
     ERROR_PURCHASING_PRO: 'error purchasing pro',
+    ERROR_LOADING_PURCHASES: 'error loading purchases',
+    ERROR_ACKNOWLEDGING_PURCHASE: 'error acknowledging purchase',
     ERROR_READING_REPOSITORY_INDEX: 'error reading folder index',
     ERROR_LISTING_INDEXED_NOTES: 'error listing the indexed notes',
     ERROR_INDEXING_REPOSITORY: 'error indexing repository',

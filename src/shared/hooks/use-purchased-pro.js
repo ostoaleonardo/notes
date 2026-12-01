@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { isDevice } from 'expo-device'
-import { finishTransaction, getAvailablePurchases, initConnection } from 'expo-iap'
+import { getAvailablePurchases, initConnection } from 'expo-iap'
 
 import { useOnForeground } from './use-on-foreground'
 import { findProPurchase } from '@/shared/utils/iap'
+import { acknowledgePurchase } from '@/shared/utils/acknowledge-purchase'
 import { clearProPurchase, readProPurchase, writeProPurchase } from '@/shared/utils/pro-purchase'
 
 import { LOG_MESSAGES } from '@/shared/constants/log-messages'
@@ -30,7 +31,7 @@ export function usePurchasedPro() {
                 writeProPurchase(proPurchase.transactionId)
 
                 if (!proPurchase.isAcknowledgedAndroid) {
-                    await finishTransaction({ purchase: proPurchase, isConsumable: false })
+                    await acknowledgePurchase(proPurchase)
                 }
             } else {
                 setIsPro(false)

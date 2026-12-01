@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useState } from 'react'
-import { ErrorCode, finishTransaction, useIAP } from 'expo-iap'
+import { ErrorCode, useIAP } from 'expo-iap'
 import { useTranslation } from 'react-i18next'
 
 import { Progress } from '@/ui/progress'
@@ -10,15 +10,18 @@ import { showSnackbar } from '@/ui/snackbar/snackbar-host'
 import { usePro } from '@/shared/hooks/use-pro'
 import { findProPurchase } from '@/shared/utils/iap'
 import { writeProPurchase } from '@/shared/utils/pro-purchase'
+import { acknowledgePurchase } from '@/shared/utils/acknowledge-purchase'
 
 import { ArrowForward } from '@/icons/arrow-forward'
 import { Check } from '@/ui/icons/check'
 
-import { PRODUCT_ID } from '@/shared/constants/iap'
+import { EXPECTED_PURCHASE_ERRORS, PRODUCT_ID } from '@/shared/constants/iap'
 import { SPACING } from '@/shared/constants/theme'
 import { LOG_MESSAGES } from '@/shared/constants/log-messages'
 import { logError } from '@/shared/utils/log-error'
 import { attempt } from '@/shared/utils/attempt'
+
+const isExpectedPurchaseError = (error) => EXPECTED_PURCHASE_ERRORS.has(error.code)
 
 export const ProSection = () => {
     const { t } = useTranslation()
@@ -36,48 +39,42 @@ export const ProSection = () => {
             onSuccessfulPurchase(purchase)
         },
         onPurchaseError: (error) => {
-            logError(LOG_MESSAGES.ERROR_PURCHASING_PRO, error)
+            if (!isExpectedPurchaseError(error)) logError(LOG_MESSAGES.ERROR_PURCHASING_PRO, error)
             onErrorPurchase(error)
         }
     })
 
-    const loadPurchases = useEffectEvent(async () => {
-        fetchProducts({
-            skus: PRODUCT_ID,
-            type: 'in-app'
-        })
-
-        await getAvailablePurchases()
-    })
+    const loadPurchases = useEffectEvent(() => attempt(
+        () => Promise.all([
+            fetchProducts({ skus: PRODUCT_ID, type: 'in-app' }),
+            getAvailablePurchases()
+        ]),
+        { log: LOG_MESSAGES.ERROR_LOADING_PURCHASES }
+    ))
 
     useEffect(() => {
         if (connected) loadPurchases()
     }, [connected])
 
-    const purcharsePro = async () => {
-        await requestPurchase({
-            request: {
-                google: { skus: PRODUCT_ID }
-            }
-        })
-    }
+    const purcharsePro = () => attempt(() => requestPurchase({
+        request: {
+            google: { skus: PRODUCT_ID }
+        }
+    }))
 
     const onSuccessfulPurchase = async (purchase) => {
         writeProPurchase(purchase.transactionId)
 
-        await finishTransaction({
-            purchase,
-            isConsumable: false
-        })
+        await attempt(() => acknowledgePurchase(purchase), { log: LOG_MESSAGES.ERROR_ACKNOWLEDGING_PURCHASE })
 
         setPro(true)
         showSnackbar(t('pro.messages.success'))
     }
 
     const onErrorPurchase = (error) => {
+        if (isExpectedPurchaseError(error)) return
+
         switch (error.code) {
-            case ErrorCode.UserCancelled:
-                break
             case ErrorCode.ItemUnavailable:
                 showSnackbar(t('pro.messages.available'))
                 break
