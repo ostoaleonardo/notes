@@ -1,6 +1,6 @@
 import { memo, useCallback, useMemo } from 'react'
 import { Pressable, StyleSheet } from 'react-native'
-import Animated, { FadeOut, LinearTransition, ZoomIn } from 'react-native-reanimated'
+import Animated, { FadeOut, ZoomIn } from 'react-native-reanimated'
 
 import { useTheme } from '@/ui/hooks/use-theme'
 
@@ -44,7 +44,6 @@ export const FocusNode = memo(({
         <Animated.View
             entering={ZoomIn.duration(FOCUS.animationDuration)}
             exiting={FadeOut.duration(FOCUS.exitDuration)}
-            layout={LinearTransition.duration(FOCUS.animationDuration)}
             style={[
                 styles.node,
                 center && styles.center,
