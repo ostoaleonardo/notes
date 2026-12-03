@@ -581,15 +581,18 @@
       }
     ],
     "blocks": {
-      "labeled": [],
+      "labeled": [
+        {
+          "id": "crlf-id",
+          "text": "Para",
+          "idFrom": 64,
+          "idTo": 72
+        }
+      ],
       "unlabeled": [
         {
-          "text": "Line one [[Crlf One]]\r\nLine two #crlf-tag\r",
+          "text": "Line one [[Crlf One]]\nLine two #crlf-tag",
           "insertAt": 41
-        },
-        {
-          "text": "Para ^crlf-id\r",
-          "insertAt": 72
         }
       ]
     },
@@ -692,7 +695,7 @@
       "labeled": [],
       "unlabeled": [
         {
-          "text": "Body.\r",
+          "text": "Body.",
           "insertAt": 45
         }
       ]

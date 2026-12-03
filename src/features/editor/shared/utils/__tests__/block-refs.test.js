@@ -4,8 +4,49 @@ import {
     findAllBlocks,
     findBlocks,
     findUnlabeledBlocks,
-    generateBlockId
+    generateBlockId,
+    getBlockPreview
 } from '../block-refs'
+
+const LINE_ENDINGS = {
+    LF: (text) => text,
+    CRLF: (text) => text.replace(/\n/g, '\r\n'),
+    CR: (text) => text.replace(/\n/g, '\r'),
+    mixed: (text) => text.split('\n').map((line, index, lines) => {
+        if (index === lines.length - 1) return line
+
+        return line + (index % 2 ? '\r\n' : '\n')
+    }).join('')
+}
+
+const DOCUMENT = [
+    '# Title',
+    'Para one',
+    'line two ^p1',
+    '',
+    '- item a ^la',
+    '  - child',
+    '- item b',
+    '',
+    '```js',
+    'const a = 1 ^not-a-block',
+    '```',
+    'After code',
+    '',
+    'Standalone target',
+    '^st',
+    '',
+    '## Sub',
+    'text ^h',
+    '',
+    'Last ^end',
+    ''
+].join('\n')
+
+const describeBlocks = (text) => ({
+    labeled: findBlocks(text).map((block) => [block.id, block.text, text.slice(block.idFrom, block.idTo)]),
+    unlabeled: findUnlabeledBlocks(text).map((block) => block.text)
+})
 
 describe('find blocks', () => {
     test('finds a paragraph that ends with an id', () => {
@@ -88,6 +129,13 @@ describe('extract block', () => {
 
     test('returns null when the id does not exist', () => {
         expect(extractBlock('Intro ^a', 'b')).toBeNull()
+    })
+
+    test('finds blocks in text with CRLF line endings', () => {
+        const text = 'Intro\r\n\r\nKey idea ^idea-1\r\n\r\nOutro ^idea-2'
+
+        expect(extractBlock(text, 'idea-1')).toBe('Key idea')
+        expect(extractBlock(text, 'idea-2')).toBe('Outro')
     })
 })
 
@@ -196,5 +244,23 @@ describe('find all blocks', () => {
 
     test('returns empty lists for an empty text', () => {
         expect(findAllBlocks('')).toEqual({ labeled: [], unlabeled: [] })
+    })
+})
+
+describe('line endings', () => {
+    test.each(Object.keys(LINE_ENDINGS))('finds the same blocks with %s line endings', (name) => {
+        const text = LINE_ENDINGS[name](DOCUMENT)
+
+        expect(describeBlocks(text)).toEqual(describeBlocks(DOCUMENT))
+    })
+
+    test.each(Object.keys(LINE_ENDINGS))('adds an id and normalizes %s line endings to LF', (name) => {
+        const text = LINE_ENDINGS[name](DOCUMENT)
+        const [block] = findUnlabeledBlocks(text)
+        const preview = getBlockPreview(block.text)
+
+        expect(addBlockId(text, { index: 0, preview }, 'new1')).toBe(
+            DOCUMENT.replace('  - child', '  - child ^new1')
+        )
     })
 })

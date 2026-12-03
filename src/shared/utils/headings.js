@@ -1,11 +1,12 @@
 import { HEADING_PATTERN } from '@/shared/constants/headings'
 import { WIKI_LINK_ANCHOR_SEPARATOR, WIKI_LINK_PATTERN } from '@/shared/constants/wiki-links'
 import { BLOCK_ANCHOR_PREFIX } from '@/shared/constants/block-refs'
-import { WHITESPACE_RUN_PATTERN } from '@/shared/constants/markdown-patterns'
+import { LINE_BREAK_PATTERN, WHITESPACE_RUN_PATTERN } from '@/shared/constants/markdown-patterns'
 
 import { getCodeRanges, isInsideRanges, mapOutsideCode } from '@/shared/utils/outside-code'
 import { getVisibleTree, markChildren } from '@/shared/utils/collapsible-tree'
 import { resolveWikiLink } from '@/shared/utils/wiki-links'
+import { splitLines } from '@/shared/utils/split-lines'
 
 export const normalizeHeading = (text) => (
     text.normalize('NFC').replace(WHITESPACE_RUN_PATTERN, ' ').trim().toLowerCase()
@@ -15,14 +16,11 @@ export const findHeadings = (text) => {
     const codeRanges = getCodeRanges(text)
 
     const headings = []
-    let from = 0
 
-    for (const line of text.split('\n')) {
+    for (const { text: line, start: from } of splitLines(text)) {
         const inCode = isInsideRanges(codeRanges, from)
         const match = inCode ? null : HEADING_PATTERN.exec(line)
         if (match) headings.push({ level: match[1].length, text: match[2].trim(), from })
-
-        from += line.length + 1
     }
 
     return headings
@@ -37,7 +35,7 @@ export const extractSection = (text, headingText) => {
     const { level, from } = headings[index]
     const next = headings.slice(index + 1).find((heading) => heading.level <= level)
 
-    return text.slice(from, next ? next.from : text.length).trim()
+    return text.slice(from, next ? next.from : text.length).replace(LINE_BREAK_PATTERN, '\n').trim()
 }
 
 export const buildOutline = (headings) => {

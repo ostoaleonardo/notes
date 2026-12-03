@@ -136,6 +136,12 @@ describe('get visible outline', () => {
 describe('extract section', () => {
     const text = '# One\n\na\n\n## Sub\n\nb\n\n# Two\n\nc'
 
+    test('extracts the right section from text with CRLF line endings using LF', () => {
+        const crlf = '# One\r\nbody one\r\n## Two\r\nbody two\r\n# Three\r\nbody three'
+
+        expect(extractSection(crlf, 'Two')).toBe('## Two\nbody two')
+    })
+
     test('returns the heading through the next heading of the same level', () => {
         expect(extractSection(text, 'One')).toBe('# One\n\na\n\n## Sub\n\nb')
     })

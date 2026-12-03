@@ -8,24 +8,15 @@ import {
     BLOCK_PREVIEW_MAX_LENGTH,
     LIST_ITEM_PATTERN
 } from '@/shared/constants/block-refs'
-import { LEADING_WHITESPACE_PATTERN } from '@/shared/constants/markdown-patterns'
+import { LEADING_WHITESPACE_PATTERN, LINE_BREAK_PATTERN } from '@/shared/constants/markdown-patterns'
 import { HEADING_PREFIX_PATTERN } from '@/shared/constants/headings'
 
 import { getCodeRanges } from '@/shared/utils/outside-code'
+import { splitLines } from '@/shared/utils/split-lines'
 
 const getIndent = (line) => line.match(LEADING_WHITESPACE_PATTERN)[0].length
 
 const stripTrailingId = (line) => line.replace(BLOCK_ID_TRAILING_PATTERN, '')
-
-const toLines = (text) => {
-    let offset = 0
-
-    return text.split('\n').map((value) => {
-        const line = { text: value, start: offset }
-        offset += value.length + 1
-        return line
-    })
-}
 
 const groupLines = (text) => {
     const codeRanges = getCodeRanges(text)
@@ -33,7 +24,7 @@ const groupLines = (text) => {
     let current = null
     let range = 0
 
-    for (const line of toLines(text)) {
+    for (const line of splitLines(text)) {
         while (range < codeRanges.length && codeRanges[range][1] <= line.start) range++
 
         const insideCode = range < codeRanges.length && line.start >= codeRanges[range][0]
@@ -119,7 +110,7 @@ export const findBlocks = (text) => findBlocksInGroups(groupLines(text || ''))
 
 export const extractBlock = (text, id) => findBlocks(text).find((block) => block.id === id)?.text ?? null
 
-export const getBlockPreview = (text) => text.split('\n')[0].trim().slice(0, BLOCK_PREVIEW_MAX_LENGTH)
+export const getBlockPreview = (text) => text.split(LINE_BREAK_PATTERN)[0].trim().slice(0, BLOCK_PREVIEW_MAX_LENGTH)
 
 const findGroupUnlabeledBlocks = (group) => {
     const blocks = []
@@ -151,7 +142,8 @@ export const findAllBlocks = (text) => {
     }
 }
 
-export const addBlockId = (text, { index, preview }, id) => {
+export const addBlockId = (rawText, { index, preview }, id) => {
+    const text = rawText.replace(LINE_BREAK_PATTERN, '\n')
     const block = findUnlabeledBlocks(text)[index]
     if (!block || getBlockPreview(block.text) !== preview) return null
 
