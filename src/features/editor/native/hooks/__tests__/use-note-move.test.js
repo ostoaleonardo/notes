@@ -5,17 +5,13 @@ import { showSnackbar } from '@/ui/snackbar/snackbar-host'
 import { DUPLICATE_TITLE_ERROR } from '@/shared/constants/note-errors'
 
 const mockMoveNote = jest.fn()
-const mockUpdatePinned = jest.fn()
-const mockRemoveRecent = jest.fn()
+const mockRenameNote = jest.fn()
 
 jest.mock('@/shared/hooks/use-note-actions', () => ({
     useNoteActions: () => ({ moveNote: mockMoveNote })
 }))
-jest.mock('@/shared/hooks/use-utils', () => ({
-    useUtils: () => ({ pinned: mockPinned, updatePinned: mockUpdatePinned })
-}))
-jest.mock('@/shared/hooks/use-recent-notes', () => ({
-    useRecentNotes: () => ({ removeRecent: mockRemoveRecent })
+jest.mock('@/shared/hooks/use-rename-paths', () => ({
+    useRenamePaths: () => ({ renameNote: mockRenameNote })
 }))
 jest.mock('@/ui/snackbar/snackbar-host', () => ({
     showSnackbar: jest.fn()
@@ -26,8 +22,6 @@ jest.mock('react-i18next', () => ({
 jest.mock('@/shared/utils/log-error', () => ({
     logError: jest.fn()
 }))
-
-let mockPinned
 
 const MOVED = { path: 'child::Idea.md', filename: 'Idea.md', folderId: 'child', updatedAt: 9 }
 
@@ -48,7 +42,6 @@ const setup = async (overrides = {}) => {
 describe('note move', () => {
     beforeEach(() => {
         jest.clearAllMocks()
-        mockPinned = new Set()
         mockMoveNote.mockResolvedValue(MOVED)
     })
 
@@ -60,24 +53,7 @@ describe('note move', () => {
         expect(props.flush).toHaveBeenCalled()
         expect(mockMoveNote).toHaveBeenCalledWith('root::Idea.md', 'child')
         expect(props.onMoved).toHaveBeenCalledWith(MOVED)
-        expect(mockRemoveRecent).toHaveBeenCalledWith('root::Idea.md')
-    })
-
-    test('keeps a pinned note pinned under its new path', async () => {
-        mockPinned = new Set(['root::Idea.md', 'other'])
-        const { result } = await setup()
-
-        await act(async () => result.current.onSelect('child'))
-
-        expect(mockUpdatePinned).toHaveBeenCalledWith(new Set(['other', 'child::Idea.md']))
-    })
-
-    test('does not touch pins when the note is not pinned', async () => {
-        const { result } = await setup()
-
-        await act(async () => result.current.onSelect('child'))
-
-        expect(mockUpdatePinned).not.toHaveBeenCalled()
+        expect(mockRenameNote).toHaveBeenCalledWith('root::Idea.md', 'child::Idea.md')
     })
 
     test('marks the editor busy only while moving', async () => {
@@ -102,7 +78,7 @@ describe('note move', () => {
         await act(async () => result.current.onSelect('root'))
 
         expect(props.onMoved).not.toHaveBeenCalled()
-        expect(mockRemoveRecent).not.toHaveBeenCalled()
+        expect(mockRenameNote).not.toHaveBeenCalled()
     })
 
     test('shows the duplicate message when the destination has the same name', async () => {

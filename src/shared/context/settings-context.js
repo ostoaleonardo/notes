@@ -2,6 +2,7 @@ import { createContext, useCallback, useMemo } from 'react'
 
 import { useRepositoryStateFile } from '@/shared/hooks/use-repository-state-file'
 import { SETTINGS, SETTINGS_FILES } from '@/shared/constants/settings-schema'
+import { rewriteRepositoryPaths } from '@/shared/utils/rewrite-paths'
 import { SETTINGS_CODECS } from '@/shared/utils/settings-files'
 
 import { LOG_MESSAGES } from '@/shared/constants/log-messages'
@@ -54,9 +55,15 @@ export const SettingsProvider = ({ children }) => {
         setSettings({ [key]: value })
     }, [setSettings])
 
+    const renamePaths = useCallback((from, to) => {
+        const patch = rewriteRepositoryPaths(values, from, to)
+
+        if (Object.keys(patch).length > 0) setSettings(patch)
+    }, [values, setSettings])
+
     const context = useMemo(
-        () => ({ values, loaded, setSetting, setSettings }),
-        [values, loaded, setSetting, setSettings]
+        () => ({ values, loaded, setSetting, setSettings, renamePaths }),
+        [values, loaded, setSetting, setSettings, renamePaths]
     )
 
     return (

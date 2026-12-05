@@ -14,6 +14,7 @@ import {
     removeRecentPath,
     serializeRecents
 } from '@/shared/utils/recents-state'
+import { rewriteRecents } from '@/shared/utils/rewrite-paths'
 
 import { LOG_MESSAGES } from '@/shared/constants/log-messages'
 import { RECENT_NOTES_LIMIT } from '@/shared/constants/default-values'
@@ -68,9 +69,13 @@ export const RecentNotesProvider = ({ children }) => {
 
     const clearRecent = useCallback(() => update(clearRecentPaths), [update])
 
+    const renamePaths = useCallback((from, to) => {
+        update((current) => rewriteRecents(current, from, to))
+    }, [update])
+
     const value = useMemo(
-        () => ({ recent, activeId, registerCurrent, removeRecent, clearRecent }),
-        [recent, activeId, registerCurrent, removeRecent, clearRecent]
+        () => ({ recent, activeId, registerCurrent, removeRecent, clearRecent, renamePaths }),
+        [recent, activeId, registerCurrent, removeRecent, clearRecent, renamePaths]
     )
 
     return (

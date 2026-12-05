@@ -9,8 +9,11 @@ import { useEditDialogInput } from '@/shared/hooks/use-dialog-input'
 import { useHaptics } from '@/shared/hooks/use-haptics'
 import { useSingleFlight } from '@/shared/hooks/use-single-flight'
 import { useFolders } from '@/shared/hooks/use-folders'
+import { useRenamePaths } from '@/shared/hooks/use-rename-paths'
+import { buildFolderPathById } from '@/shared/utils/note-path'
 
 import { FEEDBACK_TYPES } from '@/shared/constants/feedback-types'
+import { PATH_SEPARATOR } from '@/shared/constants/file-storage'
 import { REPOSITORY_RESULTS } from '@/shared/constants/repository-results'
 
 export const RenameFolderDialog = ({
@@ -21,6 +24,7 @@ export const RenameFolderDialog = ({
     const { t } = useTranslation()
     const { vibrate } = useHaptics()
     const { folders, renameFolder } = useFolders()
+    const { renamePaths } = useRenamePaths()
 
     const isFolder = !!folders.find((folder) => folder.id === folderId)?.parentId
 
@@ -30,8 +34,14 @@ export const RenameFolderDialog = ({
     const [onUpdate, updating] = useSingleFlight(async () => {
         if (disabled) return
 
+        const oldPath = buildFolderPathById(folders).get(folderId)
         const result = await renameFolder(folderId, alias.trim())
         onDismiss()
+
+        if (isFolder && result?.alias) {
+            const parentPath = oldPath.slice(0, oldPath.lastIndexOf(PATH_SEPARATOR) + 1)
+            renamePaths(oldPath, parentPath + result.alias)
+        }
 
         if (result === REPOSITORY_RESULTS.ERROR) {
             ToastAndroid.show(t('repositories.rename.failed'), ToastAndroid.SHORT)

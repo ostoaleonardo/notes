@@ -2,10 +2,8 @@ import { useTranslation } from 'react-i18next'
 
 import { useBottomSheet } from '@/shared/hooks/use-bottom-sheet'
 import { useNoteActions } from '@/shared/hooks/use-note-actions'
-import { useRecentNotes } from '@/shared/hooks/use-recent-notes'
-import { useUtils } from '@/shared/hooks/use-utils'
+import { useRenamePaths } from '@/shared/hooks/use-rename-paths'
 import { showSnackbar } from '@/ui/snackbar/snackbar-host'
-import { replaceInSet } from '@/features/editor/native/utils/replace-in-set'
 import { attempt } from '@/shared/utils/attempt'
 
 import { DUPLICATE_TITLE_ERROR } from '@/shared/constants/note-errors'
@@ -17,8 +15,7 @@ const isDuplicateTitle = (error) => error.code === DUPLICATE_TITLE_ERROR
 export function useNoteMove({ id, busyRef, flush, onMoved }) {
     const { t } = useTranslation()
     const { moveNote } = useNoteActions()
-    const { pinned, updatePinned } = useUtils()
-    const { removeRecent } = useRecentNotes()
+    const { renameNote } = useRenamePaths()
     const sheet = useBottomSheet()
     const { onClose } = sheet
 
@@ -33,11 +30,7 @@ export function useNoteMove({ id, busyRef, flush, onMoved }) {
             const moved = await moveNote(id, destinationId)
             if (!moved) return
 
-            if (pinned.has(id)) {
-                updatePinned(replaceInSet(pinned, id, moved.path))
-            }
-
-            removeRecent(id)
+            renameNote(id, moved.path)
             onMoved?.(moved)
         }, {
             log: LOG_MESSAGES.ERROR_MOVING_NOTE,
