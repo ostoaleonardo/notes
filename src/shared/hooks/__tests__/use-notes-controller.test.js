@@ -30,7 +30,7 @@ const mockFileStorage = {
     trashNote: jest.fn(async () => 'Groceries.md')
 }
 
-let mockDeleteBehavior = null
+let mockDeleteBehavior = 'repository-trash'
 
 jest.mock('@react-native-async-storage/async-storage', () => ({
     default: {}
@@ -38,10 +38,8 @@ jest.mock('@react-native-async-storage/async-storage', () => ({
 jest.mock('../use-file-storage', () => ({
     useFileStorage: () => mockFileStorage
 }))
-const mockStorage = { getItem: jest.fn(async () => mockDeleteBehavior) }
-
-jest.mock('../use-storage', () => ({
-    useStorage: () => mockStorage
+jest.mock('../use-setting', () => ({
+    useSetting: () => [mockDeleteBehavior]
 }))
 jest.mock('../use-repository-data', () => ({
     useRepositoryData: () => async () => ({ notes: [], tags: [] })
@@ -87,7 +85,7 @@ const renderNotesHook = (initialNotes = [], select = (controller) => controller.
 
 beforeEach(() => {
     files = new Map()
-    mockDeleteBehavior = null
+    mockDeleteBehavior = 'repository-trash'
 
     jest.clearAllMocks()
     mockFileStorage.fileExists.mockImplementation((_uri, name) => files.has(name))

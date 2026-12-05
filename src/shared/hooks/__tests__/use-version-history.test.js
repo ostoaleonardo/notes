@@ -4,12 +4,12 @@ import { useVersionHistory } from '../use-version-history'
 
 import { VERSION_UNMOUNT_COMMIT_DELAY } from '@/shared/constants/default-values'
 import { MS_PER_MINUTE } from '@/shared/constants/history-settings'
-import { STORAGE_KEYS } from '@/shared/constants/storage-keys'
+import { SETTING_KEYS } from '@/shared/constants/setting-keys'
 
 const DEFAULT_INTERVAL = 5 * MS_PER_MINUTE
 
 const mockCommitVersion = jest.fn()
-const mockGetItem = jest.fn()
+let mockValues = {}
 const mockOpenVersionHistory = jest.fn()
 const LOCATION = {
     rootUri: 'uri',
@@ -21,8 +21,8 @@ jest.mock('@/shared/utils/version-history-session', () => ({
     openVersionHistory: (...args) => mockOpenVersionHistory(...args)
 }))
 
-jest.mock('../use-storage', () => ({
-    useStorage: () => ({ getItem: mockGetItem })
+jest.mock('../use-settings', () => ({
+    useSettings: () => ({ values: mockValues })
 }))
 
 jest.mock('../use-note-versions', () => ({
@@ -31,7 +31,7 @@ jest.mock('../use-note-versions', () => ({
 
 beforeEach(() => {
     jest.clearAllMocks()
-    mockGetItem.mockResolvedValue(null)
+    mockValues = {}
     jest.useFakeTimers()
 })
 
@@ -137,9 +137,7 @@ describe('periodic snapshot', () => {
     })
 
     test('uses the interval chosen in the settings', async () => {
-        mockGetItem.mockImplementation(async (key) => (
-            key === STORAGE_KEYS.HISTORY_INTERVAL ? '1' : null
-        ))
+        mockValues = { [SETTING_KEYS.HISTORY_INTERVAL]: '1' }
         const latestContent = { current: { noteId: 'note-1', title: 'Title', content: 'Content' } }
 
         await renderHook(() => useVersionHistory({ location: LOCATION, latestContent }))

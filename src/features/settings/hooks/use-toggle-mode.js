@@ -1,11 +1,8 @@
 import { useContext } from 'react'
 
-import { useStorage } from '@/shared/hooks/use-storage'
 import { usePro } from '@/shared/hooks/use-pro'
 import { ThemeContext } from '@/shared/context/theme-context'
 import { isAccentAllowed } from '@/shared/utils/accent'
-
-import { STORAGE_KEYS } from '@/shared/constants/storage-keys'
 
 export function useToggleMode() {
     const {
@@ -14,22 +11,13 @@ export function useToggleMode() {
     } = useContext(ThemeContext)
 
     const { pro } = usePro()
-    const { setItem } = useStorage()
 
-    const toggleMode = async (nextMode) => {
-        await setItem(STORAGE_KEYS.THEME, nextMode)
-        setMode(nextMode)
-    }
-
-    const toggleAccent = async (nextAccent) => {
-        if (!isAccentAllowed(nextAccent, pro)) return
-
-        await setItem(STORAGE_KEYS.ACCENT, nextAccent)
-        setAccent(nextAccent)
+    const toggleAccent = (nextAccent) => {
+        if (isAccentAllowed(nextAccent, pro)) setAccent(nextAccent)
     }
 
     return {
-        mode, toggleMode,
+        mode, toggleMode: setMode,
         accent, toggleAccent
     }
 }

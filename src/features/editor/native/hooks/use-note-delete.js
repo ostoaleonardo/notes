@@ -1,30 +1,22 @@
-import { useCallback, useState } from 'react'
+import { useCallback } from 'react'
 import { router } from 'expo-router'
 import { useTranslation } from 'react-i18next'
 
 import { useMenuAction } from '@/shared/hooks/use-menu-action'
 import { useNoteActions } from '@/shared/hooks/use-note-actions'
-import { useStorage } from '@/shared/hooks/use-storage'
+import { useSetting } from '@/shared/hooks/use-setting'
 import { showSnackbar } from '@/ui/snackbar/snackbar-host'
-import { readDeleteBehavior } from '@/shared/utils/delete-note-files'
 
-import { DEFAULT_DELETE_BEHAVIOR } from '@/shared/constants/delete-behavior'
+import { SETTING_KEYS } from '@/shared/constants/setting-keys'
 import { LOG_MESSAGES } from '@/shared/constants/log-messages'
 import { logError } from '@/shared/utils/log-error'
 
 export function useNoteDelete(id, busyRef) {
     const { t } = useTranslation()
     const { deleteNote } = useNoteActions()
-    const { getItem } = useStorage()
+    const [behavior] = useSetting(SETTING_KEYS.DELETE_BEHAVIOR)
 
     const dialog = useMenuAction()
-    const { onOpen: openDialog } = dialog
-    const [behavior, setBehavior] = useState(DEFAULT_DELETE_BEHAVIOR)
-
-    const onOpen = useCallback(async () => {
-        setBehavior(await readDeleteBehavior(getItem))
-        openDialog()
-    }, [getItem, openDialog])
 
     const onConfirm = useCallback(async () => {
         if (busyRef) busyRef.current = true
@@ -42,7 +34,7 @@ export function useNoteDelete(id, busyRef) {
     return {
         visible: dialog.visible,
         behavior,
-        onOpen,
+        onOpen: dialog.onOpen,
         onClose: dialog.onClose,
         onConfirm
     }

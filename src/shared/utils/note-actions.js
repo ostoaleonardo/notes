@@ -1,4 +1,4 @@
-import { deleteNoteFiles, readDeleteBehavior } from '@/shared/utils/delete-note-files'
+import { deleteNoteFiles } from '@/shared/utils/delete-note-files'
 import { getVersionLocation } from '@/shared/utils/note-version-location'
 import {
     createNote,
@@ -9,7 +9,7 @@ import {
     withOptimisticUpdate
 } from '@/shared/utils/note-operations'
 
-export const createNoteActions = ({ latest, setNotes, fileStorage, getItem, saveQueue, links }) => {
+export const createNoteActions = ({ latest, setNotes, fileStorage, saveQueue, links }) => {
     const saveNote = async (note, folderId = latest().activeFolder?.id) => {
         const uri = getFolderUri(latest().folders, folderId)
         const { record, result } = await createNote({ note, folderId, uri }, fileStorage)
@@ -91,7 +91,7 @@ export const createNoteActions = ({ latest, setNotes, fileStorage, getItem, save
             async () => {
                 if (!uri || !fileStorage.findFile(uri, note.filename)) return
 
-                const behavior = await readDeleteBehavior(getItem)
+                const behavior = latest().deleteBehavior
                 const { rootUri, folderPath } = getVersionLocation(folders, note.folderId)
 
                 await deleteNoteFiles(behavior, {

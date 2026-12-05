@@ -6,7 +6,7 @@ import { showSnackbar } from '@/ui/snackbar/snackbar-host'
 import { DELETE_BEHAVIORS, DEFAULT_DELETE_BEHAVIOR } from '@/shared/constants/delete-behavior'
 
 const mockDeleteNote = jest.fn()
-const mockGetItem = jest.fn()
+let mockBehavior = DEFAULT_DELETE_BEHAVIOR
 
 jest.mock('expo-router', () => ({
     router: { back: jest.fn() }
@@ -23,8 +23,8 @@ jest.mock('@/shared/utils/log-error', () => ({
 jest.mock('@/shared/hooks/use-note-actions', () => ({
     useNoteActions: () => ({ deleteNote: mockDeleteNote })
 }))
-jest.mock('@/shared/hooks/use-storage', () => ({
-    useStorage: () => ({ getItem: mockGetItem })
+jest.mock('@/shared/hooks/use-setting', () => ({
+    useSetting: () => [mockBehavior]
 }))
 
 const setup = () => renderHook(() => useNoteDelete('repo::note.md'))
@@ -32,7 +32,7 @@ const setup = () => renderHook(() => useNoteDelete('repo::note.md'))
 beforeEach(() => {
     jest.clearAllMocks()
     mockDeleteNote.mockResolvedValue(undefined)
-    mockGetItem.mockResolvedValue(null)
+    mockBehavior = DEFAULT_DELETE_BEHAVIOR
 })
 
 describe('open delete dialog', () => {
@@ -46,7 +46,7 @@ describe('open delete dialog', () => {
     })
 
     test('shows the dialog with the stored behavior', async () => {
-        mockGetItem.mockResolvedValue(DELETE_BEHAVIORS.PERMANENT)
+        mockBehavior = DELETE_BEHAVIORS.PERMANENT
         const { result } = await setup()
 
         await act(async () => result.current.onOpen())

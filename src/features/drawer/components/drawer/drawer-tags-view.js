@@ -7,8 +7,7 @@ import { DrawerTagsEmpty } from './drawer-empty'
 import { TreeRow } from '@/ui/tree-row'
 
 import { useNotes } from '@/shared/hooks/use-notes'
-import { useStorage } from '@/shared/hooks/use-storage'
-import { useStorageEffect } from '@/shared/hooks/use-storage-effect'
+import { useSetting } from '@/shared/hooks/use-setting'
 import { toggleInSet } from '@/shared/utils/toggle-in-set'
 import { buildTagTree, collectTagKeys, flattenTagTree } from '@/shared/utils/drawer-tags'
 
@@ -18,10 +17,10 @@ import { CollapseAll } from '@/icons/collapse-all'
 import { ExpandAll } from '@/icons/expand-all'
 import { SortByAlpha } from '@/icons/sort-by-alpha'
 
-import { DEFAULT_TAG_SORT, TAG_SORT_LABELS, TAG_SORTS } from '@/shared/constants/tags'
+import { TAG_SORT_LABELS, TAG_SORTS } from '@/shared/constants/tags'
 import { OPACITY } from '@/shared/constants/theme'
 import { DRAWER_TOOLBAR_KEYS } from '@/shared/constants/drawer-views'
-import { STORAGE_KEYS } from '@/shared/constants/storage-keys'
+import { SETTING_KEYS } from '@/shared/constants/setting-keys'
 import { TEST_IDS } from '@/shared/constants/test-ids'
 
 const TagRow = memo(({
@@ -50,22 +49,12 @@ const TagRow = memo(({
 export const DrawerTagsView = () => {
     const { t } = useTranslation()
     const { notes, loading } = useNotes()
-    const { setItem } = useStorage()
-    const [sort, setSort] = useState(DEFAULT_TAG_SORT)
+    const [sort, onChangeSort] = useSetting(SETTING_KEYS.TAG_SORT)
     const [expandedTags, setExpandedTags] = useState(() => new Set())
 
     const tree = useMemo(() => buildTagTree(notes), [notes])
     const rows = useMemo(() => flattenTagTree(tree, expandedTags, sort), [tree, expandedTags, sort])
     const hasNested = useMemo(() => [...tree.values()].some((node) => node.children.size > 0), [tree])
-
-    useStorageEffect(STORAGE_KEYS.TAG_SORT, (stored) => {
-        if (TAG_SORT_LABELS[stored]) setSort(stored)
-    })
-
-    const onChangeSort = useCallback((next) => {
-        setSort(next)
-        setItem(STORAGE_KEYS.TAG_SORT, next)
-    }, [setItem])
 
     const onToggleCollapseAll = useCallback(() => {
         setExpandedTags((current) => (

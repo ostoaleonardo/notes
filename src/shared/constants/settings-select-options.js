@@ -10,17 +10,17 @@ import {
     HISTORY_RETENTION_UNLIMITED
 } from '@/shared/constants/history-settings'
 import { STARTUP_BEHAVIORS } from '@/shared/constants/startup-behavior'
-import { STORAGE_KEYS } from '@/shared/constants/storage-keys'
+import { SETTING_KEYS } from '@/shared/constants/setting-keys'
 
 const STARTUP_SELECT_OPTION = {
-    storageKey: STORAGE_KEYS.STARTUP_BEHAVIOR,
+    settingKey: SETTING_KEYS.STARTUP_BEHAVIOR,
     translationKey: 'settings.notes.startup',
     values: Object.values(STARTUP_BEHAVIORS),
     defaultValue: STARTUP_BEHAVIORS.LAST_OPENED
 }
 
 const DELETE_BEHAVIOR_SELECT_OPTION = {
-    storageKey: STORAGE_KEYS.DELETE_BEHAVIOR,
+    settingKey: SETTING_KEYS.DELETE_BEHAVIOR,
     translationKey: 'settings.notes.delete',
     values: Object.values(DELETE_BEHAVIORS),
     defaultValue: DEFAULT_DELETE_BEHAVIOR
@@ -30,19 +30,19 @@ export const NOTES_SELECT_OPTIONS = [STARTUP_SELECT_OPTION, DELETE_BEHAVIOR_SELE
 
 export const EDITOR_SELECT_OPTIONS = EDITOR_DISPLAY_OPTIONS.map(({ name, options, ...option }) => ({
     ...option,
-    values: Object.keys(options)
+    values: options && Object.keys(options)
 }))
 
 export const HISTORY_SELECT_OPTIONS = [
     {
-        storageKey: STORAGE_KEYS.HISTORY_INTERVAL,
+        settingKey: SETTING_KEYS.HISTORY_INTERVAL,
         translationKey: 'settings.history.interval',
         values: HISTORY_INTERVAL_MINUTES,
         defaultValue: DEFAULT_HISTORY_INTERVAL,
         countLabel: true
     },
     {
-        storageKey: STORAGE_KEYS.HISTORY_RETENTION,
+        settingKey: SETTING_KEYS.HISTORY_RETENTION,
         translationKey: 'settings.history.retention',
         values: HISTORY_RETENTION_DAYS,
         defaultValue: DEFAULT_HISTORY_RETENTION,
@@ -50,7 +50,7 @@ export const HISTORY_SELECT_OPTIONS = [
         zeroValue: HISTORY_RETENTION_UNLIMITED
     },
     {
-        storageKey: STORAGE_KEYS.HISTORY_MAX_VERSIONS,
+        settingKey: SETTING_KEYS.HISTORY_MAX_VERSIONS,
         translationKey: 'settings.history.max',
         values: HISTORY_MAX_VERSIONS,
         defaultValue: DEFAULT_HISTORY_MAX_VERSIONS,

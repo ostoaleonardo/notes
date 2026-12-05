@@ -1,10 +1,10 @@
-import { createContext, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
+import { createContext, useEffect, useEffectEvent, useMemo, useRef } from 'react'
 import { useColorScheme, View } from 'react-native'
 import { StatusBar } from 'expo-status-bar'
 import * as SystemUI from 'expo-system-ui'
 
 import { usePro } from '@/shared/hooks/use-pro'
-import { useStorage } from '@/shared/hooks/use-storage'
+import { useSetting } from '@/shared/hooks/use-setting'
 import { ThemeContext as UiThemeContext } from '@/ui/context/theme-context'
 
 import { revertAccentOnProRevoke } from '@/shared/utils/accent'
@@ -12,7 +12,7 @@ import { getReadableAccent } from '@/shared/utils/accent-contrast'
 
 import { THEMES, ACCENT_COLORS } from '@/shared/constants/themes'
 import { FREE_ACCENT, THEME_MODES } from '@/shared/constants/theme-options'
-import { STORAGE_KEYS } from '@/shared/constants/storage-keys'
+import { SETTING_KEYS } from '@/shared/constants/setting-keys'
 
 export const ThemeContext = createContext()
 
@@ -37,13 +37,12 @@ const buildTheme = (themeName, themeAccent) => {
     }
 }
 
-export const ThemeProvider = ({ initialTheme, children }) => {
+export const ThemeProvider = ({ children }) => {
     const colorScheme = useColorScheme()
-    const { setItem } = useStorage()
     const { pro } = usePro()
 
-    const [mode, setMode] = useState(initialTheme.mode)
-    const [accent, setAccent] = useState(initialTheme.accent || FREE_ACCENT)
+    const [mode, setMode] = useSetting(SETTING_KEYS.THEME)
+    const [accent, setAccent] = useSetting(SETTING_KEYS.ACCENT)
     const proRef = useRef(false)
 
     const name = mode !== THEME_MODES.SYSTEM ? mode : colorScheme
@@ -54,10 +53,7 @@ export const ThemeProvider = ({ initialTheme, children }) => {
     const revertAccentIfNeeded = useEffectEvent((nextPro) => {
         const nextAccent = revertAccentOnProRevoke(proRef.current, nextPro, accent)
 
-        if (nextAccent !== accent) {
-            setAccent(nextAccent)
-            setItem(STORAGE_KEYS.ACCENT, nextAccent)
-        }
+        if (nextAccent !== accent) setAccent(nextAccent)
 
         proRef.current = nextPro
     })
@@ -79,7 +75,7 @@ export const ThemeProvider = ({ initialTheme, children }) => {
         theme,
         accent,
         setAccent
-    }), [mode, name, theme, accent])
+    }), [mode, setMode, name, theme, accent, setAccent])
 
     return (
         <ThemeContext.Provider value={value}>

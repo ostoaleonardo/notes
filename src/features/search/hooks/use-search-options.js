@@ -1,53 +1,31 @@
-import { useCallback, useState } from 'react'
+import { useCallback } from 'react'
 
-import { useStorage } from '@/shared/hooks/use-storage'
-import { useStorageEffect } from '@/shared/hooks/use-storage-effect'
+import { useSettings } from '@/shared/hooks/use-settings'
 
-import { DEFAULT_NOTE_SORT, NOTE_SORT_LABELS } from '@/shared/constants/note-sort'
-import { STORAGE_BOOLEAN } from '@/shared/constants/storage-values'
-import { STORAGE_KEYS } from '@/shared/constants/storage-keys'
+import { SETTING_KEYS } from '@/shared/constants/setting-keys'
 
 export function useSearchOptions() {
-    const { setItem } = useStorage()
-    const [sort, setSort] = useState(DEFAULT_NOTE_SORT)
-    const [matchCase, setMatchCase] = useState(false)
-    const [moreContext, setMoreContext] = useState(false)
+    const { values, setSetting } = useSettings()
 
-    useStorageEffect(STORAGE_KEYS.SEARCH_SORT, (stored) => {
-        if (NOTE_SORT_LABELS[stored]) setSort(stored)
-    })
-
-    useStorageEffect(STORAGE_KEYS.SEARCH_MATCH_CASE, (stored) => {
-        setMatchCase(stored === STORAGE_BOOLEAN.TRUE)
-    })
-
-    useStorageEffect(STORAGE_KEYS.SEARCH_MORE_CONTEXT, (stored) => {
-        setMoreContext(stored === STORAGE_BOOLEAN.TRUE)
-    })
+    const sort = values[SETTING_KEYS.SEARCH_SORT]
+    const matchCase = values[SETTING_KEYS.SEARCH_MATCH_CASE]
+    const moreContext = values[SETTING_KEYS.SEARCH_MORE_CONTEXT]
 
     const onChangeSort = useCallback((next) => {
-        setSort(next)
-        setItem(STORAGE_KEYS.SEARCH_SORT, next)
-    }, [setItem])
+        setSetting(SETTING_KEYS.SEARCH_SORT, next)
+    }, [setSetting])
 
     const onSetMatchCase = useCallback((next) => {
-        setMatchCase(next)
-        setItem(STORAGE_KEYS.SEARCH_MATCH_CASE, String(next))
-    }, [setItem])
+        setSetting(SETTING_KEYS.SEARCH_MATCH_CASE, next)
+    }, [setSetting])
 
     const onToggleMatchCase = useCallback(() => {
-        setMatchCase((current) => {
-            setItem(STORAGE_KEYS.SEARCH_MATCH_CASE, String(!current))
-            return !current
-        })
-    }, [setItem])
+        setSetting(SETTING_KEYS.SEARCH_MATCH_CASE, !matchCase)
+    }, [setSetting, matchCase])
 
     const onToggleMoreContext = useCallback(() => {
-        setMoreContext((current) => {
-            setItem(STORAGE_KEYS.SEARCH_MORE_CONTEXT, String(!current))
-            return !current
-        })
-    }, [setItem])
+        setSetting(SETTING_KEYS.SEARCH_MORE_CONTEXT, !moreContext)
+    }, [setSetting, moreContext])
 
     return {
         sort,

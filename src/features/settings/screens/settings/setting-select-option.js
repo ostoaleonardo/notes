@@ -1,29 +1,21 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { SelectOption } from './select-option'
 
-import { useStorage } from '@/shared/hooks/use-storage'
-import { useStorageEffect } from '@/shared/hooks/use-storage-effect'
+import { useSetting } from '@/shared/hooks/use-setting'
 import { getSettingTestId } from '@/features/settings/utils/test-ids'
 
-export const StorageSelectOption = ({
-    storageKey,
+export const SettingSelectOption = ({
+    settingKey,
     translationKey,
     values,
-    defaultValue,
     translateValues = true,
     countLabel = false,
     zeroValue = null
 }) => {
     const { t } = useTranslation()
-    const { setItem } = useStorage()
-
-    const [current, setCurrent] = useState(defaultValue)
-
-    useStorageEffect(storageKey, (value) => {
-        if (values.includes(value)) setCurrent(value)
-    })
+    const [current, setCurrent] = useSetting(settingKey)
 
     const getValueLabel = useCallback((value) => {
         if (value === zeroValue) return t(`${translationKey}.zero`)
@@ -37,19 +29,14 @@ export const StorageSelectOption = ({
         title: getValueLabel(value)
     })), [values, getValueLabel])
 
-    const onSelect = (value) => {
-        setCurrent(value)
-        setItem(storageKey, value)
-    }
-
     return (
         <SelectOption
             title={t(`${translationKey}.title`)}
             description={getValueLabel(current)}
             items={items}
             selectedValue={current}
-            onSelect={onSelect}
-            testID={getSettingTestId(storageKey)}
+            onSelect={setCurrent}
+            testID={getSettingTestId(settingKey)}
         />
     )
 }

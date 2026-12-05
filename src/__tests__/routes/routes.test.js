@@ -13,7 +13,6 @@ const mockState = {
     dailyPath: null
 }
 
-const mockGetItem = jest.fn(() => Promise.resolve(null))
 const mockOpenDailyNote = jest.fn(() => Promise.resolve(mockState.dailyPath))
 
 jest.mock('@/shared/hooks/use-notes-loading', () => ({
@@ -28,8 +27,12 @@ jest.mock('@/shared/hooks/use-folders', () => ({
     useFolders: () => ({ activeFolder: mockState.activeFolder })
 }))
 
-jest.mock('@/shared/hooks/use-storage', () => ({
-    useStorage: () => ({ getItem: mockGetItem })
+jest.mock('@/shared/hooks/use-settings', () => ({
+    useSettings: () => ({ loaded: true })
+}))
+
+jest.mock('@/shared/hooks/use-setting', () => ({
+    useSetting: () => ['last']
 }))
 
 jest.mock('@/shared/hooks/use-daily-note', () => ({

@@ -1,0 +1,23 @@
+export const SETTING_KEYS = {
+    THEME: 'theme',
+    ACCENT: 'accent',
+    HEADING_FONT: 'heading-font',
+    STARTUP_BEHAVIOR: 'startup-behavior',
+    DELETE_BEHAVIOR: 'delete-behavior',
+    HISTORY_INTERVAL: 'history-interval',
+    HISTORY_RETENTION: 'history-retention',
+    HISTORY_MAX_VERSIONS: 'history-max-versions',
+    EDITOR_FONT_SIZE: 'editor-font-size',
+    EDITOR_LINE_WIDTH: 'editor-line-width',
+    EDITOR_TAB_SIZE: 'editor-tab-size',
+    EDITOR_LINE_NUMBERS: 'editor-line-numbers',
+    EDITOR_SPELLCHECK: 'editor-spellcheck',
+    EDITOR_AUTOCORRECT: 'editor-autocorrect',
+    EDITOR_INLINE_TITLE: 'editor-inline-title',
+    PDF_EMBED: 'pdf-embed',
+    SHOW_NOTE_PROPERTIES: 'show-note-properties',
+    TAG_SORT: 'tag-sort',
+    SEARCH_SORT: 'search-sort',
+    SEARCH_MATCH_CASE: 'search-match-case',
+    SEARCH_MORE_CONTEXT: 'search-more-context'
+}

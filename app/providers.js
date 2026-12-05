@@ -12,6 +12,9 @@ import { PinnedProvider } from '@/shared/context/pinned-context'
 import { RecentNotesProvider } from '@/shared/context/recent-notes-context'
 import { RepositoryProvider } from '@/shared/context/repository-context'
 import { RepositorySettingsProvider } from '@/shared/context/repository-settings-context'
+import { SettingsProvider } from '@/shared/context/settings-context'
+import { HeadingFontProvider } from '@/shared/context/heading-font-provider'
+import { ThemeProvider } from '@/shared/context/theme-context'
 import { UtilsProvider } from '@/shared/context/utils-context'
 import { WidgetsProvider } from '@/shared/context/widgets-provider'
 import { ShareIntentHandler } from '@/features/share/screens/share/share-intent-handler'
@@ -22,35 +25,41 @@ export default function Providers({ children }) {
         <GestureHandlerRootView style={{ flex: 1 }}>
             <UtilsProvider>
                 <RepositoryProvider>
-                    <PinnedProvider>
-                        <DrawerStateProvider>
-                            <RepositorySettingsProvider>
-                                <DailyNoteSettingsProvider>
-                                    <RecentNotesProvider>
-                                        <NoteProvider>
-                                            <NotesApiProvider>
-                                                <CurrentNoteProvider>
-                                                    <WidgetsProvider>
-                                                        <ImportProvider>
-                                                            <KeyboardProvider>
-                                                                <BottomSheetModalProvider>
-                                                                    {children}
-                                                                    <ShareIntentHandler />
-                                                                </BottomSheetModalProvider>
-                                                            </KeyboardProvider>
-                                                        </ImportProvider>
-                                                    </WidgetsProvider>
-                                                </CurrentNoteProvider>
-                                            </NotesApiProvider>
-                                        </NoteProvider>
-                                    </RecentNotesProvider>
-                                </DailyNoteSettingsProvider>
-                            </RepositorySettingsProvider>
-                        </DrawerStateProvider>
-                    </PinnedProvider>
+                    <SettingsProvider>
+                        <HeadingFontProvider>
+                            <ThemeProvider>
+                                <PinnedProvider>
+                                    <DrawerStateProvider>
+                                        <RepositorySettingsProvider>
+                                            <DailyNoteSettingsProvider>
+                                                <RecentNotesProvider>
+                                                    <NoteProvider>
+                                                        <NotesApiProvider>
+                                                            <CurrentNoteProvider>
+                                                                <WidgetsProvider>
+                                                                    <ImportProvider>
+                                                                        <KeyboardProvider>
+                                                                            <BottomSheetModalProvider>
+                                                                                {children}
+                                                                                <ShareIntentHandler />
+                                                                            </BottomSheetModalProvider>
+                                                                        </KeyboardProvider>
+                                                                    </ImportProvider>
+                                                                </WidgetsProvider>
+                                                            </CurrentNoteProvider>
+                                                        </NotesApiProvider>
+                                                    </NoteProvider>
+                                                </RecentNotesProvider>
+                                            </DailyNoteSettingsProvider>
+                                        </RepositorySettingsProvider>
+                                    </DrawerStateProvider>
+                                </PinnedProvider>
+                                <GlobalSnackbarHost />
+                            </ThemeProvider>
+                        </HeadingFontProvider>
+                    </SettingsProvider>
                 </RepositoryProvider>
             </UtilsProvider>
-            <GlobalSnackbarHost />
         </GestureHandlerRootView>
     )
 }

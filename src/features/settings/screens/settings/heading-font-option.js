@@ -1,4 +1,3 @@
-import { useCallback } from 'react'
 import { StyleSheet, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 
@@ -6,26 +5,18 @@ import { FontOption } from './font-option'
 import { ListItem } from '@/ui/list-item'
 
 import { useHeadingFont } from '@/shared/hooks/use-heading-font'
-import { useStorage } from '@/shared/hooks/use-storage'
 
 import {
     HEADING_FONT_FAMILIES,
     HEADING_FONT_PREVIEW,
     HEADING_FONT_TRANSLATION_KEY
 } from '@/shared/constants/heading-fonts'
-import { STORAGE_KEYS } from '@/shared/constants/storage-keys'
 import { SPACING } from '@/shared/constants/theme'
 import { TEST_IDS } from '@/shared/constants/test-ids'
 
 export const HeadingFontOption = () => {
     const { t } = useTranslation()
-    const { setItem } = useStorage()
     const { fontKey, setFontKey } = useHeadingFont()
-
-    const onSelect = useCallback((value) => {
-        setFontKey(value)
-        setItem(STORAGE_KEYS.HEADING_FONT, value)
-    }, [setFontKey, setItem])
 
     return (
         <ListItem
@@ -39,7 +30,7 @@ export const HeadingFontOption = () => {
                         fontFamily={family}
                         preview={HEADING_FONT_PREVIEW}
                         active={fontKey === value}
-                        onPress={() => onSelect(value)}
+                        onPress={() => setFontKey(value)}
                         testID={TEST_IDS.HEADING_FONT_PREFIX + value}
                     >
                         {t(`${HEADING_FONT_TRANSLATION_KEY}.${value}`)}

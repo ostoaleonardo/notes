@@ -8,7 +8,7 @@ import {
     MS_PER_DAY,
     MS_PER_MINUTE
 } from '@/shared/constants/history-settings'
-import { STORAGE_KEYS } from '@/shared/constants/storage-keys'
+import { SETTING_KEYS } from '@/shared/constants/setting-keys'
 
 const pick = (value, allowed, fallback) => (allowed.includes(value) ? value : fallback)
 
@@ -20,12 +20,8 @@ const buildHistorySettings = ({ interval, retention, maxVersions }) => ({
 
 export const DEFAULT_HISTORY_SETTINGS = buildHistorySettings({})
 
-export const readHistorySettings = async (getItem) => {
-    const [interval, retention, maxVersions] = await Promise.all([
-        getItem(STORAGE_KEYS.HISTORY_INTERVAL),
-        getItem(STORAGE_KEYS.HISTORY_RETENTION),
-        getItem(STORAGE_KEYS.HISTORY_MAX_VERSIONS)
-    ])
-
-    return buildHistorySettings({ interval, retention, maxVersions })
-}
+export const historySettingsFrom = (values) => buildHistorySettings({
+    interval: values[SETTING_KEYS.HISTORY_INTERVAL],
+    retention: values[SETTING_KEYS.HISTORY_RETENTION],
+    maxVersions: values[SETTING_KEYS.HISTORY_MAX_VERSIONS]
+})

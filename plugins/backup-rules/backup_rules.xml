@@ -4,4 +4,12 @@
     <exclude domain="file" path="repository-index" />
     <exclude domain="sharedpref" path="SecureStore.xml" />
     <exclude domain="root" path="app_webview" />
+    <exclude domain="database" path="AsyncStorage" />
+    <exclude domain="database" path="AsyncStorage-journal" />
+    <exclude domain="database" path="AsyncStorage-wal" />
+    <exclude domain="database" path="AsyncStorage-shm" />
+    <exclude domain="database" path="RKStorage" />
+    <exclude domain="database" path="RKStorage-journal" />
+    <exclude domain="database" path="RKStorage-wal" />
+    <exclude domain="database" path="RKStorage-shm" />
 </full-backup-content>

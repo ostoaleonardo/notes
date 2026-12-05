@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 
 import { ListItem } from '@/ui/list-item'
 import { SelectOption } from './select-option'
-import { StorageSelectOption } from './storage-select-option'
+import { SettingSelectOption } from './setting-select-option'
 import { Dialog } from '@/ui/dialog'
 import { FilledButton } from '@/ui/button/filled-button'
 import { PositionGroup } from '@/ui/position-group'
@@ -23,8 +23,8 @@ import {
     ATTACHMENT_LOCATIONS,
     DEFAULT_ATTACHMENT_FOLDER
 } from '@/shared/constants/attachments'
-import { PDF_EMBED_MODES, DEFAULT_PDF_EMBED_MODE } from '@/shared/constants/pdf-embed'
-import { STORAGE_KEYS } from '@/shared/constants/storage-keys'
+import { PDF_EMBED_MODES } from '@/shared/constants/pdf-embed'
+import { SETTING_KEYS } from '@/shared/constants/setting-keys'
 
 const LOCATIONS = Object.values(ATTACHMENT_LOCATIONS)
 const PDF_EMBED_VALUES = Object.values(PDF_EMBED_MODES)
@@ -89,11 +89,10 @@ export const AttachmentsOption = () => {
                     />
                 )}
 
-                <StorageSelectOption
-                    storageKey={STORAGE_KEYS.PDF_EMBED}
+                <SettingSelectOption
+                    settingKey={SETTING_KEYS.PDF_EMBED}
                     translationKey='settings.attachments.pdf_embed'
                     values={PDF_EMBED_VALUES}
-                    defaultValue={DEFAULT_PDF_EMBED_MODE}
                 />
             </PositionGroup>
 

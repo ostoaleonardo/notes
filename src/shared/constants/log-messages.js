@@ -58,6 +58,8 @@ export const LOG_MESSAGES = {
     ERROR_SAVING_REPOSITORY_SETTINGS: 'error saving repository settings',
     ERROR_READING_DAILY_NOTE_SETTINGS: 'error reading daily note settings',
     ERROR_SAVING_DAILY_NOTE_SETTINGS: 'error saving daily note settings',
+    ERROR_READING_APP_SETTINGS: 'error reading app settings',
+    ERROR_SAVING_APP_SETTINGS: 'error saving app settings',
     ERROR_READING_RECENTS: 'error reading recent notes',
     ERROR_SAVING_RECENTS: 'error saving recent notes',
     ERROR_RESOLVING_FOLDER_URI: 'error resolving folder uri',

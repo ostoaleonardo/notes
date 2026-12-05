@@ -1,27 +1,30 @@
 import { useMemo } from 'react'
 
+import { useLatestRef } from '@/ui/hooks/use-latest-ref'
+
 import { useFileStorage } from './use-file-storage'
-import { useStorage } from './use-storage'
-import { readHistorySettings } from '@/shared/utils/history-settings'
+import { useSettings } from './use-settings'
+import { historySettingsFrom } from '@/shared/utils/history-settings'
 import { commitNoteVersion, loadNoteVersions } from '@/shared/utils/note-versions'
 
 export function useNoteVersions() {
     const fileStorage = useFileStorage()
-    const { getItem } = useStorage()
+    const { values } = useSettings()
+    const valuesRef = useLatestRef(values)
 
     return useMemo(() => ({
         getVersions: (location, filename, limit) => (
             loadNoteVersions(fileStorage, location, filename, limit)
         ),
-        commitVersion: async (location, filename, title, content) => (
+        commitVersion: (location, filename, title, content) => (
             commitNoteVersion(
                 fileStorage,
                 location,
                 filename,
                 title,
                 content,
-                await readHistorySettings(getItem)
+                historySettingsFrom(valuesRef.current)
             )
         )
-    }), [fileStorage, getItem])
+    }), [fileStorage, valuesRef])
 }

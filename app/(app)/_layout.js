@@ -9,6 +9,7 @@ import { AppBar } from '@/shared/components/app-bar/app-bar'
 import { IndexingNotice } from '@/shared/components/indexing-notice'
 
 import { useNotesLoading } from '@/shared/hooks/use-notes-loading'
+import { useSettings } from '@/shared/hooks/use-settings'
 import { useIndexingStatus } from '@/shared/hooks/use-indexing-status'
 import { useNavigationReadiness } from '@/shared/hooks/use-navigation-readiness'
 import { useFolders } from '@/shared/hooks/use-folders'
@@ -30,6 +31,7 @@ export default function AppLayout() {
     const { importing } = useImportMarkdown()
     const indexing = useIndexingStatus(isIndexing)
     const notesLoading = useNotesLoading()
+    const { loaded: settingsLoaded } = useSettings()
 
     const {
         loading,
@@ -53,11 +55,11 @@ export default function AppLayout() {
     })
 
     useEffect(() => {
-        if (isReady || needsGate || indexing) {
+        if (settingsLoaded && (isReady || needsGate || indexing)) {
             bootMark(BOOT_MARKS.SPLASH_HIDE)
             SplashScreen.hideAsync()
         }
-    }, [isReady, needsGate, indexing])
+    }, [settingsLoaded, isReady, needsGate, indexing])
 
     useEffect(() => {
         if (showDrawer && pendingWelcomeNoteId) {

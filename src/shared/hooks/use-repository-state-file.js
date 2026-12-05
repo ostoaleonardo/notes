@@ -19,12 +19,14 @@ export const useRepositoryStateFile = ({
 
     const empty = useMemo(() => ({ rootUri: null, model: parse(fallback) }), [parse, fallback])
     const [stored, setStored] = useState(empty)
+    const [failedRoot, setFailedRoot] = useState(null)
     const storedRef = useRef(empty)
     const writeQueueRef = useRef(Promise.resolve())
 
     const rootUri = activeFolderTree[0]?.uri ?? null
     const rootUriRef = useLatestRef(rootUri)
     const model = stored.rootUri === rootUri ? stored.model : empty.model
+    const loaded = !rootUri || stored.rootUri === rootUri || failedRoot === rootUri
 
     const commit = useCallback((next) => {
         storedRef.current = next
@@ -37,10 +39,13 @@ export const useRepositoryStateFile = ({
         let cancelled = false
 
         readState(rootUri, file, fallback)
-            .then((loaded) => {
-                if (!cancelled) commit({ rootUri, model: parse(loaded) })
+            .then((data) => {
+                if (!cancelled) commit({ rootUri, model: parse(data) })
             })
-            .catch((error) => logError(readError, error))
+            .catch((error) => {
+                logError(readError, error)
+                if (!cancelled) setFailedRoot(rootUri)
+            })
 
         return () => {
             cancelled = true
@@ -61,5 +66,5 @@ export const useRepositoryStateFile = ({
             .catch((error) => logError(saveError, error))
     }, [commit, rootUriRef, file, isSame, serialize, saveError, writeState])
 
-    return { model, update }
+    return useMemo(() => ({ model, update, loaded }), [model, update, loaded])
 }

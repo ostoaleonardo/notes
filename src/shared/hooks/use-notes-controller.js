@@ -3,20 +3,20 @@ import { useContext, useMemo, useState } from 'react'
 import { useLatestRef } from '@/ui/hooks/use-latest-ref'
 import { useFileStorage } from './use-file-storage'
 import { useFolders } from './use-folders'
-import { useStorage } from './use-storage'
+import { useSetting } from './use-setting'
 import { NoteContext } from '@/shared/context/note-context'
+import { SETTING_KEYS } from '@/shared/constants/setting-keys'
 import { createNoteActions } from '@/shared/utils/note-actions'
 import { createLinkPropagation } from '@/shared/utils/note-link-propagation'
 import { createNoteSaveQueue } from '@/shared/utils/note-save-queue'
 
-const buildActions = ({ latestRef, setNotes, fileStorage, getItem, saveQueue }) => {
+const buildActions = ({ latestRef, setNotes, fileStorage, saveQueue }) => {
     const latest = () => latestRef.current
     const links = createLinkPropagation({ latest, setNotes, fileStorage })
     const noteActions = createNoteActions({
         latest,
         setNotes,
         fileStorage,
-        getItem,
         saveQueue,
         links
     })
@@ -30,7 +30,7 @@ const buildActions = ({ latestRef, setNotes, fileStorage, getItem, saveQueue }) 
 
 export function useNotesController() {
     const fileStorage = useFileStorage()
-    const { getItem } = useStorage()
+    const [deleteBehavior] = useSetting(SETTING_KEYS.DELETE_BEHAVIOR)
     const { activeFolder, folders } = useFolders()
 
     const {
@@ -43,11 +43,18 @@ export function useNotesController() {
 
     const [saveQueue] = useState(createNoteSaveQueue)
 
-    const latestRef = useLatestRef({ notes, notesByPath, folderPathByNote, folders, activeFolder })
+    const latestRef = useLatestRef({
+        notes,
+        notesByPath,
+        folderPathByNote,
+        folders,
+        activeFolder,
+        deleteBehavior
+    })
 
     const actions = useMemo(
-        () => buildActions({ latestRef, setNotes, fileStorage, getItem, saveQueue }),
-        [fileStorage, getItem, latestRef, saveQueue, setNotes]
+        () => buildActions({ latestRef, setNotes, fileStorage, saveQueue }),
+        [fileStorage, latestRef, saveQueue, setNotes]
     )
 
     const api = useMemo(() => ({

@@ -4,48 +4,39 @@ import { HeadingFontProvider } from '../heading-font-provider'
 import { useHeadingFont } from '@/shared/hooks/use-heading-font'
 import { useHeadingFamily } from '@/ui/hooks/use-heading-family'
 import { HEADING_FONT_KEYS } from '@/shared/constants/heading-fonts'
+import { SETTING_KEYS } from '@/shared/constants/setting-keys'
 import { FONTS } from '@/shared/constants/theme'
 
-const mockStored = { value: null }
+let mockSettings = {}
 
-jest.mock('@/shared/hooks/use-storage-effect', () => ({
-    useStorageEffect: (_key, onValue) => {
-        const { useEffect } = require('react')
+jest.mock('@/shared/hooks/use-setting', () => {
+    const { useState } = require('react')
+    const { SETTINGS } = require('@/shared/constants/settings-schema')
 
-        useEffect(() => {
-            onValue(mockStored.value)
-            // eslint-disable-next-line react-hooks/exhaustive-deps
-        }, [])
+    return {
+        useSetting: (key) => useState(mockSettings[key] ?? SETTINGS[key].defaultValue)
     }
-}))
+})
 
 const wrapper = ({ children }) => <HeadingFontProvider>{children}</HeadingFontProvider>
 
 describe('heading font provider', () => {
     beforeEach(() => {
-        mockStored.value = null
+        mockSettings = {}
     })
 
-    test('uses the default font when nothing is stored', async () => {
+    test('uses the default font when none is chosen', async () => {
         const { result } = await renderHook(() => useHeadingFont(), { wrapper })
 
         expect(result.current.fontFamily).toBe(FONTS.nType82Headline)
     })
 
-    test('uses the stored font', async () => {
-        mockStored.value = HEADING_FONT_KEYS.GEIST
+    test('uses the chosen font', async () => {
+        mockSettings = { [SETTING_KEYS.HEADING_FONT]: HEADING_FONT_KEYS.GEIST }
 
         const { result } = await renderHook(() => useHeadingFont(), { wrapper })
 
         expect(result.current.fontFamily).toBe(FONTS.geistRegular)
-    })
-
-    test('ignores an invalid stored font', async () => {
-        mockStored.value = 'comic'
-
-        const { result } = await renderHook(() => useHeadingFont(), { wrapper })
-
-        expect(result.current.fontKey).toBe(HEADING_FONT_KEYS.NTYPE82)
     })
 
     test('updates the font family when another font is selected', async () => {
@@ -56,8 +47,8 @@ describe('heading font provider', () => {
         expect(result.current.fontFamily).toBe(FONTS.geistRegular)
     })
 
-    test('gives the ui components the family of the stored font', async () => {
-        mockStored.value = HEADING_FONT_KEYS.GEIST
+    test('gives the ui components the family of the chosen font', async () => {
+        mockSettings = { [SETTING_KEYS.HEADING_FONT]: HEADING_FONT_KEYS.GEIST }
 
         const { result } = await renderHook(() => useHeadingFamily(), { wrapper })
 

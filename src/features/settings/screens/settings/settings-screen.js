@@ -12,8 +12,8 @@ import { ListItem } from '@/ui/list-item'
 import { WidgetsOption } from '@/features/settings/screens/settings/widgets-option'
 import { WikiLinksOption } from '@/features/settings/screens/settings/wiki-links-option'
 import { AttachmentsOption } from '@/features/settings/screens/settings/attachments-option'
-import { StorageSelectOption } from '@/features/settings/screens/settings/storage-select-option'
-import { StorageSwitchOption } from '@/features/settings/screens/settings/storage-switch-option'
+import { SettingSelectOption } from '@/features/settings/screens/settings/setting-select-option'
+import { SettingSwitchOption } from '@/features/settings/screens/settings/setting-switch-option'
 import { DailyNoteOption } from '@/features/settings/screens/settings/daily-note-option'
 import { DefaultNoteFolderOption } from '@/features/settings/screens/settings/default-note-folder-option'
 import { DirectAccessOption } from '@/features/settings/screens/settings/direct-access-option'
@@ -49,8 +49,8 @@ export const SettingsScreen = () => {
                     contentStyle={styles.items}
                 >
                     {NOTES_SELECT_OPTIONS.map((option) => (
-                        <StorageSelectOption
-                            key={option.storageKey}
+                        <SettingSelectOption
+                            key={option.settingKey}
                             {...option}
                         />
                     ))}
@@ -63,8 +63,8 @@ export const SettingsScreen = () => {
                     contentStyle={styles.items}
                 >
                     {HISTORY_SELECT_OPTIONS.map((option) => (
-                        <StorageSelectOption
-                            key={option.storageKey}
+                        <SettingSelectOption
+                            key={option.settingKey}
                             {...option}
                         />
                     ))}
@@ -77,8 +77,8 @@ export const SettingsScreen = () => {
                 >
                     {EDITOR_SELECT_OPTIONS.map(({ toggle, ...option }) => (
                         toggle
-                            ? <StorageSwitchOption key={option.storageKey} {...option} />
-                            : <StorageSelectOption key={option.storageKey} {...option} />
+                            ? <SettingSwitchOption key={option.settingKey} {...option} />
+                            : <SettingSelectOption key={option.settingKey} {...option} />
                     ))}
                 </Section>
 

@@ -24,8 +24,8 @@ jest.mock('@react-native-async-storage/async-storage', () => ({
 jest.mock('../use-file-storage', () => ({
     useFileStorage: () => mockFileStorage
 }))
-jest.mock('../use-storage', () => ({
-    useStorage: () => ({ getItem: jest.fn() })
+jest.mock('../use-setting', () => ({
+    useSetting: () => ['repository-trash']
 }))
 jest.mock('../use-repository-data', () => ({
     useRepositoryData: () => async () => ({ notes: [], tags: [] })
