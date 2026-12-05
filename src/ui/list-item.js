@@ -191,11 +191,14 @@ export const ListItem = ({
     if (!stacked) return row
 
     const Card = onPress ? Touchable : View
+    const rowPassesTouches = onPress && !trailingAction && !trailingContent
 
     return (
         <View style={[styles.stacked, stackedStyle]}>
             <Card onPress={onPress}>
-                {row}
+                <View pointerEvents={rowPassesTouches ? 'none' : 'auto'}>
+                    {row}
+                </View>
                 <View style={styles.content}>
                     {children}
                 </View>
