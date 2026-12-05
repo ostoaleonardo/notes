@@ -44,9 +44,27 @@ export function useSearches() {
         update((current) => removeRecentSearch(current, query))
     }, [update])
 
+    const setSort = useCallback((sort) => {
+        update((current) => ({ ...current, sort }))
+    }, [update])
+
+    const setMatchCase = useCallback((matchCase) => {
+        update((current) => ({ ...current, matchCase }))
+    }, [update])
+
+    const setMoreContext = useCallback((moreContext) => {
+        update((current) => ({ ...current, moreContext }))
+    }, [update])
+
     return {
         saved: model.saved,
         recent: model.recent,
+        sort: model.sort,
+        matchCase: model.matchCase,
+        moreContext: model.moreContext,
+        setSort,
+        setMatchCase,
+        setMoreContext,
         toggleSaved,
         removeSaved,
         registerRecent,

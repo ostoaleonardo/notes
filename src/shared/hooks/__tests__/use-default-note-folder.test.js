@@ -1,9 +1,13 @@
 import { renderHook } from '@testing-library/react-native'
 
 import { useDefaultNoteFolder } from '../use-default-note-folder'
-import { RepositorySettingsContext } from '@/shared/context/repository-settings-context'
 
 let mockFolders = {}
+let mockSettings = {}
+
+jest.mock('../use-repository-settings', () => ({
+    useRepositorySettings: () => ({ settings: mockSettings })
+}))
 
 jest.mock('../use-folders', () => ({
     useFolders: () => mockFolders
@@ -12,13 +16,11 @@ jest.mock('../use-folders', () => ({
 const ROOT = { id: 'root', uri: 'content://repo', alias: 'repo', parentId: null }
 const CHILD = { id: 'child', uri: 'content://repo/Work', alias: 'Work', parentId: 'root' }
 
-const setup = (settings) => renderHook(() => useDefaultNoteFolder(), {
-    wrapper: ({ children }) => (
-        <RepositorySettingsContext.Provider value={{ settings }}>
-            {children}
-        </RepositorySettingsContext.Provider>
-    )
-})
+const setup = (settings) => {
+    mockSettings = settings
+
+    return renderHook(() => useDefaultNoteFolder())
+}
 
 describe('default note folder', () => {
     beforeEach(() => {

@@ -88,4 +88,26 @@ describe('searches of the active repository', () => {
 
         expect(lastWrite().recent).toEqual(['b'])
     })
+
+    test('loads the search options from searches.json', async () => {
+        const { result } = await setup({ sort: 'name-desc', matchCase: true, moreContext: true })
+
+        await waitFor(() => expect(result.current.sort).toBe('name-desc'))
+        expect(result.current.matchCase).toBe(true)
+        expect(result.current.moreContext).toBe(true)
+    })
+
+    test('writes the search options', async () => {
+        const { result } = await setup()
+
+        await act(async () => result.current.setSort('name-desc'))
+        await act(async () => result.current.setMatchCase(true))
+        await act(async () => result.current.setMoreContext(true))
+
+        expect(lastWrite()).toMatchObject({
+            sort: 'name-desc',
+            matchCase: true,
+            moreContext: true
+        })
+    })
 })

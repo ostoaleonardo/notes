@@ -1,8 +1,6 @@
-import { useMemo, useState } from 'react'
 import { act, renderHook } from '@testing-library/react-native'
 
 import { useWikiLinkRenameConfirm } from '../use-wiki-link-rename-confirm'
-import { RepositorySettingsContext } from '@/shared/context/repository-settings-context'
 
 const mockUpdateNote = jest.fn(async (note) => ({ path: note.path }))
 const mockPropagateWikiLinkRename = jest.fn()
@@ -18,23 +16,23 @@ jest.mock('../use-notes', () => ({
     })
 }))
 
-const SettingsWrapper = ({ children }) => {
-    const [settings, setSettings] = useState({ alwaysUpdateLinks: false })
+jest.mock('../use-repository-settings', () => {
+    const { useState } = require('react')
 
-    const value = useMemo(() => ({
-        settings,
-        updateSettings: (patch) => {
-            mockUpdateSettings(patch)
-            setSettings((current) => ({ ...current, ...patch }))
+    return {
+        useRepositorySettings: () => {
+            const [settings, setSettings] = useState({ alwaysUpdateLinks: false })
+
+            return {
+                settings,
+                updateSettings: (patch) => {
+                    mockUpdateSettings(patch)
+                    setSettings((current) => ({ ...current, ...patch }))
+                }
+            }
         }
-    }), [settings])
-
-    return (
-        <RepositorySettingsContext.Provider value={value}>
-            {children}
-        </RepositorySettingsContext.Provider>
-    )
-}
+    }
+})
 
 beforeEach(() => {
     jest.clearAllMocks()
@@ -45,7 +43,7 @@ const renderConfirmHook = async () => {
     let rendered
 
     await act(async () => {
-        rendered = renderHook(() => useWikiLinkRenameConfirm(), { wrapper: SettingsWrapper })
+        rendered = renderHook(() => useWikiLinkRenameConfirm())
     })
 
     return rendered

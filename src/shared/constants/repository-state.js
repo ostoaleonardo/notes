@@ -1,5 +1,4 @@
 export const STATE_FILES = {
-    APP: 'app.json',
     APPEARANCE: 'appearance.json',
     DAILY_NOTES: 'daily-notes.json',
     DRAWER: 'drawer.json',
@@ -7,8 +6,7 @@ export const STATE_FILES = {
     PINNED: 'pinned.json',
     RECENTS: 'recents.json',
     REPOSITORY: 'repository.json',
-    SEARCHES: 'searches.json',
-    WORKSPACE: 'workspace.json'
+    SEARCHES: 'searches.json'
 }
 
 export const PINNED_TYPES = {

@@ -25,7 +25,7 @@ export const EDITOR_TAB_SIZES = {
 const DEFAULT_EDITOR_LINE_NUMBERS = false
 const DEFAULT_EDITOR_SPELLCHECK = true
 const DEFAULT_EDITOR_AUTOCORRECT = true
-export const DEFAULT_EDITOR_TAB_SIZE = '4'
+export const DEFAULT_EDITOR_TAB_SIZE = 4
 const DEFAULT_EDITOR_INLINE_TITLE = true
 
 export const EDITOR_DISPLAY_OPTIONS = [
@@ -48,6 +48,7 @@ export const EDITOR_DISPLAY_OPTIONS = [
         settingKey: SETTING_KEYS.EDITOR_TAB_SIZE,
         translationKey: 'settings.editor.tab_size',
         options: EDITOR_TAB_SIZES,
+        numeric: true,
         translateValues: false,
         defaultValue: DEFAULT_EDITOR_TAB_SIZE
     },

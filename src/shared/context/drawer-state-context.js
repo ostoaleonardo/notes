@@ -34,6 +34,9 @@ export const DrawerStateProvider = ({ children }) => {
 
     const setSort = useCallback((sort) => update((current) => ({ ...current, sort })), [update])
     const setView = useCallback((view) => update((current) => ({ ...current, view })), [update])
+    const setTagSort = useCallback((tagSort) => {
+        update((current) => ({ ...current, tagSort }))
+    }, [update])
 
     const setCollapsedFolders = useCallback((keys) => {
         update((current) => ({ ...current, collapsed: collapsedPathsFromKeys(keys) }))
@@ -42,11 +45,22 @@ export const DrawerStateProvider = ({ children }) => {
     const value = useMemo(() => ({
         sort: model.sort,
         view: model.view,
+        tagSort: model.tagSort,
         collapsedFolders,
         setSort,
         setView,
+        setTagSort,
         setCollapsedFolders
-    }), [model.sort, model.view, collapsedFolders, setSort, setView, setCollapsedFolders])
+    }), [
+        model.sort,
+        model.view,
+        model.tagSort,
+        collapsedFolders,
+        setSort,
+        setView,
+        setTagSort,
+        setCollapsedFolders
+    ])
 
     return (
         <DrawerStateContext.Provider value={value}>

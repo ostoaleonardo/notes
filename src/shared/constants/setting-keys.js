@@ -16,8 +16,9 @@ export const SETTING_KEYS = {
     EDITOR_INLINE_TITLE: 'editor-inline-title',
     PDF_EMBED: 'pdf-embed',
     SHOW_NOTE_PROPERTIES: 'show-note-properties',
-    TAG_SORT: 'tag-sort',
-    SEARCH_SORT: 'search-sort',
-    SEARCH_MATCH_CASE: 'search-match-case',
-    SEARCH_MORE_CONTEXT: 'search-more-context'
+    NEW_FILE_LOCATION: 'new-file-location',
+    NEW_FILE_FOLDER_PATH: 'new-file-folder-path',
+    ATTACHMENT_FOLDER_PATH: 'attachment-folder-path',
+    USE_MARKDOWN_LINKS: 'use-markdown-links',
+    ALWAYS_UPDATE_LINKS: 'always-update-links'
 }

@@ -1,4 +1,5 @@
 import { DEFAULT_ATTACHMENT_FOLDER } from '@/shared/constants/attachments'
+import { SETTING_KEYS } from '@/shared/constants/setting-keys'
 
 export const NEW_FILE_LOCATIONS = {
     ROOT: 'root',
@@ -9,6 +10,14 @@ export const NEW_FILE_LOCATIONS = {
 export const ATTACHMENT_PATHS = {
     ROOT: '/',
     SAME_FOLDER: './'
+}
+
+export const REPOSITORY_SETTING_KEYS = {
+    newFileLocation: SETTING_KEYS.NEW_FILE_LOCATION,
+    newFileFolderPath: SETTING_KEYS.NEW_FILE_FOLDER_PATH,
+    attachmentFolderPath: SETTING_KEYS.ATTACHMENT_FOLDER_PATH,
+    useMarkdownLinks: SETTING_KEYS.USE_MARKDOWN_LINKS,
+    alwaysUpdateLinks: SETTING_KEYS.ALWAYS_UPDATE_LINKS
 }
 
 export const DEFAULT_REPOSITORY_SETTINGS = {

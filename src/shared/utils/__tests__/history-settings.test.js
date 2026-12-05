@@ -14,9 +14,9 @@ describe('history settings from values', () => {
 
     test('converts the chosen values to milliseconds and counts', () => {
         const settings = historySettingsFrom({
-            [SETTING_KEYS.HISTORY_INTERVAL]: '15',
-            [SETTING_KEYS.HISTORY_RETENTION]: '30',
-            [SETTING_KEYS.HISTORY_MAX_VERSIONS]: '50'
+            [SETTING_KEYS.HISTORY_INTERVAL]: 15,
+            [SETTING_KEYS.HISTORY_RETENTION]: 30,
+            [SETTING_KEYS.HISTORY_MAX_VERSIONS]: 50
         })
 
         expect(settings).toEqual({
@@ -28,8 +28,8 @@ describe('history settings from values', () => {
 
     test('ignores values outside the allowed choices', () => {
         const settings = historySettingsFrom({
-            [SETTING_KEYS.HISTORY_INTERVAL]: '0',
-            [SETTING_KEYS.HISTORY_RETENTION]: '-1',
+            [SETTING_KEYS.HISTORY_INTERVAL]: 0,
+            [SETTING_KEYS.HISTORY_RETENTION]: -1,
             [SETTING_KEYS.HISTORY_MAX_VERSIONS]: 'many'
         })
 

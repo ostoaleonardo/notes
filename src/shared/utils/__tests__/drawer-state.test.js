@@ -8,11 +8,13 @@ import {
 
 import { DRAWER_VIEWS } from '@/shared/constants/drawer-views'
 import { DEFAULT_NOTE_SORT, NOTE_SORTS } from '@/shared/constants/note-sort'
+import { DEFAULT_TAG_SORT, TAG_SORTS } from '@/shared/constants/tags'
 
 describe('parse drawer', () => {
     test('uses defaults for invalid data', () => {
         expect(parseDrawer(null)).toEqual({
             sort: DEFAULT_NOTE_SORT,
+            tagSort: DEFAULT_TAG_SORT,
             view: DRAWER_VIEWS.NOTES,
             collapsed: [],
             rest: {}
@@ -36,6 +38,11 @@ describe('parse drawer', () => {
         expect(state.view).toBe(DRAWER_VIEWS.NOTES)
     })
 
+    test('keeps a valid tag sort and falls back when it is unknown', () => {
+        expect(parseDrawer({ tagSort: TAG_SORTS.COUNT_DESC }).tagSort).toBe(TAG_SORTS.COUNT_DESC)
+        expect(parseDrawer({ tagSort: 'invalid' }).tagSort).toBe(DEFAULT_TAG_SORT)
+    })
+
     test('keeps only string collapsed paths', () => {
         expect(parseDrawer({ collapsed: ['templates/a', 1, null] }).collapsed).toEqual([
             'templates/a'
@@ -49,7 +56,8 @@ describe('parse drawer', () => {
             extra: 1,
             sort: DEFAULT_NOTE_SORT,
             view: DRAWER_VIEWS.NOTES,
-            collapsed: []
+            collapsed: [],
+            tagSort: DEFAULT_TAG_SORT
         })
     })
 })

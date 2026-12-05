@@ -11,7 +11,6 @@ import { NotesApiProvider } from '@/shared/context/notes-api-context'
 import { PinnedProvider } from '@/shared/context/pinned-context'
 import { RecentNotesProvider } from '@/shared/context/recent-notes-context'
 import { RepositoryProvider } from '@/shared/context/repository-context'
-import { RepositorySettingsProvider } from '@/shared/context/repository-settings-context'
 import { SettingsProvider } from '@/shared/context/settings-context'
 import { HeadingFontProvider } from '@/shared/context/heading-font-provider'
 import { ThemeProvider } from '@/shared/context/theme-context'
@@ -30,28 +29,26 @@ export default function Providers({ children }) {
                             <ThemeProvider>
                                 <PinnedProvider>
                                     <DrawerStateProvider>
-                                        <RepositorySettingsProvider>
-                                            <DailyNoteSettingsProvider>
-                                                <RecentNotesProvider>
-                                                    <NoteProvider>
-                                                        <NotesApiProvider>
-                                                            <CurrentNoteProvider>
-                                                                <WidgetsProvider>
-                                                                    <ImportProvider>
-                                                                        <KeyboardProvider>
-                                                                            <BottomSheetModalProvider>
-                                                                                {children}
-                                                                                <ShareIntentHandler />
-                                                                            </BottomSheetModalProvider>
-                                                                        </KeyboardProvider>
-                                                                    </ImportProvider>
-                                                                </WidgetsProvider>
-                                                            </CurrentNoteProvider>
-                                                        </NotesApiProvider>
-                                                    </NoteProvider>
-                                                </RecentNotesProvider>
-                                            </DailyNoteSettingsProvider>
-                                        </RepositorySettingsProvider>
+                                        <DailyNoteSettingsProvider>
+                                            <RecentNotesProvider>
+                                                <NoteProvider>
+                                                    <NotesApiProvider>
+                                                        <CurrentNoteProvider>
+                                                            <WidgetsProvider>
+                                                                <ImportProvider>
+                                                                    <KeyboardProvider>
+                                                                        <BottomSheetModalProvider>
+                                                                            {children}
+                                                                            <ShareIntentHandler />
+                                                                        </BottomSheetModalProvider>
+                                                                    </KeyboardProvider>
+                                                                </ImportProvider>
+                                                            </WidgetsProvider>
+                                                        </CurrentNoteProvider>
+                                                    </NotesApiProvider>
+                                                </NoteProvider>
+                                            </RecentNotesProvider>
+                                        </DailyNoteSettingsProvider>
                                     </DrawerStateProvider>
                                 </PinnedProvider>
                                 <GlobalSnackbarHost />

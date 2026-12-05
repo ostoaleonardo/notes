@@ -137,7 +137,7 @@ describe('periodic snapshot', () => {
     })
 
     test('uses the interval chosen in the settings', async () => {
-        mockValues = { [SETTING_KEYS.HISTORY_INTERVAL]: '1' }
+        mockValues = { [SETTING_KEYS.HISTORY_INTERVAL]: 1 }
         const latestContent = { current: { noteId: 'note-1', title: 'Title', content: 'Content' } }
 
         await renderHook(() => useVersionHistory({ location: LOCATION, latestContent }))

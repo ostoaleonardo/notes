@@ -7,7 +7,7 @@ import { DrawerTagsEmpty } from './drawer-empty'
 import { TreeRow } from '@/ui/tree-row'
 
 import { useNotes } from '@/shared/hooks/use-notes'
-import { useSetting } from '@/shared/hooks/use-setting'
+import { useDrawerState } from '@/shared/hooks/use-drawer-state'
 import { toggleInSet } from '@/shared/utils/toggle-in-set'
 import { buildTagTree, collectTagKeys, flattenTagTree } from '@/shared/utils/drawer-tags'
 
@@ -20,7 +20,6 @@ import { SortByAlpha } from '@/icons/sort-by-alpha'
 import { TAG_SORT_LABELS, TAG_SORTS } from '@/shared/constants/tags'
 import { OPACITY } from '@/shared/constants/theme'
 import { DRAWER_TOOLBAR_KEYS } from '@/shared/constants/drawer-views'
-import { SETTING_KEYS } from '@/shared/constants/setting-keys'
 import { TEST_IDS } from '@/shared/constants/test-ids'
 
 const TagRow = memo(({
@@ -49,7 +48,7 @@ const TagRow = memo(({
 export const DrawerTagsView = () => {
     const { t } = useTranslation()
     const { notes, loading } = useNotes()
-    const [sort, onChangeSort] = useSetting(SETTING_KEYS.TAG_SORT)
+    const { tagSort: sort, setTagSort: onChangeSort } = useDrawerState()
     const [expandedTags, setExpandedTags] = useState(() => new Set())
 
     const tree = useMemo(() => buildTagTree(notes), [notes])

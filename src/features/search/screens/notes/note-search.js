@@ -15,7 +15,6 @@ import { useNotes } from '@/shared/hooks/use-notes'
 import { useFolders } from '@/shared/hooks/use-folders'
 import { useDebouncedValue } from '@/features/search/hooks/use-debounced-value'
 import { useIndicatorFlag } from '@/features/search/hooks/use-indicator-flag'
-import { useSearchOptions } from '@/features/search/hooks/use-search-options'
 import { useSearchResults } from '@/features/search/hooks/use-search-results'
 import { useSearches } from '@/features/search/hooks/use-searches'
 import { useUtils } from '@/shared/hooks/use-utils'
@@ -38,13 +37,25 @@ export const NoteSearch = ({ onClose, initialQuery = '' }) => {
     const { t } = useTranslation()
     const { pinned } = useUtils()
     const { notes, folderPathByNote } = useNotes()
-    const { saved, recent, toggleSaved, removeSaved, registerRecent, removeRecent } = useSearches()
+    const {
+        saved,
+        recent,
+        sort,
+        matchCase,
+        moreContext,
+        setSort,
+        setMatchCase,
+        setMoreContext,
+        toggleSaved,
+        removeSaved,
+        registerRecent,
+        removeRecent
+    } = useSearches()
     const { folders } = useFolders()
 
     const [query, setQuery] = useState(initialQuery)
     const [panelOpen, setPanelOpen] = useState(false)
 
-    const options = useSearchOptions()
     const tagTree = useMemo(() => buildTagTree(notes), [notes])
 
     const trimmedQuery = query.trim()
@@ -60,7 +71,6 @@ export const NoteSearch = ({ onClose, initialQuery = '' }) => {
     const deferredQuery = useDeferredValue(debouncedQuery)
     const deferredAst = useMemo(() => parseSearchQuery(deferredQuery), [deferredQuery])
     const hasResultsQuery = !isEmptySearch(deferredAst)
-    const { sort, matchCase, moreContext } = options
 
     const { results, count, scanning, progress, loading, loadMore } = useSearchResults({
         enabled: hasResultsQuery,
@@ -99,10 +109,16 @@ export const NoteSearch = ({ onClose, initialQuery = '' }) => {
         toggleSaved(trimmedQuery, matchCase)
     }, [toggleSaved, trimmedQuery, matchCase])
 
+    const onToggleMatchCase = useCallback(() => setMatchCase(!matchCase), [setMatchCase, matchCase])
+
+    const onToggleMoreContext = useCallback(() => {
+        setMoreContext(!moreContext)
+    }, [setMoreContext, moreContext])
+
     const onSelectSaved = useCallback((entry) => {
         setQuery(entry.query)
-        options.onSetMatchCase(entry.matchCase)
-    }, [options])
+        setMatchCase(entry.matchCase)
+    }, [setMatchCase])
 
     return (
         <Pressable
@@ -123,7 +139,7 @@ export const NoteSearch = ({ onClose, initialQuery = '' }) => {
                 <SearchOptions
                     matchCase={matchCase}
                     panelOpen={panelOpen}
-                    onToggleMatchCase={options.onToggleMatchCase}
+                    onToggleMatchCase={onToggleMatchCase}
                     onTogglePanel={onTogglePanel}
                 />
             </View>
@@ -155,8 +171,8 @@ export const NoteSearch = ({ onClose, initialQuery = '' }) => {
                             isSaved={isSaved}
                             canSave={!!trimmedQuery}
                             onToggleSave={onToggleSaveSearch}
-                            onChangeSort={options.onChangeSort}
-                            onToggleMoreContext={options.onToggleMoreContext}
+                            onChangeSort={setSort}
+                            onToggleMoreContext={onToggleMoreContext}
                         />
                         <SearchResults
                             results={visibleResults}

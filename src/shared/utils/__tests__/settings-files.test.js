@@ -1,10 +1,11 @@
 import { SETTINGS_CODECS } from '../settings-files'
 
+import { DEFAULT_ATTACHMENT_FOLDER } from '@/shared/constants/attachments'
 import { SETTING_KEYS } from '@/shared/constants/setting-keys'
 import { STATE_FILES } from '@/shared/constants/repository-state'
 
 const appearance = SETTINGS_CODECS[STATE_FILES.APPEARANCE]
-const app = SETTINGS_CODECS[STATE_FILES.APP]
+const repository = SETTINGS_CODECS[STATE_FILES.REPOSITORY]
 
 describe('parse settings file', () => {
     test('uses the defaults when the file is empty', () => {
@@ -46,8 +47,8 @@ describe('parse settings file', () => {
         expect(appearance.parse(null).values[SETTING_KEYS.THEME]).toBe('system')
     })
 
-    test('reads the startup behavior from the app file', () => {
-        const { values } = app.parse({ startupBehavior: 'daily' })
+    test('reads the startup behavior from the repository file', () => {
+        const { values } = repository.parse({ startupBehavior: 'daily' })
 
         expect(values[SETTING_KEYS.STARTUP_BEHAVIOR]).toBe('daily')
     })
@@ -55,16 +56,58 @@ describe('parse settings file', () => {
 
 describe('parse boolean settings', () => {
     test('reads a native boolean', () => {
-        const { values } = app.parse({ spellcheck: false, lineNumbers: true })
+        const { values } = repository.parse({ spellcheck: false, lineNumbers: true })
 
         expect(values[SETTING_KEYS.EDITOR_SPELLCHECK]).toBe(false)
         expect(values[SETTING_KEYS.EDITOR_LINE_NUMBERS]).toBe(true)
     })
 
     test('falls back to the default for a value that is not a boolean', () => {
-        const { values } = app.parse({ spellcheck: 'off' })
+        const { values } = repository.parse({ spellcheck: 'off' })
 
         expect(values[SETTING_KEYS.EDITOR_SPELLCHECK]).toBe(true)
+    })
+})
+
+describe('parse numeric settings', () => {
+    test('reads native numbers', () => {
+        const { values } = repository.parse({ tabSize: 8 })
+        const recovery = SETTINGS_CODECS[STATE_FILES.FILE_RECOVERY].parse({ interval: 15, maxVersions: 50 })
+
+        expect(values[SETTING_KEYS.EDITOR_TAB_SIZE]).toBe(8)
+        expect(recovery.values[SETTING_KEYS.HISTORY_INTERVAL]).toBe(15)
+        expect(recovery.values[SETTING_KEYS.HISTORY_MAX_VERSIONS]).toBe(50)
+    })
+
+    test('falls back to the default for a number written as text', () => {
+        const { values } = repository.parse({ tabSize: '8' })
+
+        expect(values[SETTING_KEYS.EDITOR_TAB_SIZE]).toBe(4)
+    })
+})
+
+describe('parse the file and link settings', () => {
+    test('reads the new file location, the paths and the link options', () => {
+        const { values } = repository.parse({
+            newFileLocation: 'folder',
+            newFileFolderPath: 'Work',
+            attachmentFolderPath: '/',
+            useMarkdownLinks: true,
+            alwaysUpdateLinks: true
+        })
+
+        expect(values[SETTING_KEYS.NEW_FILE_LOCATION]).toBe('folder')
+        expect(values[SETTING_KEYS.NEW_FILE_FOLDER_PATH]).toBe('Work')
+        expect(values[SETTING_KEYS.ATTACHMENT_FOLDER_PATH]).toBe('/')
+        expect(values[SETTING_KEYS.USE_MARKDOWN_LINKS]).toBe(true)
+        expect(values[SETTING_KEYS.ALWAYS_UPDATE_LINKS]).toBe(true)
+    })
+
+    test('falls back to the defaults for values of the wrong type', () => {
+        const { values } = repository.parse({ newFileLocation: 'moon', attachmentFolderPath: 5 })
+
+        expect(values[SETTING_KEYS.NEW_FILE_LOCATION]).toBe('root')
+        expect(values[SETTING_KEYS.ATTACHMENT_FOLDER_PATH]).toBe(DEFAULT_ATTACHMENT_FOLDER)
     })
 })
 

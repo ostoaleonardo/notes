@@ -10,22 +10,31 @@ import {
     HISTORY_MAX_VERSIONS,
     HISTORY_RETENTION_DAYS
 } from '@/shared/constants/history-settings'
-import { DEFAULT_NOTE_SORT, NOTE_SORT_LABELS } from '@/shared/constants/note-sort'
 import { DEFAULT_PDF_EMBED_MODE, PDF_EMBED_MODES } from '@/shared/constants/pdf-embed'
 import { SETTING_KEYS } from '@/shared/constants/setting-keys'
+import { DEFAULT_REPOSITORY_SETTINGS, NEW_FILE_LOCATIONS } from '@/shared/constants/repository-settings'
 import { STARTUP_BEHAVIORS } from '@/shared/constants/startup-behavior'
 import { STATE_FILES } from '@/shared/constants/repository-state'
-import { DEFAULT_TAG_SORT, TAG_SORT_LABELS } from '@/shared/constants/tags'
 import { FREE_ACCENT, THEME_MODES } from '@/shared/constants/theme-options'
 
 const BOOLEAN_VALUES = [true, false]
 
+const isString = (value) => typeof value === 'string'
+
 const define = (file, field, values, defaultValue) => ({ file, field, values, defaultValue })
 
+const optionValues = (options, numeric) => {
+    if (!options) return BOOLEAN_VALUES
+
+    const keys = Object.keys(options)
+
+    return numeric ? keys.map(Number) : keys
+}
+
 const editorSettings = Object.fromEntries(
-    EDITOR_DISPLAY_OPTIONS.map(({ settingKey, name, options, defaultValue }) => [
+    EDITOR_DISPLAY_OPTIONS.map(({ settingKey, name, options, numeric, defaultValue }) => [
         settingKey,
-        define(STATE_FILES.APP, name, options ? Object.keys(options) : BOOLEAN_VALUES, defaultValue)
+        define(STATE_FILES.REPOSITORY, name, optionValues(options, numeric), defaultValue)
     ])
 )
 
@@ -49,26 +58,26 @@ export const SETTINGS = {
         DEFAULT_HEADING_FONT
     ),
     [SETTING_KEYS.STARTUP_BEHAVIOR]: define(
-        STATE_FILES.APP,
+        STATE_FILES.REPOSITORY,
         'startupBehavior',
         Object.values(STARTUP_BEHAVIORS),
         STARTUP_BEHAVIORS.LAST_OPENED
     ),
     [SETTING_KEYS.DELETE_BEHAVIOR]: define(
-        STATE_FILES.APP,
+        STATE_FILES.REPOSITORY,
         'deleteBehavior',
         Object.values(DELETE_BEHAVIORS),
         DEFAULT_DELETE_BEHAVIOR
     ),
     ...editorSettings,
     [SETTING_KEYS.PDF_EMBED]: define(
-        STATE_FILES.APP,
+        STATE_FILES.REPOSITORY,
         'pdfEmbed',
         Object.values(PDF_EMBED_MODES),
         DEFAULT_PDF_EMBED_MODE
     ),
     [SETTING_KEYS.SHOW_NOTE_PROPERTIES]: define(
-        STATE_FILES.APP,
+        STATE_FILES.REPOSITORY,
         'showProperties',
         BOOLEAN_VALUES,
         true
@@ -91,35 +100,40 @@ export const SETTINGS = {
         HISTORY_MAX_VERSIONS,
         DEFAULT_HISTORY_MAX_VERSIONS
     ),
-    [SETTING_KEYS.TAG_SORT]: define(
-        STATE_FILES.WORKSPACE,
-        'tagSort',
-        Object.keys(TAG_SORT_LABELS),
-        DEFAULT_TAG_SORT
+    [SETTING_KEYS.NEW_FILE_LOCATION]: define(
+        STATE_FILES.REPOSITORY,
+        'newFileLocation',
+        Object.values(NEW_FILE_LOCATIONS),
+        DEFAULT_REPOSITORY_SETTINGS.newFileLocation
     ),
-    [SETTING_KEYS.SEARCH_SORT]: define(
-        STATE_FILES.WORKSPACE,
-        'searchSort',
-        Object.keys(NOTE_SORT_LABELS),
-        DEFAULT_NOTE_SORT
+    [SETTING_KEYS.NEW_FILE_FOLDER_PATH]: define(
+        STATE_FILES.REPOSITORY,
+        'newFileFolderPath',
+        isString,
+        DEFAULT_REPOSITORY_SETTINGS.newFileFolderPath
     ),
-    [SETTING_KEYS.SEARCH_MATCH_CASE]: define(
-        STATE_FILES.WORKSPACE,
-        'searchMatchCase',
+    [SETTING_KEYS.ATTACHMENT_FOLDER_PATH]: define(
+        STATE_FILES.REPOSITORY,
+        'attachmentFolderPath',
+        isString,
+        DEFAULT_REPOSITORY_SETTINGS.attachmentFolderPath
+    ),
+    [SETTING_KEYS.USE_MARKDOWN_LINKS]: define(
+        STATE_FILES.REPOSITORY,
+        'useMarkdownLinks',
         BOOLEAN_VALUES,
-        false
+        DEFAULT_REPOSITORY_SETTINGS.useMarkdownLinks
     ),
-    [SETTING_KEYS.SEARCH_MORE_CONTEXT]: define(
-        STATE_FILES.WORKSPACE,
-        'searchMoreContext',
+    [SETTING_KEYS.ALWAYS_UPDATE_LINKS]: define(
+        STATE_FILES.REPOSITORY,
+        'alwaysUpdateLinks',
         BOOLEAN_VALUES,
-        false
+        DEFAULT_REPOSITORY_SETTINGS.alwaysUpdateLinks
     )
 }
 
 export const SETTINGS_FILES = [
     STATE_FILES.APPEARANCE,
-    STATE_FILES.APP,
-    STATE_FILES.FILE_RECOVERY,
-    STATE_FILES.WORKSPACE
+    STATE_FILES.REPOSITORY,
+    STATE_FILES.FILE_RECOVERY
 ]

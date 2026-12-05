@@ -47,15 +47,13 @@ describe('settings of the active repository', () => {
     test('loads each setting from its own file', async () => {
         const { result } = await setup({
             'appearance.json': { theme: 'dark' },
-            'app.json': { startupBehavior: 'daily' },
-            'file-recovery.json': { interval: '15' },
-            'workspace.json': { searchSort: 'name-desc' }
+            'repository.json': { startupBehavior: 'daily' },
+            'file-recovery.json': { interval: 15 }
         })
 
         await waitFor(() => expect(result.current.values[SETTING_KEYS.THEME]).toBe('dark'))
         expect(result.current.values[SETTING_KEYS.STARTUP_BEHAVIOR]).toBe('daily')
-        expect(result.current.values[SETTING_KEYS.HISTORY_INTERVAL]).toBe('15')
-        expect(result.current.values[SETTING_KEYS.SEARCH_SORT]).toBe('name-desc')
+        expect(result.current.values[SETTING_KEYS.HISTORY_INTERVAL]).toBe(15)
     })
 
     test('uses the defaults for a file that does not exist yet', async () => {
@@ -73,7 +71,7 @@ describe('settings of the active repository', () => {
         expect(writesTo('appearance.json')).toEqual([
             { custom: true, theme: 'dark', accent: 'white', headingFont: 'ntype82' }
         ])
-        expect(writesTo('app.json')).toEqual([])
+        expect(writesTo('repository.json')).toEqual([])
     })
 
     test('does not write when the value is the same', async () => {

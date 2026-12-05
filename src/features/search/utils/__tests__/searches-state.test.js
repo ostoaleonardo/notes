@@ -8,11 +8,20 @@ import {
     toggleSavedSearch
 } from '../searches-state'
 
+import { DEFAULT_NOTE_SORT, NOTE_SORTS } from '@/shared/constants/note-sort'
+
 const empty = parseSearches(null)
 
 describe('parse searches', () => {
     test('returns an empty state for invalid data', () => {
-        expect(empty).toEqual({ saved: [], recent: [], rest: {} })
+        expect(empty).toEqual({
+            saved: [],
+            recent: [],
+            sort: DEFAULT_NOTE_SORT,
+            matchCase: false,
+            moreContext: false,
+            rest: {}
+        })
         expect(parseSearches([])).toEqual(empty)
     })
 
@@ -35,8 +44,20 @@ describe('parse searches', () => {
         expect(serializeSearches(parseSearches({ extra: 1 }))).toEqual({
             extra: 1,
             saved: [],
-            recent: []
+            recent: [],
+            sort: DEFAULT_NOTE_SORT,
+            matchCase: false,
+            moreContext: false
         })
+    })
+
+    test('keeps valid search options and falls back on invalid ones', () => {
+        const state = parseSearches({ sort: NOTE_SORTS.NAME_DESC, matchCase: true, moreContext: 1 })
+
+        expect(state.sort).toBe(NOTE_SORTS.NAME_DESC)
+        expect(state.matchCase).toBe(true)
+        expect(state.moreContext).toBe(false)
+        expect(parseSearches({ sort: 'removed' }).sort).toBe(DEFAULT_NOTE_SORT)
     })
 })
 

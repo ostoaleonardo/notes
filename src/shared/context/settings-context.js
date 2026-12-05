@@ -15,22 +15,20 @@ const useSettingsFile = (file) => useRepositoryStateFile({
     file,
     fallback: FALLBACK,
     ...SETTINGS_CODECS[file],
-    readError: LOG_MESSAGES.ERROR_READING_APP_SETTINGS,
-    saveError: LOG_MESSAGES.ERROR_SAVING_APP_SETTINGS
+    readError: LOG_MESSAGES.ERROR_READING_REPOSITORY_SETTINGS,
+    saveError: LOG_MESSAGES.ERROR_SAVING_REPOSITORY_SETTINGS
 })
 
 export const SettingsProvider = ({ children }) => {
     const appearance = useSettingsFile(STATE_FILES.APPEARANCE)
-    const app = useSettingsFile(STATE_FILES.APP)
+    const repository = useSettingsFile(STATE_FILES.REPOSITORY)
     const fileRecovery = useSettingsFile(STATE_FILES.FILE_RECOVERY)
-    const workspace = useSettingsFile(STATE_FILES.WORKSPACE)
 
     const files = useMemo(() => ({
         [STATE_FILES.APPEARANCE]: appearance,
-        [STATE_FILES.APP]: app,
-        [STATE_FILES.FILE_RECOVERY]: fileRecovery,
-        [STATE_FILES.WORKSPACE]: workspace
-    }), [appearance, app, fileRecovery, workspace])
+        [STATE_FILES.REPOSITORY]: repository,
+        [STATE_FILES.FILE_RECOVERY]: fileRecovery
+    }), [appearance, repository, fileRecovery])
 
     const values = useMemo(() => Object.assign(
         {},
@@ -39,16 +37,26 @@ export const SettingsProvider = ({ children }) => {
 
     const loaded = SETTINGS_FILES.every((file) => files[file].loaded)
 
-    const setSetting = useCallback((key, value) => {
-        files[SETTINGS[key].file].update((model) => ({
-            ...model,
-            values: { ...model.values, [key]: value }
-        }))
+    const setSettings = useCallback((patch) => {
+        SETTINGS_FILES.forEach((file) => {
+            const changes = Object.entries(patch).filter(([key]) => SETTINGS[key].file === file)
+
+            if (changes.length === 0) return
+
+            files[file].update((model) => ({
+                ...model,
+                values: { ...model.values, ...Object.fromEntries(changes) }
+            }))
+        })
     }, [files])
 
+    const setSetting = useCallback((key, value) => {
+        setSettings({ [key]: value })
+    }, [setSettings])
+
     const context = useMemo(
-        () => ({ values, loaded, setSetting }),
-        [values, loaded, setSetting]
+        () => ({ values, loaded, setSetting, setSettings }),
+        [values, loaded, setSetting, setSettings]
     )
 
     return (

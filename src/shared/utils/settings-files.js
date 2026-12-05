@@ -4,6 +4,10 @@ const isPlainObject = (value) => (
     value !== null && typeof value === 'object' && !Array.isArray(value)
 )
 
+const isAllowed = (allowed, value) => (
+    Array.isArray(allowed) ? allowed.includes(value) : allowed(value)
+)
+
 const buildCodec = (file) => {
     const entries = Object.entries(SETTINGS).filter(([, setting]) => setting.file === file)
     const fields = new Set(entries.map(([, { field }]) => field))
@@ -15,7 +19,7 @@ const buildCodec = (file) => {
         )
         const values = Object.fromEntries(entries.map(([key, { field, values: allowed, defaultValue }]) => [
             key,
-            allowed.includes(source[field]) ? source[field] : defaultValue
+            isAllowed(allowed, source[field]) ? source[field] : defaultValue
         ]))
 
         return { values, rest }

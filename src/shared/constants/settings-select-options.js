@@ -28,9 +28,9 @@ const DELETE_BEHAVIOR_SELECT_OPTION = {
 
 export const NOTES_SELECT_OPTIONS = [STARTUP_SELECT_OPTION, DELETE_BEHAVIOR_SELECT_OPTION]
 
-export const EDITOR_SELECT_OPTIONS = EDITOR_DISPLAY_OPTIONS.map(({ name, options, ...option }) => ({
+export const EDITOR_SELECT_OPTIONS = EDITOR_DISPLAY_OPTIONS.map(({ name, options, numeric, ...option }) => ({
     ...option,
-    values: options && Object.keys(options)
+    values: options && (numeric ? Object.keys(options).map(Number) : Object.keys(options))
 }))
 
 export const HISTORY_SELECT_OPTIONS = [

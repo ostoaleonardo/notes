@@ -47,7 +47,7 @@ describe('editor display options', () => {
         mockValues = {
             ...DEFAULTS,
             [SETTING_KEYS.EDITOR_FONT_SIZE]: 'large',
-            [SETTING_KEYS.EDITOR_TAB_SIZE]: '8',
+            [SETTING_KEYS.EDITOR_TAB_SIZE]: 8,
             [SETTING_KEYS.EDITOR_LINE_NUMBERS]: true,
             [SETTING_KEYS.EDITOR_SPELLCHECK]: false
         }

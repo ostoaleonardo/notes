@@ -85,6 +85,15 @@ describe('drawer state of the active repository', () => {
         expect(lastWrite()).toMatchObject({ sort: NOTE_SORTS.MODIFIED_ASC })
     })
 
+    test('writes the new tag sort', async () => {
+        const { result } = await setup()
+
+        await act(async () => result.current.setTagSort('count-desc'))
+
+        expect(result.current.tagSort).toBe('count-desc')
+        expect(lastWrite()).toMatchObject({ tagSort: 'count-desc' })
+    })
+
     test('writes the new view', async () => {
         const { result } = await setup()
 
