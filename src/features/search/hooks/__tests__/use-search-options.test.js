@@ -62,4 +62,13 @@ describe('search options', () => {
         expect(mockStorage.setItem).toHaveBeenCalledWith(STORAGE_KEYS.SEARCH_MATCH_CASE, 'true')
         expect(mockStorage.setItem).toHaveBeenCalledWith(STORAGE_KEYS.SEARCH_MORE_CONTEXT, 'true')
     })
+
+    test('sets match case to a given value and stores it', async () => {
+        const { result } = await renderHook(() => useSearchOptions())
+
+        await act(async () => result.current.onSetMatchCase(true))
+
+        expect(result.current.matchCase).toBe(true)
+        expect(mockStorage.setItem).toHaveBeenCalledWith(STORAGE_KEYS.SEARCH_MATCH_CASE, 'true')
+    })
 })

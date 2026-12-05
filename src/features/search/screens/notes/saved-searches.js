@@ -6,7 +6,7 @@ import { SearchListSection } from './search-list-section'
 import { Close } from '@/icons/close'
 import { Search } from '@/icons/search'
 
-const getEntryKey = (entry) => entry.id
+const getEntryKey = (entry) => entry.query
 const getEntryLabel = (entry) => entry.query
 
 export const SavedSearches = memo(({
@@ -16,12 +16,12 @@ export const SavedSearches = memo(({
 }) => {
     const { t } = useTranslation()
 
-    const onSelectEntry = useCallback((entry) => onSelect(entry.query), [onSelect])
+    const onSelectEntry = useCallback((entry) => onSelect(entry), [onSelect])
 
     const getTrailingAction = useCallback((entry) => ({
         icon: Close,
         label: t('button.delete'),
-        onPress: () => onDelete(entry.id)
+        onPress: () => onDelete(entry.query)
     }), [t, onDelete])
 
     return (

@@ -1,5 +1,4 @@
-import { useCallback, useDeferredValue, useEffect, useMemo, useState } from 'react'
-import { randomUUID } from 'expo-crypto'
+import { useCallback, useDeferredValue, useMemo, useState } from 'react'
 import { Keyboard, Pressable, StyleSheet, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 
@@ -18,24 +17,19 @@ import { useDebouncedValue } from '@/features/search/hooks/use-debounced-value'
 import { useIndicatorFlag } from '@/features/search/hooks/use-indicator-flag'
 import { useSearchOptions } from '@/features/search/hooks/use-search-options'
 import { useSearchResults } from '@/features/search/hooks/use-search-results'
-import { useStorage } from '@/shared/hooks/use-storage'
+import { useSearches } from '@/features/search/hooks/use-searches'
 import { useUtils } from '@/shared/hooks/use-utils'
 import { collectHighlights } from '@/features/search/utils/search-context'
 import { getQueryChips } from '@/shared/utils/search-query'
 import { buildTagTree } from '@/shared/utils/drawer-tags'
 import { isEmptySearch, parseSearchQuery } from '@/shared/utils/search-parser'
 import { getEditorPath } from '@/shared/utils/editor-path'
-import { toggleSavedSearch, removeSavedSearch, parseStoredList } from '@/features/search/utils/saved-searches'
 import { pushOnce } from '@/shared/utils/navigation'
-import { logError } from '@/shared/utils/log-error'
 
-import { RECENT_SEARCHES_LIMIT } from '@/shared/constants/default-values'
-import { STORAGE_KEYS } from '@/shared/constants/storage-keys'
 import { SEARCH_DEBOUNCE_MS, SEARCH_PROGRESS_DELAY_MS, SEARCH_PROGRESS_MIN_MS } from '@/shared/constants/debounce'
 import { SNIPPET_EXTENDED_LIMIT, SNIPPET_LIMIT } from '@/shared/constants/search-query'
 import { SPACING } from '@/shared/constants/theme'
 import { TEST_IDS } from '@/shared/constants/test-ids'
-import { LOG_MESSAGES } from '@/shared/constants/log-messages'
 
 const isBlankQuery = (value) => value.trim() === ''
 const NO_RESULTS = []
@@ -44,34 +38,16 @@ export const NoteSearch = ({ onClose, initialQuery = '' }) => {
     const { t } = useTranslation()
     const { pinned } = useUtils()
     const { notes, folderPathByNote } = useNotes()
-    const { getItem, setItem } = useStorage()
+    const { saved, recent, toggleSaved, removeSaved, registerRecent, removeRecent } = useSearches()
     const { folders } = useFolders()
 
     const [query, setQuery] = useState(initialQuery)
-    const [recent, setRecent] = useState([])
-    const [saved, setSaved] = useState([])
     const [panelOpen, setPanelOpen] = useState(false)
 
     const options = useSearchOptions()
     const tagTree = useMemo(() => buildTagTree(notes), [notes])
 
     const trimmedQuery = query.trim()
-
-    useEffect(() => {
-        const logReadError = (error) => logError(LOG_MESSAGES.ERROR_READING_SETTING, error)
-
-        getItem(STORAGE_KEYS.RECENT_SEARCHES)
-            .then((value) => {
-                if (value) setRecent(parseStoredList(value))
-            })
-            .catch(logReadError)
-
-        getItem(STORAGE_KEYS.SAVED_SEARCHES)
-            .then((value) => {
-                if (value) setSaved(parseStoredList(value))
-            })
-            .catch(logReadError)
-    }, [getItem])
 
     const aliasById = useMemo(() => (
         new Map(folders.map((folder) => [folder.id, folder.alias]))
@@ -113,37 +89,20 @@ export const NoteSearch = ({ onClose, initialQuery = '' }) => {
     const onTogglePanel = useCallback(() => setPanelOpen((open) => !open), [])
     const isSaved = saved.some((entry) => entry.query === trimmedQuery)
 
-    const saveRecent = useCallback((term) => {
-        if (!term) return
-
-        const next = [term, ...recent.filter((entry) => entry !== term)].slice(0, RECENT_SEARCHES_LIMIT)
-        setRecent(next)
-        setItem(STORAGE_KEYS.RECENT_SEARCHES, JSON.stringify(next))
-    }, [recent, setItem])
-
     const onOpenResult = useCallback((id) => {
-        saveRecent(trimmedQuery)
+        registerRecent(trimmedQuery)
         onClose()
         pushOnce(getEditorPath(id))
-    }, [saveRecent, trimmedQuery, onClose])
-
-    const onDeleteRecent = useCallback((term) => {
-        const next = recent.filter((entry) => entry !== term)
-        setRecent(next)
-        setItem(STORAGE_KEYS.RECENT_SEARCHES, JSON.stringify(next))
-    }, [recent, setItem])
+    }, [registerRecent, trimmedQuery, onClose])
 
     const onToggleSaveSearch = useCallback(() => {
-        const next = toggleSavedSearch(saved, trimmedQuery, randomUUID())
-        setSaved(next)
-        setItem(STORAGE_KEYS.SAVED_SEARCHES, JSON.stringify(next))
-    }, [saved, trimmedQuery, setItem])
+        toggleSaved(trimmedQuery, matchCase)
+    }, [toggleSaved, trimmedQuery, matchCase])
 
-    const onDeleteSavedSearch = useCallback((id) => {
-        const next = removeSavedSearch(saved, id)
-        setSaved(next)
-        setItem(STORAGE_KEYS.SAVED_SEARCHES, JSON.stringify(next))
-    }, [saved, setItem])
+    const onSelectSaved = useCallback((entry) => {
+        setQuery(entry.query)
+        options.onSetMatchCase(entry.matchCase)
+    }, [options])
 
     return (
         <Pressable
@@ -216,12 +175,12 @@ export const NoteSearch = ({ onClose, initialQuery = '' }) => {
                     >
                         <SavedSearches
                             saved={saved}
-                            onSelect={setQuery}
-                            onDelete={onDeleteSavedSearch}
+                            onSelect={onSelectSaved}
+                            onDelete={removeSaved}
                         />
                         <RecentSearches
                             recent={recent}
-                            onDelete={onDeleteRecent}
+                            onDelete={removeRecent}
                             onSelect={setQuery}
                         />
                     </View>

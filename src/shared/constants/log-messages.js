@@ -52,6 +52,8 @@ export const LOG_MESSAGES = {
     ERROR_SAVING_PINNED: 'error saving pinned notes',
     ERROR_READING_DRAWER: 'error reading drawer state',
     ERROR_SAVING_DRAWER: 'error saving drawer state',
+    ERROR_READING_SEARCHES: 'error reading searches',
+    ERROR_SAVING_SEARCHES: 'error saving searches',
     ERROR_READING_RECENTS: 'error reading recent notes',
     ERROR_SAVING_RECENTS: 'error saving recent notes',
     ERROR_RESOLVING_FOLDER_URI: 'error resolving folder uri',

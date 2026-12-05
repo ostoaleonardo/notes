@@ -30,6 +30,11 @@ export function useSearchOptions() {
         setItem(STORAGE_KEYS.SEARCH_SORT, next)
     }, [setItem])
 
+    const onSetMatchCase = useCallback((next) => {
+        setMatchCase(next)
+        setItem(STORAGE_KEYS.SEARCH_MATCH_CASE, String(next))
+    }, [setItem])
+
     const onToggleMatchCase = useCallback(() => {
         setMatchCase((current) => {
             setItem(STORAGE_KEYS.SEARCH_MATCH_CASE, String(!current))
@@ -44,5 +49,13 @@ export function useSearchOptions() {
         })
     }, [setItem])
 
-    return { sort, matchCase, moreContext, onChangeSort, onToggleMatchCase, onToggleMoreContext }
+    return {
+        sort,
+        matchCase,
+        moreContext,
+        onChangeSort,
+        onSetMatchCase,
+        onToggleMatchCase,
+        onToggleMoreContext
+    }
 }
