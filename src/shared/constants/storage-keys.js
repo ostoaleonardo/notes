@@ -15,8 +15,6 @@ export const STORAGE_KEYS = {
     EDITOR_SPELLCHECK: 'editor-spellcheck',
     EDITOR_AUTOCORRECT: 'editor-autocorrect',
     EDITOR_INLINE_TITLE: 'editor-inline-title',
-    DAILY_NOTE_FOLDER: 'daily-note-folder',
-    DAILY_NOTE_TEMPLATE: 'daily-note-template',
     PDF_EMBED: 'pdf-embed',
     DIRECT_ACCESS_DISMISSED: 'direct-access-dismissed',
     WIDGET_GLASS: 'widget-glass',

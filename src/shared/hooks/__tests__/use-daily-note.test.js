@@ -1,17 +1,20 @@
 import { renderHook } from '@testing-library/react-native'
 
 import { useDailyNote } from '../use-daily-note'
-import { STORAGE_KEYS } from '@/shared/constants/storage-keys'
 
 const mockSaveNote = jest.fn()
 const mockGetTemplate = jest.fn()
-const mockGetItem = jest.fn()
-const mockSetItem = jest.fn()
+const mockUpdateSettings = jest.fn()
 const mockDirectoryExists = jest.fn()
 const mockGetDescendants = jest.fn()
 
-const mockActiveFolder = { id: 'repo', uri: 'content://repo' }
+const mockActiveFolder = { id: 'repo', uri: 'content://repo', parentId: null }
+const mockActiveFolderTree = [
+    mockActiveFolder,
+    { id: 'work', uri: 'content://repo/Work', parentId: 'repo', alias: 'Work' }
+]
 let mockNotes = []
+let mockSettings = { folderPath: '', template: '' }
 
 jest.mock('../use-notes', () => ({
     useNotes: () => ({ notes: mockNotes, saveNote: mockSaveNote })
@@ -20,6 +23,7 @@ jest.mock('../use-notes', () => ({
 jest.mock('../use-folders', () => ({
     useFolders: () => ({
         activeFolder: mockActiveFolder,
+        activeFolderTree: mockActiveFolderTree,
         getDescendants: mockGetDescendants
     })
 }))
@@ -32,8 +36,11 @@ jest.mock('../use-language', () => ({
     useLanguage: () => ({ currentLanguage: 'en' })
 }))
 
-jest.mock('../use-storage', () => ({
-    useStorage: () => ({ getItem: mockGetItem, setItem: mockSetItem })
+jest.mock('../use-daily-note-settings', () => ({
+    useDailyNoteSettings: () => ({
+        settings: mockSettings,
+        updateSettings: mockUpdateSettings
+    })
 }))
 
 jest.mock('../use-file-storage', () => ({
@@ -47,13 +54,11 @@ jest.mock('@/shared/utils/daily-note', () => ({
 
 jest.mock('@/shared/utils/date', () => ({ getDate: () => 123 }))
 
-const templateKey = `${STORAGE_KEYS.DAILY_NOTE_TEMPLATE}:repo`
-
 describe('daily note', () => {
     beforeEach(() => {
         jest.clearAllMocks()
         mockNotes = []
-        mockGetItem.mockResolvedValue(null)
+        mockSettings = { folderPath: '', template: '' }
         mockGetDescendants.mockReturnValue([])
         mockDirectoryExists.mockReturnValue(true)
         mockSaveNote.mockResolvedValue({ path: 'repo::2024-01-05.md' })
@@ -69,6 +74,16 @@ describe('daily note', () => {
             { title: '2024-01-05', note: '', tags: [], createdAt: 123 },
             'repo'
         )
+    })
+
+    test('creates the note in the folder at the configured path', async () => {
+        mockSettings = { folderPath: 'Work', template: '' }
+        mockGetDescendants.mockReturnValue([mockActiveFolderTree[1]])
+        const { result } = await renderHook(() => useDailyNote())
+
+        await result.current()
+
+        expect(mockSaveNote.mock.calls[0][1]).toBe('work')
     })
 
     test('returns the existing note without creating another', async () => {
@@ -90,9 +105,7 @@ describe('daily note', () => {
     })
 
     test('seeds the note from the configured template', async () => {
-        mockGetItem.mockImplementation(async (key) => (
-            key === templateKey ? 'daily.md' : null
-        ))
+        mockSettings = { folderPath: '', template: 'daily.md' }
         mockGetTemplate.mockResolvedValue({ content: 'Day {{title}}' })
         const { result } = await renderHook(() => useDailyNote())
 
@@ -102,15 +115,13 @@ describe('daily note', () => {
     })
 
     test('clears a template setting that points to a missing template', async () => {
-        mockGetItem.mockImplementation(async (key) => (
-            key === templateKey ? 'gone.md' : null
-        ))
+        mockSettings = { folderPath: '', template: 'gone.md' }
         mockGetTemplate.mockResolvedValue(null)
         const { result } = await renderHook(() => useDailyNote())
 
         await result.current()
 
-        expect(mockSetItem).toHaveBeenCalledWith(templateKey, '')
+        expect(mockUpdateSettings).toHaveBeenCalledWith({ template: '' })
         expect(mockSaveNote.mock.calls[0][0].note).toBe('')
     })
 

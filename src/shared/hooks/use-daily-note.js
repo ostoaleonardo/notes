@@ -1,29 +1,28 @@
-import { useCallback, useRef } from 'react'
+import { useCallback, useMemo, useRef } from 'react'
 
 import { useLatestRef } from '@/ui/hooks/use-latest-ref'
 import { useNotes } from './use-notes'
 import { useFolders } from './use-folders'
 import { useTemplates } from './use-templates'
 import { useLanguage } from './use-language'
-import { useStorage } from './use-storage'
+import { useDailyNoteSettings } from './use-daily-note-settings'
 import { useFileStorage } from './use-file-storage'
 import { getDate } from '@/shared/utils/date'
 import { getDailyNoteTitle, planDailyNote } from '@/shared/utils/daily-note'
 import { noteBodies } from '@/shared/utils/note-body'
 import { appendSharedContent } from '@/shared/utils/shared-note'
 import { renderTemplate } from '@/shared/utils/render-template'
-import { scopedStorageKey } from '@/shared/utils/scoped-storage-key'
-
-import { STORAGE_KEYS } from '@/shared/constants/storage-keys'
+import { buildFolderIdByPath } from '@/shared/utils/note-ids'
 
 export function useDailyNote() {
     const { getTemplate } = useTemplates()
-    const { getItem, setItem } = useStorage()
+    const { settings, updateSettings } = useDailyNoteSettings()
     const { currentLanguage } = useLanguage()
     const { directoryExists } = useFileStorage()
     const { notes, saveNote, updateNote } = useNotes()
-    const { activeFolder, getDescendants } = useFolders()
+    const { activeFolder, activeFolderTree, getDescendants } = useFolders()
     const busy = useRef(false)
+    const folderIdByPath = useMemo(() => buildFolderIdByPath(activeFolderTree), [activeFolderTree])
 
     const open = async ({ append } = {}) => {
         if (busy.current || !activeFolder) return null
@@ -31,9 +30,8 @@ export function useDailyNote() {
         busy.current = true
 
         const run = async () => {
-            const folderKey = scopedStorageKey(STORAGE_KEYS.DAILY_NOTE_FOLDER, activeFolder.id)
-            const templateKey = scopedStorageKey(STORAGE_KEYS.DAILY_NOTE_TEMPLATE, activeFolder.id)
-            const [folderId, templateFilename] = await Promise.all([getItem(folderKey), getItem(templateKey)])
+            const folderId = folderIdByPath.get(settings.folderPath)
+            const templateFilename = settings.template
 
             const title = getDailyNoteTitle()
             const plan = planDailyNote({
@@ -58,7 +56,7 @@ export function useDailyNote() {
         }
 
         const template = templateFilename ? await getTemplate(templateFilename) : null
-        if (templateFilename && !template) await setItem(templateKey, '')
+        if (templateFilename && !template) updateSettings({ template: '' })
 
         const rendered = template ? renderTemplate(template.content, { title, language: currentLanguage }) : ''
         const note = append ? appendSharedContent(rendered, append) : rendered

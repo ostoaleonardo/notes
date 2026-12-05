@@ -28,6 +28,8 @@ export const TEST_IDS = {
     EDITOR_PREVIEW: 'editor-preview',
     SETTING_PREFIX: 'setting-',
     SETTING_DEFAULT_NOTE_FOLDER: 'setting-default-note-folder',
+    SETTING_DAILY_NOTE_FOLDER: 'setting-daily-note-folder',
+    SETTING_DAILY_NOTE_TEMPLATE: 'setting-daily-note-template',
     DETAILS_OUTLINE: 'details-outline',
     DETAILS_OUTGOING_LINKS: 'details-outgoing-links',
     DETAILS_BACKLINKS: 'details-backlinks',

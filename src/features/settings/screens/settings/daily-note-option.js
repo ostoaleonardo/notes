@@ -1,41 +1,34 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { SelectOption } from './select-option'
 import { PositionGroup } from '@/ui/position-group'
 
-import { useStorage } from '@/shared/hooks/use-storage'
-import { useStorageEffect } from '@/shared/hooks/use-storage-effect'
-import { useFolderSetting } from '@/features/settings/hooks/use-folder-setting'
+import { useDailyNoteSettings } from '@/shared/hooks/use-daily-note-settings'
 import { useFolders } from '@/shared/hooks/use-folders'
 import { useTemplates } from '@/shared/hooks/use-templates'
-import { scopedStorageKey } from '@/shared/utils/scoped-storage-key'
-
-import { STORAGE_KEYS } from '@/shared/constants/storage-keys'
-import { LOG_MESSAGES } from '@/shared/constants/log-messages'
-import { getSettingTestId } from '@/features/settings/utils/test-ids'
+import { useFolderOptions } from '@/features/settings/hooks/use-folder-options'
+import { buildFolderIdByPath } from '@/shared/utils/note-ids'
+import { buildFolderPathById } from '@/shared/utils/note-path'
+import { dailyNoteFolderPath } from '@/shared/utils/daily-note-settings'
 import { logError } from '@/shared/utils/log-error'
+
+import { LOG_MESSAGES } from '@/shared/constants/log-messages'
+import { TEST_IDS } from '@/shared/constants/test-ids'
 
 export const DailyNoteOption = () => {
     const { t } = useTranslation()
-    const { setItem } = useStorage()
-    const { activeFolder } = useFolders()
+    const { settings, updateSettings } = useDailyNoteSettings()
+    const { activeFolder, activeFolderTree } = useFolders()
     const { listTemplates } = useTemplates()
 
-    const [storedTemplate, setStoredTemplate] = useState({ key: null, filename: '' })
     const [templates, setTemplates] = useState([])
 
-    const folder = useFolderSetting(STORAGE_KEYS.DAILY_NOTE_FOLDER, t('settings.daily_note.folder.root'))
+    const pathById = useMemo(() => buildFolderPathById(activeFolderTree), [activeFolderTree])
+    const folderIdByPath = useMemo(() => buildFolderIdByPath(activeFolderTree), [activeFolderTree])
 
-    const templateStorageKey = activeFolder
-        ? scopedStorageKey(STORAGE_KEYS.DAILY_NOTE_TEMPLATE, activeFolder.id)
-        : null
-
-    const dailyTemplate = storedTemplate.key === templateStorageKey ? storedTemplate.filename : ''
-
-    useStorageEffect(templateStorageKey, (value) => {
-        if (value) setStoredTemplate({ key: templateStorageKey, filename: value })
-    })
+    const folderId = settings.folderPath ? folderIdByPath.get(settings.folderPath) ?? '' : ''
+    const folder = useFolderOptions(folderId, t('settings.daily_note.folder.root'))
 
     useEffect(() => {
         if (!activeFolder) return
@@ -50,10 +43,13 @@ export const DailyNoteOption = () => {
         return () => { cancelled = true }
     }, [activeFolder, listTemplates])
 
-    const onSelectTemplate = (filename) => {
-        setStoredTemplate({ key: templateStorageKey, filename })
-        if (templateStorageKey) setItem(templateStorageKey, filename)
-    }
+    const onSelectFolder = useCallback((id) => {
+        updateSettings({ folderPath: dailyNoteFolderPath(id, activeFolder?.id, pathById) })
+    }, [updateSettings, activeFolder, pathById])
+
+    const onSelectTemplate = useCallback((filename) => {
+        updateSettings({ template: filename })
+    }, [updateSettings])
 
     const templateItems = useMemo(() => [
         { value: '', title: t('settings.daily_note.template.none') },
@@ -63,7 +59,7 @@ export const DailyNoteOption = () => {
         }))
     ], [templates, t])
 
-    const selectedTemplate = templates.find((template) => template.filename === dailyTemplate)
+    const selectedTemplate = templates.find((template) => template.filename === settings.template)
 
     return (
         <PositionGroup>
@@ -72,8 +68,8 @@ export const DailyNoteOption = () => {
                 description={folder.description}
                 items={folder.items}
                 selectedValue={folder.selectedValue}
-                onSelect={folder.onSelect}
-                testID={getSettingTestId(STORAGE_KEYS.DAILY_NOTE_FOLDER)}
+                onSelect={onSelectFolder}
+                testID={TEST_IDS.SETTING_DAILY_NOTE_FOLDER}
             />
             <SelectOption
                 title={t('settings.daily_note.template.title')}
@@ -81,9 +77,9 @@ export const DailyNoteOption = () => {
                     ? t(`templates.names.${selectedTemplate.name}`, selectedTemplate.name)
                     : t('settings.daily_note.template.none')}
                 items={templateItems}
-                selectedValue={dailyTemplate}
+                selectedValue={settings.template}
                 onSelect={onSelectTemplate}
-                testID={getSettingTestId(STORAGE_KEYS.DAILY_NOTE_TEMPLATE)}
+                testID={TEST_IDS.SETTING_DAILY_NOTE_TEMPLATE}
             />
         </PositionGroup>
     )
