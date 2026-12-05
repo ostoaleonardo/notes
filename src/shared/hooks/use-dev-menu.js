@@ -20,7 +20,6 @@ import { composeNoteFile, decomposeNoteFile } from '@/shared/utils/note-file-con
 import { buildDevTestPlan, groupDevData, parseDevDataKey } from '@/shared/utils/dev-test-data'
 import { readBundledBytes, readBundledText } from '@/shared/utils/bundled-asset'
 import { getFileMimeType } from '@/shared/utils/attachments'
-import { buildNotePath } from '@/shared/utils/note-path'
 import { invalidateMediaIndex } from '@/shared/utils/media-index'
 import { checkIndex } from '@/shared/utils/index-check'
 import { checkScale } from '@/shared/utils/scale-check'
@@ -29,6 +28,7 @@ import { APP_STATES } from '@/shared/constants/app-state'
 import { STORAGE_KEYS } from '@/shared/constants/storage-keys'
 import { NOTE_FILE_EXTENSION } from '@/shared/constants/file-storage'
 import { LOG_MESSAGES } from '@/shared/constants/log-messages'
+import { PINNED_TYPES, STATE_FILES } from '@/shared/constants/repository-state'
 import {
     DEV_DATA_KINDS,
     DEV_TEST_PINNED_TITLES,
@@ -51,7 +51,7 @@ const loadDevData = () => Promise.all(devData.keys().map(async (key) => {
 }))
 
 export function useDevMenu() {
-    const { getItem, setItem, removeItem } = useStorage()
+    const { setItem, removeItem } = useStorage()
     const { pro, setPro } = usePro()
 
     const {
@@ -64,7 +64,9 @@ export function useDevMenu() {
         getOrCreateTemplatesFolder,
         getOrCreateImagesFolder,
         getOrCreateNotesFolder,
-        deleteDirectory
+        deleteDirectory,
+        readState,
+        writeState
     } = useFileStorage()
 
     const {
@@ -173,11 +175,16 @@ export function useDevMenu() {
             writeTestTemplates(plan.templates, root.uri)
             writeTestFiles(plan.files, root.uri)
 
-            const pinned = new Set(JSON.parse((await getItem(STORAGE_KEYS.PINNED)) || '[]'))
+            const pinnedItems = await readState(root.uri, STATE_FILES.PINNED, [])
+            const pinnedPaths = new Set(pinnedItems.map((item) => item.path))
+
             DEV_TEST_PINNED_TITLES.forEach((title) => {
-                pinned.add(buildNotePath(root.id, `${sanitizeFilename(title)}${NOTE_FILE_EXTENSION}`))
+                const path = `${sanitizeFilename(title)}${NOTE_FILE_EXTENSION}`
+                if (!pinnedPaths.has(path)) {
+                    pinnedItems.push({ type: PINNED_TYPES.FILE, ctime: Date.now(), path })
+                }
             })
-            await setItem(STORAGE_KEYS.PINNED, JSON.stringify([...pinned]))
+            await writeState(root.uri, STATE_FILES.PINNED, pinnedItems)
 
             if (generated.length) {
                 await setItem(STORAGE_KEYS.REPOSITORIES, JSON.stringify([...folders, ...generated]))

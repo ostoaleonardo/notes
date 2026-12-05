@@ -6,6 +6,7 @@ import { CurrentNoteProvider } from '@/shared/context/current-note-context'
 import { ImportProvider } from '@/shared/context/import-context'
 import { NoteProvider } from '@/shared/context/note-context'
 import { NotesApiProvider } from '@/shared/context/notes-api-context'
+import { PinnedProvider } from '@/shared/context/pinned-context'
 import { RecentNotesProvider } from '@/shared/context/recent-notes-context'
 import { RepositoryProvider } from '@/shared/context/repository-context'
 import { UtilsProvider } from '@/shared/context/utils-context'
@@ -18,24 +19,26 @@ export default function Providers({ children }) {
         <GestureHandlerRootView style={{ flex: 1 }}>
             <UtilsProvider>
                 <RepositoryProvider>
-                    <RecentNotesProvider>
-                        <NoteProvider>
-                            <NotesApiProvider>
-                                <CurrentNoteProvider>
-                                    <WidgetsProvider>
-                                        <ImportProvider>
-                                            <KeyboardProvider>
-                                                <BottomSheetModalProvider>
-                                                    {children}
-                                                    <ShareIntentHandler />
-                                                </BottomSheetModalProvider>
-                                            </KeyboardProvider>
-                                        </ImportProvider>
-                                    </WidgetsProvider>
-                                </CurrentNoteProvider>
-                            </NotesApiProvider>
-                        </NoteProvider>
-                    </RecentNotesProvider>
+                    <PinnedProvider>
+                        <RecentNotesProvider>
+                            <NoteProvider>
+                                <NotesApiProvider>
+                                    <CurrentNoteProvider>
+                                        <WidgetsProvider>
+                                            <ImportProvider>
+                                                <KeyboardProvider>
+                                                    <BottomSheetModalProvider>
+                                                        {children}
+                                                        <ShareIntentHandler />
+                                                    </BottomSheetModalProvider>
+                                                </KeyboardProvider>
+                                            </ImportProvider>
+                                        </WidgetsProvider>
+                                    </CurrentNoteProvider>
+                                </NotesApiProvider>
+                            </NoteProvider>
+                        </RecentNotesProvider>
+                    </PinnedProvider>
                 </RepositoryProvider>
             </UtilsProvider>
             <GlobalSnackbarHost />

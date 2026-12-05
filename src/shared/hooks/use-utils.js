@@ -2,26 +2,19 @@ import { useCallback, useContext, useMemo } from 'react'
 
 import { useStorage } from './use-storage'
 import { toggleInSet } from '@/shared/utils/toggle-in-set'
+import { PinnedContext } from '@/shared/context/pinned-context'
 import { UtilsContext } from '@/shared/context/utils-context'
 
 import { STORAGE_KEYS } from '@/shared/constants/storage-keys'
 
 export const useUtils = () => {
     const {
-        pinned, setPinned,
         collapsedFolders, setCollapsedFolders,
         drawerFolderId, setDrawerFolderId
     } = useContext(UtilsContext)
+    const { pinned, updatePinned } = useContext(PinnedContext)
 
     const { setItem } = useStorage()
-
-    const updatePinned = useCallback((next) => {
-        setPinned(next)
-        setItem(
-            STORAGE_KEYS.PINNED,
-            JSON.stringify(Array.from(next))
-        )
-    }, [setPinned, setItem])
 
     const onPinned = useCallback(
         (id) => updatePinned(toggleInSet(pinned, id)),

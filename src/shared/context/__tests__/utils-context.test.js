@@ -23,35 +23,30 @@ describe('utils context', () => {
         jest.clearAllMocks()
     })
 
-    test('starts with empty pinned and collapsed sets', async () => {
+    test('starts with an empty collapsed set', async () => {
         stubStorage({})
 
         const { result } = await setup()
 
-        expect(result.current.pinned.size).toBe(0)
         expect(result.current.collapsedFolders.size).toBe(0)
     })
 
-    test('loads pinned notes and collapsed folders from storage', async () => {
+    test('loads collapsed folders from storage', async () => {
         stubStorage({
-            [STORAGE_KEYS.PINNED]: JSON.stringify(['a', 'b']),
             [STORAGE_KEYS.COLLAPSED_FOLDERS]: JSON.stringify(['x'])
         })
 
         const { result } = await setup()
 
-        await waitFor(() => expect(result.current.pinned).toEqual(new Set(['a', 'b'])))
-        expect(result.current.collapsedFolders).toEqual(new Set(['x']))
+        await waitFor(() => expect(result.current.collapsedFolders).toEqual(new Set(['x'])))
     })
 
-    test('exposes setters that update the sets', async () => {
+    test('exposes a setter that updates the collapsed set', async () => {
         stubStorage({})
         const { result } = await setup()
 
-        await act(async () => result.current.setPinned(new Set(['n'])))
         await act(async () => result.current.setCollapsedFolders(new Set(['f'])))
 
-        expect(result.current.pinned).toEqual(new Set(['n']))
         expect(result.current.collapsedFolders).toEqual(new Set(['f']))
     })
 })

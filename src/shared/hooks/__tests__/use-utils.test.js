@@ -1,6 +1,7 @@
 import { act, renderHook } from '@testing-library/react-native'
 
 import { useUtils } from '../use-utils'
+import { PinnedContext } from '@/shared/context/pinned-context'
 import { UtilsProvider } from '@/shared/context/utils-context'
 import { STORAGE_KEYS } from '@/shared/constants/storage-keys'
 
@@ -13,33 +14,38 @@ jest.mock('../use-storage', () => ({
     useStorage: () => mockStorage
 }))
 
-const setup = () => renderHook(() => useUtils(), { wrapper: UtilsProvider })
+const mockPinned = { pinned: new Set(), updatePinned: jest.fn() }
+
+const wrapper = ({ children }) => (
+    <PinnedContext.Provider value={mockPinned}>
+        <UtilsProvider>{children}</UtilsProvider>
+    </PinnedContext.Provider>
+)
+
+const setup = () => renderHook(() => useUtils(), { wrapper })
 
 describe('utils hook', () => {
     beforeEach(() => {
         jest.clearAllMocks()
         mockStorage.getItem.mockResolvedValue(null)
+        mockPinned.pinned = new Set()
     })
 
-    test('pins a note and persists the pinned ids', async () => {
+    test('pins a note that is not pinned yet', async () => {
         const { result } = await setup()
 
         await act(async () => result.current.onPinned('a'))
 
-        expect(result.current.pinned.has('a')).toBe(true)
-        expect(mockStorage.setItem).toHaveBeenCalledWith(
-            STORAGE_KEYS.PINNED,
-            JSON.stringify(['a'])
-        )
+        expect(mockPinned.updatePinned).toHaveBeenCalledWith(new Set(['a']))
     })
 
     test('unpins a note that is already pinned', async () => {
+        mockPinned.pinned = new Set(['a', 'b'])
         const { result } = await setup()
 
         await act(async () => result.current.onPinned('a'))
-        await act(async () => result.current.onPinned('a'))
 
-        expect(result.current.pinned.size).toBe(0)
+        expect(mockPinned.updatePinned).toHaveBeenCalledWith(new Set(['b']))
     })
 
     test('toggles a folder and persists the collapsed ids', async () => {

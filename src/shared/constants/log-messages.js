@@ -48,6 +48,8 @@ export const LOG_MESSAGES = {
     ERROR_READING_CAMERA_PERMISSION: 'error reading camera permission',
     ERROR_READING_INITIAL_URL: 'error reading the launch url',
     ERROR_READING_SETTING: 'error reading stored setting',
+    ERROR_READING_PINNED: 'error reading pinned notes',
+    ERROR_SAVING_PINNED: 'error saving pinned notes',
     ERROR_RESOLVING_FOLDER_URI: 'error resolving folder uri',
     ERROR_RESOLVING_READ_CONTEXT: 'error resolving read mode links and media',
     KEEPING_EXTERNAL_TEXT_OF: (filename) => `error keeping external text of ${filename}`,
