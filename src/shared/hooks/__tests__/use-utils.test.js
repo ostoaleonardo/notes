@@ -2,23 +2,21 @@ import { act, renderHook } from '@testing-library/react-native'
 
 import { useUtils } from '../use-utils'
 import { PinnedContext } from '@/shared/context/pinned-context'
+import { DrawerStateContext } from '@/shared/context/drawer-state-context'
 import { UtilsProvider } from '@/shared/context/utils-context'
-import { STORAGE_KEYS } from '@/shared/constants/storage-keys'
 
-const mockStorage = {
-    getItem: jest.fn(),
-    setItem: jest.fn()
+const mockDrawer = {
+    collapsedFolders: new Set(),
+    setCollapsedFolders: jest.fn()
 }
-
-jest.mock('../use-storage', () => ({
-    useStorage: () => mockStorage
-}))
 
 const mockPinned = { pinned: new Set(), updatePinned: jest.fn() }
 
 const wrapper = ({ children }) => (
     <PinnedContext.Provider value={mockPinned}>
-        <UtilsProvider>{children}</UtilsProvider>
+        <DrawerStateContext.Provider value={mockDrawer}>
+            <UtilsProvider>{children}</UtilsProvider>
+        </DrawerStateContext.Provider>
     </PinnedContext.Provider>
 )
 
@@ -27,7 +25,7 @@ const setup = () => renderHook(() => useUtils(), { wrapper })
 describe('utils hook', () => {
     beforeEach(() => {
         jest.clearAllMocks()
-        mockStorage.getItem.mockResolvedValue(null)
+        mockDrawer.collapsedFolders = new Set()
         mockPinned.pinned = new Set()
     })
 
@@ -48,37 +46,51 @@ describe('utils hook', () => {
         expect(mockPinned.updatePinned).toHaveBeenCalledWith(new Set(['b']))
     })
 
-    test('toggles a folder and persists the collapsed ids', async () => {
+    test('collapses a folder that is expanded', async () => {
         const { result } = await setup()
 
         await act(async () => result.current.toggleFolder('f'))
 
-        expect(result.current.collapsedFolders.has('f')).toBe(true)
-        expect(mockStorage.setItem).toHaveBeenCalledWith(
-            STORAGE_KEYS.COLLAPSED_FOLDERS,
-            JSON.stringify(['f'])
-        )
+        expect(mockDrawer.setCollapsedFolders).toHaveBeenCalledWith(new Set(['f']))
     })
 
-    test('collapses every given folder and expands them all again', async () => {
+    test('expands a folder that is collapsed', async () => {
+        mockDrawer.collapsedFolders = new Set(['f', 'g'])
+        const { result } = await setup()
+
+        await act(async () => result.current.toggleFolder('f'))
+
+        expect(mockDrawer.setCollapsedFolders).toHaveBeenCalledWith(new Set(['g']))
+    })
+
+    test('collapses every given folder', async () => {
         const { result } = await setup()
 
         await act(async () => result.current.collapseAll(['a', 'b']))
-        expect([...result.current.collapsedFolders]).toEqual(['a', 'b'])
+
+        expect(mockDrawer.setCollapsedFolders).toHaveBeenCalledWith(new Set(['a', 'b']))
+    })
+
+    test('expands every folder', async () => {
+        mockDrawer.collapsedFolders = new Set(['a'])
+        const { result } = await setup()
 
         await act(async () => result.current.expandAll())
-        expect(result.current.collapsedFolders.size).toBe(0)
+
+        expect(mockDrawer.setCollapsedFolders).toHaveBeenCalledWith(new Set())
     })
 
     test('collapses and expands only the given folders', async () => {
+        mockDrawer.collapsedFolders = new Set(['a', 'b'])
         const { result } = await setup()
 
-        await act(async () => result.current.collapseAll(['a']))
-        await act(async () => result.current.setFoldersCollapsed(['b', 'c'], true))
-        expect([...result.current.collapsedFolders]).toEqual(['a', 'b', 'c'])
+        await act(async () => result.current.setFoldersCollapsed(['b', 'c'], false))
+        expect(mockDrawer.setCollapsedFolders).toHaveBeenLastCalledWith(new Set(['a']))
 
-        await act(async () => result.current.setFoldersCollapsed(['a', 'b'], false))
-        expect([...result.current.collapsedFolders]).toEqual(['c'])
+        await act(async () => result.current.setFoldersCollapsed(['c'], true))
+        expect(mockDrawer.setCollapsedFolders).toHaveBeenLastCalledWith(
+            new Set(['a', 'b', 'c'])
+        )
     })
 
     test('keeps the same returned object while nothing changes', async () => {

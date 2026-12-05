@@ -3,6 +3,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet'
 
 import { CurrentNoteProvider } from '@/shared/context/current-note-context'
+import { DrawerStateProvider } from '@/shared/context/drawer-state-context'
 import { ImportProvider } from '@/shared/context/import-context'
 import { NoteProvider } from '@/shared/context/note-context'
 import { NotesApiProvider } from '@/shared/context/notes-api-context'
@@ -20,24 +21,26 @@ export default function Providers({ children }) {
             <UtilsProvider>
                 <RepositoryProvider>
                     <PinnedProvider>
-                        <RecentNotesProvider>
-                            <NoteProvider>
-                                <NotesApiProvider>
-                                    <CurrentNoteProvider>
-                                        <WidgetsProvider>
-                                            <ImportProvider>
-                                                <KeyboardProvider>
-                                                    <BottomSheetModalProvider>
-                                                        {children}
-                                                        <ShareIntentHandler />
-                                                    </BottomSheetModalProvider>
-                                                </KeyboardProvider>
-                                            </ImportProvider>
-                                        </WidgetsProvider>
-                                    </CurrentNoteProvider>
-                                </NotesApiProvider>
-                            </NoteProvider>
-                        </RecentNotesProvider>
+                        <DrawerStateProvider>
+                            <RecentNotesProvider>
+                                <NoteProvider>
+                                    <NotesApiProvider>
+                                        <CurrentNoteProvider>
+                                            <WidgetsProvider>
+                                                <ImportProvider>
+                                                    <KeyboardProvider>
+                                                        <BottomSheetModalProvider>
+                                                            {children}
+                                                            <ShareIntentHandler />
+                                                        </BottomSheetModalProvider>
+                                                    </KeyboardProvider>
+                                                </ImportProvider>
+                                            </WidgetsProvider>
+                                        </CurrentNoteProvider>
+                                    </NotesApiProvider>
+                                </NoteProvider>
+                            </RecentNotesProvider>
+                        </DrawerStateProvider>
                     </PinnedProvider>
                 </RepositoryProvider>
             </UtilsProvider>

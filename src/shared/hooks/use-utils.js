@@ -1,55 +1,41 @@
 import { useCallback, useContext, useMemo } from 'react'
 
-import { useStorage } from './use-storage'
+import { useDrawerState } from './use-drawer-state'
 import { toggleInSet } from '@/shared/utils/toggle-in-set'
 import { PinnedContext } from '@/shared/context/pinned-context'
 import { UtilsContext } from '@/shared/context/utils-context'
 
-import { STORAGE_KEYS } from '@/shared/constants/storage-keys'
-
 export const useUtils = () => {
-    const {
-        collapsedFolders, setCollapsedFolders,
-        drawerFolderId, setDrawerFolderId
-    } = useContext(UtilsContext)
+    const { drawerFolderId, setDrawerFolderId } = useContext(UtilsContext)
+    const { collapsedFolders, setCollapsedFolders } = useDrawerState()
     const { pinned, updatePinned } = useContext(PinnedContext)
-
-    const { setItem } = useStorage()
 
     const onPinned = useCallback(
         (id) => updatePinned(toggleInSet(pinned, id)),
         [pinned, updatePinned]
     )
 
-    const updateCollapsedFolders = useCallback((next) => {
-        setCollapsedFolders(next)
-        setItem(
-            STORAGE_KEYS.COLLAPSED_FOLDERS,
-            JSON.stringify(Array.from(next))
-        )
-    }, [setCollapsedFolders, setItem])
-
     const toggleFolder = useCallback(
-        (id) => updateCollapsedFolders(toggleInSet(collapsedFolders, id)),
-        [collapsedFolders, updateCollapsedFolders]
+        (id) => setCollapsedFolders(toggleInSet(collapsedFolders, id)),
+        [collapsedFolders, setCollapsedFolders]
     )
 
     const collapseAll = useCallback(
-        (ids) => updateCollapsedFolders(new Set(ids)),
-        [updateCollapsedFolders]
+        (ids) => setCollapsedFolders(new Set(ids)),
+        [setCollapsedFolders]
     )
 
     const expandAll = useCallback(
-        () => updateCollapsedFolders(new Set()),
-        [updateCollapsedFolders]
+        () => setCollapsedFolders(new Set()),
+        [setCollapsedFolders]
     )
 
     const setFoldersCollapsed = useCallback((ids, collapsed) => {
         const next = new Set(collapsedFolders)
 
         ids.forEach((id) => (collapsed ? next.add(id) : next.delete(id)))
-        updateCollapsedFolders(next)
-    }, [collapsedFolders, updateCollapsedFolders])
+        setCollapsedFolders(next)
+    }, [collapsedFolders, setCollapsedFolders])
 
     return useMemo(() => ({
         pinned,

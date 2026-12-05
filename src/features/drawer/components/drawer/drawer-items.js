@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useMemo } from 'react'
 import { StyleSheet, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 
@@ -12,15 +12,13 @@ import { DrawerFilesView } from './drawer-files-view'
 import { DrawerViewSwitcher } from './drawer-view-switcher'
 
 import { useDrawerMounted } from '@/features/drawer/hooks/use-drawer-mounted'
-import { useStorage } from '@/shared/hooks/use-storage'
-import { useStorageEffect } from '@/shared/hooks/use-storage-effect'
+import { useDrawerState } from '@/shared/hooks/use-drawer-state'
 
 import { FolderCode } from '@/icons/folder-code'
 import { Settings } from '@/icons/settings'
 import { Shapes } from '@/icons/shapes'
 
 import {
-    DEFAULT_DRAWER_VIEW,
     DRAWER_ACTIONS,
     DRAWER_HISTORY_TYPE,
     DRAWER_VIEWS
@@ -28,7 +26,6 @@ import {
 import { SPACING } from '@/shared/constants/theme'
 import { ROUTES } from '@/shared/constants/routes'
 import { TEST_IDS } from '@/shared/constants/test-ids'
-import { STORAGE_KEYS } from '@/shared/constants/storage-keys'
 import { pushOnce } from '@/shared/utils/navigation'
 
 const VIEW_COMPONENTS = {
@@ -40,13 +37,8 @@ const VIEW_COMPONENTS = {
 
 const DrawerContent = ({ navigation, drawerOpen }) => {
     const { t } = useTranslation()
-    const { setItem } = useStorage()
+    const { view, setView } = useDrawerState()
     const bottomSpacing = useBottomSpacing()
-    const [view, setView] = useState(null)
-
-    useStorageEffect(STORAGE_KEYS.DRAWER_VIEW, (stored) => {
-        setView(VIEW_COMPONENTS[stored] ? stored : DEFAULT_DRAWER_VIEW)
-    })
 
     const closeDrawer = useCallback(() => {
         navigation.dispatch({ type: DRAWER_ACTIONS.CLOSE })
@@ -60,11 +52,6 @@ const DrawerContent = ({ navigation, drawerOpen }) => {
     const onOpenRepositories = useCallback(() => openRoute(ROUTES.REPOSITORIES), [openRoute])
     const onOpenSettings = useCallback(() => openRoute(ROUTES.SETTINGS), [openRoute])
     const onOpenConnections = useCallback(() => openRoute(ROUTES.CONNECTIONS), [openRoute])
-
-    const onChangeView = useCallback((next) => {
-        setView(next)
-        setItem(STORAGE_KEYS.DRAWER_VIEW, next)
-    }, [setItem])
 
     const footerItems = useMemo(() => [
         {
@@ -90,18 +77,16 @@ const DrawerContent = ({ navigation, drawerOpen }) => {
     const ActiveView = VIEW_COMPONENTS[view]
     return (
         <>
-            {ActiveView && <ActiveView closeDrawer={closeDrawer} drawerOpen={drawerOpen} />}
+            <ActiveView closeDrawer={closeDrawer} drawerOpen={drawerOpen} />
 
             <View style={{ paddingTop: SPACING.md, paddingBottom: bottomSpacing }}>
                 <DrawerToolbar>
                     <View style={styles.actions}>
                         <View style={styles.switcher}>
-                            {view && (
-                                <DrawerViewSwitcher
-                                    view={view}
-                                    onChange={onChangeView}
-                                />
-                            )}
+                            <DrawerViewSwitcher
+                                view={view}
+                                onChange={setView}
+                            />
                         </View>
                         <ButtonGroup buttons={footerItems} />
                     </View>

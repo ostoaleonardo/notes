@@ -10,7 +10,7 @@ import { DrawerFolderDialogs } from './drawer-folder-dialogs'
 
 import { useCurrentNote } from '@/shared/hooks/use-current-note'
 import { useNotesLoading } from '@/shared/hooks/use-notes-loading'
-import { useNoteSort } from '@/features/drawer/hooks/use-note-sort'
+import { useDrawerState } from '@/shared/hooks/use-drawer-state'
 import { useDrawerLevel } from '@/features/drawer/hooks/use-drawer-level'
 import { useFolderDialogs } from '@/features/drawer/hooks/use-folder-dialogs'
 import { useDrawerToolbar } from '@/features/drawer/hooks/use-drawer-toolbar'
@@ -24,7 +24,7 @@ import { DRAWER_ITEM_TYPES } from '@/shared/constants/drawer-views'
 export const DrawerNotesView = ({ closeDrawer, drawerOpen }) => {
     const loading = useNotesLoading()
     const { currentId } = useCurrentNote()
-    const { sort, onChangeSort } = useNoteSort()
+    const { sort, setSort: onChangeSort } = useDrawerState()
     const dialogs = useFolderDialogs()
 
     const {
