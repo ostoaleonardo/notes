@@ -13,9 +13,9 @@ import { useTheme } from '@/ui/hooks/use-theme'
 
 import { useFileStorage } from '@/shared/hooks/use-file-storage'
 import { useFolders } from '@/shared/hooks/use-folders'
-import { useStorage } from '@/shared/hooks/use-storage'
+import { useRepositorySettings } from '@/shared/hooks/use-repository-settings'
 import { useSingleFlight } from '@/shared/hooks/use-single-flight'
-import { readAttachmentSettings } from '@/shared/utils/attachments'
+import { decodeAttachmentPath } from '@/shared/utils/attachments'
 import { getCameraPermission, openImagePicker, requestCameraPermission } from '@/features/editor/native/utils/image-picker'
 
 import { Camera } from '@/icons/camera'
@@ -38,7 +38,7 @@ export const ImageMarkdown = ({
 }) => {
     const { t } = useTranslation()
     const { copyImageFile } = useFileStorage()
-    const { getItem } = useStorage()
+    const { settings: repositorySettings } = useRepositorySettings()
     const { folders, activeFolder, ensureAttachmentsFolder } = useFolders()
     const { colors } = useTheme()
 
@@ -88,7 +88,7 @@ export const ImageMarkdown = ({
 
         const saved = await attempt(async () => {
             const folder = folders.find((item) => item.id === folderId) || activeFolder
-            const settings = await readAttachmentSettings(getItem)
+            const settings = decodeAttachmentPath(repositorySettings.attachmentFolderPath)
             const attachmentsUri = ensureAttachmentsFolder(folder, settings)
             const extension = IMAGE_EXTENSION_BY_MIME_TYPE[asset.mimeType] || 'jpg'
             const file = await copyImageFile(asset.uri, attachmentsUri, `${randomUUID()}.${extension}`)

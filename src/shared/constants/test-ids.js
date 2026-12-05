@@ -27,6 +27,7 @@ export const TEST_IDS = {
     EDITOR_META: 'editor-meta',
     EDITOR_PREVIEW: 'editor-preview',
     SETTING_PREFIX: 'setting-',
+    SETTING_DEFAULT_NOTE_FOLDER: 'setting-default-note-folder',
     DETAILS_OUTLINE: 'details-outline',
     DETAILS_OUTGOING_LINKS: 'details-outgoing-links',
     DETAILS_BACKLINKS: 'details-backlinks',

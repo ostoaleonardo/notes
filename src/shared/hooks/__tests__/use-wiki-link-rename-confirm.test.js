@@ -1,11 +1,13 @@
+import { useMemo, useState } from 'react'
 import { act, renderHook } from '@testing-library/react-native'
 
 import { useWikiLinkRenameConfirm } from '../use-wiki-link-rename-confirm'
+import { RepositorySettingsContext } from '@/shared/context/repository-settings-context'
 
 const mockUpdateNote = jest.fn(async (note) => ({ path: note.path }))
 const mockPropagateWikiLinkRename = jest.fn()
 let mockNotes = []
-let mockStoredValue = null
+const mockUpdateSettings = jest.fn()
 
 jest.mock('../use-notes', () => ({
     useNotes: () => ({
@@ -16,24 +18,34 @@ jest.mock('../use-notes', () => ({
     })
 }))
 
-jest.mock('../use-storage', () => ({
-    useStorage: () => ({
-        getItem: jest.fn(async () => mockStoredValue),
-        setItem: jest.fn(async (_key, value) => { mockStoredValue = value })
-    })
-}))
+const SettingsWrapper = ({ children }) => {
+    const [settings, setSettings] = useState({ alwaysUpdateLinks: false })
+
+    const value = useMemo(() => ({
+        settings,
+        updateSettings: (patch) => {
+            mockUpdateSettings(patch)
+            setSettings((current) => ({ ...current, ...patch }))
+        }
+    }), [settings])
+
+    return (
+        <RepositorySettingsContext.Provider value={value}>
+            {children}
+        </RepositorySettingsContext.Provider>
+    )
+}
 
 beforeEach(() => {
     jest.clearAllMocks()
     mockNotes = []
-    mockStoredValue = null
 })
 
 const renderConfirmHook = async () => {
     let rendered
 
     await act(async () => {
-        rendered = renderHook(() => useWikiLinkRenameConfirm())
+        rendered = renderHook(() => useWikiLinkRenameConfirm(), { wrapper: SettingsWrapper })
     })
 
     return rendered
@@ -137,7 +149,7 @@ test('onConfirmOnce propagates the rename without persisting a preference', asyn
 
     expect(mockPropagateWikiLinkRename).toHaveBeenCalledWith('a', 'New', mockNotes, expect.any(Map))
     expect(result.current.visible).toBe(false)
-    expect(mockStoredValue).toBe(null)
+    expect(mockUpdateSettings).not.toHaveBeenCalled()
 })
 
 test('confirming always propagates the rename and persists the preference', async () => {
@@ -156,7 +168,7 @@ test('confirming always propagates the rename and persists the preference', asyn
     })
 
     expect(mockPropagateWikiLinkRename).toHaveBeenCalledWith('a', 'New', mockNotes, expect.any(Map))
-    expect(mockStoredValue).toBe('true')
+    expect(mockUpdateSettings).toHaveBeenCalledWith({ alwaysUpdateLinks: true })
     expect(result.current.visible).toBe(false)
 
     mockPropagateWikiLinkRename.mockClear()

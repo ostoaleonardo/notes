@@ -54,6 +54,8 @@ export const LOG_MESSAGES = {
     ERROR_SAVING_DRAWER: 'error saving drawer state',
     ERROR_READING_SEARCHES: 'error reading searches',
     ERROR_SAVING_SEARCHES: 'error saving searches',
+    ERROR_READING_REPOSITORY_SETTINGS: 'error reading repository settings',
+    ERROR_SAVING_REPOSITORY_SETTINGS: 'error saving repository settings',
     ERROR_READING_RECENTS: 'error reading recent notes',
     ERROR_SAVING_RECENTS: 'error saving recent notes',
     ERROR_RESOLVING_FOLDER_URI: 'error resolving folder uri',

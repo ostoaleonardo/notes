@@ -21,7 +21,7 @@ import { useEditorPreview } from '@/features/editor/native/hooks/use-editor-prev
 import { useEditorTheme } from '@/features/editor/native/hooks/use-editor-theme'
 import { useEmbedLookup } from '@/features/editor/native/hooks/use-embed-lookup'
 import { useNoteLookup } from '@/features/editor/native/hooks/use-note-lookup'
-import { useStorageEffect } from '@/shared/hooks/use-storage-effect'
+import { useRepositorySettings } from '@/shared/hooks/use-repository-settings'
 
 import { perfMark } from '@/features/editor/native/utils/perf-mark'
 import { toggleTask } from '@/features/editor/native/utils/tasks'
@@ -30,7 +30,6 @@ import { buildTableLabels } from '@/features/editor/native/utils/table-labels'
 import { EDITOR_MODES } from '@/shared/constants/editor-modes'
 import { MATH_DELIMITER } from '@/features/editor/shared/constants/markdown-math'
 import { PERF_MARKS_ENABLED, PERF_MARK_EDITOR_READY } from '@/features/editor/shared/constants/perf-marks'
-import { STORAGE_KEYS } from '@/shared/constants/storage-keys'
 import { WIKI_LINK_FORMATS } from '@/shared/constants/wiki-links'
 
 const MarkdownDomEditor = memo(RawMarkdownDomEditor)
@@ -71,7 +70,10 @@ export const MarkdownInput = ({
 
     const hasMath = useMemo(() => !!value && value.includes(MATH_DELIMITER), [value])
 
-    const [linkFormat, setLinkFormat] = useState(WIKI_LINK_FORMATS.WIKILINK)
+    const { settings: repositorySettings } = useRepositorySettings()
+    const linkFormat = repositorySettings.useMarkdownLinks
+        ? WIKI_LINK_FORMATS.MARKDOWN
+        : WIKI_LINK_FORMATS.WIKILINK
     const [ready, setReady] = useState(false)
     const editorRef = useRef(null)
     const metaLines = titleField?.metaLines
@@ -86,10 +88,6 @@ export const MarkdownInput = ({
     useEffect(() => {
         if (ready) editorRef.current?.setMetaLines(metaLines)
     }, [ready, metaLines])
-
-    useStorageEffect(STORAGE_KEYS.LINK_FORMAT, (format) => {
-        if (format === WIKI_LINK_FORMATS.MARKDOWN) setLinkFormat(WIKI_LINK_FORMATS.MARKDOWN)
-    })
 
     const {
         linkVersion,

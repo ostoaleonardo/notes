@@ -1,29 +1,19 @@
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 
 import { useFolders } from './use-folders'
-import { useStorageEffect } from './use-storage-effect'
+import { useRepositorySettings } from './use-repository-settings'
+import { buildFolderIdByPath } from '@/shared/utils/note-ids'
 import { resolveDefaultNoteFolder } from '@/shared/utils/default-note-folder'
-import { scopedStorageKey } from '@/shared/utils/scoped-storage-key'
-
-import { STORAGE_KEYS } from '@/shared/constants/storage-keys'
 
 export function useDefaultNoteFolder() {
-    const { activeFolder, getDescendants } = useFolders()
-    const [storedId, setStoredId] = useState('')
+    const { activeFolder, activeFolderTree } = useFolders()
+    const { settings } = useRepositorySettings()
 
-    const scopedKey = activeFolder
-        ? scopedStorageKey(STORAGE_KEYS.DEFAULT_NOTE_FOLDER, activeFolder.id)
-        : null
-
-    useStorageEffect(scopedKey, (value) => setStoredId(value || ''))
+    const folderIdByPath = useMemo(() => buildFolderIdByPath(activeFolderTree), [activeFolderTree])
 
     return useMemo(() => {
         if (!activeFolder) return ''
 
-        return resolveDefaultNoteFolder({
-            storedId,
-            activeFolder,
-            descendants: getDescendants(activeFolder.id)
-        })
-    }, [storedId, activeFolder, getDescendants])
+        return resolveDefaultNoteFolder({ settings, activeFolder, folderIdByPath })
+    }, [settings, activeFolder, folderIdByPath])
 }

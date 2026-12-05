@@ -10,6 +10,7 @@ import { NotesApiProvider } from '@/shared/context/notes-api-context'
 import { PinnedProvider } from '@/shared/context/pinned-context'
 import { RecentNotesProvider } from '@/shared/context/recent-notes-context'
 import { RepositoryProvider } from '@/shared/context/repository-context'
+import { RepositorySettingsProvider } from '@/shared/context/repository-settings-context'
 import { UtilsProvider } from '@/shared/context/utils-context'
 import { WidgetsProvider } from '@/shared/context/widgets-provider'
 import { ShareIntentHandler } from '@/features/share/screens/share/share-intent-handler'
@@ -22,24 +23,26 @@ export default function Providers({ children }) {
                 <RepositoryProvider>
                     <PinnedProvider>
                         <DrawerStateProvider>
-                            <RecentNotesProvider>
-                                <NoteProvider>
-                                    <NotesApiProvider>
-                                        <CurrentNoteProvider>
-                                            <WidgetsProvider>
-                                                <ImportProvider>
-                                                    <KeyboardProvider>
-                                                        <BottomSheetModalProvider>
-                                                            {children}
-                                                            <ShareIntentHandler />
-                                                        </BottomSheetModalProvider>
-                                                    </KeyboardProvider>
-                                                </ImportProvider>
-                                            </WidgetsProvider>
-                                        </CurrentNoteProvider>
-                                    </NotesApiProvider>
-                                </NoteProvider>
-                            </RecentNotesProvider>
+                            <RepositorySettingsProvider>
+                                <RecentNotesProvider>
+                                    <NoteProvider>
+                                        <NotesApiProvider>
+                                            <CurrentNoteProvider>
+                                                <WidgetsProvider>
+                                                    <ImportProvider>
+                                                        <KeyboardProvider>
+                                                            <BottomSheetModalProvider>
+                                                                {children}
+                                                                <ShareIntentHandler />
+                                                            </BottomSheetModalProvider>
+                                                        </KeyboardProvider>
+                                                    </ImportProvider>
+                                                </WidgetsProvider>
+                                            </CurrentNoteProvider>
+                                        </NotesApiProvider>
+                                    </NoteProvider>
+                                </RecentNotesProvider>
+                            </RepositorySettingsProvider>
                         </DrawerStateProvider>
                     </PinnedProvider>
                 </RepositoryProvider>

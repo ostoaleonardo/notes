@@ -1,14 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 
 import { useNotes } from './use-notes'
-import { useStorage } from './use-storage'
+import { useRepositorySettings } from './use-repository-settings'
 import { linkIndex } from '@/shared/utils/link-index'
 import { renameLinksInBodies } from '@/shared/utils/link-rewrite'
-import { STORAGE_KEYS } from '@/shared/constants/storage-keys'
-import { STORAGE_BOOLEAN } from '@/shared/constants/storage-values'
-import { LOG_MESSAGES } from '@/shared/constants/log-messages'
 import { useSingleFlight } from '@/shared/hooks/use-single-flight'
-import { logError } from '@/shared/utils/log-error'
 
 export function useWikiLinkRenameConfirm() {
     const {
@@ -18,18 +14,10 @@ export function useWikiLinkRenameConfirm() {
         propagateWikiLinkRename
     } = useNotes()
 
-    const { getItem, setItem } = useStorage()
+    const { settings, updateSettings } = useRepositorySettings()
+    const alwaysUpdate = settings.alwaysUpdateLinks
 
-    const [alwaysUpdate, setAlwaysUpdate] = useState(false)
     const [pending, setPending] = useState(null)
-
-    useEffect(() => {
-        getItem(STORAGE_KEYS.ALWAYS_UPDATE_WIKI_LINKS)
-            .then((value) => {
-                if (value === STORAGE_BOOLEAN.TRUE) setAlwaysUpdate(true)
-            })
-            .catch((error) => logError(LOG_MESSAGES.ERROR_READING_SETTING, error))
-    }, [getItem])
 
     const saveWithLinkCheck = async (note, previousTitle) => {
         const titleChanged = previousTitle && previousTitle !== note.title
@@ -81,8 +69,7 @@ export function useWikiLinkRenameConfirm() {
 
     const [onConfirmAlways, confirmingAlways] = useSingleFlight(async () => {
         if (pending) await propagatePending(pending)
-        setAlwaysUpdate(true)
-        await setItem(STORAGE_KEYS.ALWAYS_UPDATE_WIKI_LINKS, STORAGE_BOOLEAN.TRUE)
+        updateSettings({ alwaysUpdateLinks: true })
         setPending(null)
     })
 

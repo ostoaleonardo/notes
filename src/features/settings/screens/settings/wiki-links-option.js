@@ -1,38 +1,23 @@
-import { useState } from 'react'
+import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { ListItem } from '@/ui/list-item'
 import { PositionGroup } from '@/ui/position-group'
 import { Switch } from '@/ui/button/switch'
 
-import { useStorage } from '@/shared/hooks/use-storage'
-import { useStorageEffect } from '@/shared/hooks/use-storage-effect'
-import { STORAGE_KEYS } from '@/shared/constants/storage-keys'
-import { STORAGE_BOOLEAN } from '@/shared/constants/storage-values'
-import { WIKI_LINK_FORMATS } from '@/shared/constants/wiki-links'
+import { useRepositorySettings } from '@/shared/hooks/use-repository-settings'
 
 export const WikiLinksOption = () => {
     const { t } = useTranslation()
-    const { setItem } = useStorage()
+    const { settings, updateSettings } = useRepositorySettings()
 
-    const [autoUpdateLinks, setAutoUpdateLinks] = useState(false)
-    const [useWikilinks, setUseWikilinks] = useState(true)
+    const onToggleAutoUpdate = useCallback((value) => {
+        updateSettings({ alwaysUpdateLinks: value })
+    }, [updateSettings])
 
-    useStorageEffect(
-        STORAGE_KEYS.ALWAYS_UPDATE_WIKI_LINKS,
-        (value) => setAutoUpdateLinks(value === STORAGE_BOOLEAN.TRUE)
-    )
-    useStorageEffect(STORAGE_KEYS.LINK_FORMAT, (value) => setUseWikilinks(value !== WIKI_LINK_FORMATS.MARKDOWN))
-
-    const onToggleAutoUpdate = (value) => {
-        setAutoUpdateLinks(value)
-        setItem(STORAGE_KEYS.ALWAYS_UPDATE_WIKI_LINKS, value ? STORAGE_BOOLEAN.TRUE : STORAGE_BOOLEAN.FALSE)
-    }
-
-    const onToggleFormat = (value) => {
-        setUseWikilinks(value)
-        setItem(STORAGE_KEYS.LINK_FORMAT, value ? WIKI_LINK_FORMATS.WIKILINK : WIKI_LINK_FORMATS.MARKDOWN)
-    }
+    const onToggleFormat = useCallback((value) => {
+        updateSettings({ useMarkdownLinks: !value })
+    }, [updateSettings])
 
     return (
         <PositionGroup>
@@ -41,7 +26,7 @@ export const WikiLinksOption = () => {
                 description={t('settings.links.wikilinks.description')}
                 trailingContent={(
                     <Switch
-                        value={useWikilinks}
+                        value={!settings.useMarkdownLinks}
                         onValueChange={onToggleFormat}
                         accessibilityLabel={t('settings.links.wikilinks.title')}
                     />
@@ -52,7 +37,7 @@ export const WikiLinksOption = () => {
                 description={t('settings.links.auto_update.description')}
                 trailingContent={(
                     <Switch
-                        value={autoUpdateLinks}
+                        value={settings.alwaysUpdateLinks}
                         onValueChange={onToggleAutoUpdate}
                         accessibilityLabel={t('settings.links.auto_update.title')}
                     />

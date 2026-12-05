@@ -9,17 +9,19 @@ import { FilledButton } from '@/ui/button/filled-button'
 import { PositionGroup } from '@/ui/position-group'
 import { FilledTextField } from '@/ui/input/filled-text-field'
 
-import { useStorage } from '@/shared/hooks/use-storage'
-import { useStorageEffect } from '@/shared/hooks/use-storage-effect'
-import { sanitizeFolderName } from '@/shared/utils/attachments'
+import { useRepositorySettings } from '@/shared/hooks/use-repository-settings'
+import {
+    decodeAttachmentPath,
+    encodeAttachmentPath,
+    sanitizeFolderName
+} from '@/shared/utils/attachments'
 
 import { ArrowForward } from '@/icons/arrow-forward'
 
 import {
     ATTACHMENT_FOLDER_LOCATIONS,
     ATTACHMENT_LOCATIONS,
-    DEFAULT_ATTACHMENT_FOLDER,
-    DEFAULT_ATTACHMENT_LOCATION
+    DEFAULT_ATTACHMENT_FOLDER
 } from '@/shared/constants/attachments'
 import { PDF_EMBED_MODES, DEFAULT_PDF_EMBED_MODE } from '@/shared/constants/pdf-embed'
 import { STORAGE_KEYS } from '@/shared/constants/storage-keys'
@@ -29,19 +31,15 @@ const PDF_EMBED_VALUES = Object.values(PDF_EMBED_MODES)
 
 export const AttachmentsOption = () => {
     const { t } = useTranslation()
-    const { setItem } = useStorage()
+    const { settings, updateSettings } = useRepositorySettings()
 
-    const [location, setLocation] = useState(DEFAULT_ATTACHMENT_LOCATION)
-    const [folderName, setFolderName] = useState(DEFAULT_ATTACHMENT_FOLDER)
     const [draft, setDraft] = useState('')
     const [dialogVisible, setDialogVisible] = useState(false)
 
-    useStorageEffect(STORAGE_KEYS.ATTACHMENT_LOCATION, (value) => {
-        if (LOCATIONS.includes(value)) setLocation(value)
-    })
-    useStorageEffect(STORAGE_KEYS.ATTACHMENT_FOLDER, (value) => {
-        if (value) setFolderName(sanitizeFolderName(value))
-    })
+    const { location, folderName } = useMemo(
+        () => decodeAttachmentPath(settings.attachmentFolderPath),
+        [settings.attachmentFolderPath]
+    )
 
     const showFolder = ATTACHMENT_FOLDER_LOCATIONS.includes(location)
 
@@ -51,8 +49,9 @@ export const AttachmentsOption = () => {
     })), [t])
 
     const onSelectLocation = (value) => {
-        setLocation(value)
-        setItem(STORAGE_KEYS.ATTACHMENT_LOCATION, value)
+        updateSettings({
+            attachmentFolderPath: encodeAttachmentPath({ location: value, folderName })
+        })
     }
 
     const onOpenDialog = () => {
@@ -61,9 +60,12 @@ export const AttachmentsOption = () => {
     }
 
     const onSaveFolder = () => {
-        const next = sanitizeFolderName(draft)
-        setFolderName(next)
-        setItem(STORAGE_KEYS.ATTACHMENT_FOLDER, next)
+        updateSettings({
+            attachmentFolderPath: encodeAttachmentPath({
+                location,
+                folderName: sanitizeFolderName(draft)
+            })
+        })
         setDialogVisible(false)
     }
 

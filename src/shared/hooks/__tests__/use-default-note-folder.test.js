@@ -1,60 +1,52 @@
-import { renderHook, waitFor } from '@testing-library/react-native'
+import { renderHook } from '@testing-library/react-native'
 
 import { useDefaultNoteFolder } from '../use-default-note-folder'
-import { STORAGE_KEYS } from '@/shared/constants/storage-keys'
+import { RepositorySettingsContext } from '@/shared/context/repository-settings-context'
 
-const mockStorage = {
-    getItem: jest.fn()
-}
-let mockActive = { id: 'root' }
-let mockDescendants = [{ id: 'child' }]
+let mockFolders = {}
 
-jest.mock('../use-storage', () => ({
-    useStorage: () => mockStorage
-}))
 jest.mock('../use-folders', () => ({
-    useFolders: () => ({
-        activeFolder: mockActive,
-        getDescendants: () => mockDescendants
-    })
+    useFolders: () => mockFolders
 }))
+
+const ROOT = { id: 'root', uri: 'content://repo', alias: 'repo', parentId: null }
+const CHILD = { id: 'child', uri: 'content://repo/Work', alias: 'Work', parentId: 'root' }
+
+const setup = (settings) => renderHook(() => useDefaultNoteFolder(), {
+    wrapper: ({ children }) => (
+        <RepositorySettingsContext.Provider value={{ settings }}>
+            {children}
+        </RepositorySettingsContext.Provider>
+    )
+})
 
 describe('default note folder', () => {
     beforeEach(() => {
-        jest.clearAllMocks()
-        mockActive = { id: 'root' }
-        mockDescendants = [{ id: 'child' }]
-        mockStorage.getItem.mockResolvedValue(null)
+        mockFolders = { activeFolder: ROOT, activeFolderTree: [ROOT, CHILD] }
     })
 
-    test('is the folder root when nothing is stored', async () => {
-        const { result } = await renderHook(() => useDefaultNoteFolder())
+    test('is the repository root with the root location', async () => {
+        const { result } = await setup({ newFileLocation: 'root', newFileFolderPath: '' })
 
         expect(result.current).toBe('root')
     })
 
-    test('is the stored folder once it loads', async () => {
-        mockStorage.getItem.mockImplementation(async (key) => (
-            key === `${STORAGE_KEYS.DEFAULT_NOTE_FOLDER}:root` ? 'child' : null
-        ))
+    test('is the folder at the configured path', async () => {
+        const { result } = await setup({ newFileLocation: 'folder', newFileFolderPath: 'Work' })
 
-        const { result } = await renderHook(() => useDefaultNoteFolder())
-
-        await waitFor(() => expect(result.current).toBe('child'))
+        expect(result.current).toBe('child')
     })
 
-    test('ignores a stored folder that is not in the tree', async () => {
-        mockStorage.getItem.mockResolvedValue('deleted')
-
-        const { result } = await renderHook(() => useDefaultNoteFolder())
+    test('ignores a configured path that is not in the tree', async () => {
+        const { result } = await setup({ newFileLocation: 'folder', newFileFolderPath: 'Gone' })
 
         expect(result.current).toBe('root')
     })
 
     test('is empty while there is no active repository', async () => {
-        mockActive = null
+        mockFolders = { activeFolder: null, activeFolderTree: [] }
 
-        const { result } = await renderHook(() => useDefaultNoteFolder())
+        const { result } = await setup({ newFileLocation: 'root', newFileFolderPath: '' })
 
         expect(result.current).toBe('')
     })

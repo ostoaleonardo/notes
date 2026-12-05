@@ -5,7 +5,6 @@ export const ATTACHMENT_LOCATIONS = {
     FOLDER: 'folder'
 }
 
-export const DEFAULT_ATTACHMENT_LOCATION = ATTACHMENT_LOCATIONS.FOLDER
 export const DEFAULT_ATTACHMENT_FOLDER = 'files'
 export const INVALID_FOLDER_NAME_PATTERN = /[\\/:*?"<>|]/g
 export const ATTACHMENT_FOLDER_LOCATIONS = [

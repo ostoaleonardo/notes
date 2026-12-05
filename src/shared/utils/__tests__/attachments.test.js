@@ -1,17 +1,17 @@
 import {
     buildFileRows,
     buildMediaUris,
+    decodeAttachmentPath,
+    encodeAttachmentPath,
     filterFileEntries,
     findFileByTarget,
     getFileKind,
-    readAttachmentSettings,
     resolveAttachmentTarget,
     sanitizeFolderName
 } from '../attachments'
 
 import { ATTACHMENT_LOCATIONS, DEFAULT_ATTACHMENT_FOLDER } from '@/shared/constants/attachments'
 import { FILE_KINDS } from '@/shared/constants/file-types'
-import { STORAGE_KEYS } from '@/shared/constants/storage-keys'
 
 const paths = { rootUri: 'root', noteFolderUri: 'root/notes' }
 
@@ -54,30 +54,42 @@ describe('resolve attachment target', () => {
 })
 
 describe('attachment settings', () => {
-    test('falls back to the default folder location', async () => {
-        const settings = await readAttachmentSettings(async () => null)
+    test('decodes the repository root path', () => {
+        expect(decodeAttachmentPath('/').location).toBe(ATTACHMENT_LOCATIONS.REPOSITORY)
+    })
 
-        expect(settings).toEqual({
-            location: ATTACHMENT_LOCATIONS.FOLDER,
-            folderName: DEFAULT_ATTACHMENT_FOLDER
+    test('decodes the same folder path', () => {
+        expect(decodeAttachmentPath('./').location).toBe(ATTACHMENT_LOCATIONS.SAME_FOLDER)
+    })
+
+    test('decodes a subfolder of the note folder', () => {
+        expect(decodeAttachmentPath('./media')).toEqual({
+            location: ATTACHMENT_LOCATIONS.SUBFOLDER,
+            folderName: 'media'
         })
     })
 
-    test('reads the stored location and folder name', async () => {
-        const stored = {
-            [STORAGE_KEYS.ATTACHMENT_LOCATION]: ATTACHMENT_LOCATIONS.REPOSITORY,
-            [STORAGE_KEYS.ATTACHMENT_FOLDER]: 'files'
-        }
-
-        const settings = await readAttachmentSettings(async (key) => stored[key])
-
-        expect(settings).toEqual({ location: ATTACHMENT_LOCATIONS.REPOSITORY, folderName: 'files' })
+    test('decodes a folder in the repository root', () => {
+        expect(decodeAttachmentPath('files')).toEqual({
+            location: ATTACHMENT_LOCATIONS.FOLDER,
+            folderName: 'files'
+        })
     })
 
-    test('ignores an unknown stored location', async () => {
-        const settings = await readAttachmentSettings(async () => 'elsewhere')
+    test('encodes every location back to its path', () => {
+        const encode = (location) => encodeAttachmentPath({ location, folderName: 'media' })
 
-        expect(settings.location).toBe(ATTACHMENT_LOCATIONS.FOLDER)
+        expect(encode(ATTACHMENT_LOCATIONS.REPOSITORY)).toBe('/')
+        expect(encode(ATTACHMENT_LOCATIONS.SAME_FOLDER)).toBe('./')
+        expect(encode(ATTACHMENT_LOCATIONS.SUBFOLDER)).toBe('./media')
+        expect(encode(ATTACHMENT_LOCATIONS.FOLDER)).toBe('media')
+    })
+
+    test('sanitizes the folder name when encoding', () => {
+        expect(encodeAttachmentPath({
+            location: ATTACHMENT_LOCATIONS.FOLDER,
+            folderName: ' a/b '
+        })).toBe('ab')
     })
 
     test('strips invalid characters from the folder name', () => {

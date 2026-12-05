@@ -1,10 +1,9 @@
 import {
     ATTACHMENT_LOCATIONS,
     DEFAULT_ATTACHMENT_FOLDER,
-    DEFAULT_ATTACHMENT_LOCATION,
     INVALID_FOLDER_NAME_PATTERN
 } from '@/shared/constants/attachments'
-import { STORAGE_KEYS } from '@/shared/constants/storage-keys'
+import { ATTACHMENT_PATHS } from '@/shared/constants/repository-settings'
 import { EMBED_MEDIA_PATTERN } from '@/shared/constants/embeds'
 import { FILE_KIND_BY_EXTENSION, FILE_MIME_TYPES } from '@/shared/constants/file-types'
 
@@ -13,17 +12,37 @@ export const sanitizeFolderName = (name) => {
     return clean && clean !== '.' && clean !== '..' ? clean : DEFAULT_ATTACHMENT_FOLDER
 }
 
-export const readAttachmentSettings = async (getItem) => {
-    const [location, folder] = await Promise.all([
-        getItem(STORAGE_KEYS.ATTACHMENT_LOCATION),
-        getItem(STORAGE_KEYS.ATTACHMENT_FOLDER)
-    ])
+export const decodeAttachmentPath = (path) => {
+    if (path === ATTACHMENT_PATHS.ROOT) {
+        return { location: ATTACHMENT_LOCATIONS.REPOSITORY, folderName: DEFAULT_ATTACHMENT_FOLDER }
+    }
 
-    return {
-        location: Object.values(ATTACHMENT_LOCATIONS).includes(location)
-            ? location
-            : DEFAULT_ATTACHMENT_LOCATION,
-        folderName: sanitizeFolderName(folder)
+    if (path === ATTACHMENT_PATHS.SAME_FOLDER) {
+        return { location: ATTACHMENT_LOCATIONS.SAME_FOLDER, folderName: DEFAULT_ATTACHMENT_FOLDER }
+    }
+
+    if (path.startsWith(ATTACHMENT_PATHS.SAME_FOLDER)) {
+        return {
+            location: ATTACHMENT_LOCATIONS.SUBFOLDER,
+            folderName: sanitizeFolderName(path.slice(ATTACHMENT_PATHS.SAME_FOLDER.length))
+        }
+    }
+
+    return { location: ATTACHMENT_LOCATIONS.FOLDER, folderName: sanitizeFolderName(path) }
+}
+
+export const encodeAttachmentPath = ({ location, folderName }) => {
+    const name = sanitizeFolderName(folderName)
+
+    switch (location) {
+        case ATTACHMENT_LOCATIONS.REPOSITORY:
+            return ATTACHMENT_PATHS.ROOT
+        case ATTACHMENT_LOCATIONS.SAME_FOLDER:
+            return ATTACHMENT_PATHS.SAME_FOLDER
+        case ATTACHMENT_LOCATIONS.SUBFOLDER:
+            return ATTACHMENT_PATHS.SAME_FOLDER + name
+        default:
+            return name
     }
 }
 
