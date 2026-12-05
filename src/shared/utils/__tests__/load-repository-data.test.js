@@ -23,10 +23,8 @@ const createFakeStorage = (seed = {}) => {
         setItem: async (key, value) => { data.set(key, value) },
         removeItem: async (key) => { data.delete(key) },
         getAllKeys: async () => Array.from(data.keys()),
-        getMany: async (keys) => Object.fromEntries(
-            keys.map((key) => [key, data.has(key) ? data.get(key) : null])
-        ),
-        setMany: async (entries) => Object.entries(entries).forEach(([key, value]) => data.set(key, value))
+        multiGet: async (keys) => keys.map((key) => [key, data.has(key) ? data.get(key) : null]),
+        multiSet: async (pairs) => pairs.forEach(([key, value]) => data.set(key, value))
     }
 }
 

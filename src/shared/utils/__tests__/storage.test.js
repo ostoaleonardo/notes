@@ -9,8 +9,8 @@ jest.mock('@react-native-async-storage/async-storage', () => ({
         getItem: jest.fn(async () => 'value'),
         removeItem: jest.fn(async () => 'ignored'),
         getAllKeys: jest.fn(async () => ['a', 'b']),
-        getMany: jest.fn(async () => ({ a: '1' })),
-        setMany: jest.fn(async () => 'ignored')
+        multiGet: jest.fn(async () => [['a', '1']]),
+        multiSet: jest.fn(async () => 'ignored')
     }
 }))
 
@@ -41,16 +41,16 @@ describe('storage', () => {
     })
 
     test('reads and writes several items', async () => {
-        expect(await storage.getMany(['a'])).toEqual({ a: '1' })
+        expect(await storage.multiGet(['a'])).toEqual([['a', '1']])
 
-        await storage.setMany({ a: '2' })
+        await storage.multiSet([['a', '2']])
 
-        expect(AsyncStorage.setMany).toHaveBeenCalledWith({ a: '2' })
+        expect(AsyncStorage.multiSet).toHaveBeenCalledWith([['a', '2']])
     })
 
     test('does not leak the underlying write result', async () => {
         expect(await storage.setItem('key', 'value')).toBeUndefined()
         expect(await storage.removeItem('key')).toBeUndefined()
-        expect(await storage.setMany({})).toBeUndefined()
+        expect(await storage.multiSet([])).toBeUndefined()
     })
 })
