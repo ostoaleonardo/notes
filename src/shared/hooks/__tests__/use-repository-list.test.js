@@ -186,13 +186,13 @@ describe('repository list', () => {
         test('deletes a subfolder together with its versions', async () => {
             const { props, api } = await setup()
 
-            await api.deleteFolder('child')
+            await api.deleteFolder('root/child')
 
             expect(persistedIds(props)).toEqual(['root', 'other'])
             expect(props.fileStorage.removeFolder).toHaveBeenCalledWith({
                 rootUri: 'file:///root',
                 path: 'child',
-                folderIds: ['child', 'grand'],
+                folderIds: ['root/child', 'root/child/grand'],
                 dropVersions: true
             })
             expect(props.fileStorage.deleteDirectory).not.toHaveBeenCalled()

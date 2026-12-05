@@ -1,14 +1,14 @@
 const repo = (id, parentId = null, extra = {}) => ({
     id,
     uri: `file:///${id}`,
-    alias: id,
+    alias: id.split('/').pop(),
     parentId,
     ...extra
 })
 
 export const root = repo('root')
-export const child = repo('child', 'root')
-export const grand = repo('grand', 'child')
+export const child = repo('root/child', 'root')
+export const grand = repo('root/child/grand', 'root/child')
 const other = repo('other')
 
 export const makeProps = (overrides = {}) => {
@@ -44,8 +44,8 @@ export const makeProps = (overrides = {}) => {
         persistActiveFolder: jest.fn(async () => {}),
         getRootRepository,
         getDescendants: jest.fn((id) => ({
-            root: [{ id: 'child' }, { id: 'grand' }],
-            child: [{ id: 'grand' }]
+            root: [{ id: 'root/child' }, { id: 'root/child/grand' }],
+            'root/child': [{ id: 'root/child/grand' }]
         })[id] || []),
         isAncestorOf: jest.fn(() => false),
         seedTemplates: jest.fn(),

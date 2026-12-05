@@ -1,13 +1,14 @@
 import { createNativeCursor, createNativeSearch, toNativeNode } from '../native-search'
+import { buildNotePath } from '../note-path'
 import { parseSearchQuery } from '../search-parser'
 
-const note = (folderId, filename) => ({ folderId, filename, path: `${folderId}::${filename}` })
+const note = (folderId, filename) => ({ folderId, filename, path: buildNotePath(folderId, filename) })
 
-const NOTES = [note('a', 'one.md'), note('a', 'two.md'), note('b', 'three.md')]
+const NOTES = [note('r/a', 'one.md'), note('r/a', 'two.md'), note('r', 'three.md')]
 const FOLDER_PATH_BY_NOTE = new Map([
-    ['a::one.md', 'Work'],
-    ['a::two.md', 'Work'],
-    ['b::three.md', '']
+    ['a/one.md', 'Work'],
+    ['a/two.md', 'Work'],
+    ['three.md', '']
 ])
 
 const createFs = (steps, id = 7) => ({
@@ -86,7 +87,7 @@ describe('warm native search', () => {
 
         await createNativeSearch(fs).warm(NOTES)
 
-        expect(fs.searchWarm).toHaveBeenCalledWith(['a', 'b'])
+        expect(fs.searchWarm).toHaveBeenCalledWith(['r/a', 'r'])
     })
 })
 
@@ -95,7 +96,7 @@ describe('open native search', () => {
         ast: parseSearchQuery('milk'),
         notes: NOTES,
         folderPathByNote: FOLDER_PATH_BY_NOTE,
-        pinned: new Set(['a::one.md']),
+        pinned: new Set(['a/one.md']),
         matchCase: true,
         sort: 'name-asc',
         isCancelled: () => false,
@@ -115,9 +116,9 @@ describe('open native search', () => {
                 children: [{ type: 'text', value: 'milk', phrase: false }]
             },
             sort: 'name-asc',
-            folderIds: ['a', 'b'],
-            folderPathById: { a: 'Work', b: '' },
-            pinned: ['a::one.md'],
+            folderIds: ['r/a', 'r'],
+            folderPathById: { 'r/a': 'Work', r: '' },
+            pinned: ['a/one.md'],
             matchCase: true,
             unindexed: []
         })
@@ -126,7 +127,7 @@ describe('open native search', () => {
     test('sends the notes the index does not know yet with what the app knows of them', async () => {
         const fs = createFs([])
         const fresh = {
-            ...note('a', 'fresh.md'),
+            ...note('r/a', 'fresh.md'),
             fileUri: 'file:///repo/fresh.md',
             title: 'Fresh',
             updatedAt: 42,
@@ -146,7 +147,7 @@ describe('open native search', () => {
         })
 
         expect(sentRequest(fs).unindexed).toEqual([{
-            folderId: 'a',
+            folderId: 'r/a',
             filename: 'fresh.md',
             location: 'file:///repo/fresh.md',
             title: 'Fresh',
@@ -165,8 +166,8 @@ describe('open native search', () => {
 
     test('turns the matched names back into notes, page by page', async () => {
         const fs = createFs([
-            step([['a', 'one.md']], false),
-            step([['a', 'two.md'], ['b', 'three.md']], true)
+            step([['r/a', 'one.md']], false),
+            step([['r/a', 'two.md'], ['r', 'three.md']], true)
         ])
         const cursor = await open(fs)
         const progress = jest.fn()
@@ -181,7 +182,7 @@ describe('open native search', () => {
     })
 
     test('keeps the matches it did not hand out yet for the next page', async () => {
-        const fs = createFs([step([['a', 'one.md'], ['a', 'two.md'], ['b', 'three.md']], true)])
+        const fs = createFs([step([['r/a', 'one.md'], ['r/a', 'two.md'], ['r', 'three.md']], true)])
         const cursor = await open(fs)
 
         const first = await cursor.next(2)
@@ -194,7 +195,7 @@ describe('open native search', () => {
 
     test('reports how many notes the core has scanned', async () => {
         const fs = createFs([
-            step([['a', 'one.md']], false, 2, 4),
+            step([['r/a', 'one.md']], false, 2, 4),
             step([], true, 4, 4)
         ])
         const cursor = await open(fs)
@@ -208,7 +209,7 @@ describe('open native search', () => {
     })
 
     test('ignores matches for notes the app does not have', async () => {
-        const fs = createFs([step([['z', 'ghost.md'], ['a', 'one.md']], true)])
+        const fs = createFs([step([['z', 'ghost.md'], ['r/a', 'one.md']], true)])
         const cursor = await open(fs)
 
         expect(await cursor.next(5)).toEqual(expect.objectContaining({ found: [NOTES[0]], done: true }))
@@ -227,10 +228,10 @@ describe('open native search', () => {
 describe('native search cursor', () => {
     test('stops without a result once it is cancelled', async () => {
         let cancelled = false
-        const fs = createFs([step([['a', 'one.md']], false)])
+        const fs = createFs([step([['r/a', 'one.md']], false)])
         fs.searchStep.mockImplementation(async () => {
             cancelled = true
-            return step([['a', 'one.md']], false)
+            return step([['r/a', 'one.md']], false)
         })
 
         const cursor = createNativeCursor({

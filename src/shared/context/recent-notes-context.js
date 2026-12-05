@@ -1,10 +1,7 @@
 import { createContext, useCallback, useMemo } from 'react'
 
-import { useFolders } from '@/shared/hooks/use-folders'
 import { useRepositoryStateFile } from '@/shared/hooks/use-repository-state-file'
-import { useLatestRef } from '@/ui/hooks/use-latest-ref'
-import { buildFolderPathById } from '@/shared/utils/note-path'
-import { buildFolderIdByPath, noteIdToPath, notePathToId } from '@/shared/utils/note-ids'
+import { noteIdToPath, notePathToId } from '@/shared/utils/note-ids'
 import {
     clearActivePath,
     clearRecentPaths,
@@ -25,9 +22,6 @@ export const RecentNotesContext = createContext()
 const FALLBACK = {}
 
 export const RecentNotesProvider = ({ children }) => {
-    const { activeFolderTree } = useFolders()
-    const treeRef = useLatestRef(activeFolderTree)
-
     const { model: state, update } = useRepositoryStateFile({
         file: STATE_FILES.RECENTS,
         fallback: FALLBACK,
@@ -38,34 +32,22 @@ export const RecentNotesProvider = ({ children }) => {
         saveError: LOG_MESSAGES.ERROR_SAVING_RECENTS
     })
 
-    const folderIdByPath = useMemo(() => buildFolderIdByPath(activeFolderTree), [activeFolderTree])
-
-    const recent = useMemo(
-        () => state.recents.map((path) => notePathToId(path, folderIdByPath)).filter(Boolean),
-        [state.recents, folderIdByPath]
-    )
+    const recent = useMemo(() => state.recents.map(notePathToId), [state.recents])
 
     const activeId = useMemo(
-        () => (state.active && notePathToId(state.active, folderIdByPath)) || '',
-        [state.active, folderIdByPath]
-    )
-
-    const toPath = useCallback(
-        (id) => noteIdToPath(id, buildFolderPathById(treeRef.current)),
-        [treeRef]
+        () => (state.active ? notePathToId(state.active) : ''),
+        [state.active]
     )
 
     const registerCurrent = useCallback((id) => {
         if (!id) return update(clearActivePath)
 
-        const path = toPath(id)
-        if (path) update((current) => registerRecentPath(current, path, RECENT_NOTES_LIMIT))
-    }, [update, toPath])
+        update((current) => registerRecentPath(current, noteIdToPath(id), RECENT_NOTES_LIMIT))
+    }, [update])
 
     const removeRecent = useCallback((id) => {
-        const path = toPath(id)
-        if (path) update((current) => removeRecentPath(current, path))
-    }, [update, toPath])
+        update((current) => removeRecentPath(current, noteIdToPath(id)))
+    }, [update])
 
     const clearRecent = useCallback(() => update(clearRecentPaths), [update])
 

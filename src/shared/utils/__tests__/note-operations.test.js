@@ -87,13 +87,13 @@ describe('create note', () => {
         )
 
         expect(result).toEqual({
-            path: 'repo-1::Groceries.md',
+            path: 'Groceries.md',
             filename: 'Groceries.md',
             fileUri: `${REPO_URI}/Groceries.md`,
             createdAt: 20,
             updatedAt: 20
         })
-        expect(record.path).toBe('repo-1::Groceries.md')
+        expect(record.path).toBe('Groceries.md')
         expect(parseFrontmatter(storage.files.get('Groceries.md')).body).toBe('milk')
     })
 
@@ -114,7 +114,7 @@ describe('create note', () => {
 describe('plan note update', () => {
     const previous = {
         ...createNoteDraft(),
-        path: 'repo-1::Groceries.md',
+        path: 'Groceries.md',
         filename: 'Groceries.md'
     }
 
@@ -170,7 +170,7 @@ describe('plan note update', () => {
         )
 
         expect(plan.renamed).toBe(true)
-        expect(plan.path).toBe('repo-1::Shopping.md')
+        expect(plan.path).toBe('Shopping.md')
     })
 
     test('throws a duplicate title error when another note owns the title', async () => {
@@ -186,7 +186,7 @@ describe('plan note update', () => {
 describe('persist note update', () => {
     const previous = {
         ...createNoteDraft(),
-        path: 'repo-1::Groceries.md',
+        path: 'Groceries.md',
         filename: 'Groceries.md'
     }
 
@@ -228,7 +228,7 @@ describe('persist note update with external edits', () => {
     const base = 'alpha beta gamma delta epsilon zeta eta theta iota kappa lambda'
     const previous = {
         ...createNoteDraft({ note: base }),
-        path: 'repo-1::Groceries.md',
+        path: 'Groceries.md',
         filename: 'Groceries.md',
         updatedAt: 20
     }
@@ -284,7 +284,7 @@ describe('persist note update with external edits', () => {
     })
 
     test('merges with the pinned base body of a note opened without one', async () => {
-        const opened = { ...previous, path: 'repo-1::Pinned.md', note: undefined }
+        const opened = { ...previous, path: 'Pinned.md', note: undefined }
         noteBodies.pin(opened, base)
         const disk = createDiskFile(base.replace('gamma', 'GAMMA'), 30)
         const storage = createFakeStorage({ 'Groceries.md': 'x' })
@@ -300,7 +300,7 @@ describe('persist note update with external edits', () => {
 
     test('keeps the external text in the versions when the base body is unknown', async () => {
         const commit = jest.spyOn(noteVersions, 'commitNoteVersion').mockResolvedValue()
-        const opened = { ...previous, path: 'repo-1::Unknown.md', note: undefined }
+        const opened = { ...previous, path: 'Unknown.md', note: undefined }
         const external = base.replace('gamma', 'GAMMA')
         const disk = createDiskFile(external, 30)
         const storage = createFakeStorage({ 'Groceries.md': 'x' })
@@ -333,7 +333,7 @@ describe('plan wiki link rename', () => {
         title,
         note,
         filename: `${title}.md`,
-        path: `repo-1::${title}.md`,
+        path: `${title}.md`,
         folderId: 'repo-1'
     })
 
@@ -596,7 +596,7 @@ describe('with optimistic update', () => {
 describe('persist note move', () => {
     const MOVE_FOLDERS = [
         { id: 'root', uri: 'file:///root', alias: 'Root' },
-        { id: 'child', uri: 'file:///root/Child', alias: 'Child', parentId: 'root' },
+        { id: 'root/Child', uri: 'file:///root/Child', alias: 'Child', parentId: 'root' },
         { id: 'other', uri: 'file:///other', alias: 'Other' }
     ]
 
@@ -608,31 +608,31 @@ describe('persist note move', () => {
         }))
     })
 
-    const NOTE = { path: 'root::Idea.md', filename: 'Idea.md', title: 'Idea', folderId: 'root' }
+    const NOTE = { path: 'Idea.md', filename: 'Idea.md', title: 'Idea', folderId: 'root' }
 
     test('moves the file and its version history to the destination folder natively', async () => {
         const storage = createMoveStorage()
 
-        await persistNoteMove({ note: NOTE, destinationId: 'child', folders: MOVE_FOLDERS }, storage)
+        await persistNoteMove({ note: NOTE, destinationId: 'root/Child', folders: MOVE_FOLDERS }, storage)
 
         expect(storage.moveNote).toHaveBeenCalledWith({
             rootUri: 'file:///root',
             filename: 'Idea.md',
             from: { folderId: 'root', path: '' },
-            to: { folderId: 'child', path: 'Child', uri: 'file:///root/Child' }
+            to: { folderId: 'root/Child', path: 'Child', uri: 'file:///root/Child' }
         })
     })
 
     test('returns the new location of the note', async () => {
         const result = await persistNoteMove(
-            { note: NOTE, destinationId: 'child', folders: MOVE_FOLDERS },
+            { note: NOTE, destinationId: 'root/Child', folders: MOVE_FOLDERS },
             createMoveStorage()
         )
 
         expect(result).toEqual({
-            folderId: 'child',
+            folderId: 'root/Child',
             filename: 'Idea.md',
-            path: 'child::Idea.md',
+            path: 'Child/Idea.md',
             fileUri: 'file:///root/Child/Idea.md',
             updatedAt: 99
         })
@@ -642,7 +642,7 @@ describe('persist note move', () => {
         const storage = createMoveStorage('targetExists')
 
         await expect(
-            persistNoteMove({ note: NOTE, destinationId: 'child', folders: MOVE_FOLDERS }, storage)
+            persistNoteMove({ note: NOTE, destinationId: 'root/Child', folders: MOVE_FOLDERS }, storage)
         ).rejects.toMatchObject({ code: 'DUPLICATE_TITLE' })
     })
 
@@ -650,7 +650,7 @@ describe('persist note move', () => {
         const storage = createMoveStorage('sourceMissing')
 
         await expect(
-            persistNoteMove({ note: NOTE, destinationId: 'child', folders: MOVE_FOLDERS }, storage)
+            persistNoteMove({ note: NOTE, destinationId: 'root/Child', folders: MOVE_FOLDERS }, storage)
         ).rejects.toThrow()
     })
 
@@ -667,19 +667,19 @@ describe('persist note move', () => {
 describe('plan moved note links', () => {
     const REPOSITORIES_WITH_FOLDER = [
         { id: 'root', uri: 'file:///root', alias: 'Root' },
-        { id: 'child', uri: 'file:///root/Child', alias: 'Child', parentId: 'root' }
+        { id: 'root/Child', uri: 'file:///root/Child', alias: 'Child', parentId: 'root' }
     ]
 
-    const moved = { path: 'root::Idea.md', title: 'Idea', folderId: 'root', note: '' }
-    const twin = { path: 'child::Idea.md', title: 'Idea', folderId: 'child', note: '' }
-    const linker = { path: 'root::Index.md', title: 'Index', folderId: 'root', note: 'See [[Idea]]' }
+    const moved = { path: 'Idea.md', title: 'Idea', folderId: 'root', note: '' }
+    const twin = { path: 'Child/Idea.md', title: 'Idea', folderId: 'root/Child', note: '' }
+    const linker = { path: 'Index.md', title: 'Index', folderId: 'root', note: 'See [[Idea]]' }
     const NOTES = [moved, twin, linker]
-    const FOLDER_PATH_BY_NOTE = new Map([['root::Idea.md', ''], ['child::Idea.md', 'Child'], ['root::Index.md', '']])
+    const FOLDER_PATH_BY_NOTE = new Map([['Idea.md', ''], ['Child/Idea.md', 'Child'], ['Index.md', '']])
 
     test('qualifies links with the new folder when the title exists elsewhere', async () => {
         const plan = await planMovedNoteLinks({
             note: moved,
-            destinationId: 'child',
+            destinationId: 'root/Child',
             notes: NOTES,
             folderPathByNote: FOLDER_PATH_BY_NOTE,
             folders: REPOSITORIES_WITH_FOLDER,
@@ -695,9 +695,9 @@ describe('plan moved note links', () => {
 
         const plan = await planMovedNoteLinks({
             note: moved,
-            destinationId: 'child',
+            destinationId: 'root/Child',
             notes: unique,
-            folderPathByNote: new Map([['root::Idea.md', ''], ['root::Index.md', '']]),
+            folderPathByNote: new Map([['Idea.md', ''], ['Index.md', '']]),
             folders: REPOSITORIES_WITH_FOLDER,
             currentNotes: unique
         })

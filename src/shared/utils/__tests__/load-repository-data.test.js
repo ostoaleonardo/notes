@@ -93,7 +93,7 @@ const legacyNotes = hasLegacyFixtures ? JSON.parse(fs.readFileSync(LEGACY_NOTES_
 const legacyTags = hasLegacyFixtures ? JSON.parse(fs.readFileSync(LEGACY_TAGS_PATH, 'utf8')) : []
 
 const REPO_URI = 'content://fake/repo'
-const folder = { uri: REPO_URI }
+const folder = { id: 'repo', uri: REPO_URI }
 
 const seedLegacyStorage = () => createFakeStorage({
     [STORAGE_KEYS.NOTES]: JSON.stringify(legacyNotes),
@@ -551,7 +551,7 @@ describe('loading from the notes index', () => {
         sync: jest.fn(async () => {}),
         list: jest.fn(async () => listed)
     })
-    const note = (name, updatedAt) => ({ path: `repo-1::${name}.md`, title: name, updatedAt })
+    const note = (name, updatedAt) => ({ path: `${name}.md`, title: name, updatedAt })
 
     test('synchronizes the index before listing the notes of the tree', async () => {
         const indexed = buildIndexed([])

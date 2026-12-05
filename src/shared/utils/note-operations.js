@@ -1,6 +1,7 @@
 import { getUniqueFilename, isTitleTaken } from '@/shared/utils/note-filename'
 import { logError } from '@/shared/utils/log-error'
-import { buildNotePath, buildFolderPathById } from '@/shared/utils/note-path'
+import { folderPathOf } from '@/shared/utils/folder-ids'
+import { buildNotePath } from '@/shared/utils/note-path'
 import { composeNoteFile, decomposeNoteFile } from '@/shared/utils/note-file-content'
 import { commitNoteVersion } from '@/shared/utils/note-versions'
 import { planExternalSync, toSyncShape } from '@/shared/utils/external-note-sync'
@@ -295,11 +296,10 @@ export const planMovedNoteLinks = ({
     destinationId,
     notes,
     folderPathByNote,
-    folders,
     currentNotes,
     bodies
 }) => {
-    const destinationPath = buildFolderPathById(folders).get(destinationId) || ''
+    const destinationPath = folderPathOf(destinationId)
     const qualifyPaths = new Map(folderPathByNote).set(note.path, destinationPath)
 
     return planWikiLinkRename({

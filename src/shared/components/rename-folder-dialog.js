@@ -10,7 +10,7 @@ import { useHaptics } from '@/shared/hooks/use-haptics'
 import { useSingleFlight } from '@/shared/hooks/use-single-flight'
 import { useFolders } from '@/shared/hooks/use-folders'
 import { useRenamePaths } from '@/shared/hooks/use-rename-paths'
-import { buildFolderPathById } from '@/shared/utils/note-path'
+import { folderPathOf } from '@/shared/utils/folder-ids'
 
 import { FEEDBACK_TYPES } from '@/shared/constants/feedback-types'
 import { PATH_SEPARATOR } from '@/shared/constants/file-storage'
@@ -34,7 +34,7 @@ export const RenameFolderDialog = ({
     const [onUpdate, updating] = useSingleFlight(async () => {
         if (disabled) return
 
-        const oldPath = buildFolderPathById(folders).get(folderId)
+        const oldPath = folderPathOf(folderId)
         const result = await renameFolder(folderId, alias.trim())
         onDismiss()
 

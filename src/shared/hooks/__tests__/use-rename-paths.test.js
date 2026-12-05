@@ -12,19 +12,11 @@ const mockRenamers = {
     dailyNote: jest.fn()
 }
 
-const mockTree = [
-    { id: 'root', parentId: null, alias: 'Vault' },
-    { id: 'work', parentId: 'root', alias: 'Work' }
-]
-
 jest.mock('@/shared/context/pinned-context', () => {
     const { createContext } = require('react')
 
     return { PinnedContext: createContext() }
 })
-jest.mock('../use-folders', () => ({
-    useFolders: () => ({ activeFolderTree: mockTree })
-}))
 jest.mock('../use-recent-notes', () => ({
     useRecentNotes: () => ({ renamePaths: mockRenamers.recents })
 }))
@@ -74,19 +66,19 @@ describe('rename paths', () => {
         })
     })
 
-    test('converts note ids to paths before rewriting', async () => {
+    test('rewrites a renamed note by its path', async () => {
         const { result } = await setup()
 
-        result.current.renameNote('work::A.md', 'root::A.md')
+        result.current.renameNote('Work/A.md', 'Jobs/A.md')
 
-        expectAllCalledWith('Work/A.md', 'A.md')
+        expectAllCalledWith('Work/A.md', 'Jobs/A.md')
     })
 
-    test('skips notes whose folder is unknown', async () => {
+    test('maps template ids to their templates path', async () => {
         const { result } = await setup()
 
-        result.current.renameNote('gone::A.md', 'root::A.md')
+        result.current.renameNote('template:a.md', 'template:b.md')
 
-        expect(mockRenamers.pinned).not.toHaveBeenCalled()
+        expectAllCalledWith('templates/a.md', 'templates/b.md')
     })
 })

@@ -52,14 +52,13 @@ export const createLinkPropagation = ({ latest, setNotes, fileStorage }) => {
     )
 
     const propagateNoteMove = async (note, destinationId) => {
-        const { notes, folderPathByNote, folders } = latest()
+        const { notes, folderPathByNote } = latest()
 
         return applyLinkRewrite(await planMovedNoteLinks({
             note,
             destinationId,
             notes,
             folderPathByNote,
-            folders,
             currentNotes: notes,
             bodies: await loadLinkingBodies(note.path, notes, folderPathByNote)
         }))

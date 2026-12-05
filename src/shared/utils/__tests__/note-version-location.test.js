@@ -2,8 +2,8 @@ import { buildVersionKey, getVersionLocation } from '../note-version-location'
 
 const folders = [
     { id: 'root', uri: 'file:///repository' },
-    { id: 'sub', uri: 'file:///repository/Work', parentId: 'root', alias: 'Work' },
-    { id: 'deep', uri: 'file:///repository/Work/Q1', parentId: 'sub', alias: 'Q1' }
+    { id: 'root/Work', uri: 'file:///repository/Work', parentId: 'root', alias: 'Work' },
+    { id: 'root/Work/Q1', uri: 'file:///repository/Work/Q1', parentId: 'root/Work', alias: 'Q1' }
 ]
 
 describe('version key', () => {
@@ -26,7 +26,7 @@ describe('version location', () => {
     })
 
     test('resolves the repository root and relative path for nested folders', () => {
-        expect(getVersionLocation(folders, 'deep')).toEqual({
+        expect(getVersionLocation(folders, 'root/Work/Q1')).toEqual({
             rootUri: 'file:///repository',
             folderUri: 'file:///repository/Work/Q1',
             folderPath: 'Work/Q1'

@@ -27,7 +27,7 @@ const ROOT_URI = 'content://repo'
 
 const tree = [
     { id: 'root', uri: ROOT_URI, alias: 'repo', parentId: null },
-    { id: 'work', uri: `${ROOT_URI}/Work`, alias: 'Work', parentId: 'root' }
+    { id: 'root/Work', uri: `${ROOT_URI}/Work`, alias: 'Work', parentId: 'root' }
 ]
 
 const setup = () => renderHook(() => useContext(PinnedContext), { wrapper: PinnedProvider })
@@ -48,7 +48,7 @@ describe('pinned notes of the active repository', () => {
         const { result } = await setup()
 
         await waitFor(() => {
-            expect(result.current.pinned).toEqual(new Set([buildNotePath('work', 'b.md')]))
+            expect(result.current.pinned).toEqual(new Set([buildNotePath('root/Work', 'b.md')]))
         })
         expect(mockFileStorage.readState).toHaveBeenCalledWith(ROOT_URI, 'pinned.json', [])
     })

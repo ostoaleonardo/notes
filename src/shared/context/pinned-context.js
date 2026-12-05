@@ -1,8 +1,6 @@
 import { createContext, useCallback, useMemo } from 'react'
 
-import { useFolders } from '@/shared/hooks/use-folders'
 import { useRepositoryStateFile } from '@/shared/hooks/use-repository-state-file'
-import { useLatestRef } from '@/ui/hooks/use-latest-ref'
 import { pinnedIdsFromItems, pinnedItemsWithIds } from '@/shared/utils/pinned-items'
 import { rewritePinnedItems } from '@/shared/utils/rewrite-paths'
 
@@ -16,9 +14,6 @@ const parseItems = (data) => (Array.isArray(data) ? data : FALLBACK)
 const serializeItems = (items) => items
 
 export const PinnedProvider = ({ children }) => {
-    const { activeFolderTree } = useFolders()
-    const treeRef = useLatestRef(activeFolderTree)
-
     const { model: items, update } = useRepositoryStateFile({
         file: STATE_FILES.PINNED,
         fallback: FALLBACK,
@@ -28,20 +23,16 @@ export const PinnedProvider = ({ children }) => {
         saveError: LOG_MESSAGES.ERROR_SAVING_PINNED
     })
 
-    const pinned = useMemo(
-        () => pinnedIdsFromItems(items, activeFolderTree),
-        [items, activeFolderTree]
-    )
+    const pinned = useMemo(() => pinnedIdsFromItems(items), [items])
 
     const updatePinned = useCallback((next) => {
         update((current) => pinnedItemsWithIds({
             items: current,
-            previousIds: pinnedIdsFromItems(current, treeRef.current),
+            previousIds: pinnedIdsFromItems(current),
             nextIds: next,
-            folders: treeRef.current,
             now: Date.now()
         }))
-    }, [update, treeRef])
+    }, [update])
 
     const renamePaths = useCallback((from, to) => {
         update((current) => rewritePinnedItems(current, from, to))

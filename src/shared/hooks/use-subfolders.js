@@ -1,7 +1,7 @@
 import { useCallback } from 'react'
 
+import { buildFolderId, folderPathOf, reidentifyFolders } from '@/shared/utils/folder-ids'
 import { sanitizeFilename } from '@/shared/utils/note-filename'
-import { buildFolderPathById } from '@/shared/utils/note-path'
 import { withBusy } from '@/shared/utils/with-busy'
 import { logError } from '@/shared/utils/log-error'
 import { FREE_SUBFOLDERS_PER_REPOSITORY } from '@/shared/constants/default-values'
@@ -69,7 +69,7 @@ export function useSubfolders({
                 if (!parent) return REPOSITORY_RESULTS.ERROR
 
                 const sanitized = sanitizeFilename(alias, '')
-                const oldPath = buildFolderPathById(folders).get(id)
+                const oldPath = folderPathOf(id)
                 const affected = [id, ...getDescendants(id).map((d) => d.id)]
                 const { uri: newUri } = await renameFolderFiles({
                     rootUri: getRootRepository(folder).uri,
@@ -82,12 +82,15 @@ export function useSubfolders({
                 const relinked = await relinkUris(renamedFolder)
                 const relinkedById = new Map(relinked.map((r) => [r.id, r]))
 
-                await persistFolders(folders.map((r) => {
+                const newId = buildFolderId(parent.id, sanitized)
+                const updated = folders.map((r) => {
                     if (r.id === id) return renamedFolder
                     return relinkedById.get(r.id) || r
-                }))
+                })
 
-                return renamedFolder
+                await persistFolders(reidentifyFolders(updated, id, newId))
+
+                return { ...renamedFolder, id: newId }
             } catch (error) {
                 logError(LOG_MESSAGES.ERROR_RENAMING_REPOSITORY_FOLDER, error)
                 return REPOSITORY_RESULTS.ERROR

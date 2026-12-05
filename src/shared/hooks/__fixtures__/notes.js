@@ -13,7 +13,7 @@ export const MOCK_DUPLICATE_TITLE_DRAFT = {
 }
 
 export const MOCK_GROCERIES_NOTE = {
-    path: 'repo-1::Groceries.md',
+    path: 'Groceries.md',
     filename: 'Groceries.md',
     title: 'Groceries',
     note: 'old content',
@@ -23,7 +23,7 @@ export const MOCK_GROCERIES_NOTE = {
 }
 
 export const MOCK_OLD_TITLE_NOTE = {
-    path: 'repo-1::Old title.md',
+    path: 'Old title.md',
     filename: 'Old title.md',
     title: 'Old title',
     note: 'content',
@@ -33,7 +33,7 @@ export const MOCK_OLD_TITLE_NOTE = {
 }
 
 export const MOCK_GHOST_NOTE = {
-    path: 'repo-1::Ghost.md',
+    path: 'Ghost.md',
     filename: 'Ghost.md',
     title: 'Ghost',
     note: 'x',
@@ -43,7 +43,7 @@ export const MOCK_GHOST_NOTE = {
 }
 
 export const MOCK_ORPHANED_NOTE = {
-    path: 'missing-repo::Orphaned.md',
+    path: 'Orphaned.md',
     filename: 'Orphaned.md',
     title: 'Orphaned',
     note: 'x',
@@ -60,4 +60,4 @@ export const MOCK_UNSAVED_NOTE = {
     createdAt: 1
 }
 
-export const MOCK_MINIMAL_NOTE = { path: 'repo-1::Groceries.md', title: 'Groceries' }
+export const MOCK_MINIMAL_NOTE = { path: 'Groceries.md', title: 'Groceries' }

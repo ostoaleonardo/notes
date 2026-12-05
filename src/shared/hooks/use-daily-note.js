@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef } from 'react'
+import { useCallback, useRef } from 'react'
 
 import { useLatestRef } from '@/ui/hooks/use-latest-ref'
 import { useNotes } from './use-notes'
@@ -12,7 +12,7 @@ import { getDailyNoteTitle, planDailyNote } from '@/shared/utils/daily-note'
 import { noteBodies } from '@/shared/utils/note-body'
 import { appendSharedContent } from '@/shared/utils/shared-note'
 import { renderTemplate } from '@/shared/utils/render-template'
-import { buildFolderIdByPath } from '@/shared/utils/note-ids'
+import { findFolderIdByPath } from '@/shared/utils/folder-ids'
 
 export function useDailyNote() {
     const { getTemplate } = useTemplates()
@@ -22,7 +22,6 @@ export function useDailyNote() {
     const { notes, saveNote, updateNote } = useNotes()
     const { activeFolder, activeFolderTree, getDescendants } = useFolders()
     const busy = useRef(false)
-    const folderIdByPath = useMemo(() => buildFolderIdByPath(activeFolderTree), [activeFolderTree])
 
     const open = async ({ append } = {}) => {
         if (busy.current || !activeFolder) return null
@@ -30,7 +29,7 @@ export function useDailyNote() {
         busy.current = true
 
         const run = async () => {
-            const folderId = folderIdByPath.get(settings.folderPath)
+            const folderId = findFolderIdByPath(activeFolderTree, settings.folderPath)
             const templateFilename = settings.template
 
             const title = getDailyNoteTitle()

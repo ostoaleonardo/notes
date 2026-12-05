@@ -11,7 +11,7 @@ const mockGetDescendants = jest.fn()
 const mockActiveFolder = { id: 'repo', uri: 'content://repo', parentId: null }
 const mockActiveFolderTree = [
     mockActiveFolder,
-    { id: 'work', uri: 'content://repo/Work', parentId: 'repo', alias: 'Work' }
+    { id: 'repo/Work', uri: 'content://repo/Work', parentId: 'repo', alias: 'Work' }
 ]
 let mockNotes = []
 let mockSettings = { folderPath: '', template: '' }
@@ -83,7 +83,7 @@ describe('daily note', () => {
 
         await result.current()
 
-        expect(mockSaveNote.mock.calls[0][1]).toBe('work')
+        expect(mockSaveNote.mock.calls[0][1]).toBe('repo/Work')
     })
 
     test('returns the existing note without creating another', async () => {

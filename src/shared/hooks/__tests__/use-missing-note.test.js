@@ -7,7 +7,7 @@ const mockSaveNote = jest.fn()
 
 const mockRepositories = [
     { id: 'root', alias: 'Root', parentId: null },
-    { id: 'work', alias: 'Work', parentId: 'root' }
+    { id: 'root/Work', alias: 'Work', parentId: 'root' }
 ]
 
 jest.mock('expo-router', () => ({
@@ -25,7 +25,7 @@ jest.mock('../use-folders', () => ({
 
 beforeEach(() => {
     jest.clearAllMocks()
-    mockSaveNote.mockResolvedValue({ path: 'work::Ideas.md' })
+    mockSaveNote.mockResolvedValue({ path: 'Work/Ideas.md' })
 })
 
 describe('missing note', () => {
@@ -52,7 +52,7 @@ describe('missing note', () => {
 
         expect(mockSaveNote).toHaveBeenCalledWith(
             expect.objectContaining({ title: 'Ideas', note: '', tags: [] }),
-            'work'
+            'root/Work'
         )
         expect(router.push).toHaveBeenCalledTimes(1)
     })

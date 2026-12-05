@@ -14,7 +14,7 @@ jest.mock('../use-folders', () => ({
 }))
 
 const ROOT = { id: 'root', uri: 'content://repo', alias: 'repo', parentId: null }
-const CHILD = { id: 'child', uri: 'content://repo/Work', alias: 'Work', parentId: 'root' }
+const CHILD = { id: 'root/Work', uri: 'content://repo/Work', alias: 'Work', parentId: 'root' }
 
 const setup = (settings) => {
     mockSettings = settings
@@ -36,7 +36,7 @@ describe('default note folder', () => {
     test('is the folder at the configured path', async () => {
         const { result } = await setup({ newFileLocation: 'folder', newFileFolderPath: 'Work' })
 
-        expect(result.current).toBe('child')
+        expect(result.current).toBe('root/Work')
     })
 
     test('ignores a configured path that is not in the tree', async () => {

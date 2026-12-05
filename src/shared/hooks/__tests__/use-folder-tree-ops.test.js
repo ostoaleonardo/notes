@@ -108,7 +108,7 @@ describe('repository tree ops', () => {
 
             expect(entries.map(({ alias, parentId }) => [alias, parentId])).toEqual([
                 ['a', 'root-id'],
-                ['b', 'uuid-1']
+                ['b', 'root-id/a']
             ])
         })
 

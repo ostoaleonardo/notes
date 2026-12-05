@@ -15,6 +15,7 @@ import { useWikiLinkRenameConfirm } from '@/shared/hooks/use-wiki-link-rename-co
 import { useCurrentNote, useRegisterCurrent } from '@/shared/hooks/use-current-note'
 import { useFolders } from '@/shared/hooks/use-folders'
 import { useRenamePaths } from '@/shared/hooks/use-rename-paths'
+import { useRedirectWhenMissing } from '@/shared/hooks/use-redirect-when-missing'
 import { useExternalNoteSync } from '@/features/editor/native/hooks/use-external-note-sync'
 import { noteBodies } from '@/shared/utils/note-body'
 import { planHeadingRenames } from '@/shared/utils/headings'
@@ -119,11 +120,6 @@ export const NoteScreen = () => {
         repositoriesLoading
     ])
 
-    useEffect(() => {
-        if (notesLoading || repositoriesLoading || isSavingRef.current) return
-        if (!notes.some((n) => n.path === pathRef.current)) router.replace(ROUTES.HOME)
-    }, [notes, notesLoading, repositoriesLoading])
-
     useExternalNoteSync({
         enabled: !loading,
         pathRef,
@@ -143,6 +139,8 @@ export const NoteScreen = () => {
             setCurrentPath(saved.path)
             setFilename(saved.filename)
             registerCurrent(saved.path)
+            movedPathRef.current = saved.path
+            router.setParams({ slug: saved.path })
         }
     }
 
@@ -204,6 +202,13 @@ export const NoteScreen = () => {
         rawFrontmatter
     ], {
         skip: loading || !noteExists
+    })
+
+    useRedirectWhenMissing({
+        notes,
+        loading: notesLoading || repositoriesLoading,
+        pathRef,
+        runExclusive
     })
 
     const { onTitleBlur, onRestoreVersion } = useTitleCommit({

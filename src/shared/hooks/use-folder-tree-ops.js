@@ -1,6 +1,5 @@
 import { useCallback } from 'react'
-import { randomUUID } from 'expo-crypto'
-
+import { buildFolderId } from '@/shared/utils/folder-ids'
 import { getDefaultTemplates } from '@/shared/utils/default-templates'
 
 const discoverFolderTree = async (directory, parentId, deps) => {
@@ -65,7 +64,7 @@ export function useFolderTreeOps({ folders, fileStorage }) {
         }
 
         return {
-            id: randomUUID(),
+            id: buildFolderId(parentId, directory.name),
             uri: directory.uri,
             alias: directory.name,
             createdAt: Date.now(),

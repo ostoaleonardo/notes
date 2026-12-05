@@ -206,7 +206,7 @@ export const NoteProvider = ({ children }) => {
     const tags = useStableList(useMemo(() => collectTags(notes), [notes]))
     const notesByPath = useMemo(() => new Map(notes.map((note) => [note.path, note])), [notes])
 
-    const folderPathByNote = useStableMap(useMemo(() => getFolderPathByNote(notes, folders), [notes, folders]))
+    const folderPathByNote = useStableMap(useMemo(() => getFolderPathByNote(notes), [notes]))
 
     const value = useMemo(() => ({
         notes,

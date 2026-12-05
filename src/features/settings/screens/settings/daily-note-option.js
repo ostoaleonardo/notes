@@ -8,8 +8,7 @@ import { useDailyNoteSettings } from '@/shared/hooks/use-daily-note-settings'
 import { useFolders } from '@/shared/hooks/use-folders'
 import { useTemplates } from '@/shared/hooks/use-templates'
 import { useFolderOptions } from '@/features/settings/hooks/use-folder-options'
-import { buildFolderIdByPath } from '@/shared/utils/note-ids'
-import { buildFolderPathById } from '@/shared/utils/note-path'
+import { findFolderIdByPath } from '@/shared/utils/folder-ids'
 import { dailyNoteFolderPath } from '@/shared/utils/daily-note-settings'
 import { logError } from '@/shared/utils/log-error'
 
@@ -24,10 +23,9 @@ export const DailyNoteOption = () => {
 
     const [templates, setTemplates] = useState([])
 
-    const pathById = useMemo(() => buildFolderPathById(activeFolderTree), [activeFolderTree])
-    const folderIdByPath = useMemo(() => buildFolderIdByPath(activeFolderTree), [activeFolderTree])
-
-    const folderId = settings.folderPath ? folderIdByPath.get(settings.folderPath) ?? '' : ''
+    const folderId = settings.folderPath
+        ? findFolderIdByPath(activeFolderTree, settings.folderPath) ?? ''
+        : ""
     const folder = useFolderOptions(folderId, t('settings.daily_note.folder.root'))
 
     useEffect(() => {
@@ -44,8 +42,8 @@ export const DailyNoteOption = () => {
     }, [activeFolder, listTemplates])
 
     const onSelectFolder = useCallback((id) => {
-        updateSettings({ folderPath: dailyNoteFolderPath(id, activeFolder?.id, pathById) })
-    }, [updateSettings, activeFolder, pathById])
+        updateSettings({ folderPath: dailyNoteFolderPath(id, activeFolder?.id) })
+    }, [updateSettings, activeFolder])
 
     const onSelectTemplate = useCallback((filename) => {
         updateSettings({ template: filename })

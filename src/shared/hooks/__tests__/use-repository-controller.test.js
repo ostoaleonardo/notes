@@ -88,7 +88,7 @@ describe('add subfolder permission', () => {
 
     test('blocks a second subfolder on a free-tier root repository', async () => {
         const root = { id: 'root-1', uri: 'content://root-1', parentId: null }
-        const existingChild = { id: 'child-1', uri: 'content://child-1', parentId: 'root-1' }
+        const existingChild = { id: 'root-1/child', uri: 'content://child-1', parentId: 'root-1' }
         const { result } = await renderFoldersHook([root, existingChild])
 
         let outcome
@@ -102,12 +102,12 @@ describe('add subfolder permission', () => {
 
     test('blocks any subfolder nested deeper than one level on free tier', async () => {
         const root = { id: 'root-1', uri: 'content://root-1', parentId: null }
-        const child = { id: 'child-1', uri: 'content://child-1', parentId: 'root-1' }
+        const child = { id: 'root-1/child', uri: 'content://child-1', parentId: 'root-1' }
         const { result } = await renderFoldersHook([root, child])
 
         let outcome
         await act(async () => {
-            outcome = await result.current.addSubfolder('child-1', 'grandchild')
+            outcome = await result.current.addSubfolder('root-1/child', 'grandchild')
         })
 
         expect(outcome).toBe('pro_required')
@@ -117,14 +117,14 @@ describe('add subfolder permission', () => {
         mockPro = true
 
         const root = { id: 'root-1', uri: 'content://root-1', parentId: null }
-        const child = { id: 'child-1', uri: 'content://child-1', parentId: 'root-1' }
+        const child = { id: 'root-1/child', uri: 'content://child-1', parentId: 'root-1' }
         mockFileStorage.createSubdirectory.mockReturnValue({ uri: 'content://new', name: 'new' })
 
         const { result } = await renderFoldersHook([root, child])
 
         let outcome
         await act(async () => {
-            outcome = await result.current.addSubfolder('child-1', 'grandchild')
+            outcome = await result.current.addSubfolder('root-1/child', 'grandchild')
         })
 
         expect(outcome).not.toBe('pro_required')
@@ -135,8 +135,8 @@ describe('add subfolder permission', () => {
 describe('delete folder', () => {
     test('refuses to remove a folder that is an ancestor of the active one', async () => {
         const root = { id: 'root-1', uri: 'content://root-1', parentId: null }
-        const child = { id: 'child-1', uri: 'content://child-1', parentId: 'root-1' }
-        const { result } = await renderFoldersHook([root, child], 'child-1')
+        const child = { id: 'root-1/child', uri: 'content://child-1', parentId: 'root-1' }
+        const { result } = await renderFoldersHook([root, child], 'root-1/child')
 
         let outcome
         await act(async () => {
@@ -150,7 +150,7 @@ describe('delete folder', () => {
     test('removes a folder and its descendants unless it holds the active one', async () => {
         const root = { id: 'root-1', uri: 'content://root-1', parentId: null }
         const other = { id: 'other-1', uri: 'content://other-1', parentId: null }
-        const child = { id: 'child-1', uri: 'content://child-1', parentId: 'root-1' }
+        const child = { id: 'root-1/child', uri: 'content://child-1', parentId: 'root-1' }
         const { result } = await renderFoldersHook([root, other, child], 'other-1')
 
         let outcome
@@ -183,7 +183,7 @@ describe('delete folder', () => {
     test('deletes the version history of a removed subfolder', async () => {
         const root = { id: 'root-1', uri: 'content://root-1', parentId: null }
         const child = {
-            id: 'child-1',
+            id: 'root-1/child',
             uri: 'content://root-1/child',
             alias: 'child',
             parentId: 'root-1'
@@ -191,13 +191,13 @@ describe('delete folder', () => {
         const { result } = await renderFoldersHook([root, child], 'root-1')
 
         await act(async () => {
-            await result.current.deleteFolder('child-1')
+            await result.current.deleteFolder('root-1/child')
         })
 
         expect(mockFileStorage.removeFolder).toHaveBeenCalledWith({
             rootUri: 'content://root-1',
             path: 'child',
-            folderIds: ['child-1'],
+            folderIds: ['root-1/child'],
             dropVersions: true
         })
     })
@@ -246,7 +246,7 @@ describe('rename repository', () => {
     test('relinks descendant uris after renaming a nested folder folder', async () => {
         const root = { id: 'root-1', uri: 'content://root-1', parentId: null }
         const child = {
-            id: 'child-1',
+            id: 'root-1/child',
             uri: 'content://root-1/child',
             alias: 'child',
             parentId: 'root-1'
@@ -255,7 +255,7 @@ describe('rename repository', () => {
             id: 'grand-1',
             uri: 'content://root-1/child/grand',
             alias: 'grand',
-            parentId: 'child-1'
+            parentId: 'root-1/child'
         }
 
         mockFileStorage.renameFolder.mockResolvedValue({
@@ -272,7 +272,7 @@ describe('rename repository', () => {
         const { result } = await renderFoldersHook([root, child, grandchild])
 
         await act(async () => {
-            await result.current.renameFolder('child-1', 'renamed')
+            await result.current.renameFolder('root-1/child', 'renamed')
         })
 
         const [, persisted] = mockSetItem.mock.calls.find(([key]) => key === 'folders')
@@ -285,7 +285,7 @@ describe('rename repository', () => {
     test('renames the folder and its version history in one native call', async () => {
         const root = { id: 'root-1', uri: 'content://root-1', parentId: null }
         const child = {
-            id: 'child-1',
+            id: 'root-1/child',
             uri: 'content://root-1/child',
             alias: 'child',
             parentId: 'root-1'
@@ -299,14 +299,14 @@ describe('rename repository', () => {
         const { result } = await renderFoldersHook([root, child])
 
         await act(async () => {
-            await result.current.renameFolder('child-1', 'renamed')
+            await result.current.renameFolder('root-1/child', 'renamed')
         })
 
         expect(mockFileStorage.renameFolder).toHaveBeenCalledWith({
             rootUri: 'content://root-1',
             path: 'child',
             newName: 'renamed',
-            folderIds: ['child-1'],
+            folderIds: ['root-1/child'],
             parentUri: 'content://root-1'
         })
     })
@@ -388,11 +388,11 @@ describe('ensure templates folder', () => {
 describe('get root repository', () => {
     test('resolves the root of a nested repository', async () => {
         const root = { id: 'root-1', uri: 'content://root-1', parentId: null }
-        const child = { id: 'child-1', uri: 'content://child-1', parentId: 'root-1' }
+        const child = { id: 'root-1/child', uri: 'content://child-1', parentId: 'root-1' }
         const grandchild = {
             id: 'grandchild-1',
             uri: 'content://grandchild-1',
-            parentId: 'child-1'
+            parentId: 'root-1/child'
         }
         const { result } = await renderFoldersHook([root, child, grandchild], 'root-1')
 

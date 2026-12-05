@@ -5,6 +5,7 @@ import { useStorage } from '@/shared/hooks/use-storage'
 import { STORAGE_KEYS } from '@/shared/constants/storage-keys'
 import { LOG_MESSAGES } from '@/shared/constants/log-messages'
 import { attempt } from '@/shared/utils/attempt'
+import { normalizeFolderIds } from '@/shared/utils/folder-ids'
 
 export const RepositoryStateContext = createContext()
 
@@ -23,7 +24,7 @@ export const RepositoryStateProvider = ({ children }) => {
                 const storedFolders = await getItem(STORAGE_KEYS.REPOSITORIES)
                 const storedActiveId = await getItem(STORAGE_KEYS.ACTIVE_REPOSITORY)
 
-                if (storedFolders) setFolders(JSON.parse(storedFolders))
+                if (storedFolders) setFolders(normalizeFolderIds(JSON.parse(storedFolders)))
                 if (storedActiveId) setActiveFolderId(storedActiveId)
             }, { log: LOG_MESSAGES.ERROR_LOADING_REPOSITORIES })
 

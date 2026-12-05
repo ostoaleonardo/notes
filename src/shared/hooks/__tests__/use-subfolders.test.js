@@ -52,7 +52,7 @@ describe('subfolders', () => {
         test('requires pro for nested subfolders', async () => {
             const { api } = await setup()
 
-            expect(await api.addSubfolder('child', 'Nested')).toBe(REPOSITORY_RESULTS.PRO_REQUIRED)
+            expect(await api.addSubfolder('root/child', 'Nested')).toBe(REPOSITORY_RESULTS.PRO_REQUIRED)
         })
 
         test('returns null when the parent does not exist for pro users', async () => {
@@ -83,25 +83,41 @@ describe('subfolders', () => {
             const { props, api } = await setup()
             props.relinkUris.mockReturnValue([{ ...grand, uri: 'file:///root/New/grand' }])
 
-            const result = await api.renameFolder('child', 'New')
+            const result = await api.renameFolder('root/child', 'New')
 
             expect(props.fileStorage.renameFolder).toHaveBeenCalledWith({
                 rootUri: 'file:///root',
                 path: 'child',
                 newName: 'New',
-                folderIds: ['child', 'grand'],
+                folderIds: ['root/child', 'root/child/grand'],
                 parentUri: 'file:///root'
             })
             expect(result).toMatchObject({ alias: 'New', uri: 'file:///root/New' })
             const persisted = props.persistFolders.mock.calls[0][0]
-            expect(persisted.find((r) => r.id === 'grand').uri).toBe('file:///root/New/grand')
+            expect(persisted.find((r) => r.id === 'root/New/grand').uri).toBe('file:///root/New/grand')
+        })
+
+        test('moves the subtree under the id derived from the new name', async () => {
+            const folders = [
+                { id: 'repo', uri: 'file:///repo', alias: 'repo', parentId: null },
+                { id: 'repo/Old', uri: 'file:///repo/Old', alias: 'Old', parentId: 'repo' },
+                { id: 'repo/Old/Deep', uri: 'file:///repo/Old/Deep', alias: 'Deep', parentId: 'repo/Old' }
+            ]
+            const { props, api } = await setup({ folders })
+            props.getRootRepository.mockReturnValue(folders[0])
+            props.relinkUris.mockReturnValue([])
+
+            const result = await api.renameFolder('repo/Old', 'New')
+
+            expect(result.id).toBe('repo/New')
+            expect(persistedIds(props)).toEqual(['repo', 'repo/New', 'repo/New/Deep'])
         })
 
         test('returns error when the folder rename fails', async () => {
             const { props, api } = await setup()
             props.fileStorage.renameFolder.mockRejectedValue(new Error('exists'))
 
-            const result = await api.renameFolder('child', 'New')
+            const result = await api.renameFolder('root/child', 'New')
 
             expect(result).toBe(REPOSITORY_RESULTS.ERROR)
             expect(props.persistFolders).not.toHaveBeenCalled()
@@ -111,7 +127,7 @@ describe('subfolders', () => {
         test('returns error when the parent folder is missing', async () => {
             const { api } = await setup({ folders: [child] })
 
-            expect(await api.renameFolder('child', 'New')).toBe(REPOSITORY_RESULTS.ERROR)
+            expect(await api.renameFolder('root/child', 'New')).toBe(REPOSITORY_RESULTS.ERROR)
         })
     })
 })

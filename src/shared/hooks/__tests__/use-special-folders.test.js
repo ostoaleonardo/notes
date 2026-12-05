@@ -93,9 +93,9 @@ describe('special folders', () => {
                 folderName: 'files'
             })
 
-            expect(uri).toBe('file:///child/files')
+            expect(uri).toBe('file:///root/child/files')
             expect(props.fileStorage.createSubdirectory)
-                .toHaveBeenCalledWith('file:///child', 'files')
+                .toHaveBeenCalledWith('file:///root/child', 'files')
         })
     })
 })

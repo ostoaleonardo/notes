@@ -29,11 +29,11 @@ const ROOT_URI = 'content://repo'
 
 const tree = [
     { id: 'root', uri: ROOT_URI, alias: 'repo', parentId: null },
-    { id: 'work', uri: `${ROOT_URI}/Work`, alias: 'Work', parentId: 'root' }
+    { id: 'root/Work', uri: `${ROOT_URI}/Work`, alias: 'Work', parentId: 'root' }
 ]
 
 const rootNote = (name) => buildNotePath('root', name)
-const workNote = (name) => buildNotePath('work', name)
+const workNote = (name) => buildNotePath('root/Work', name)
 
 const setup = async (stored = {}) => {
     mockFileStorage.readState.mockResolvedValue(stored)
@@ -66,15 +66,6 @@ describe('recent notes of the active repository', () => {
         expect(mockFileStorage.readState).toHaveBeenCalledWith(ROOT_URI, 'recents.json', {})
     })
 
-    test('ignores paths that no longer match a folder', async () => {
-        const { result } = await setup({
-            active: 'Gone/x.md',
-            recents: ['Gone/x.md', 'a.md']
-        })
-
-        await waitFor(() => expect(result.current.recent).toEqual([rootNote('a.md')]))
-        expect(result.current.activeId).toBe('')
-    })
 
     test('starts empty when there is no active repository', async () => {
         mockFolders.activeFolderTree = []

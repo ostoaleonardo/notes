@@ -13,6 +13,8 @@ import { useNotes } from '@/shared/hooks/use-notes'
 import { useWikiLinkRenameConfirm } from '@/shared/hooks/use-wiki-link-rename-confirm'
 import { useRegisterCurrent } from '@/shared/hooks/use-current-note'
 import { useFolders } from '@/shared/hooks/use-folders'
+import { useRenamePaths } from '@/shared/hooks/use-rename-paths'
+import { useRedirectWhenMissing } from '@/shared/hooks/use-redirect-when-missing'
 import { useDefaultNoteFolder } from '@/shared/hooks/use-default-note-folder'
 import {
     getNewNoteTitle,
@@ -26,7 +28,8 @@ import { EDITOR_MODES } from '@/shared/constants/editor-modes'
 export const NewNoteScreen = () => {
     const { t } = useTranslation()
     const { activeFolder } = useFolders()
-    const { notes, saveNote, updateNote } = useNotes()
+    const { notes, loading, saveNote, updateNote } = useNotes()
+    const { renameNote } = useRenamePaths()
     const { folderId: targetFolderId } = useLocalSearchParams()
     const { saveWithLinkCheck, ...renameDialogProps } = useWikiLinkRenameConfirm()
     const defaultFolderId = useDefaultNoteFolder()
@@ -87,6 +90,10 @@ export const NewNoteScreen = () => {
     )
 
     const applySaved = (saved) => {
+        if (pathRef.current && pathRef.current !== saved.path) {
+            renameNote(pathRef.current, saved.path)
+        }
+
         pathRef.current = saved.path
         setPath(saved.path)
         setFilename(saved.filename)
@@ -122,6 +129,14 @@ export const NewNoteScreen = () => {
         rawFrontmatter
     ], {
         skip: autoTitle === null || (title === autoTitle && !note)
+    })
+
+    useRedirectWhenMissing({
+        notes,
+        loading,
+        pathRef,
+        runExclusive,
+        isActive: () => isSaved.current
     })
 
     const { onTitleBlur, onRestoreVersion } = useTitleCommit({

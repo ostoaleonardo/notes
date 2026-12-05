@@ -156,7 +156,7 @@ describe('save note', () => {
         })
 
         expect(saved).toEqual({
-            path: 'repo-1::Groceries.md',
+            path: 'Groceries.md',
             filename: 'Groceries.md',
             fileUri: 'file:///repo/Groceries.md',
             createdAt: 2000,
@@ -164,7 +164,7 @@ describe('save note', () => {
         })
         expect(result.current.notes).toHaveLength(1)
         expect(result.current.notes[0].folderId).toBe('repo-1')
-        expect(result.current.notes[0].path).toBe('repo-1::Groceries.md')
+        expect(result.current.notes[0].path).toBe('Groceries.md')
         expect(readBody('Groceries.md')).toBe('milk, eggs')
         expect(readFrontmatter('Groceries.md')).toEqual({})
     })
@@ -278,7 +278,7 @@ describe('update note', () => {
         })
 
         expect(updated).toEqual({
-            path: 'repo-1::New title.md',
+            path: 'New title.md',
             filename: 'New title.md',
             fileUri: 'file:///repo/New title.md',
             createdAt: 1,
@@ -295,12 +295,12 @@ describe('update note', () => {
         )
         expect(files.has('Old title.md')).toBe(false)
         expect(readFrontmatter('New title.md')).toEqual({})
-        expect(result.current.notes[0].path).toBe('repo-1::New title.md')
+        expect(result.current.notes[0].path).toBe('New title.md')
     })
 
     test('never touches wiki-links in other notes, even if the title changes', async () => {
         const linkingNote = {
-            path: 'repo-1::Linker.md',
+            path: 'Linker.md',
             filename: 'Linker.md',
             title: 'Linker',
             note: 'See [[Old title]] for details',
@@ -320,14 +320,14 @@ describe('update note', () => {
 
         expect(files.get('Linker.md')).toBe('See [[Old title]] for details')
         expect(
-            result.current.notes.find((n) => n.path === 'repo-1::Linker.md').note
+            result.current.notes.find((n) => n.path === 'Linker.md').note
         ).toBe('See [[Old title]] for details')
         expect(readFrontmatter('New title.md')).toEqual({})
     })
 
     test('updates other notes independently of updateNote', async () => {
         const linkingNote = {
-            path: 'repo-1::Linker.md',
+            path: 'Linker.md',
             filename: 'Linker.md',
             title: 'Linker',
             note: 'See [[Old title]] for details',
@@ -347,7 +347,7 @@ describe('update note', () => {
 
         await act(async () => {
             await result.current.propagateWikiLinkRename(
-                'repo-1::Old title.md',
+                'Old title.md',
                 'New title',
                 [MOCK_OLD_TITLE_NOTE, linkingNote],
                 new Map()
@@ -356,7 +356,7 @@ describe('update note', () => {
 
         expect(readBody('Linker.md')).toBe('See [[New title]] for details')
         expect(
-            result.current.notes.find((n) => n.path === 'repo-1::Linker.md').note
+            result.current.notes.find((n) => n.path === 'Linker.md').note
         ).toBe('See [[New title]] for details')
     })
 
@@ -366,7 +366,7 @@ describe('update note', () => {
             note: '# Old'
         }
         const linkingNote = {
-            path: 'repo-1::Linker.md',
+            path: 'Linker.md',
             filename: 'Linker.md',
             title: 'Linker',
             note: 'See [[Old title#Old]] and [[Other#Old]]',
@@ -382,7 +382,7 @@ describe('update note', () => {
 
         await act(async () => {
             await result.current.propagateHeadingRename(
-                'repo-1::Old title.md',
+                'Old title.md',
                 [{ from: 'Old', to: 'New' }],
                 [targetNote, linkingNote],
                 new Map()
@@ -390,7 +390,7 @@ describe('update note', () => {
         })
 
         expect(readBody('Linker.md')).toBe('See [[Old title#New]] and [[Other#Old]]')
-        expect(result.current.notes.find((n) => n.path === 'repo-1::Linker.md').note)
+        expect(result.current.notes.find((n) => n.path === 'Linker.md').note)
             .toBe('See [[Old title#New]] and [[Other#Old]]')
     })
 
@@ -424,14 +424,14 @@ describe('update note', () => {
         })
 
         expect(saved).toEqual({
-            path: 'repo-1::Untitled.md',
+            path: 'Untitled.md',
             filename: 'Untitled.md',
             fileUri: 'file:///repo/Untitled.md',
             createdAt: 2000,
             updatedAt: 2000
         })
         expect(result.current.notes).toHaveLength(1)
-        expect(result.current.notes[0].path).toBe('repo-1::Untitled.md')
+        expect(result.current.notes[0].path).toBe('Untitled.md')
         expect(readBody('Untitled.md')).toBe('quick note content')
         expect(readFrontmatter('Untitled.md')).toEqual({})
     })
@@ -444,7 +444,7 @@ describe('delete note', () => {
         const { result } = await renderNotesHook([MOCK_GROCERIES_NOTE])
 
         await act(async () => {
-            await result.current.deleteNote('repo-1::Groceries.md')
+            await result.current.deleteNote('Groceries.md')
         })
 
         expect(result.current.notes).toEqual([])
@@ -457,7 +457,7 @@ describe('delete note', () => {
         const { result } = await renderNotesHook([MOCK_GROCERIES_NOTE])
 
         await act(async () => {
-            await result.current.deleteNote('repo-1::Groceries.md')
+            await result.current.deleteNote('Groceries.md')
         })
 
         expect(mockFileStorage.trashNote).toHaveBeenCalledWith({
@@ -475,7 +475,7 @@ describe('delete note', () => {
 
         await act(async () => {
             await expect(
-                result.current.deleteNote('repo-1::Groceries.md')
+                result.current.deleteNote('Groceries.md')
             ).rejects.toThrow('move failed')
         })
 
@@ -486,7 +486,7 @@ describe('delete note', () => {
         const { result } = await renderNotesHook([])
 
         await act(async () => {
-            await result.current.deleteNote('repo-1::missing.md')
+            await result.current.deleteNote('missing.md')
         })
 
         expect(mockFileStorage.deleteNoteFile).not.toHaveBeenCalled()
@@ -496,7 +496,7 @@ describe('delete note', () => {
         const { result } = await renderNotesHook([MOCK_ORPHANED_NOTE])
 
         await act(async () => {
-            await result.current.deleteNote('missing-repo::Orphaned.md')
+            await result.current.deleteNote('Orphaned.md')
         })
 
         expect(result.current.notes).toEqual([])
@@ -509,12 +509,12 @@ describe('get note', () => {
     test('returns the matching note', async () => {
         const { result } = await renderNotesHook([MOCK_MINIMAL_NOTE])
 
-        expect(result.current.getNote('repo-1::Groceries.md')).toBe(MOCK_MINIMAL_NOTE)
+        expect(result.current.getNote('Groceries.md')).toBe(MOCK_MINIMAL_NOTE)
     })
 
     test('returns an empty object when no note matches', async () => {
         const { result } = await renderNotesHook([])
 
-        expect(result.current.getNote('repo-1::missing.md')).toEqual({})
+        expect(result.current.getNote('missing.md')).toEqual({})
     })
 })

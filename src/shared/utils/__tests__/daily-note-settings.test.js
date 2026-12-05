@@ -49,14 +49,12 @@ describe('compare daily note settings', () => {
 })
 
 describe('daily note folder path', () => {
-    const pathById = new Map([['root', ''], ['journal', 'Journal']])
-
     test('maps a folder id to its path', () => {
-        expect(dailyNoteFolderPath('journal', 'root', pathById)).toBe('Journal')
+        expect(dailyNoteFolderPath('root/Journal', 'root')).toBe('Journal')
     })
 
     test('is empty for the repository root or no selection', () => {
-        expect(dailyNoteFolderPath('root', 'root', pathById)).toBe('')
-        expect(dailyNoteFolderPath('', 'root', pathById)).toBe('')
+        expect(dailyNoteFolderPath('root', 'root')).toBe('')
+        expect(dailyNoteFolderPath('', 'root')).toBe('')
     })
 })

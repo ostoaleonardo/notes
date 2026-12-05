@@ -79,7 +79,7 @@ describe('loading notes on mount', () => {
         mockActiveFolder = root
         mockActiveFolderTree = [root]
         mockLoadRepositoryData.mockResolvedValue({
-            notes: [{ id: 'note-1', title: 'Hello', tags: ['work'], note: 'a #work/todo' }],
+            notes: [{ path: 'note-1.md', title: 'Hello', tags: ['work'], note: 'a #work/todo' }],
             changed: true
         })
 
@@ -106,7 +106,7 @@ describe('loading notes on mount', () => {
 
 describe('loading from the folder index', () => {
     const root = { id: 'repo-1', uri: 'content://repo-1' }
-    const cached = [{ path: 'repo-1::A.md', title: 'A' }]
+    const cached = [{ path: 'A.md', title: 'A' }]
 
     beforeEach(() => {
         mockActiveFolder = root
@@ -139,7 +139,7 @@ describe('loading from the folder index', () => {
     })
 
     test('stores the index again when the folder changed', async () => {
-        const loaded = [{ path: 'repo-1::B.md', title: 'B' }]
+        const loaded = [{ path: 'B.md', title: 'B' }]
         mockReadRepositoryIndex.mockResolvedValue(cached)
         mockLoadRepositoryData.mockResolvedValue({
             notes: loaded,
@@ -160,14 +160,14 @@ describe('loading from the folder index', () => {
         }))
 
         const { result } = await renderNoteContext()
-        const edited = { path: 'repo-1::A.md', title: 'A', note: 'edited' }
+        const edited = { path: 'A.md', title: 'A', note: 'edited' }
 
         await act(async () => {
             result.current.setNotes([edited])
         })
         await act(async () => {
             finishLoading({
-                notes: [{ path: 'repo-1::A.md', title: 'A', note: 'stale' }],
+                notes: [{ path: 'A.md', title: 'A', note: 'stale' }],
                 changed: true
             })
         })
@@ -182,7 +182,7 @@ describe('indexing status', () => {
     const loadReporting = (total) => {
         mockActiveFolder = root
         mockActiveFolderTree = [root]
-        mockReadRepositoryIndex.mockResolvedValue([{ path: 'repo-1::A.md' }])
+        mockReadRepositoryIndex.mockResolvedValue([{ path: 'A.md' }])
 
         let finishLoading
         mockLoadRepositoryData.mockImplementation((_tree, _root, _previous, onProgress) => {
@@ -255,7 +255,7 @@ describe('reload on app foreground', () => {
         const [, handler] = addEventListenerSpy.mock.calls.find(([event]) => event === 'change')
 
         mockLoadRepositoryData.mockResolvedValue({
-            notes: [{ id: 'note-2', title: 'Fresh' }],
+            notes: [{ path: 'note-2.md', title: 'Fresh' }],
             changed: true
         })
 
@@ -263,7 +263,7 @@ describe('reload on app foreground', () => {
             await handler('active')
         })
 
-        expect(result.current.notes).toEqual([{ id: 'note-2', title: 'Fresh' }])
+        expect(result.current.notes).toEqual([{ path: 'note-2.md', title: 'Fresh' }])
         expect(result.current.loading).toBe(false)
     })
 })
@@ -273,18 +273,18 @@ describe('pruning stale pinned and recent entries', () => {
         const root = { id: 'repo-1', uri: 'content://repo-1' }
         mockActiveFolder = root
         mockActiveFolderTree = [root]
-        mockPinned = new Set(['repo-1::Gone.md', 'repo-1::Kept.md'])
-        mockRecent = ['repo-1::Gone.md', 'repo-1::AlsoGone.md']
+        mockPinned = new Set(['Gone.md', 'Kept.md'])
+        mockRecent = ['Gone.md', 'AlsoGone.md']
         mockLoadRepositoryData.mockResolvedValue({
-            notes: [{ path: 'repo-1::Kept.md', title: 'Kept' }],
+            notes: [{ path: 'Kept.md', title: 'Kept' }],
             changed: true
         })
 
         await renderNoteContext()
 
-        expect(mockUpdatePinned).toHaveBeenCalledWith(new Set(['repo-1::Kept.md']))
-        expect(mockRemoveRecent).toHaveBeenCalledWith('repo-1::Gone.md')
-        expect(mockRemoveRecent).toHaveBeenCalledWith('repo-1::AlsoGone.md')
+        expect(mockUpdatePinned).toHaveBeenCalledWith(new Set(['Kept.md']))
+        expect(mockRemoveRecent).toHaveBeenCalledWith('Gone.md')
+        expect(mockRemoveRecent).toHaveBeenCalledWith('AlsoGone.md')
     })
 
     test('never prunes pinned template entries', async () => {
@@ -303,10 +303,10 @@ describe('pruning stale pinned and recent entries', () => {
         const root = { id: 'repo-1', uri: 'content://repo-1' }
         mockActiveFolder = root
         mockActiveFolderTree = [root]
-        mockPinned = new Set(['repo-1::Kept.md'])
-        mockRecent = ['repo-1::Kept.md']
+        mockPinned = new Set(['Kept.md'])
+        mockRecent = ['Kept.md']
         mockLoadRepositoryData.mockResolvedValue({
-            notes: [{ path: 'repo-1::Kept.md', title: 'Kept' }],
+            notes: [{ path: 'Kept.md', title: 'Kept' }],
             changed: true
         })
 
@@ -323,7 +323,7 @@ describe('clear', () => {
         mockActiveFolder = root
         mockActiveFolderTree = [root]
         mockLoadRepositoryData.mockResolvedValue({
-            notes: [{ id: 'note-1', title: 'Hello', tags: ['work'] }],
+            notes: [{ path: 'note-1.md', title: 'Hello', tags: ['work'] }],
             changed: true
         })
 
@@ -345,7 +345,7 @@ describe('tags across saves', () => {
         mockActiveFolder = root
         mockActiveFolderTree = [root]
         mockLoadRepositoryData.mockResolvedValue({
-            notes: [{ path: 'repo-1::A.md', title: 'A', note: 'one', tags: ['work'] }],
+            notes: [{ path: 'A.md', title: 'A', note: 'one', tags: ['work'] }],
             changed: true
         })
 
@@ -380,7 +380,7 @@ describe('tags across saves', () => {
 
 describe('loading a large repository without note bodies', () => {
     const root = { id: 'repo-1', uri: 'content://repo-1' }
-    const listed = [{ path: 'repo-1::A.md', title: 'A' }]
+    const listed = [{ path: 'A.md', title: 'A' }]
 
     beforeEach(() => {
         mockActiveFolder = root
@@ -415,7 +415,7 @@ describe('loading a large repository without note bodies', () => {
     })
 
     test('does not store the snapshot when notes changed', async () => {
-        mockLoadRepositoryData.mockResolvedValue({ notes: [{ path: 'repo-1::B.md' }], changed: true })
+        mockLoadRepositoryData.mockResolvedValue({ notes: [{ path: 'B.md' }], changed: true })
 
         await renderNoteContext()
 
@@ -424,13 +424,13 @@ describe('loading a large repository without note bodies', () => {
 
     test('falls back to the stored snapshot when the index cannot be listed', async () => {
         mockLoadNotesFromIndex.mockRejectedValue(new Error('index unavailable'))
-        mockReadRepositoryIndex.mockResolvedValue([{ path: 'repo-1::C.md' }])
+        mockReadRepositoryIndex.mockResolvedValue([{ path: 'C.md' }])
         mockLoadRepositoryData.mockReturnValue(new Promise(() => {}))
 
         const { result } = await renderNoteContext()
 
         expect(mockReadRepositoryIndex).toHaveBeenCalledWith('repo-1')
-        expect(result.current.notes).toEqual([{ path: 'repo-1::C.md' }])
+        expect(result.current.notes).toEqual([{ path: 'C.md' }])
         expect(mockLoadRepositoryData.mock.calls[0][4]).toBeUndefined()
     })
 })

@@ -1,4 +1,4 @@
-import { buildFolderPathById } from '@/shared/utils/note-path'
+import { folderPathOf } from '@/shared/utils/folder-ids'
 
 export const buildVersionKey = (folderPath, filename) => (
     folderPath ? `${folderPath}/${filename}` : filename
@@ -18,6 +18,6 @@ export const getVersionLocation = (folders, folderId) => {
     return {
         rootUri: root.uri,
         folderUri: folder.uri,
-        folderPath: buildFolderPathById(folders).get(folderId) || ''
+        folderPath: folderPathOf(folderId)
     }
 }

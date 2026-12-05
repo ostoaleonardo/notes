@@ -1,22 +1,18 @@
 import { defaultNoteFolderSettings, resolveDefaultNoteFolder } from '../default-note-folder'
 
 const ACTIVE = { id: 'root' }
-const FOLDER_ID_BY_PATH = new Map([
-    ['', 'root'],
-    ['Work', 'work'],
-    ['Work/Deep', 'deep']
-])
+const TREE = [{ id: 'root' }, { id: 'root/Work' }, { id: 'root/Work/Deep' }]
 
 const resolveWith = (settings) => resolveDefaultNoteFolder({
     settings,
     activeFolder: ACTIVE,
-    folderIdByPath: FOLDER_ID_BY_PATH
+    tree: TREE
 })
 
 describe('resolve default note folder', () => {
     test('uses the folder at the configured path', () => {
         expect(resolveWith({ newFileLocation: 'folder', newFileFolderPath: 'Work/Deep' }))
-            .toBe('deep')
+            .toBe('root/Work/Deep')
     })
 
     test('falls back to the repository root for the root location', () => {
@@ -34,20 +30,17 @@ describe('resolve default note folder', () => {
 })
 
 describe('default note folder settings', () => {
-    const pathById = new Map([['root', ''], ['work', 'Work']])
-
     test('points at the path of the chosen folder', () => {
-        expect(defaultNoteFolderSettings('work', 'root', pathById)).toEqual({
+        expect(defaultNoteFolderSettings('root/Work', 'root')).toEqual({
             newFileLocation: 'folder',
             newFileFolderPath: 'Work'
         })
     })
 
-    test('resets to the root when the root or an unknown folder is chosen', () => {
+    test('resets to the root when the root is chosen', () => {
         const reset = { newFileLocation: 'root', newFileFolderPath: '' }
 
-        expect(defaultNoteFolderSettings('', 'root', pathById)).toEqual(reset)
-        expect(defaultNoteFolderSettings('root', 'root', pathById)).toEqual(reset)
-        expect(defaultNoteFolderSettings('gone', 'root', pathById)).toEqual(reset)
+        expect(defaultNoteFolderSettings('', 'root')).toEqual(reset)
+        expect(defaultNoteFolderSettings('root', 'root')).toEqual(reset)
     })
 })

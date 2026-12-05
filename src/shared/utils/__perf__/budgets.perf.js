@@ -99,7 +99,7 @@ describe('startup budgets', () => {
                 return copy
             })
 
-            return { notes, folderPathByNote: getFolderPathByNote(notes, [REPOSITORY]) }
+            return { notes, folderPathByNote: getFolderPathByNote(notes) }
         }
 
         within('link graph cold', timeBest(prepare(false), buildLinkGraph), PERF_BUDGETS_MS.linkGraphCold)
@@ -109,7 +109,7 @@ describe('startup budgets', () => {
     test('derives note paths', () => {
         const elapsed = timeBest(
             () => buildNotes(PERF_NOTE_COUNT),
-            (notes) => getFolderPathByNote(notes, [REPOSITORY])
+            (notes) => getFolderPathByNote(notes)
         )
 
         within('folderPathByNote', elapsed, PERF_BUDGETS_MS.folderPathByNote)
