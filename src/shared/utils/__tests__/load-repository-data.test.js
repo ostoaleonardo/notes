@@ -11,8 +11,7 @@ import { STORAGE_KEYS } from '@/shared/constants/storage-keys'
 import { NOTE_KEY_PREFIX } from '@/shared/constants/note-key'
 import {
     NOTE_FILE_EXTENSION,
-    NOTE_READ_BATCH_SIZE,
-    NOTES_FOLDER_NAME
+    NOTE_READ_BATCH_SIZE
 } from '@/shared/constants/file-storage'
 
 jest.mock('expo-crypto', () => ({ randomUUID: jest.fn() }))
@@ -48,7 +47,6 @@ const createFakeFileStorage = (deviceCache = new Map()) => {
     const writeJson = (uri, filename, value) => {
         filesFor(uri).set(filename, JSON.stringify(value))
     }
-    const notesUri = (uri) => `${uri}/${NOTES_FOLDER_NAME}`
 
     const listMarkdownFiles = (uri) => Array.from(filesFor(uri).entries())
         .filter(([name]) => name.toLowerCase().endsWith(NOTE_FILE_EXTENSION))
@@ -71,8 +69,6 @@ const createFakeFileStorage = (deviceCache = new Map()) => {
         deleteNoteFile: (uri, filename) => { filesFor(uri).delete(filename) },
         readJson,
         writeJson,
-        readNotesJson: (uri, filename, fallback) => readJson(notesUri(uri), filename, fallback),
-        writeNotesJson: (uri, filename, value) => writeJson(notesUri(uri), filename, value),
         migrateLegacyVersions: jest.fn(async () => {}),
         findDirectory: jest.fn(() => undefined),
         getOrCreateImagesFolder: (uri) => ({ uri: `${uri}/images` }),

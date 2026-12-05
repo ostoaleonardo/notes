@@ -292,36 +292,13 @@ describe('native note moves', () => {
 })
 
 describe('notes folder', () => {
-    test('writes and reads json inside the hidden notes folder at the root', async () => {
-        const { result } = await renderFileStorageHook()
-
-        seedDirectory('content://root', [])
-
-        result.current.writeNotesJson('content://root', 'tags.json', ['work'])
-
-        expect(registry.has('content://root/.notes')).toBe(true)
-        expect(
-            await result.current.readNotesJson('content://root', 'tags.json', null)
-        ).toEqual(['work'])
-    })
-
-    test('returns the fallback without creating the folder when it does not exist', async () => {
-        const { result } = await renderFileStorageHook()
-
-        seedDirectory('content://root', [])
-
-        expect(
-            await result.current.readNotesJson('content://root', 'tags.json', 'fallback')
-        ).toBe('fallback')
-        expect(registry.has('content://root/.notes')).toBe(false)
-    })
-
     test('does not list the notes folder as a subdirectory', async () => {
         const { result } = await renderFileStorageHook()
 
         seedDirectory('content://root', [])
-        result.current.writeNotesJson('content://root', 'tags.json', [])
+        result.current.getOrCreateNotesFolder('content://root')
 
+        expect(registry.has('content://root/.notes')).toBe(true)
         expect(await result.current.scanSubdirectories('content://root')).toEqual([])
     })
 })

@@ -4,6 +4,7 @@ use engine::repository::{
 	DirEntry, MoveResult, RepositoryFiles as CoreRepositoryFiles,
 	RepositoryOps as CoreRepositoryOps,
 };
+use engine::state::RepositoryState;
 use engine::versions::{NewVersion, RepositoryVersions};
 use std::sync::Arc;
 
@@ -199,5 +200,32 @@ impl VersionsHandle {
 
 	pub fn migrate_legacy(&self, folder: String, folder_path: String) -> Result<(), EngineError> {
 		Ok(self.inner.migrate_legacy(&folder, &folder_path)?)
+	}
+}
+
+#[derive(uniffi::Object)]
+pub struct StateHandle {
+	inner: RepositoryState,
+}
+
+#[uniffi::export]
+impl StateHandle {
+	#[uniffi::constructor]
+	pub fn new(repository: Arc<dyn RepositoryFiles>) -> Arc<Self> {
+		Arc::new(Self {
+			inner: RepositoryState::new(Arc::new(ForeignRepository::new(repository))),
+		})
+	}
+
+	pub fn read(&self, name: String) -> Result<Option<String>, EngineError> {
+		Ok(self.inner.read(&name)?)
+	}
+
+	pub fn write(&self, name: String, json: String) -> Result<(), EngineError> {
+		Ok(self.inner.write(&name, &json)?)
+	}
+
+	pub fn delete(&self, name: String) -> Result<(), EngineError> {
+		Ok(self.inner.delete(&name)?)
 	}
 }

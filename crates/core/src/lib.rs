@@ -14,6 +14,7 @@ pub mod repository;
 mod save;
 pub mod search;
 pub mod source;
+pub mod state;
 mod sync;
 pub mod syntax;
 pub mod versions;

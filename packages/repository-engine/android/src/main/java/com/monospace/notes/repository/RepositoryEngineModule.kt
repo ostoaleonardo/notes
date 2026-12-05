@@ -18,6 +18,7 @@ class RepositoryEngineModule : Module() {
         defineNotes(repositoryRuntime)
         defineLinks(repositoryRuntime)
         defineVersions(repositoryRuntime)
+        defineState(repositoryRuntime)
         defineNames(repositoryRuntime)
         defineSearch(repositoryRuntime)
     }

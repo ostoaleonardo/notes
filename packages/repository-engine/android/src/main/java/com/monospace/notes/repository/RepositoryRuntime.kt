@@ -4,6 +4,7 @@ import android.content.Context
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import uniffi.engine.Engine
+import uniffi.engine.StateHandle
 import uniffi.engine.VersionsHandle
 import java.util.concurrent.ConcurrentHashMap
 
@@ -21,6 +22,7 @@ internal class RepositoryRuntime(
     private val engineLock = Any()
     private var sharedEngine: Engine? = null
     private val versionStores = ConcurrentHashMap<String, VersionsHandle>()
+    private val stateStores = ConcurrentHashMap<String, StateHandle>()
 
     fun engine(): Engine = synchronized(engineLock) {
         sharedEngine ?: openEngine(context).also { sharedEngine = it }
@@ -28,4 +30,7 @@ internal class RepositoryRuntime(
 
     fun versionsFor(rootUri: String): VersionsHandle =
         versionStores.getOrPut("$rootUri#${hasDirectAccess()}") { VersionsHandle(repositoryFor(context, rootUri)) }
+
+    fun stateFor(rootUri: String): StateHandle =
+        stateStores.getOrPut("$rootUri#${hasDirectAccess()}") { StateHandle(repositoryFor(context, rootUri)) }
 }

@@ -333,25 +333,32 @@ describe('json files', () => {
     })
 })
 
-describe('notes folder json', () => {
-    test('returns the fallback when the notes folder does not exist', async () => {
-        expect(await fileStorage.readNotesJson(ROOT, 'x.json', 'fallback')).toBe('fallback')
+describe('repository state files', () => {
+    const native = jest.requireMock('repository-engine').default
+
+    test('returns the fallback when the state file does not exist', async () => {
+        native.stateRead.mockResolvedValueOnce(null)
+
+        expect(await fileStorage.readState(ROOT, 'pinned.json', [])).toEqual([])
     })
 
-    test('creates the notes folder on the first write', async () => {
-        fileStorage.writeNotesJson(ROOT, 'x.json', [1])
+    test('parses the stored state file', async () => {
+        native.stateRead.mockResolvedValueOnce('[{"path":"a.md"}]')
 
-        expect(mockFs.get(NOTES).dir).toBe(true)
-        expect(await fileStorage.readNotesJson(ROOT, 'x.json', null)).toEqual([1])
+        expect(await fileStorage.readState(ROOT, 'pinned.json', [])).toEqual([{ path: 'a.md' }])
+        expect(native.stateRead).toHaveBeenCalledWith(ROOT, 'pinned.json')
     })
 
-    test('deletes a notes file and ignores a missing notes folder', () => {
-        fileStorage.deleteNotesFile(ROOT, 'x.json')
-        fileStorage.writeNotesJson(ROOT, 'x.json', [1])
+    test('writes the state file as json', async () => {
+        await fileStorage.writeState(ROOT, 'pinned.json', [{ path: 'a.md' }])
 
-        fileStorage.deleteNotesFile(ROOT, 'x.json')
+        expect(native.stateWrite).toHaveBeenCalledWith(ROOT, 'pinned.json', '[{"path":"a.md"}]')
+    })
 
-        expect(mockFs.has(`${NOTES}/x.json`)).toBe(false)
+    test('deletes the state file', async () => {
+        await fileStorage.deleteState(ROOT, 'pinned.json')
+
+        expect(native.stateDelete).toHaveBeenCalledWith(ROOT, 'pinned.json')
     })
 })
 
