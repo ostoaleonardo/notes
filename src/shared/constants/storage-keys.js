@@ -39,8 +39,6 @@ export const STORAGE_KEYS = {
     SEARCH_MATCH_CASE: 'search-match-case',
     SEARCH_MORE_CONTEXT: 'search-more-context',
     SHOW_NOTE_PROPERTIES: 'show-note-properties',
-    CURRENT_NOTE: 'current-note',
-    RECENT_NOTES: 'recent-notes',
     WELCOME_NOTE_CREATED: 'welcome-note-created',
     LEGACY_VERSIONS_MIGRATED_PREFIX: 'legacy-versions-migrated:',
     RECENT_SEARCHES: 'recent-searches',

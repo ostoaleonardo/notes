@@ -2,6 +2,7 @@ import { createContext, useCallback, useEffect, useMemo, useRef, useState } from
 
 import { useFileStorage } from '@/shared/hooks/use-file-storage'
 import { useFolders } from '@/shared/hooks/use-folders'
+import { useLatestRef } from '@/ui/hooks/use-latest-ref'
 import { logError } from '@/shared/utils/log-error'
 import { pinnedIdsFromItems, pinnedItemsWithIds } from '@/shared/utils/pinned-items'
 
@@ -50,15 +51,12 @@ export const PinnedProvider = ({ children }) => {
         [items, activeFolderTree]
     )
 
-    const treeRef = useRef(activeFolderTree)
-
-    useEffect(() => {
-        treeRef.current = activeFolderTree
-    }, [activeFolderTree])
+    const treeRef = useLatestRef(activeFolderTree)
+    const rootUriRef = useLatestRef(rootUri)
 
     const updatePinned = useCallback((next) => {
         const current = storedRef.current
-        if (!current.rootUri) return
+        if (!current.rootUri || current.rootUri !== rootUriRef.current) return
 
         const nextItems = pinnedItemsWithIds({
             items: current.items,
@@ -73,7 +71,7 @@ export const PinnedProvider = ({ children }) => {
         writeQueueRef.current = writeQueueRef.current
             .then(() => writeState(current.rootUri, STATE_FILES.PINNED, nextItems))
             .catch((error) => logError(LOG_MESSAGES.ERROR_SAVING_PINNED, error))
-    }, [commit, writeState])
+    }, [commit, treeRef, rootUriRef, writeState])
 
     const value = useMemo(
         () => ({ pinned, updatePinned }),
