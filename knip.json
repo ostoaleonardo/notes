@@ -21,6 +21,7 @@
         ]
       },
       "ignoreDependencies": [
+        "expo-dev-menu",
         "expo-updates"
       ]
     },
