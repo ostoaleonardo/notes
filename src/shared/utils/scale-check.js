@@ -1,5 +1,6 @@
 import { repositoryEngine } from '@/shared/utils/repository-engine'
 
+import { setActiveRepository } from '@/shared/utils/active-repository'
 import { queryIndex } from '@/shared/utils/index-query'
 import { buildLinkGraph } from '@/shared/utils/connection-model'
 import { buildTagTree } from '@/shared/utils/drawer-tags'
@@ -86,15 +87,17 @@ const queryTime = async (label, sql, ...params) => {
 }
 
 const measureNative = async () => {
+    setActiveRepository({ id: SCALE_CHECK_FOLDER_ID, uri: SCALE_CHECK_FOLDER_URI })
+
     const indexed = await best(async () => {
-        await repositoryEngine.deleteFolderIndex(SCALE_CHECK_FOLDER_ID)
-        return repositoryEngine.indexRepository(SCALE_CHECK_FOLDER_ID, SCALE_CHECK_FOLDER_URI)
+        await repositoryEngine.removeRepositoryIndex(SCALE_CHECK_FOLDER_ID)
+        return repositoryEngine.indexRepository(SCALE_CHECK_FOLDER_ID, SCALE_CHECK_FOLDER_URI, '')
     })
 
     const stats = indexed.result
     log(`native cold index: best ${indexed.ms} ms (scan ${stats.scanMs}, read+parse ${stats.readParseMs}, write ${stats.writeMs}), ${stats.total} notes`)
 
-    const noop = await best(() => repositoryEngine.indexRepository(SCALE_CHECK_FOLDER_ID, SCALE_CHECK_FOLDER_URI))
+    const noop = await best(() => repositoryEngine.indexRepository(SCALE_CHECK_FOLDER_ID, SCALE_CHECK_FOLDER_URI, ''))
     log(`native reconcile with no changes: best ${noop.ms} ms`)
 
     await queryTime('tags with counts', SCALE_CHECK_SQL.TAGS)
@@ -104,7 +107,7 @@ const measureNative = async () => {
         await queryTime(`fts ${query}`, SCALE_CHECK_SQL.SEARCH, query)
     }
 
-    await queryTime('resolved link edges', SCALE_CHECK_SQL.EDGES, SCALE_CHECK_FOLDER_ID)
+    await queryTime('resolved link edges', SCALE_CHECK_SQL.EDGES)
 
 }
 

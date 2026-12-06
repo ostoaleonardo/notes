@@ -62,7 +62,7 @@ export const createNoteActions = ({ latest, setNotes, fileStorage, saveQueue, li
                 if (!existing) return { ...unchanged, path, filename }
 
                 const { merged, ...times } = await persistNoteUpdate(
-                    { note, previous, uri, plan, folders },
+                    { note, previous, plan, folders },
                     fileStorage
                 )
                 saveQueue.rememberStamp(previous.path, path, times)

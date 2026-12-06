@@ -1,6 +1,6 @@
 import { useCallback } from 'react'
 
-import { buildFolderId, folderPathOf, reidentifyFolders } from '@/shared/utils/folder-ids'
+import { buildFolderId, reidentifyFolders } from '@/shared/utils/folder-ids'
 import { sanitizeFilename } from '@/shared/utils/note-filename'
 import { withBusy } from '@/shared/utils/with-busy'
 import { logError } from '@/shared/utils/log-error'
@@ -15,7 +15,6 @@ export function useSubfolders({
     fileStorage,
     persistFolders,
     getRootRepository,
-    getDescendants,
     buildFolder,
     relinkUris
 }) {
@@ -69,14 +68,10 @@ export function useSubfolders({
                 if (!parent) return REPOSITORY_RESULTS.ERROR
 
                 const sanitized = sanitizeFilename(alias, '')
-                const oldPath = folderPathOf(id)
-                const affected = [id, ...getDescendants(id).map((d) => d.id)]
                 const { uri: newUri } = await renameFolderFiles({
                     rootUri: getRootRepository(folder).uri,
-                    path: oldPath,
-                    newName: sanitized,
-                    folderIds: affected,
-                    parentUri: parent.uri
+                    folderId: id,
+                    newName: sanitized
                 })
                 const renamedFolder = { ...folder, uri: newUri, alias: sanitized }
                 const relinked = await relinkUris(renamedFolder)
@@ -101,7 +96,6 @@ export function useSubfolders({
         persistFolders,
         renameFolderFiles,
         getRootRepository,
-        getDescendants,
         relinkUris,
         busyRef
     ])

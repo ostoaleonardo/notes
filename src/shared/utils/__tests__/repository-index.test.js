@@ -11,12 +11,11 @@ jest.mock('repository-engine', () => ({
 }))
 
 const buildFs = () => ({
-    pruneRepositoryIndex: jest.fn(async () => {}),
     indexRepository: jest.fn(async () => ({}))
 })
 
 const root = { id: 'root', uri: 'file:///root' }
-const child = { id: 'child', uri: 'file:///root/child' }
+const child = { id: 'root/child', uri: 'file:///root/child' }
 
 describe('repository index sync', () => {
     beforeEach(() => {
@@ -27,21 +26,12 @@ describe('repository index sync', () => {
         const fs = buildFs()
         const sync = createRepositoryIndexSync(fs)
 
-        await sync([root, child], [root, child])
+        await sync([root, child])
 
         expect(fs.indexRepository.mock.calls).toEqual([
-            ['root', 'file:///root'],
-            ['child', 'file:///root/child']
+            ['root', 'file:///root', ''],
+            ['root', 'file:///root', 'child']
         ])
-    })
-
-    test('prunes the index of folders that no longer exist', async () => {
-        const fs = buildFs()
-        const sync = createRepositoryIndexSync(fs)
-
-        await sync([root], [root, child])
-
-        expect(fs.pruneRepositoryIndex).toHaveBeenCalledWith(['root', 'child'])
     })
 
     test('logs the failure and stops without throwing', async () => {
@@ -50,7 +40,7 @@ describe('repository index sync', () => {
         fs.indexRepository.mockRejectedValueOnce(failure)
         const sync = createRepositoryIndexSync(fs)
 
-        await expect(sync([root, child], [root, child])).resolves.toBe(true)
+        await expect(sync([root, child])).resolves.toBe(true)
 
         expect(logError).toHaveBeenCalledWith(expect.any(String), failure)
         expect(fs.indexRepository).toHaveBeenCalledTimes(1)
@@ -62,8 +52,8 @@ describe('repository index sync', () => {
         fs.indexRepository.mockImplementationOnce(() => new Promise((resolve) => { release = resolve }))
         const sync = createRepositoryIndexSync(fs)
 
-        const first = sync([root], [root])
-        await sync([root], [root])
+        const first = sync([root])
+        await sync([root])
         release({})
         await first
 
@@ -74,8 +64,8 @@ describe('repository index sync', () => {
         const fs = buildFs()
         const sync = createRepositoryIndexSync(fs)
 
-        await sync([root], [root])
-        await sync([root], [root])
+        await sync([root])
+        await sync([root])
 
         expect(fs.indexRepository).toHaveBeenCalledTimes(2)
     })
@@ -84,7 +74,7 @@ describe('repository index sync', () => {
         const fs = buildFs()
         fs.indexRepository.mockResolvedValue({ added: 0, updated: 0, removed: 0 })
 
-        expect(await createRepositoryIndexSync(fs)([root, child], [root, child])).toBe(false)
+        expect(await createRepositoryIndexSync(fs)([root, child])).toBe(false)
     })
 
     test('reports a change when any folder added, updated or removed notes', async () => {
@@ -93,11 +83,11 @@ describe('repository index sync', () => {
             .mockResolvedValueOnce({ added: 0, updated: 0, removed: 0 })
             .mockResolvedValueOnce({ added: 0, updated: 2, removed: 0 })
 
-        expect(await createRepositoryIndexSync(fs)([root, child], [root, child])).toBe(true)
+        expect(await createRepositoryIndexSync(fs)([root, child])).toBe(true)
     })
 
     test('assumes a change when the indexer returns no statistics', async () => {
-        expect(await createRepositoryIndexSync(buildFs())([root], [root])).toBe(true)
+        expect(await createRepositoryIndexSync(buildFs())([root])).toBe(true)
     })
 
     test('assumes a change after a failure or while another sync is running', async () => {
@@ -105,13 +95,13 @@ describe('repository index sync', () => {
         fs.indexRepository.mockRejectedValueOnce(new Error('disk full'))
         const sync = createRepositoryIndexSync(fs)
 
-        expect(await sync([root], [root])).toBe(true)
+        expect(await sync([root])).toBe(true)
 
         let release
-        fs.pruneRepositoryIndex.mockReturnValueOnce(new Promise((resolve) => { release = resolve }))
-        const first = sync([root], [root])
+        fs.indexRepository.mockReturnValueOnce(new Promise((resolve) => { release = resolve }))
+        const first = sync([root])
 
-        expect(await sync([root], [root])).toBe(true)
+        expect(await sync([root])).toBe(true)
 
         release()
         await first

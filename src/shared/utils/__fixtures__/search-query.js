@@ -31,9 +31,3 @@ export const MOCK_SEARCH_NOTES = [
         updatedAt: new Date('2026-01-03T10:00:00Z').getTime()
     }
 ]
-
-export const MOCK_FOLDER_PATH_BY_NOTE = new Map([
-    ['note-1', 'Work/Meetings'],
-    ['note-2', 'Home'],
-    ['note-3', '']
-])

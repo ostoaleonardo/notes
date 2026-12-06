@@ -50,10 +50,10 @@ const createFakeStorage = (initialFiles = {}) => {
             files.set(filename, content)
             return { fileUri: `${REPO_URI}/${filename}`, updatedAt: 20 }
         },
-        saveRenamedNoteFile: async ({ from, to, content, history }) => {
+        saveRenamedNoteFile: async ({ from, to, content }) => {
             files.delete(from)
             files.set(to, content)
-            calls.versions.push([history.fromPath, history.toPath])
+            calls.versions.push([from, to])
             return { fileUri: `${REPO_URI}/${to}`, updatedAt: 20 }
         }
     }
@@ -455,8 +455,8 @@ describe('write changed notes', () => {
     test('writes each note into its own folder and skips unknown ones', async () => {
         const storage = createFakeStorage()
         const calls = []
-        storage.saveNoteFiles = async ({ directoryUri, files }) => {
-            calls.push([directoryUri, files.map((file) => file.filename)])
+        storage.saveNoteFiles = async ({ folderId, files }) => {
+            calls.push([folderId, files.map((file) => file.filename)])
             return stampsFor(files)
         }
 
@@ -469,7 +469,7 @@ describe('write changed notes', () => {
             storage
         )
 
-        expect(calls).toEqual([[REPO_URI, ['A.md']]])
+        expect(calls).toEqual([['repo-1', ['A.md']]])
     })
 
     test('saves every note of a folder with one call', async () => {
@@ -619,7 +619,7 @@ describe('persist note move', () => {
             rootUri: 'file:///root',
             filename: 'Idea.md',
             from: { folderId: 'root', path: '' },
-            to: { folderId: 'root/Child', path: 'Child', uri: 'file:///root/Child' }
+            to: { folderId: 'root/Child', path: 'Child' }
         })
     })
 

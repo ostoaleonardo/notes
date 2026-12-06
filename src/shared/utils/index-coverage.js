@@ -1,14 +1,14 @@
 import { repositoryEngine } from '@/shared/utils/repository-engine'
 
-import { buildNotePath } from '@/shared/utils/note-path'
+import { joinPath } from '@/shared/utils/note-path'
 
 const createIndexCoverage = ({ listIndexedNotes }) => {
     let covered = new WeakSet()
 
     const refresh = async (notes) => {
-        const { folderIds, filenames, modified } = await listIndexedNotes()
+        const { folderPaths, filenames, modified } = await listIndexedNotes()
         const indexed = new Map(filenames.map((filename, index) => [
-            buildNotePath(folderIds[index], filename),
+            joinPath(folderPaths[index], filename),
             modified[index]
         ]))
 

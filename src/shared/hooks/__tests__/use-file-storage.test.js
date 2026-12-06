@@ -267,8 +267,8 @@ describe('native note moves', () => {
         const moved = await result.current.moveNote({
             rootUri: 'content://root',
             filename: 'note.md',
-            from: { folderId: 'a', path: '' },
-            to: { folderId: 'b', path: 'Bin', uri: 'content://bin' }
+            from: { folderId: 'repo', path: '' },
+            to: { folderId: 'repo/Bin', path: 'Bin' }
         })
 
         expect(moved).toEqual({ status: 'moved', fileUri: 'content://bin/note.md', updatedAt: 3 })
@@ -281,13 +281,13 @@ describe('native note moves', () => {
 
         const target = await result.current.trashNote({
             rootUri: 'content://root',
-            folderId: 'a',
+            folderId: 'repo',
             folderPath: '',
             filename: 'note.md'
         })
 
         expect(target).toBe('note (2).md')
-        expect(native.trashNote).toHaveBeenCalledWith('content://root', 'a', '', 'note.md', '.trash')
+        expect(native.trashNote).toHaveBeenCalledWith('repo', 'content://root', '', 'note.md', '.trash')
     })
 })
 
@@ -417,10 +417,8 @@ describe('rename folder', () => {
     const native = jest.requireMock('repository-engine').default
     const request = {
         rootUri: 'content://root',
-        path: 'Old',
-        newName: 'New',
-        folderIds: ['a'],
-        parentUri: 'content://repo'
+        folderId: 'repo/Old',
+        newName: 'New'
     }
 
     test('renames through the native repository and returns the new uri', async () => {
@@ -431,13 +429,7 @@ describe('rename folder', () => {
         const renamed = await result.current.renameFolder(request)
 
         expect(renamed).toEqual({ path: 'New', uri: 'content://repo/New/' })
-        expect(native.renameFolder).toHaveBeenCalledWith(
-            'content://root',
-            'Old',
-            'New',
-            ['a'],
-            'content://repo'
-        )
+        expect(native.renameFolder).toHaveBeenCalledWith('repo', 'content://root', 'Old', 'New')
     })
 
     test('propagates a failed rename', async () => {

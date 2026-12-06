@@ -2,18 +2,15 @@ import { repositoryEngine } from '@/shared/utils/repository-engine'
 
 import { bootMark } from '@/shared/utils/boot-mark'
 import { queryIndex } from '@/shared/utils/index-query'
-import { buildNotePath } from '@/shared/utils/note-path'
+import { getActiveRepository } from '@/shared/utils/active-repository'
+import { folderIdOf, folderPathOf } from '@/shared/utils/folder-ids'
+import { buildNotePath, joinPath } from '@/shared/utils/note-path'
 import { seedNoteLinkTexts } from '@/shared/utils/note-links'
 import { seedNoteTags } from '@/shared/utils/note-tags'
 import { dedupeTags } from '@/shared/utils/tag-names'
 
 import { BOOT_MARKS } from '@/shared/constants/boot-marks'
-import {
-    COUNT_INDEXED_NOTES_HEAD,
-    COUNT_INDEXED_NOTES_TAIL,
-    COUNT_PLACEHOLDER,
-    COUNT_PLACEHOLDER_SEPARATOR
-} from '@/shared/constants/index-notes'
+import { COUNT_INDEXED_NOTES } from '@/shared/constants/index-notes'
 
 export const buildNoteFromMetadata = (metadata) => {
     const note = {
@@ -36,13 +33,19 @@ export const buildNoteFromMetadata = (metadata) => {
     return note
 }
 
-export const createIndexedNotesLoader = (fs) => async (folderIds) => {
+export const createIndexedNotesLoader = (fs, getActive = getActiveRepository) => async (folderIds) => {
+    const { repositoryId, rootUri } = getActive()
     const nativeStart = Date.now()
-    const json = await fs.listNoteMetadata(folderIds)
+    const json = await fs.listNoteMetadata(folderIds.map(folderPathOf))
     const parseStart = Date.now()
     const metadata = JSON.parse(json)
+    const uris = await fs.noteUris(rootUri, metadata.map((item) => joinPath(item.folderPath, item.filename)))
     const buildStart = Date.now()
-    const notes = metadata.map(buildNoteFromMetadata)
+    const notes = metadata.map((item, index) => buildNoteFromMetadata({
+        ...item,
+        folderId: folderIdOf(repositoryId, item.folderPath),
+        fileUri: uris[index]
+    }))
 
     bootMark(BOOT_MARKS.INDEX_LIST, {
         bytes: json.length,
@@ -57,14 +60,8 @@ export const createIndexedNotesLoader = (fs) => async (folderIds) => {
 
 export const loadNotesFromIndex = createIndexedNotesLoader(repositoryEngine)
 
-export const createIndexedNotesCounter = (query) => async (folderIds) => {
-    if (!folderIds.length) return 0
-
-    const placeholders = folderIds.map(() => COUNT_PLACEHOLDER).join(COUNT_PLACEHOLDER_SEPARATOR)
-    const [row] = await query(
-        `${COUNT_INDEXED_NOTES_HEAD}${placeholders}${COUNT_INDEXED_NOTES_TAIL}`,
-        ...folderIds
-    )
+export const createIndexedNotesCounter = (query) => async () => {
+    const [row] = await query(COUNT_INDEXED_NOTES)
 
     return row?.count ?? 0
 }

@@ -41,7 +41,6 @@ export function useSearchResults({
     enabled,
     ast,
     notes,
-    folderPathByNote,
     pinned,
     matchCase,
     sort
@@ -132,7 +131,6 @@ export function useSearchResults({
             const { value: cursor, error } = await attempt(() => nativeSearch.open({
                 ast,
                 notes,
-                folderPathByNote,
                 pinned,
                 matchCase,
                 sort,
@@ -168,7 +166,7 @@ export function useSearchResults({
             session.cancelled = true
             session.cursor?.close()
         }
-    }, [enabled, ast, notes, folderPathByNote, pinned, matchCase, sort, scan, finish])
+    }, [enabled, ast, notes, pinned, matchCase, sort, scan, finish])
 
     const current = enabled ? state : IDLE
     const loading = enabled && current.settledAst !== ast

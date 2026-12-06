@@ -1,4 +1,5 @@
 import { repositoryEngine } from '@/shared/utils/repository-engine'
+import { folderPathOf, repositoryIdOf } from '@/shared/utils/folder-ids'
 
 import { bootMark } from '@/shared/utils/boot-mark'
 
@@ -17,17 +18,19 @@ const hasChanges = (stats) => (
 export const createRepositoryIndexSync = (fs) => {
     let running = false
 
-    return async (tree, folders) => {
+    return async (tree) => {
         if (running) return true
         running = true
 
         let changed = false
 
         try {
-            await fs.pruneRepositoryIndex(folders.map((folder) => folder.id))
-
             for (const folder of tree) {
-                const stats = await fs.indexRepository(folder.id, folder.uri)
+                const stats = await fs.indexRepository(
+                    repositoryIdOf(folder.id),
+                    tree[0].uri,
+                    folderPathOf(folder.id)
+                )
 
                 bootMark(BOOT_MARKS.INDEX_SYNC, { folderId: folder.id, ...stats })
                 changed = hasChanges(stats) || changed

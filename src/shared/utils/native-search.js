@@ -1,7 +1,8 @@
 import { repositoryEngine } from '@/shared/utils/repository-engine'
 
 import { indexCoverage } from '@/shared/utils/index-coverage'
-import { buildNotePath } from '@/shared/utils/note-path'
+import { folderPathOf } from '@/shared/utils/folder-ids'
+import { joinPath } from '@/shared/utils/note-path'
 
 import { SEARCH_NODE_TYPES } from '@/shared/constants/search-query'
 import { SEARCH_NATIVE_STEP_SIZE } from '@/shared/constants/search-index'
@@ -31,24 +32,15 @@ export const toNativeNode = (node) => {
 }
 
 const toUnindexed = (note) => ({
-    folderId: note.folderId,
+    folderPath: folderPathOf(note.folderId),
     filename: note.filename,
-    location: note.fileUri,
     title: note.title,
     modified: note.updatedAt,
     tags: note.tags ?? [],
     properties: note.properties ?? {}
 })
 
-const collectFolders = (notes, folderPathByNote) => {
-    const paths = new Map()
-
-    notes.forEach((note) => {
-        if (!paths.has(note.folderId)) paths.set(note.folderId, folderPathByNote?.get(note.path) ?? '')
-    })
-
-    return { ids: [...paths.keys()], paths: [...paths.values()] }
-}
+const collectFolderPaths = (notes) => [...new Set(notes.map((note) => folderPathOf(note.folderId)))]
 
 export const createNativeCursor = ({ fs, id, notesByPath, size, isCancelled }) => {
     let exhausted = false
@@ -77,7 +69,7 @@ export const createNativeCursor = ({ fs, id, notesByPath, size, isCancelled }) =
             progress = { scanned: step.scanned ?? 0, total: step.total ?? 0 }
 
             step.filenames.forEach((filename, index) => {
-                const note = notesByPath.get(buildNotePath(step.folderIds[index], filename))
+                const note = notesByPath.get(joinPath(step.folderPaths[index], filename))
                 if (note) buffer.push(note)
             })
 
@@ -97,19 +89,16 @@ export const createNativeSearch = (fs, {
     warm: async (notes) => {
         if (typeof fs.searchWarm !== 'function') return
 
-        await fs.searchWarm([...new Set(notes.map((note) => note.folderId))])
+        await fs.searchWarm([...new Set(notes.map((note) => folderPathOf(note.folderId)))])
     },
 
-    open: async ({ ast, notes, folderPathByNote, pinned, matchCase, sort, isCancelled }) => {
+    open: async ({ ast, notes, pinned, matchCase, sort, isCancelled }) => {
         if (typeof fs.searchOpen !== 'function') return null
 
-        const folders = collectFolders(notes, folderPathByNote)
-
-        const id = await fs.searchOpen(JSON.stringify({
+                const id = await fs.searchOpen(JSON.stringify({
             query: toNativeNode(ast),
             sort,
-            folderIds: folders.ids,
-            folderPathById: Object.fromEntries(folders.ids.map((folderId, index) => [folderId, folders.paths[index]])),
+            folderPaths: collectFolderPaths(notes),
             pinned: [...pinned],
             matchCase: !!matchCase,
             unindexed: notes.filter((note) => !isIndexed(note)).map(toUnindexed)

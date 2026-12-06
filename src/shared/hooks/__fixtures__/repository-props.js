@@ -28,9 +28,9 @@ export const makeProps = (overrides = {}) => {
         fileStorage: {
             createSubdirectory: jest.fn((uri, name) => ({ uri: `${uri}/${name}`, name })),
             deleteDirectory: jest.fn(),
-            renameFolder: jest.fn(async ({ parentUri, newName }) => ({
+            renameFolder: jest.fn(async ({ rootUri, newName }) => ({
                 path: newName,
-                uri: `${parentUri}/${newName}`
+                uri: `${rootUri}/${newName}`
             })),
             removeFolder: jest.fn(async () => {}),
             findDirectory: jest.fn(() => null),

@@ -3,7 +3,6 @@ import { Directory } from 'expo-file-system'
 
 import { withBusy } from '@/shared/utils/with-busy'
 import { yieldToUi } from '@/shared/utils/yield-to-ui'
-import { folderPathOf } from '@/shared/utils/folder-ids'
 import { attempt } from '@/shared/utils/attempt'
 import { REPOSITORY_RESULTS } from '@/shared/constants/repository-results'
 import { PICKER_ERROR_CODES } from '@/shared/constants/picker-errors'
@@ -113,15 +112,13 @@ export function useRepositoryList({
         }
 
         return withBusy(busyRef, async () => {
-            const path = folderPathOf(id)
             const descendantIds = getDescendants(id).map((d) => d.id)
 
             const { error } = await attempt(async () => {
                 if (folder.parentId) {
                     await removeFolderFiles({
                         rootUri: getRootRepository(folder).uri,
-                        path,
-                        folderIds: [id, ...descendantIds],
+                        folderId: id,
                         dropVersions: true
                     })
                 } else {

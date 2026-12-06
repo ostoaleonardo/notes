@@ -73,7 +73,6 @@ export function useRepositoryController() {
         fileStorage,
         persistFolders,
         getRootRepository: tree.getRootRepository,
-        getDescendants: tree.getDescendants,
         buildFolder: treeOps.buildFolder,
         relinkUris: treeOps.relinkUris
     })

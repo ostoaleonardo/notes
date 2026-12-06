@@ -36,7 +36,7 @@ const NO_RESULTS = []
 export const NoteSearch = ({ onClose, initialQuery = '' }) => {
     const { t } = useTranslation()
     const { pinned } = useUtils()
-    const { notes, folderPathByNote } = useNotes()
+    const { notes } = useNotes()
     const {
         saved,
         recent,
@@ -76,7 +76,6 @@ export const NoteSearch = ({ onClose, initialQuery = '' }) => {
         enabled: hasResultsQuery,
         ast: deferredAst,
         notes,
-        folderPathByNote,
         pinned,
         matchCase,
         sort

@@ -3,7 +3,7 @@ import { repositoryEngine } from '@/shared/utils/repository-engine'
 import { bootMark } from '@/shared/utils/boot-mark'
 import { indexCoverage } from '@/shared/utils/index-coverage'
 import { noteBodies } from '@/shared/utils/note-body'
-import { buildNotePath } from '@/shared/utils/note-path'
+import { joinPath } from '@/shared/utils/note-path'
 import { bodyOf } from '@/shared/utils/note-body-of'
 import { getAliases } from '@/shared/utils/wiki-links'
 
@@ -38,8 +38,8 @@ export const createLinkIndex = ({
         if (!refs) return null
 
         const pool = new Set(uncovered.map((note) => note.path))
-        refs.folderIds.forEach((folderId, index) => {
-            pool.add(buildNotePath(folderId, refs.filenames[index]))
+        refs.folderPaths.forEach((folderPath, index) => {
+            pool.add(joinPath(folderPath, refs.filenames[index]))
         })
 
         return pool

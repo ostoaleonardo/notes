@@ -24,6 +24,7 @@ import { mergeLoadedNotes } from '@/shared/utils/merge-loaded-notes'
 import { getIndexingStatus, setIndexingStatus } from '@/shared/utils/indexing-status'
 import { isBodylessRepository } from '@/shared/utils/body-mode'
 import { loadNotesFromIndex } from '@/shared/utils/index-notes'
+import { setActiveRepository } from '@/shared/utils/active-repository'
 import { syncRepositoryIndex } from '@/shared/utils/repository-index'
 import { nativeSearch } from '@/shared/utils/native-search'
 import { indexCoverage } from '@/shared/utils/index-coverage'
@@ -46,7 +47,6 @@ export const NoteProvider = ({ children }) => {
     const { readRepositoryIndex, writeRepositoryIndex } = useFileStorage()
 
     const {
-        folders,
         activeFolder,
         activeFolderTree
     } = useFolders()
@@ -75,9 +75,9 @@ export const NoteProvider = ({ children }) => {
     const bodylessRef = useRef(false)
 
     const indexedSource = useMemo(() => ({
-        sync: (tree) => syncRepositoryIndex(tree, folders),
+        sync: syncRepositoryIndex,
         list: loadNotesFromIndex
-    }), [folders])
+    }), [])
 
     const readStartSnapshot = async (rootId) => {
         const ids = activeFolderTree.map((folder) => folder.id)
@@ -106,6 +106,7 @@ export const NoteProvider = ({ children }) => {
         bootMark(BOOT_MARKS.LOAD_START, { isRepositorySwitch })
 
         const rootRepository = activeFolderTree[0] || activeFolder
+        setActiveRepository(rootRepository)
         const reportProgress = (done, total) => {
             if (!isCurrent()) return
 
@@ -178,7 +179,7 @@ export const NoteProvider = ({ children }) => {
     const syncIndex = useEffectEvent(async () => {
         const startNotes = notes
 
-        await syncRepositoryIndex(activeFolderTree, folders)
+        await syncRepositoryIndex(activeFolderTree)
 
         try {
             await indexCoverage.refresh(startNotes)

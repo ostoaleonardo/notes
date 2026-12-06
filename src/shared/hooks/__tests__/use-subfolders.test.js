@@ -87,10 +87,8 @@ describe('subfolders', () => {
 
             expect(props.fileStorage.renameFolder).toHaveBeenCalledWith({
                 rootUri: 'file:///root',
-                path: 'child',
-                newName: 'New',
-                folderIds: ['root/child', 'root/child/grand'],
-                parentUri: 'file:///root'
+                folderId: 'root/child',
+                newName: 'New'
             })
             expect(result).toMatchObject({ alias: 'New', uri: 'file:///root/New' })
             const persisted = props.persistFolders.mock.calls[0][0]

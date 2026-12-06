@@ -191,8 +191,7 @@ describe('repository list', () => {
             expect(persistedIds(props)).toEqual(['root', 'other'])
             expect(props.fileStorage.removeFolder).toHaveBeenCalledWith({
                 rootUri: 'file:///root',
-                path: 'child',
-                folderIds: ['root/child', 'root/child/grand'],
+                folderId: 'root/child',
                 dropVersions: true
             })
             expect(props.fileStorage.deleteDirectory).not.toHaveBeenCalled()

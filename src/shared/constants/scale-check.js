@@ -11,8 +11,7 @@ export const SCALE_CHECK_SQL = {
     TAGS: 'SELECT name, COUNT(*) AS total FROM tags GROUP BY name ORDER BY name',
     TAG_NOTES: 'SELECT note_id FROM tags WHERE name = ?',
     SEARCH: 'SELECT rowid FROM note_fts WHERE note_fts MATCH ?',
-    EDGES: `SELECT l.note_id AS source, t.id AS target FROM links l
-        JOIN notes n ON n.id = l.note_id
-        JOIN notes t ON t.folder_id = n.folder_id AND t.title = l.text COLLATE NOCASE
-        WHERE n.folder_id = ?`
+    EDGES: `SELECT l.note_id AS source, t.note_id AS target FROM links l
+        JOIN notes n ON n.note_id = l.note_id
+        JOIN notes t ON t.folder_id = n.folder_id AND t.title = l.text COLLATE NOCASE`
 }

@@ -285,13 +285,7 @@ describe('update note', () => {
             updatedAt: 2000
         })
         expect(mockFileStorage.saveRenamedNoteFile).toHaveBeenCalledWith(
-            expect.objectContaining({
-                history: {
-                    rootUri: MOCK_REPO_URI,
-                    fromPath: 'Old title.md',
-                    toPath: 'New title.md'
-                }
-            })
+            expect.objectContaining({ from: 'Old title.md', to: 'New title.md' })
         )
         expect(files.has('Old title.md')).toBe(false)
         expect(readFrontmatter('New title.md')).toEqual({})

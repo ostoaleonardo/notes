@@ -8,7 +8,7 @@ import { planExternalSync, toSyncShape } from '@/shared/utils/external-note-sync
 import { renameLinksInBodies } from '@/shared/utils/link-rewrite'
 import { noteBodies } from '@/shared/utils/note-body'
 import { bodyOf } from '@/shared/utils/note-body-of'
-import { buildVersionPath, getVersionLocation } from '@/shared/utils/note-version-location'
+import { getVersionLocation } from '@/shared/utils/note-version-location'
 
 import { DUPLICATE_TITLE_ERROR, MOVE_STATUS } from '@/shared/constants/note-errors'
 import { LOG_MESSAGES } from '@/shared/constants/log-messages'
@@ -46,7 +46,6 @@ export const createNote = async ({ note, folderId, uri }, fileStorage) => {
     const path = buildNotePath(folderId, filename)
     const saved = await fileStorage.saveNoteFile({
         folderId,
-        directoryUri: uri,
         filename,
         content: buildFileContent(note)
     })
@@ -137,17 +136,7 @@ const mergeExternalEdits = async ({ note, previous, existing, folders }, fileSto
     return plan.draft
 }
 
-const getHistoryMove = (folders, folderId, from, to) => {
-    const { rootUri, folderPath } = getVersionLocation(folders, folderId)
-
-    return {
-        rootUri,
-        fromPath: buildVersionPath(folderPath, from),
-        toPath: buildVersionPath(folderPath, to)
-    }
-}
-
-export const persistNoteUpdate = async ({ note, previous, uri, plan, folders }, fileStorage) => {
+export const persistNoteUpdate = async ({ note, previous, plan, folders }, fileStorage) => {
     const { filename, renamed, existing } = plan
 
     const merged = await mergeExternalEdits({ note, previous, existing, folders }, fileStorage)
@@ -161,15 +150,12 @@ export const persistNoteUpdate = async ({ note, previous, uri, plan, folders }, 
     const saved = renamed
         ? await fileStorage.saveRenamedNoteFile({
             folderId: note.folderId,
-            directoryUri: uri,
             from: previous.filename,
             to: filename,
-            content,
-            history: getHistoryMove(folders, note.folderId, previous.filename, filename)
+            content
         })
         : await fileStorage.saveNoteFile({
             folderId: note.folderId,
-            directoryUri: uri,
             filename,
             content,
             expectedModified: existing.lastModified
@@ -219,11 +205,10 @@ const groupByFolder = (notes) => {
     return groups
 }
 
-const saveFolderGroup = async ({ folderId, uri, notes }, fileStorage) => {
+const saveFolderGroup = async ({ folderId, notes }, fileStorage) => {
     try {
         const stamps = await fileStorage.saveNoteFiles({
             folderId,
-            directoryUri: uri,
             files: notes.map((note) => ({
                 filename: note.filename,
                 content: buildFileContent(note),
@@ -243,10 +228,9 @@ export const writeChangedNotes = async (changedNotes, folders, fileStorage) => {
     const saved = new Map()
 
     for (const [folderId, notes] of groupByFolder(changedNotes)) {
-        const uri = getFolderUri(folders, folderId)
-        if (!uri) continue
+        if (!getFolderUri(folders, folderId)) continue
 
-        const stamps = await saveFolderGroup({ folderId, uri, notes }, fileStorage)
+        const stamps = await saveFolderGroup({ folderId, notes }, fileStorage)
 
         notes.forEach((note, index) => {
             if (stamps[index]) saved.set(note.path, stamps[index])
@@ -271,7 +255,7 @@ export const persistNoteMove = async ({ note, destinationId, folders }, fileStor
         rootUri: to.rootUri,
         filename: note.filename,
         from: { folderId: note.folderId, path: from.folderPath },
-        to: { folderId: destinationId, path: to.folderPath, uri: destinationUri }
+        to: { folderId: destinationId, path: to.folderPath }
     })
 
     if (moved.status === MOVE_STATUS.TARGET_EXISTS) {

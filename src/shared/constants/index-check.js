@@ -6,7 +6,7 @@ export const INDEX_CHECK_DIFF_SAMPLES = 3
 export const INDEX_CHECK_WORD_FLAGS = 'i'
 
 export const INDEX_CHECK_SQL = {
-    NOTES: 'SELECT id, filename, invalid_frontmatter AS invalid FROM notes WHERE folder_id = ?',
+    NOTES: 'SELECT note_id, filename, invalid_frontmatter AS invalid FROM notes WHERE folder_id = (SELECT folder_id FROM folders WHERE parent_id IS NULL)',
     TAGS: 'SELECT note_id, name AS value FROM tags ORDER BY note_id, position',
     LINKS: 'SELECT note_id, text AS value FROM links ORDER BY note_id, position',
     PROPERTIES: 'SELECT note_id, key AS value FROM properties ORDER BY note_id, position',

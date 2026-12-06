@@ -1,6 +1,7 @@
 import { Directory, File, Paths } from 'expo-file-system'
 
 import { repositoryEngine } from '@/shared/utils/repository-engine'
+import { folderPathOf, repositoryIdOf } from '@/shared/utils/folder-ids'
 import { getNoteLinkTexts, seedNoteLinkTexts } from '@/shared/utils/note-links'
 import { getNoteTags, seedNoteTags } from '@/shared/utils/note-tags'
 import { readFileText } from '@/shared/utils/read-file-text'
@@ -83,7 +84,13 @@ export const deleteFolderIndex = (folderId) => {
     const file = getRepositoryIndexFile(folderId)
     if (file.exists) file.delete()
 
-    repositoryEngine.deleteFolderIndex(folderId).catch((error) => {
+    const repositoryId = repositoryIdOf(folderId)
+    const folderPath = folderPathOf(folderId)
+    const removal = folderPath
+        ? repositoryEngine.deleteFolderIndex(repositoryId, folderPath)
+        : repositoryEngine.removeRepositoryIndex(repositoryId)
+
+    removal.catch((error) => {
         logError(LOG_MESSAGES.ERROR_DELETING_NATIVE_INDEX, error)
     })
 }

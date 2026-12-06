@@ -11,6 +11,15 @@ export const folderPathOf = (id) => {
     return index === -1 ? '' : id.slice(index + PATH_SEPARATOR.length)
 }
 
+export const repositoryIdOf = (id) => {
+    const index = id.indexOf(PATH_SEPARATOR)
+    return index === -1 ? id : id.slice(0, index)
+}
+
+export const folderIdOf = (repositoryId, path) => (
+    path ? `${repositoryId}${PATH_SEPARATOR}${path}` : repositoryId
+)
+
 export const reidentifyFolders = (folders, oldId, newId) => {
     const prefix = oldId + PATH_SEPARATOR
     const remap = (id) => (

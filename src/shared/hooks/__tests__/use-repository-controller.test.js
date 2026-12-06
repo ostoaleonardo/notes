@@ -196,8 +196,7 @@ describe('delete folder', () => {
 
         expect(mockFileStorage.removeFolder).toHaveBeenCalledWith({
             rootUri: 'content://root-1',
-            path: 'child',
-            folderIds: ['root-1/child'],
+            folderId: 'root-1/child',
             dropVersions: true
         })
     })
@@ -304,10 +303,8 @@ describe('rename repository', () => {
 
         expect(mockFileStorage.renameFolder).toHaveBeenCalledWith({
             rootUri: 'content://root-1',
-            path: 'child',
-            newName: 'renamed',
-            folderIds: ['root-1/child'],
-            parentUri: 'content://root-1'
+            folderId: 'root-1/child',
+            newName: 'renamed'
         })
     })
 })

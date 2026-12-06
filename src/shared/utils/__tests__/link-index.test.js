@@ -16,7 +16,7 @@ const FILLER = Array.from({ length: 1000 }, (_, index) => buildNote(`filler${ind
 const FOLDER_PATH_BY_NOTE = new Map()
 
 const refs = (...notes) => ({
-    folderIds: notes.map(() => 'repo'),
+    folderPaths: notes.map(() => ''),
     filenames: notes.map((note) => note.filename)
 })
 
