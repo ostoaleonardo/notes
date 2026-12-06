@@ -47,7 +47,7 @@ jest.mock('../use-repository-data', () => ({
 jest.mock('../use-folders', () => ({
     useFolders: () => ({
         activeRepository: { id: 'repo-1', uri: MOCK_REPO_URI },
-        folders: [{ repositoryId: 'repo-1', path: '', rootUri: MOCK_REPO_URI }]
+        folders: [{ repositoryId: 'repo-1', path: '', rootPath: MOCK_REPO_URI }]
     })
 }))
 
@@ -87,14 +87,14 @@ beforeEach(() => {
     mockDeleteBehavior = 'repository-trash'
 
     jest.clearAllMocks()
-    mockFileStorage.fileExists.mockImplementation((_rootUri, _folderPath, name) => files.has(name))
+    mockFileStorage.fileExists.mockImplementation((_rootPath, _folderPath, name) => files.has(name))
     mockFileStorage.scanMarkdownFiles.mockImplementation(() => (
         [...files.keys()].map((name) => ({ name }))
     ))
-    mockFileStorage.noteModified.mockImplementation(async (_rootUri, _folderPath, filename) => (
+    mockFileStorage.noteModified.mockImplementation(async (_rootPath, _folderPath, filename) => (
         files.has(filename) ? 2000 : null
     ))
-    mockFileStorage.readNotes.mockImplementation(async (_rootUri, paths) => (
+    mockFileStorage.readNotes.mockImplementation(async (_rootPath, paths) => (
         paths.map((path) => files.get(path) ?? null)
     ))
     mockFileStorage.writeNoteFile.mockImplementation((_uri, filename, content) => {
@@ -114,10 +114,10 @@ beforeEach(() => {
         files.set(to, content)
         return { updatedAt: 2000 }
     })
-    mockFileStorage.deleteNoteFile.mockImplementation((_rootUri, _folderPath, filename) => {
+    mockFileStorage.deleteNoteFile.mockImplementation((_rootPath, _folderPath, filename) => {
         files.delete(filename)
     })
-    mockFileStorage.fileExists.mockImplementation((_rootUri, _folderPath, filename) => (
+    mockFileStorage.fileExists.mockImplementation((_rootPath, _folderPath, filename) => (
         files.has(filename)
     ))
 })
@@ -442,7 +442,7 @@ describe('delete note', () => {
 
         expect(mockFileStorage.trashNote).toHaveBeenCalledWith({
             repositoryId: 'repo-1',
-            rootUri: MOCK_REPO_URI,
+            rootPath: MOCK_REPO_URI,
             folderPath: '',
             filename: 'Groceries.md'
         })

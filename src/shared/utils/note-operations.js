@@ -15,8 +15,8 @@ import { LOG_MESSAGES } from '@/shared/constants/log-messages'
 
 export const buildFileContent = (note, body = note.note) => composeNoteFile(note, body)
 
-const noteNamesIn = async (fileStorage, rootUri, folderPath) => (
-    (await fileStorage.scanMarkdownFiles(rootUri, folderPath)).map((entry) => entry.name)
+const noteNamesIn = async (fileStorage, rootPath, folderPath) => (
+    (await fileStorage.scanMarkdownFiles(rootPath, folderPath)).map((entry) => entry.name)
 )
 
 export const withOptimisticUpdate = async (setNotes, { apply, rollback }, persist) => {
@@ -38,11 +38,11 @@ export const createNote = async ({ note, folderPath, location }, fileStorage) =>
         }
     }
 
-    const filename = getUniqueFilename(await noteNamesIn(fileStorage, location.rootUri, folderPath), note.title, null)
+    const filename = getUniqueFilename(await noteNamesIn(fileStorage, location.rootPath, folderPath), note.title, null)
     const path = joinPath(folderPath, filename)
     const saved = await fileStorage.saveNoteFile({
         repositoryId: location.repositoryId,
-        rootUri: location.rootUri,
+        rootPath: location.rootPath,
         folderPath,
         filename,
         content: buildFileContent(note)
@@ -56,7 +56,7 @@ export const createNote = async ({ note, folderPath, location }, fileStorage) =>
 }
 
 const modifiedOf = async (fileStorage, location, previous) => (
-    await fileStorage.noteModified(location.rootUri, previous.folderPath, previous.filename) ?? null
+    await fileStorage.noteModified(location.rootPath, previous.folderPath, previous.filename) ?? null
 )
 
 const planInPlaceUpdate = async (previous, location, fileStorage) => {
@@ -77,7 +77,7 @@ export const planNoteUpdate = async ({ note, previous, location }, fileStorage) 
         if (inPlace) return inPlace
     }
 
-    const names = await noteNamesIn(fileStorage, location.rootUri, note.folderPath)
+    const names = await noteNamesIn(fileStorage, location.rootPath, note.folderPath)
 
     if (note.title !== previous.title && isTitleTaken(names, note.title, previous.filename)) {
         const error = new Error('A note with this title already exists')
@@ -96,7 +96,7 @@ export const planNoteUpdate = async ({ note, previous, location }, fileStorage) 
 }
 
 const readDiskNote = async ({ previous, location }, fileStorage) => {
-    const [text] = await fileStorage.readNotes(location.rootUri, [previous.path])
+    const [text] = await fileStorage.readNotes(location.rootPath, [previous.path])
     const { body, ...fields } = decomposeNoteFile(text ?? '')
     return toSyncShape({ note: body, ...fields })
 }
@@ -154,7 +154,7 @@ export const persistNoteUpdate = async ({ note, previous, plan, folders }, fileS
     const saved = renamed
         ? await fileStorage.saveRenamedNoteFile({
             repositoryId: location.repositoryId,
-            rootUri: location.rootUri,
+            rootPath: location.rootPath,
             folderPath: note.folderPath,
             from: previous.filename,
             to: filename,
@@ -162,7 +162,7 @@ export const persistNoteUpdate = async ({ note, previous, plan, folders }, fileS
         })
         : await fileStorage.saveNoteFile({
             repositoryId: location.repositoryId,
-            rootUri: location.rootUri,
+            rootPath: location.rootPath,
             folderPath: note.folderPath,
             filename,
             content,
@@ -217,7 +217,7 @@ const saveFolderGroup = async ({ location, notes }, fileStorage) => {
     try {
         const stamps = await fileStorage.saveNoteFiles({
             repositoryId: location.repositoryId,
-            rootUri: location.rootUri,
+            rootPath: location.rootPath,
             folderPath: location.folderPath,
             files: notes.map((note) => ({
                 filename: note.filename,
@@ -262,7 +262,7 @@ export const persistNoteMove = async ({ note, destinationPath, folders }, fileSt
 
     const moved = await fileStorage.moveNote({
         repositoryId: to.repositoryId,
-        rootUri: to.rootUri,
+        rootPath: to.rootPath,
         filename: note.filename,
         fromPath: from.folderPath,
         toPath: to.folderPath

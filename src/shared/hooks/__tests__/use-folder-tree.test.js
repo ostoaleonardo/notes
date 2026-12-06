@@ -2,16 +2,16 @@ import { renderHook } from '@testing-library/react-native'
 
 import { useFolderTree } from '../use-folder-tree'
 
-const root = { id: 'root', uri: 'file:///root', name: 'Root' }
-const other = { id: 'other', uri: 'file:///other', name: 'Other' }
+const root = { id: 'root', uri: '/root', name: 'Root' }
+const other = { id: 'other', uri: '/other', name: 'Other' }
 
 const folderEntries = {
     root: [
-        { path: 'Work', uri: 'file:///root/Work' },
-        { path: 'Work/Deep', uri: 'file:///root/Work/Deep' },
-        { path: 'Home', uri: 'file:///root/Home' }
+        { path: 'Work', uri: '/root/Work' },
+        { path: 'Work/Deep', uri: '/root/Work/Deep' },
+        { path: 'Home', uri: '/root/Home' }
     ],
-    other: [{ path: 'Misc', uri: 'file:///other/Misc' }]
+    other: [{ path: 'Misc', uri: '/other/Misc' }]
 }
 
 const setup = (activeRepository = null) => renderHook(() => (

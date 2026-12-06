@@ -17,16 +17,16 @@ export const useRepositoryStateFile = ({
     const { activeRepository } = useFolders()
     const { readState, writeState } = useFileStorage()
 
-    const empty = useMemo(() => ({ rootUri: null, model: parse(fallback) }), [parse, fallback])
+    const empty = useMemo(() => ({ rootPath: null, model: parse(fallback) }), [parse, fallback])
     const [stored, setStored] = useState(empty)
     const [failedRoot, setFailedRoot] = useState(null)
     const storedRef = useRef(empty)
     const writeQueueRef = useRef(Promise.resolve())
 
-    const rootUri = activeRepository?.uri ?? null
-    const rootUriRef = useLatestRef(rootUri)
-    const model = stored.rootUri === rootUri ? stored.model : empty.model
-    const loaded = !rootUri || stored.rootUri === rootUri || failedRoot === rootUri
+    const rootPath = activeRepository?.rootPath ?? null
+    const rootPathRef = useLatestRef(rootPath)
+    const model = stored.rootPath === rootPath ? stored.model : empty.model
+    const loaded = !rootPath || stored.rootPath === rootPath || failedRoot === rootPath
 
     const commit = useCallback((next) => {
         storedRef.current = next
@@ -34,37 +34,37 @@ export const useRepositoryStateFile = ({
     }, [])
 
     useEffect(() => {
-        if (!rootUri) return
+        if (!rootPath) return
 
         let cancelled = false
 
-        readState(rootUri, file, fallback)
+        readState(rootPath, file, fallback)
             .then((data) => {
-                if (!cancelled) commit({ rootUri, model: parse(data) })
+                if (!cancelled) commit({ rootPath, model: parse(data) })
             })
             .catch((error) => {
                 logError(readError, error)
-                if (!cancelled) setFailedRoot(rootUri)
+                if (!cancelled) setFailedRoot(rootPath)
             })
 
         return () => {
             cancelled = true
         }
-    }, [rootUri, file, fallback, parse, readError, readState, commit])
+    }, [rootPath, file, fallback, parse, readError, readState, commit])
 
     const update = useCallback((change) => {
         const current = storedRef.current
-        if (!current.rootUri || current.rootUri !== rootUriRef.current) return
+        if (!current.rootPath || current.rootPath !== rootPathRef.current) return
 
         const next = change(current.model)
         if (isSame(current.model, next)) return
 
-        commit({ rootUri: current.rootUri, model: next })
+        commit({ rootPath: current.rootPath, model: next })
 
         writeQueueRef.current = writeQueueRef.current
-            .then(() => writeState(current.rootUri, file, serialize(next)))
+            .then(() => writeState(current.rootPath, file, serialize(next)))
             .catch((error) => logError(saveError, error))
-    }, [commit, rootUriRef, file, isSame, serialize, saveError, writeState])
+    }, [commit, rootPathRef, file, isSame, serialize, saveError, writeState])
 
     return useMemo(() => ({ model, update, loaded }), [model, update, loaded])
 }

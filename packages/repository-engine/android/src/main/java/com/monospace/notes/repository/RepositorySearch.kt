@@ -1,6 +1,5 @@
 package com.monospace.notes.repository
 
-import android.content.Context
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.runBlocking
 import uniffi.engine.Engine
@@ -9,12 +8,11 @@ import uniffi.engine.NoteReader
 import uniffi.engine.SearchHandle
 
 internal class PathNoteReader(
-    private val context: Context,
-    private val rootUri: String,
+    private val rootPath: String,
     private val dispatcher: CoroutineDispatcher
 ) : NoteReader {
     override fun read(paths: List<String>): List<String?> =
-        runBlocking { readAll(context, paths.map { documentUriOf(context, rootUri, it) }, dispatcher) { it } }
+        runBlocking { readAll(paths.map { rootFile(rootPath, it) }, dispatcher) { it } }
 }
 
 internal class SearchRegistry {
@@ -23,14 +21,13 @@ internal class SearchRegistry {
     private val counter = java.util.concurrent.atomic.AtomicInteger(FIRST_SEARCH_ID)
 
     fun open(
-        context: Context,
         engine: Engine,
-        rootUri: String,
+        rootPath: String,
         dispatcher: CoroutineDispatcher,
         requestJson: String
     ): Int? {
         val handle = try {
-            engine.search(requestJson, PathNoteReader(context, rootUri, dispatcher))
+            engine.search(requestJson, PathNoteReader(rootPath, dispatcher))
         } catch (error: EngineException.InvalidQuery) {
             return null
         }
@@ -55,16 +52,15 @@ internal class SearchRegistry {
     }
 
     fun warm(
-        context: Context,
         engine: Engine,
-        rootUri: String,
+        rootPath: String,
         dispatcher: CoroutineDispatcher,
         folderPaths: List<String>
     ) {
         if (!warming.compareAndSet(false, true)) return
 
         try {
-            val warmup = engine.warm(folderPaths, PathNoteReader(context, rootUri, dispatcher))
+            val warmup = engine.warm(folderPaths, PathNoteReader(rootPath, dispatcher))
 
             while (!warmup.step(WARM_STEP_SIZE.toUInt())) {
                 continue

@@ -16,7 +16,7 @@
 ## Code conventions
 
 - Vocabulary: a repository is the root folder the user picks; every directory in it, root included, is a folder (`folderId`, `activeFolder`, `folders`). Notes move only between folders of the same repository.
-- JS never holds Android document URIs: every file operation takes `(rootUri, relative path)` and the Kotlin module resolves the location. The only URI JS handles besides the repository root is a file picked from the system picker.
+- JS never holds Android document URIs: every file operation takes `(rootPath, relative path)` and the Kotlin module resolves the location. The only URI JS handles besides the repository root is a file picked from the system picker.
 - No comments. Only a short one-liner for a non-obvious constraint or workaround; never describe what the code already says.
 - No magic numbers or strings. Put constants in `src/shared/constants/` (several features) or `src/features/<feature>/constants/` (one feature), one file per concern.
 - Layout: `src/features/<feature>/` holds what only that feature uses (hooks, utils, constants, components, tests); anything used by two or more features goes in `src/shared/`. The editor splits by runtime: `dom/` (WebView only, no React Native or Expo native imports), `native/` (app side), `shared/` (both). `scripts/feature-tool.js` moves files and rewrites imports.

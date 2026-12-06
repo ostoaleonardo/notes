@@ -1,8 +1,8 @@
 package com.monospace.notes.repository
 
-import android.provider.DocumentsContract.Document
-
 internal const val READ_PARALLELISM = 16
+internal const val STORAGE_ROOT = "/storage"
+internal val NON_VOLUME_NAMES = setOf("emulated", "self")
 internal const val DATABASE_DIRECTORY = "SQLite"
 internal const val EXTERNAL_STORAGE_AUTHORITY = "com.android.externalstorage.documents"
 internal const val PRIMARY_VOLUME = "primary"
@@ -10,14 +10,6 @@ internal const val VOLUME_SEPARATOR = ":"
 internal const val PATH_SEPARATOR = "/"
 internal const val HIDDEN_PREFIX = "."
 internal const val NOTE_EXTENSION = ".md"
-
-internal val CHILD_COLUMNS = arrayOf(
-    Document.COLUMN_DOCUMENT_ID,
-    Document.COLUMN_DISPLAY_NAME,
-    Document.COLUMN_MIME_TYPE,
-    Document.COLUMN_LAST_MODIFIED,
-    Document.COLUMN_SIZE
-)
 
 internal object EntryKeys {
     const val URI = "uri"
@@ -34,4 +26,9 @@ internal object ColumnKeys {
     const val LAST_MODIFIED = "lastModified"
     const val SIZES = "sizes"
     const val FOLDERS = "folders"
+}
+
+internal object RootKeys {
+    const val NAME = "name"
+    const val PATH = "path"
 }

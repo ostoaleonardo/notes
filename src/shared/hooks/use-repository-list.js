@@ -1,6 +1,6 @@
 import { useCallback } from 'react'
-import { Directory } from 'expo-file-system'
 
+import { pickRepositoryDirectory } from '@/shared/utils/repository-picker'
 import { withBusy } from '@/shared/utils/with-busy'
 import { yieldToUi } from '@/shared/utils/yield-to-ui'
 import { attempt } from '@/shared/utils/attempt'
@@ -29,17 +29,17 @@ export function useRepositoryList({
 
     const addRepository = useCallback((onPicked) => withBusy(busyRef, async () => {
         const { value, error } = await attempt(async () => {
-            const directory = await Directory.pickDirectoryAsync()
+            const directory = await pickRepositoryDirectory()
             onPicked?.()
             await yieldToUi()
 
-            if (repositories.some((repository) => repository.uri === directory.uri)) {
+            if (repositories.some((repository) => repository.rootPath === directory.rootPath)) {
                 return REPOSITORY_RESULTS.DUPLICATE
             }
 
             const repository = buildRepository(directory)
-            const entries = await scanFolderEntries(directory.uri)
-            const welcomeNotePath = await seedWelcomeNote(directory.uri)
+            const entries = await scanFolderEntries(directory.rootPath)
+            const welcomeNotePath = await seedWelcomeNote(directory.rootPath)
             if (welcomeNotePath) setPendingWelcomeNoteId(welcomeNotePath)
 
             await persistRepositories([...repositories, repository])
@@ -115,7 +115,7 @@ export function useRepositoryList({
 
         return withBusy(busyRef, async () => {
             const { error } = await attempt(
-                () => deleteFolderFiles(repository.uri, ROOT_FOLDER_PATH),
+                () => deleteFolderFiles(repository.rootPath, ROOT_FOLDER_PATH),
                 { log: LOG_MESSAGES.ERROR_DELETING_FOLDER }
             )
 
@@ -136,7 +136,7 @@ export function useRepositoryList({
         return withBusy(busyRef, async () => {
             const { error } = await attempt(() => removeFolderFiles({
                 repositoryId: repository.id,
-                rootUri: repository.uri,
+                rootPath: repository.rootPath,
                 folderPath: path,
                 dropVersions: true
             }), { log: LOG_MESSAGES.ERROR_DELETING_FOLDER })

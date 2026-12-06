@@ -40,7 +40,7 @@ describe('plan daily note', () => {
     })
 
     test('falls back to the repository root when the selected folder is missing on disk', () => {
-        const folderExists = (rootUri, path) => path !== child.path
+        const folderExists = (rootPath, path) => path !== child.path
 
         expect(plan({ folderPath: 'child' }, folderExists).folder).toBe(root)
     })

@@ -39,8 +39,8 @@ jest.mock('../use-pro', () => ({
     usePro: () => ({ pro: mockPro })
 }))
 
-const ROOT = { id: 'root-1', uri: 'content://root-1', name: 'Root', createdAt: 1 }
-const OTHER = { id: 'other-1', uri: 'content://other-1', name: 'Other', createdAt: 2 }
+const ROOT = { id: 'root-1', rootPath: 'content://root-1', name: 'Root', createdAt: 1 }
+const OTHER = { id: 'other-1', rootPath: 'content://other-1', name: 'Other', createdAt: 2 }
 const CHILD_ENTRY = { path: 'child' }
 
 const renderRepositoryHook = ({
@@ -213,7 +213,7 @@ describe('delete folder', () => {
 
         expect(mockFileStorage.removeFolder).toHaveBeenCalledWith({
             repositoryId: 'root-1',
-            rootUri: 'content://root-1',
+            rootPath: 'content://root-1',
             folderPath: 'child',
             dropVersions: true
         })
@@ -239,8 +239,8 @@ describe('reconcile repositories', () => {
 
     test('discovers a new folder created on disk outside the app', async () => {
         mockFileStorage.folderExists.mockReturnValue(true)
-        mockFileStorage.scanSubdirectories.mockImplementation(async (rootUri, folderPath) => (
-            rootUri === 'content://root-1' && folderPath === '' ? [{ uri: 'content://new-folder', name: 'new-folder' }] : []
+        mockFileStorage.scanSubdirectories.mockImplementation(async (rootPath, folderPath) => (
+            rootPath === 'content://root-1' && folderPath === '' ? [{ uri: 'content://new-folder', name: 'new-folder' }] : []
         ))
 
         const { result } = await renderRepositoryHook({ activeRepositoryId: ROOT.id })
@@ -260,8 +260,8 @@ describe('rename folder', () => {
         mockFileStorage.renameFolder.mockResolvedValue({
             path: 'renamed'
         })
-        mockFileStorage.scanSubdirectories.mockImplementation(async (rootUri, folderPath) => (
-            rootUri === 'content://root-1' && folderPath === '' ? [{ uri: 'content://root-1/renamed', name: 'renamed' }] : []
+        mockFileStorage.scanSubdirectories.mockImplementation(async (rootPath, folderPath) => (
+            rootPath === 'content://root-1' && folderPath === '' ? [{ uri: 'content://root-1/renamed', name: 'renamed' }] : []
         ))
 
         const { result } = await renderRepositoryHook({
@@ -294,7 +294,7 @@ describe('rename folder', () => {
 
         expect(mockFileStorage.renameFolder).toHaveBeenCalledWith({
             repositoryId: 'root-1',
-            rootUri: 'content://root-1',
+            rootPath: 'content://root-1',
             folderPath: 'child',
             newName: 'renamed'
         })

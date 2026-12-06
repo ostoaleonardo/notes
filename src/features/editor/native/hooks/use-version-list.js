@@ -13,7 +13,7 @@ export function useVersionList({ location, filename }) {
     const { pro } = usePro()
     const { getVersions } = useNoteVersions()
 
-    const key = location && filename ? [location.rootUri, location.folderPath, filename, pro].join('|') : null
+    const key = location && filename ? [location.rootPath, location.folderPath, filename, pro].join('|') : null
     const [loaded, setLoaded] = useState({ key: null, versions: [] })
 
     const loadVersions = useEffectEvent((requestKey) => {

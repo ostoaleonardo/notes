@@ -132,7 +132,7 @@ const describe = (label, ms, stats) => (
 export const checkIndex = async (repositories, scanMarkdownFiles) => {
     const scans = await Promise.all(repositories.map(async (repository) => ({
         repository,
-        files: await scanMarkdownFiles(repository.uri, ROOT_FOLDER_PATH)
+        files: await scanMarkdownFiles(repository.rootPath, ROOT_FOLDER_PATH)
     })))
 
     const { repository, files } = scans.sort((a, b) => b.files.length - a.files.length)[0]
@@ -142,19 +142,19 @@ export const checkIndex = async (repositories, scanMarkdownFiles) => {
     const subscription = repositoryEngine.addListener(INDEX_PROGRESS_EVENT, () => { progressEvents += 1 })
 
     await repositoryEngine.removeRepositoryIndex(repository.id)
-    const cold = await timed(() => repositoryEngine.indexRepository(repository.id, repository.uri, ''))
+    const cold = await timed(() => repositoryEngine.indexRepository(repository.id, repository.rootPath, ''))
     log(describe('cold index', cold.ms, cold.result))
     log(`progress events during the cold index: ${progressEvents}`)
 
-    const warm = await timed(() => repositoryEngine.indexRepository(repository.id, repository.uri, ''))
+    const warm = await timed(() => repositoryEngine.indexRepository(repository.id, repository.rootPath, ''))
     log(describe('unchanged reconcile', warm.ms, warm.result))
 
     await repositoryEngine.markNotesStale(repository.id, '', INDEX_CHECK_TOUCHED_NOTES)
 
-    const touched = await timed(() => repositoryEngine.indexRepository(repository.id, repository.uri, ''))
+    const touched = await timed(() => repositoryEngine.indexRepository(repository.id, repository.rootPath, ''))
     log(describe(`reconcile after touching ${INDEX_CHECK_TOUCHED_NOTES} notes`, touched.ms, touched.result))
 
-    const texts = await repositoryEngine.readNotes(repository.uri, files.map((file) => file.name))
+    const texts = await repositoryEngine.readNotes(repository.rootPath, files.map((file) => file.name))
     const indexed = await readIndex(repository.id)
     const parity = compareWithJs(files, texts, indexed)
 

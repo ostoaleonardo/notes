@@ -21,12 +21,12 @@ jest.mock('expo-crypto', () => ({
     randomUUID: () => `uuid-${++mockUuidCount}`
 }))
 
-const dir = (name, uri = `file:///${name}`) => ({ name, uri })
+const dir = (name, rootPath = `/${name}`) => ({ name, rootPath })
 
 const makeFileStorage = ({ existing = [], subdirectories = {} } = {}) => ({
-    fileExists: jest.fn((_rootUri, _folderPath, name) => existing.includes(name)),
-    scanSubdirectories: jest.fn(async (rootUri, folderPath) => {
-        const entry = subdirectories[`${rootUri}|${folderPath}`]
+    fileExists: jest.fn((_rootPath, _folderPath, name) => existing.includes(name)),
+    scanSubdirectories: jest.fn(async (rootPath, folderPath) => {
+        const entry = subdirectories[`${rootPath}|${folderPath}`]
         if (entry instanceof Error) throw entry
         return entry || []
     }),
@@ -76,7 +76,7 @@ describe('repository tree ops', () => {
 
             expect(repository).toMatchObject({
                 id: 'uuid-1',
-                uri: 'file:///notes',
+                rootPath: '/notes',
                 name: 'notes'
             })
             expect(typeof repository.createdAt).toBe('number')
@@ -96,12 +96,12 @@ describe('repository tree ops', () => {
         test('flattens nested subdirectories into paths', async () => {
             const { result } = await setup({
                 subdirectories: {
-                    'file:///root|': [dir('a')],
-                    'file:///root|a': [dir('b')]
+                    '/root|': [dir('a')],
+                    '/root|a': [dir('b')]
                 }
             })
 
-            const entries = await result.current.scanFolderEntries('file:///root')
+            const entries = await result.current.scanFolderEntries('/root')
 
             expect(entries).toEqual([
                 { path: 'a' },
@@ -112,7 +112,7 @@ describe('repository tree ops', () => {
         test('returns nothing for a repository without subdirectories', async () => {
             const { result } = await setup()
 
-            expect(await result.current.scanFolderEntries('file:///root')).toEqual([])
+            expect(await result.current.scanFolderEntries('/root')).toEqual([])
         })
     })
 })

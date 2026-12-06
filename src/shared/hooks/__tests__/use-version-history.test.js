@@ -12,7 +12,7 @@ const mockCommitVersion = jest.fn()
 let mockValues = {}
 const mockOpenVersionHistory = jest.fn()
 const LOCATION = {
-    rootUri: 'uri',
+    rootPath: 'uri',
     folderUri: 'uri',
     folderPath: ''
 }

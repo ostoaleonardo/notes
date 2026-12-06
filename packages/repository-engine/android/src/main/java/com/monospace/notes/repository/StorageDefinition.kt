@@ -25,10 +25,18 @@ internal fun ModuleDefinitionBuilder.defineStorage(runtime: RepositoryRuntime) =
         revokePermissions(context)
     }
 
-    AsyncFunction("listAttachments") Coroutine { uri: String ->
+    Function("pathFromTreeUri") { treeUri: String -> treePathOf(treeUri) }
+
+    Function("storageRoots") { storageRoots() }
+
+    AsyncFunction("listDirectories") Coroutine { path: String ->
+        withContext(Dispatchers.IO) { listSubdirectories(path) }
+    }
+
+    AsyncFunction("listAttachments") Coroutine { rootPath: String ->
         withContext(Dispatchers.IO) {
             val found = mutableListOf<Triple<String, String, String>>()
-            walkAttachments(context, Uri.parse(uri), "", found)
+            walkAttachments(rootFile(rootPath), "", found)
 
             mapOf(
                 ColumnKeys.URIS to found.map { it.first },
@@ -38,13 +46,11 @@ internal fun ModuleDefinitionBuilder.defineStorage(runtime: RepositoryRuntime) =
         }
     }
 
-    AsyncFunction("listFolder") Coroutine { rootUri: String, folderPath: String ->
-        withContext(Dispatchers.IO) {
-            toColumns(listDirectory(context, Uri.parse(documentUriOf(context, rootUri, folderPath))))
-        }
+    AsyncFunction("listFolder") Coroutine { rootPath: String, folderPath: String ->
+        withContext(Dispatchers.IO) { toColumns(listDirectory(rootFile(rootPath, folderPath))) }
     }
 
-    AsyncFunction("readNotes") Coroutine { rootUri: String, paths: List<String> ->
-        readAll(context, paths.map { documentUriOf(context, rootUri, it) }, readDispatcher) { it }
+    AsyncFunction("readNotes") Coroutine { rootPath: String, paths: List<String> ->
+        readAll(paths.map { rootFile(rootPath, it) }, readDispatcher) { it }
     }
 }

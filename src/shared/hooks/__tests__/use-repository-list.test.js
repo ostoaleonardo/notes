@@ -1,13 +1,13 @@
 import { renderHook } from '@testing-library/react-native'
-import { Directory } from 'expo-file-system'
+import { pickRepositoryDirectory } from '@/shared/utils/repository-picker'
 
 import { useRepositoryList } from '../use-repository-list'
 import { makeProps, repository } from '../__fixtures__/repository-props'
 import { REPOSITORY_RESULTS } from '@/shared/constants/repository-results'
 import { PICKER_ERROR_CODES } from '@/shared/constants/picker-errors'
 
-jest.mock('expo-file-system', () => ({
-    Directory: { pickDirectoryAsync: jest.fn() }
+jest.mock('@/shared/utils/repository-picker', () => ({
+    pickRepositoryDirectory: jest.fn()
 }))
 
 const setup = async (overrides) => {
@@ -27,24 +27,24 @@ describe('repository list', () => {
     })
 
     describe('add repository', () => {
-        const picked = { uri: 'file:///picked', name: 'picked' }
+        const picked = { rootPath: '/picked', name: 'picked' }
 
         test('persists the repository with its scanned folder paths', async () => {
-            Directory.pickDirectoryAsync.mockResolvedValue(picked)
+            pickRepositoryDirectory.mockResolvedValue(picked)
             const { props, api } = await setup({ repositories: [], folderEntries: {} })
-            props.scanFolderEntries.mockResolvedValue([{ path: 'sub', uri: 'file:///picked/sub' }])
+            props.scanFolderEntries.mockResolvedValue([{ path: 'sub', uri: '/picked/sub' }])
 
             const result = await api.addRepository()
 
             expect(props.persistRepositories.mock.calls[0][0].map((item) => item.id)).toEqual(['built'])
             expect(props.persistFolderEntries).toHaveBeenCalledWith({
-                built: [{ path: 'sub', uri: 'file:///picked/sub' }]
+                built: [{ path: 'sub', uri: '/picked/sub' }]
             })
             expect(result.id).toBe('built')
         })
 
         test('activates the repository when none is active', async () => {
-            Directory.pickDirectoryAsync.mockResolvedValue(picked)
+            pickRepositoryDirectory.mockResolvedValue(picked)
             const { props, api } = await setup({
                 repositories: [],
                 folderEntries: {},
@@ -57,7 +57,7 @@ describe('repository list', () => {
         })
 
         test('keeps the current active repository', async () => {
-            Directory.pickDirectoryAsync.mockResolvedValue(picked)
+            pickRepositoryDirectory.mockResolvedValue(picked)
             const { props, api } = await setup()
 
             await api.addRepository()
@@ -66,7 +66,7 @@ describe('repository list', () => {
         })
 
         test('returns duplicate when the repository is already tracked', async () => {
-            Directory.pickDirectoryAsync.mockResolvedValue({ uri: repository.uri, name: 'root' })
+            pickRepositoryDirectory.mockResolvedValue({ rootPath: repository.rootPath, name: 'root' })
             const { props, api } = await setup()
 
             const result = await api.addRepository()
@@ -76,7 +76,7 @@ describe('repository list', () => {
         })
 
         test('tells the caller once a folder was picked', async () => {
-            Directory.pickDirectoryAsync.mockResolvedValue(picked)
+            pickRepositoryDirectory.mockResolvedValue(picked)
             const { api } = await setup()
             const onPicked = jest.fn()
 
@@ -86,7 +86,7 @@ describe('repository list', () => {
         })
 
         test('does not tell the caller when the picker is cancelled', async () => {
-            Directory.pickDirectoryAsync.mockRejectedValue({ code: PICKER_ERROR_CODES.CANCELLED })
+            pickRepositoryDirectory.mockRejectedValue({ code: PICKER_ERROR_CODES.CANCELLED })
             const { api } = await setup()
             const onPicked = jest.fn()
 
@@ -96,21 +96,21 @@ describe('repository list', () => {
         })
 
         test('returns null when the picker is cancelled', async () => {
-            Directory.pickDirectoryAsync.mockRejectedValue({ code: PICKER_ERROR_CODES.CANCELLED })
+            pickRepositoryDirectory.mockRejectedValue({ code: PICKER_ERROR_CODES.CANCELLED })
             const { api } = await setup()
 
             expect(await api.addRepository()).toBeNull()
         })
 
         test('returns error when picking fails', async () => {
-            Directory.pickDirectoryAsync.mockRejectedValue(new Error('boom'))
+            pickRepositoryDirectory.mockRejectedValue(new Error('boom'))
             const { api } = await setup()
 
             expect(await api.addRepository()).toBe(REPOSITORY_RESULTS.ERROR)
         })
 
         test('marks the welcome note as pending when one is seeded', async () => {
-            Directory.pickDirectoryAsync.mockResolvedValue(picked)
+            pickRepositoryDirectory.mockResolvedValue(picked)
             const { props, api } = await setup()
             props.seedWelcomeNote.mockResolvedValue('Welcome.md')
 
@@ -121,7 +121,7 @@ describe('repository list', () => {
         })
 
         test('releases the busy flag when it finishes', async () => {
-            Directory.pickDirectoryAsync.mockResolvedValue(picked)
+            pickRepositoryDirectory.mockResolvedValue(picked)
             const { props, api } = await setup()
 
             await api.addRepository()
@@ -210,7 +210,7 @@ describe('repository list', () => {
 
             const result = await api.deleteRepository('other')
 
-            expect(props.fileStorage.deleteFolder).toHaveBeenCalledWith('file:///other', '')
+            expect(props.fileStorage.deleteFolder).toHaveBeenCalledWith('/other', '')
             expect(props.persistRepositories.mock.calls[0][0].map((item) => item.id)).toEqual(['root'])
             expect(result.id).toBe('other')
         })
@@ -230,7 +230,7 @@ describe('repository list', () => {
 
             expect(props.fileStorage.removeFolder).toHaveBeenCalledWith({
                 repositoryId: 'root',
-                rootUri: 'file:///root',
+                rootPath: '/root',
                 folderPath: 'child',
                 dropVersions: true
             })

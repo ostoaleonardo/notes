@@ -4,10 +4,10 @@ import { ROOT_FOLDER_PATH } from '@/shared/utils/folder-paths'
 import { useLatestRef } from '@/ui/hooks/use-latest-ref'
 
 const scanRepository = async (repository, { folderExists, scanFolderEntries }) => {
-    if (!folderExists(repository.uri, ROOT_FOLDER_PATH)) return null
+    if (!folderExists(repository.rootPath, ROOT_FOLDER_PATH)) return null
 
     try {
-        return await scanFolderEntries(repository.uri)
+        return await scanFolderEntries(repository.rootPath)
     } catch {
         return []
     }

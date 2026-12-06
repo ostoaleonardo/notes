@@ -6,8 +6,8 @@ import { NoteContext } from '@/shared/context/note-context'
 import { parseFrontmatter } from '@/shared/utils/frontmatter'
 
 const FOLDERS = [
-    { repositoryId: 'root', path: '', uri: 'file:///root' },
-    { repositoryId: 'root', path: 'Child', uri: 'file:///root/Child' }
+    { repositoryId: 'root', path: '', uri: '/root' },
+    { repositoryId: 'root', path: 'Child', uri: '/root/Child' }
 ]
 
 const mockFileStorage = {
@@ -33,7 +33,7 @@ jest.mock('../use-repository-data', () => ({
 }))
 jest.mock('../use-folders', () => ({
     useFolders: () => ({
-        activeRepository: { id: 'root', uri: 'file:///root' },
+        activeRepository: { id: 'root', uri: '/root' },
         folders: FOLDERS
     })
 }))

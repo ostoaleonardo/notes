@@ -11,7 +11,7 @@ const ROOT_URI = 'content://root'
 
 const folder = (index) => ({ path: `folder-${index}` })
 
-const scanWithCounts = (counts) => jest.fn(async (rootUri, folderPath) => (
+const scanWithCounts = (counts) => jest.fn(async (rootPath, folderPath) => (
     Array.from({ length: counts[folderPath] ?? 0 }, (_, index) => ({ name: `${index}.md` }))
 ))
 

@@ -1,18 +1,5 @@
-export const getFolderPath = (uri) => {
-    try {
-        const decoded = decodeURIComponent(uri)
-        const documentIndex = decoded.lastIndexOf('/document/')
-        const treeIndex = decoded.indexOf('/tree/')
+import { PRIMARY_STORAGE_PREFIX } from '@/features/repositories/constants/repository-path'
 
-        const start = documentIndex >= 0
-            ? documentIndex + '/document/'.length
-            : (treeIndex >= 0 ? treeIndex + '/tree/'.length : 0)
-
-        const raw = decoded.slice(start)
-        const colonIndex = raw.indexOf(':')
-
-        return colonIndex >= 0 ? raw.slice(colonIndex + 1) : raw
-    } catch {
-        return uri
-    }
-}
+export const getFolderPath = (rootPath) => (
+    rootPath.startsWith(PRIMARY_STORAGE_PREFIX) ? rootPath.slice(PRIMARY_STORAGE_PREFIX.length) : rootPath
+)

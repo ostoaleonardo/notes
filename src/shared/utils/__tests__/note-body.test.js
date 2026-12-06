@@ -11,7 +11,7 @@ const bodyless = (name, updatedAt = 1) => ({
 const ROOT_URI = 'file:///repo'
 
 const build = (files = {}, maxNotes, maxPinned) => {
-    const readNotes = jest.fn(async (rootUri, paths) => paths.map((path) => files[path] ?? null))
+    const readNotes = jest.fn(async (rootPath, paths) => paths.map((path) => files[path] ?? null))
     const loader = createNoteBodyLoader({ readNotes, maxNotes, maxPinned })
 
     loader.bind(ROOT_URI)
@@ -59,11 +59,11 @@ describe('load note bodies on demand', () => {
 
         await loader.get(bodyless('a'))
         loader.pin(bodyless('b'), 'as opened')
-        loader.bind('file:///other')
+        loader.bind('/other')
         await loader.get(bodyless('a'))
 
         expect(readNotes).toHaveBeenCalledTimes(2)
-        expect(readNotes).toHaveBeenLastCalledWith('file:///other', ['repo/a.md'])
+        expect(readNotes).toHaveBeenLastCalledWith('/other', ['repo/a.md'])
         expect(loader.peek(bodyless('b'))).toBeUndefined()
     })
 

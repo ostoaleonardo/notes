@@ -42,7 +42,7 @@ describe('repository state context', () => {
     })
 
     test('loads stored repositories, folder paths and the active repository', async () => {
-        const repositories = [{ id: 'a', uri: 'file:///a', name: 'A', createdAt: 1 }]
+        const repositories = [{ id: 'a', rootPath: 'file:///a', name: 'A', createdAt: 1 }]
         const entries = { a: [{ path: 'Work', uri: 'file:///a/Work' }] }
         stubStorage({
             [STORAGE_KEYS.REPOSITORIES]: JSON.stringify(repositories),

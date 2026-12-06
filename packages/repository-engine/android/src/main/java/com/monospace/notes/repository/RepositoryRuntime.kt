@@ -4,6 +4,8 @@ import android.content.Context
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import uniffi.engine.Engine
+import uniffi.engine.FsRepositoryHandle
+import uniffi.engine.RepositoryFiles
 import uniffi.engine.StateHandle
 import uniffi.engine.VersionsHandle
 import java.util.concurrent.ConcurrentHashMap
@@ -36,9 +38,11 @@ internal class RepositoryRuntime(
         INDEX_DATABASE_EXTRAS.forEach { java.io.File(database.path + it).delete() }
     }
 
-    fun versionsFor(rootUri: String): VersionsHandle =
-        versionStores.getOrPut("$rootUri#${hasDirectAccess()}") { VersionsHandle(repositoryFor(context, rootUri)) }
+    fun versionsFor(rootPath: String): VersionsHandle =
+        versionStores.getOrPut(rootPath) { VersionsHandle(repositoryFor(rootPath)) }
 
-    fun stateFor(rootUri: String): StateHandle =
-        stateStores.getOrPut("$rootUri#${hasDirectAccess()}") { StateHandle(repositoryFor(context, rootUri)) }
+    fun stateFor(rootPath: String): StateHandle =
+        stateStores.getOrPut(rootPath) { StateHandle(repositoryFor(rootPath)) }
 }
+
+internal fun repositoryFor(rootPath: String): RepositoryFiles = FsRepositoryHandle(rootPath)

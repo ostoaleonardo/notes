@@ -24,7 +24,7 @@ jest.mock('@/shared/utils/log-error', () => ({
 
 const ROOT_URI = 'content://repo'
 
-const repository = { id: 'root', uri: ROOT_URI, name: 'repo' }
+const repository = { id: 'root', rootPath: ROOT_URI, name: 'repo' }
 
 const setup = () => renderHook(() => useContext(PinnedContext), { wrapper: PinnedProvider })
 

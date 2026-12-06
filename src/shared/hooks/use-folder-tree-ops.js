@@ -6,15 +6,15 @@ import { joinPath } from '@/shared/utils/note-path'
 import { ROOT_FOLDER_PATH } from '@/shared/utils/folder-paths'
 import { TEMPLATES_FOLDER_NAME } from '@/shared/constants/file-storage'
 
-const scanFolderTree = async (rootUri, parentPath, scanSubdirectories) => {
-    const subdirectories = await scanSubdirectories(rootUri, parentPath)
+const scanFolderTree = async (rootPath, parentPath, scanSubdirectories) => {
+    const subdirectories = await scanSubdirectories(rootPath, parentPath)
 
     const scanned = await Promise.all(subdirectories.map(async (subdirectory) => {
         const path = joinPath(parentPath, subdirectory.name)
 
         return [
             { path },
-            ...await scanFolderTree(rootUri, path, scanSubdirectories)
+            ...await scanFolderTree(rootPath, path, scanSubdirectories)
         ]
     }))
 
@@ -29,29 +29,29 @@ export function useFolderTreeOps({ fileStorage }) {
         ensureFolder
     } = fileStorage
 
-    const seedTemplates = useCallback((rootUri) => {
-        ensureFolder(rootUri, TEMPLATES_FOLDER_NAME)
+    const seedTemplates = useCallback((rootPath) => {
+        ensureFolder(rootPath, TEMPLATES_FOLDER_NAME)
 
         getDefaultTemplates().forEach(({ filename, content }) => {
-            if (!fileExists(rootUri, TEMPLATES_FOLDER_NAME, filename)) {
-                writeNoteFile(rootUri, TEMPLATES_FOLDER_NAME, filename, content)
+            if (!fileExists(rootPath, TEMPLATES_FOLDER_NAME, filename)) {
+                writeNoteFile(rootPath, TEMPLATES_FOLDER_NAME, filename, content)
             }
         })
     }, [fileExists, writeNoteFile, ensureFolder])
 
     const buildRepository = useCallback((directory, seedTemplatesFolder = true) => {
-        if (seedTemplatesFolder) seedTemplates(directory.uri)
+        if (seedTemplatesFolder) seedTemplates(directory.rootPath)
 
         return {
             id: randomUUID(),
-            uri: directory.uri,
+            rootPath: directory.rootPath,
             name: directory.name,
             createdAt: Date.now()
         }
     }, [seedTemplates])
 
     const scanFolderEntries = useCallback(
-        (rootUri) => scanFolderTree(rootUri, ROOT_FOLDER_PATH, scanSubdirectories),
+        (rootPath) => scanFolderTree(rootPath, ROOT_FOLDER_PATH, scanSubdirectories),
         [scanSubdirectories]
     )
 

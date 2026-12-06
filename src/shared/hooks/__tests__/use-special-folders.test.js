@@ -27,7 +27,7 @@ describe('special folders', () => {
 
             await api.ensureTemplatesFolder(repository)
 
-            expect(props.fileStorage.folderExists).toHaveBeenCalledWith('file:///root', 'templates')
+            expect(props.fileStorage.folderExists).toHaveBeenCalledWith('/root', 'templates')
             expect(props.seedTemplates).not.toHaveBeenCalled()
         })
 
@@ -36,13 +36,13 @@ describe('special folders', () => {
 
             await api.ensureTemplatesFolder(repository)
 
-            expect(props.seedTemplates).toHaveBeenCalledWith('file:///root')
+            expect(props.seedTemplates).toHaveBeenCalledWith('/root')
             expect(props.busyRef.current).toBe(false)
         })
     })
 
     describe('ensure media folders', () => {
-        const folder = { path: 'child', uri: 'file:///root/child' }
+        const folder = { path: 'child', uri: '/root/child' }
 
         test('uses the note folder for the same folder location', async () => {
             const { props, api } = await setup()
@@ -53,7 +53,7 @@ describe('special folders', () => {
             })
 
             expect(path).toBe('child')
-            expect(props.fileStorage.ensureFolder).toHaveBeenCalledWith('file:///root', 'child')
+            expect(props.fileStorage.ensureFolder).toHaveBeenCalledWith('/root', 'child')
         })
 
         test('ensures an attachments folder at the repository root', async () => {
@@ -65,7 +65,7 @@ describe('special folders', () => {
             })
 
             expect(path).toBe('files')
-            expect(props.fileStorage.ensureFolder).toHaveBeenCalledWith('file:///root', 'files')
+            expect(props.fileStorage.ensureFolder).toHaveBeenCalledWith('/root', 'files')
         })
 
         test('ensures the attachments folder inside the note folder', async () => {
@@ -78,7 +78,7 @@ describe('special folders', () => {
 
             expect(path).toBe('child/files')
             expect(props.fileStorage.ensureFolder)
-                .toHaveBeenCalledWith('file:///root', 'child/files')
+                .toHaveBeenCalledWith('/root', 'child/files')
         })
     })
 })

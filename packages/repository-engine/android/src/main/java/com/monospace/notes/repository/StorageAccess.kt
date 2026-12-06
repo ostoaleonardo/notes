@@ -1,6 +1,5 @@
 package com.monospace.notes.repository
 
-import android.content.ContentProviderClient
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageInfo
@@ -9,17 +8,12 @@ import android.content.pm.PermissionInfo
 import android.net.Uri
 import android.os.Build
 import android.os.Environment
-import android.os.ParcelFileDescriptor
 import android.provider.DocumentsContract
-import android.provider.DocumentsContract.Document
-import androidx.annotation.RequiresApi
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import java.io.File
-import java.nio.file.Files
-import java.nio.file.attribute.BasicFileAttributes
 
 internal fun revokePermissions(context: Context) {
     val resolver = context.contentResolver
@@ -58,77 +52,60 @@ internal var hasDirectAccess: () -> Boolean = {
     }
 }
 
-internal fun documentIdOf(context: Context, uri: Uri): String = if (DocumentsContract.isDocumentUri(context, uri)) {
-    DocumentsContract.getDocumentId(uri)
-} else {
-    DocumentsContract.getTreeDocumentId(uri)
-}
+internal fun rootFile(rootPath: String, path: String = ""): File =
+    if (path.isEmpty()) File(rootPath) else File(rootPath, path)
 
-internal fun directFile(context: Context, uri: Uri): File? {
-    if (uri.authority != EXTERNAL_STORAGE_AUTHORITY || !hasDirectAccess()) return null
+internal fun joinPath(folderPath: String, filename: String): String =
+    if (folderPath.isEmpty()) filename else folderPath + PATH_SEPARATOR + filename
 
-    val documentId = runCatching { documentIdOf(context, uri) }.getOrNull() ?: return null
+internal fun treePathOf(treeUri: String): String? {
+    val uri = Uri.parse(treeUri)
+
+    if (uri.authority != EXTERNAL_STORAGE_AUTHORITY) return null
+
+    val documentId = runCatching { DocumentsContract.getTreeDocumentId(uri) }.getOrNull() ?: return null
     val volume = documentId.substringBefore(VOLUME_SEPARATOR)
     val relativePath = documentId.substringAfter(VOLUME_SEPARATOR, "")
     val root = if (volume == PRIMARY_VOLUME) Environment.getExternalStorageDirectory() else File("/storage/$volume")
 
-    return File(root, relativePath)
+    return File(root, relativePath).path
 }
 
-internal data class DirectNotesTarget(val path: String)
-
-internal fun directNotesTarget(context: Context, uri: Uri): DirectNotesTarget? {
-    val directory = directFile(context, uri)?.takeIf { it.isDirectory } ?: return null
-
-    return DirectNotesTarget(directory.path)
-}
-
-internal fun listDirectory(context: Context, uri: Uri): List<Map<String, Any?>> = directFile(context, uri)?.takeIf {
-    it.isDirectory && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
-}?.let { listDirectDirectory(uri, documentIdOf(context, uri), it) }
-    ?: listProviderDirectory(context, uri)
-
-@RequiresApi(Build.VERSION_CODES.O)
-private fun listDirectDirectory(uri: Uri, documentId: String, directory: File): List<Map<String, Any?>> =
-    directory.listFiles().orEmpty().mapNotNull { file ->
-        val attributes = runCatching {
-            Files.readAttributes(file.toPath(), BasicFileAttributes::class.java)
-        }.getOrNull() ?: return@mapNotNull null
-
-        val childId = documentId + PATH_SEPARATOR + file.name
-        val childUri = DocumentsContract.buildDocumentUriUsingTree(uri, childId).toString()
-        val isDirectory = attributes.isDirectory
-
-        mapOf(
-            EntryKeys.URI to if (isDirectory) "$childUri/" else childUri,
-            EntryKeys.NAME to file.name,
-            EntryKeys.IS_DIRECTORY to isDirectory,
-            EntryKeys.LAST_MODIFIED to attributes.lastModifiedTime().toMillis().toDouble(),
-            EntryKeys.SIZE to attributes.size().toDouble()
-        )
+internal fun storageRoots(): List<Map<String, String>> {
+    val primary = Environment.getExternalStorageDirectory()
+    val removable = File(STORAGE_ROOT).listFiles().orEmpty().filter {
+        it.isDirectory && it.name !in NON_VOLUME_NAMES && it.canRead()
     }
 
-internal fun walkAttachments(
-    context: Context,
-    uri: Uri,
-    folder: String,
-    found: MutableList<Triple<String, String, String>>
-) {
-    listDirectory(context, uri).forEach { entry ->
+    return (listOf(primary) + removable).map { mapOf(RootKeys.NAME to it.name, RootKeys.PATH to it.path) }
+}
+
+internal fun listSubdirectories(path: String): List<String> = File(path).listFiles().orEmpty()
+    .filter { it.isDirectory && !it.name.startsWith(HIDDEN_PREFIX) }
+    .map { it.name }
+    .sorted()
+
+internal fun entryOf(file: File): Map<String, Any?> = mapOf(
+    EntryKeys.URI to Uri.fromFile(file).toString(),
+    EntryKeys.NAME to file.name,
+    EntryKeys.IS_DIRECTORY to file.isDirectory,
+    EntryKeys.LAST_MODIFIED to file.lastModified().toDouble(),
+    EntryKeys.SIZE to file.length().toDouble()
+)
+
+internal fun listDirectory(directory: File): List<Map<String, Any?>> =
+    directory.listFiles().orEmpty().map(::entryOf)
+
+internal fun walkAttachments(directory: File, folder: String, found: MutableList<Triple<String, String, String>>) {
+    listDirectory(directory).forEach { entry ->
         val name = entry[EntryKeys.NAME] as String
-        val entryUri = entry[EntryKeys.URI] as String
 
         if (name.startsWith(HIDDEN_PREFIX)) return@forEach
 
         if (entry[EntryKeys.IS_DIRECTORY] == true) {
-            walkAttachments(
-                context,
-                Uri.parse(entryUri),
-                if (folder.isEmpty()) name else "$folder$PATH_SEPARATOR$name",
-                found
-            )
+            walkAttachments(File(directory, name), joinPath(folder, name), found)
         } else if (!name.endsWith(NOTE_EXTENSION, ignoreCase = true)) {
-            found.add(Triple(entryUri, name, folder))
+            found.add(Triple(entry[EntryKeys.URI] as String, name, folder))
         }
     }
 }
@@ -141,119 +118,12 @@ internal fun toColumns(entries: List<Map<String, Any?>>): Map<String, List<Any?>
     ColumnKeys.SIZES to entries.map { it[EntryKeys.SIZE] }
 )
 
-private fun entryOf(
-    uri: Uri,
-    documentId: String,
-    name: String,
-    isDirectory: Boolean,
-    lastModified: Long?,
-    size: Long?
-): Map<String, Any?> {
-    val childUri = DocumentsContract.buildDocumentUriUsingTree(uri, documentId).toString()
-
-    return mapOf(
-        EntryKeys.URI to if (isDirectory) "$childUri/" else childUri,
-        EntryKeys.NAME to name,
-        EntryKeys.IS_DIRECTORY to isDirectory,
-        EntryKeys.LAST_MODIFIED to lastModified?.toDouble(),
-        EntryKeys.SIZE to size?.toDouble()
-    )
-}
-
-internal fun findChild(context: Context, uri: Uri, name: String): Map<String, Any?>? {
-    val childId = documentIdOf(context, uri) + PATH_SEPARATOR + name
-    val file = directFile(context, uri)?.let { File(it, name) }
-
-    if (file != null) {
-        return if (file.exists()) {
-            entryOf(
-                uri,
-                childId,
-                name,
-                file.isDirectory,
-                file.lastModified(),
-                file.length()
-            )
-        } else {
-            null
-        }
-    }
-
-    val childUri = DocumentsContract.buildDocumentUriUsingTree(uri, childId)
-
-    return runCatching {
-        context.contentResolver.query(childUri, CHILD_COLUMNS, null, null, null)?.use { cursor ->
-            if (!cursor.moveToFirst()) return@use null
-
-            entryOf(
-                uri,
-                childId,
-                cursor.getString(1) ?: name,
-                cursor.getString(2) == Document.MIME_TYPE_DIR,
-                if (cursor.isNull(3)) null else cursor.getLong(3),
-                if (cursor.isNull(4)) null else cursor.getLong(4)
-            )
-        }
-    }.getOrNull()
-}
-
-private fun listProviderDirectory(context: Context, uri: Uri): List<Map<String, Any?>> {
-    val documentId = documentIdOf(context, uri)
-    val childrenUri = DocumentsContract.buildChildDocumentsUriUsingTree(uri, documentId)
-    val entries = mutableListOf<Map<String, Any?>>()
-
-    context.contentResolver.query(childrenUri, CHILD_COLUMNS, null, null, null)?.use { cursor ->
-        while (cursor.moveToNext()) {
-            val isDirectory = cursor.getString(2) == Document.MIME_TYPE_DIR
-            val childUri = DocumentsContract.buildDocumentUriUsingTree(uri, cursor.getString(0)).toString()
-
-            entries.add(
-                mapOf(
-                    EntryKeys.URI to if (isDirectory) "$childUri/" else childUri,
-                    EntryKeys.NAME to cursor.getString(1),
-                    EntryKeys.IS_DIRECTORY to isDirectory,
-                    EntryKeys.LAST_MODIFIED to if (cursor.isNull(3)) null else cursor.getLong(3).toDouble(),
-                    EntryKeys.SIZE to if (cursor.isNull(4)) null else cursor.getLong(4).toDouble()
-                )
-            )
-        }
-    }
-
-    return entries
-}
-
-private fun readText(client: ContentProviderClient, uri: Uri): String? = runCatching {
-    client.openFile(uri, "r")?.let(ParcelFileDescriptor::AutoCloseInputStream)?.use {
-        it.readBytes().toString(Charsets.UTF_8)
-    }
-}.getOrNull()
-
-private fun readText(file: File): String? = runCatching { file.readText() }.getOrNull()
-
 suspend fun <T> readAll(
-    context: Context,
-    uris: List<String>,
+    files: List<File>,
     dispatcher: CoroutineDispatcher,
     transform: (String) -> T
-): List<T?> {
-    val documents = uris.map(Uri::parse)
-    val client = lazy {
-        documents.firstOrNull()?.authority?.let(context.contentResolver::acquireUnstableContentProviderClient)
-    }
-
-    return try {
-        coroutineScope {
-            documents.map { uri ->
-                async(dispatcher) {
-                    (
-                        directFile(context, uri)?.let(::readText) ?: client.value?.let {
-                            readText(it, uri)
-                        }
-                        )?.let(transform)
-                }
-            }.awaitAll()
-        }
-    } finally {
-        if (client.isInitialized()) client.value?.close()
-    }
+): List<T?> = coroutineScope {
+    files.map { file ->
+        async(dispatcher) { runCatching { file.readText() }.getOrNull()?.let(transform) }
+    }.awaitAll()
 }

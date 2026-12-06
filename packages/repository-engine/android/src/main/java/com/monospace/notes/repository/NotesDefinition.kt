@@ -13,7 +13,7 @@ internal fun ModuleDefinitionBuilder.defineNotes(runtime: RepositoryRuntime) = w
     AsyncFunction("saveNote") Coroutine
         {
                 repositoryId: String,
-                rootUri: String,
+                rootPath: String,
                 folderPath: String,
                 filename: String,
                 text: String,
@@ -22,7 +22,7 @@ internal fun ModuleDefinitionBuilder.defineNotes(runtime: RepositoryRuntime) = w
             withContext(Dispatchers.IO) {
                 val report = engine(repositoryId).saveNote(
                     folderPath,
-                    noteSinkFor(context, rootUri, folderPath),
+                    noteSinkFor(rootPath, folderPath),
                     filename,
                     text,
                     expectedModified?.toLong()
@@ -33,16 +33,16 @@ internal fun ModuleDefinitionBuilder.defineNotes(runtime: RepositoryRuntime) = w
         }
 
     AsyncFunction("noteModified") Coroutine
-        { rootUri: String, folderPath: String, filename: String ->
+        { rootPath: String, folderPath: String, filename: String ->
             withContext(Dispatchers.IO) {
-                noteSinkFor(context, rootUri, folderPath).stat(filename)?.modified?.toDouble()
+                noteSinkFor(rootPath, folderPath).stat(filename)?.modified?.toDouble()
             }
         }
 
     AsyncFunction("saveNotes") Coroutine
         {
                 repositoryId: String,
-                rootUri: String,
+                rootPath: String,
                 folderPath: String,
                 filenames: List<String>,
                 texts: List<String>,
@@ -54,7 +54,7 @@ internal fun ModuleDefinitionBuilder.defineNotes(runtime: RepositoryRuntime) = w
                 }
 
                 engine(repositoryId)
-                    .saveNotes(folderPath, noteSinkFor(context, rootUri, folderPath), requests)
+                    .saveNotes(folderPath, noteSinkFor(rootPath, folderPath), requests)
                     .map(::saveReportToMap)
             }
         }
@@ -62,7 +62,7 @@ internal fun ModuleDefinitionBuilder.defineNotes(runtime: RepositoryRuntime) = w
     AsyncFunction("renameNote") Coroutine
         {
                 repositoryId: String,
-                rootUri: String,
+                rootPath: String,
                 folderPath: String,
                 from: String,
                 to: String,
@@ -71,9 +71,9 @@ internal fun ModuleDefinitionBuilder.defineNotes(runtime: RepositoryRuntime) = w
             withContext(Dispatchers.IO) {
                 val report = engine(repositoryId).renameNote(
                     folderPath,
-                    noteSinkFor(context, rootUri, folderPath),
+                    noteSinkFor(rootPath, folderPath),
                     RenameRequest(from, to, text, joinPath(folderPath, from), joinPath(folderPath, to)),
-                    versionsFor(rootUri)
+                    versionsFor(rootPath)
                 )
 
                 saveReportToMap(report)
@@ -81,19 +81,19 @@ internal fun ModuleDefinitionBuilder.defineNotes(runtime: RepositoryRuntime) = w
         }
 
     AsyncFunction("deleteNote") Coroutine
-        { repositoryId: String, rootUri: String, folderPath: String, filename: String ->
+        { repositoryId: String, rootPath: String, folderPath: String, filename: String ->
             withContext(Dispatchers.IO) {
-                engine(repositoryId).deleteNote(folderPath, noteSinkFor(context, rootUri, folderPath), filename)
+                engine(repositoryId).deleteNote(folderPath, noteSinkFor(rootPath, folderPath), filename)
             }
         }
 
     AsyncFunction("renameFolder") Coroutine
-        { repositoryId: String, rootUri: String, path: String, newName: String ->
+        { repositoryId: String, rootPath: String, path: String, newName: String ->
             indexLock.withLock {
                 withContext(Dispatchers.IO) {
                     val newPath = engine(repositoryId).renameFolder(
-                        repositoryFor(context, rootUri),
-                        versionsFor(rootUri),
+                        repositoryFor(rootPath),
+                        versionsFor(rootPath),
                         path,
                         newName
                     )
@@ -104,12 +104,12 @@ internal fun ModuleDefinitionBuilder.defineNotes(runtime: RepositoryRuntime) = w
         }
 
     AsyncFunction("removeFolder") Coroutine
-        { repositoryId: String, rootUri: String, path: String, dropVersions: Boolean ->
+        { repositoryId: String, rootPath: String, path: String, dropVersions: Boolean ->
             indexLock.withLock {
                 withContext(Dispatchers.IO) {
                     engine(repositoryId).removeFolder(
-                        repositoryFor(context, rootUri),
-                        versionsFor(rootUri),
+                        repositoryFor(rootPath),
+                        versionsFor(rootPath),
                         path,
                         dropVersions
                     )
@@ -120,7 +120,7 @@ internal fun ModuleDefinitionBuilder.defineNotes(runtime: RepositoryRuntime) = w
     AsyncFunction("trashNote") Coroutine
         {
                 repositoryId: String,
-                rootUri: String,
+                rootPath: String,
                 folderPath: String,
                 filename: String,
                 trashPath: String
@@ -128,8 +128,8 @@ internal fun ModuleDefinitionBuilder.defineNotes(runtime: RepositoryRuntime) = w
             indexLock.withLock {
                 withContext(Dispatchers.IO) {
                     engine(repositoryId).trashNote(
-                        repositoryFor(context, rootUri),
-                        versionsFor(rootUri),
+                        repositoryFor(rootPath),
+                        versionsFor(rootPath),
                         folderPath,
                         filename,
                         trashPath
@@ -141,7 +141,7 @@ internal fun ModuleDefinitionBuilder.defineNotes(runtime: RepositoryRuntime) = w
     AsyncFunction("moveNote") Coroutine
         {
                 repositoryId: String,
-                rootUri: String,
+                rootPath: String,
                 filename: String,
                 fromPath: String,
                 toPath: String
@@ -149,10 +149,10 @@ internal fun ModuleDefinitionBuilder.defineNotes(runtime: RepositoryRuntime) = w
             indexLock.withLock {
                 withContext(Dispatchers.IO) {
                     val report = engine(repositoryId).moveNote(
-                        repositoryFor(context, rootUri),
-                        versionsFor(rootUri),
+                        repositoryFor(rootPath),
+                        versionsFor(rootPath),
                         MoveRequest(filename, fromPath, toPath),
-                        noteSinkFor(context, rootUri, toPath)
+                        noteSinkFor(rootPath, toPath)
                     )
 
                     moveReportToMap(report)

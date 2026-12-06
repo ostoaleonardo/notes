@@ -229,7 +229,7 @@ describe('renaming, moving and deleting notes', () => {
 
         const moved = await fileStorage.moveNote({
             repositoryId: 'repo',
-            rootUri: ROOT,
+            rootPath: ROOT,
             filename: 'a.md',
             fromPath: 'Folder',
             toPath: 'Other'
@@ -246,7 +246,7 @@ describe('renaming, moving and deleting notes', () => {
 
         const target = await fileStorage.trashNote({
             repositoryId: 'repo',
-            rootUri: ROOT,
+            rootPath: ROOT,
             folderPath: 'Folder',
             filename: 'a.md'
         })
@@ -265,7 +265,7 @@ describe('clearing a repository', () => {
         seedFile(`${FOLDER}/b.md`)
         seedFile(`${FOLDER}/keep.txt`)
 
-        await fileStorage.clearRepository({ rootUri: ROOT, folderPath: 'work' })
+        await fileStorage.clearRepository({ rootPath: ROOT, folderPath: 'work' })
 
         expect(names(await fileStorage.scanMarkdownFiles(FOLDER, ''))).toEqual([])
         expect(mockFs.has(`${FOLDER}/keep.txt`)).toBe(true)
@@ -393,7 +393,7 @@ describe('directories', () => {
 
         const renamed = await fileStorage.renameFolder({
             repositoryId: 'repo',
-            rootUri: ROOT,
+            rootPath: ROOT,
             folderPath: 'old',
             newName: 'renamed'
         })
@@ -410,7 +410,7 @@ describe('directories', () => {
         await expect(
             fileStorage.renameFolder({
                 repositoryId: 'repo',
-                rootUri: ROOT,
+                rootPath: ROOT,
                 folderPath: 'old',
                 newName: 'renamed'
             })
@@ -422,7 +422,7 @@ describe('directories', () => {
 
         await fileStorage.removeFolder({
             repositoryId: 'repo',
-            rootUri: ROOT,
+            rootPath: ROOT,
             folderPath: 'old',
             dropVersions: true
         })

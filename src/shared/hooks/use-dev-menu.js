@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent } from 'react'
 import { AppState, DevSettings } from 'react-native'
 import { registerDevMenuItems } from 'expo-dev-menu'
-import { Directory, File, Paths } from 'expo-file-system'
+import { File, Paths } from 'expo-file-system'
 import legacyNotes from '../../../legacy/notes.json'
 import legacyTags from '../../../legacy/categories.json'
 
@@ -12,6 +12,7 @@ import { useFolders } from './use-folders'
 
 import { getWelcomeNote } from '@/shared/utils/welcome-note'
 import { revokePermissions } from '@/shared/utils/permissions'
+import { pickRepositoryDirectory } from '@/shared/utils/repository-picker'
 import { startStallDetector } from '@/shared/utils/stall-detector'
 import { sanitizeFilename } from '@/shared/utils/note-filename'
 import { getVersionLocation } from '@/shared/utils/note-version-location'
@@ -85,8 +86,8 @@ export function useDevMenu() {
     const resetApp = async () => {
         if (activeRepository) {
             await clearRepository(getVersionLocation(folders, ROOT_FOLDER_PATH))
-            deleteFolder(activeRepository.uri, TEMPLATES_FOLDER_NAME)
-            deleteFolder(activeRepository.uri, NOTES_FOLDER_NAME)
+            deleteFolder(activeRepository.rootPath, TEMPLATES_FOLDER_NAME)
+            deleteFolder(activeRepository.rootPath, NOTES_FOLDER_NAME)
         }
 
         await setItem(STORAGE_KEYS.REPOSITORIES, JSON.stringify([]))
@@ -109,32 +110,32 @@ export function useDevMenu() {
         await setItem(STORAGE_KEYS.CATEGORIES, JSON.stringify(legacyTags))
     }
 
-    const writeTestNotes = (notes, rootUri) => {
+    const writeTestNotes = (notes, rootPath) => {
         notes.forEach(({ folder, filename, content }) => {
-            writeNoteFile(rootUri, folder.join(PATH_SEPARATOR), filename, content)
+            writeNoteFile(rootPath, folder.join(PATH_SEPARATOR), filename, content)
         })
     }
 
-    const writeTestTemplates = (templates, rootUri) => {
-        ensureFolder(rootUri, TEMPLATES_FOLDER_NAME)
+    const writeTestTemplates = (templates, rootPath) => {
+        ensureFolder(rootPath, TEMPLATES_FOLDER_NAME)
 
         templates.forEach(({ folder, filename, content }) => {
             const folderPath = templatesFolderOf(folder.join(TEMPLATE_PATH_SEPARATOR))
 
-            createFolder(rootUri, folderPath)
-            writeNoteFile(rootUri, folderPath, filename, content)
+            createFolder(rootPath, folderPath)
+            writeNoteFile(rootPath, folderPath, filename, content)
         })
     }
 
-    const writeTestFiles = async (files, rootUri) => {
+    const writeTestFiles = async (files, rootPath) => {
         for (const { filename, bytes } of files) {
-            if (fileExists(rootUri, IMAGES_FOLDER_NAME, filename)) continue
+            if (fileExists(rootPath, IMAGES_FOLDER_NAME, filename)) continue
 
             const source = new File(Paths.cache, filename)
             if (!source.exists) source.create()
             source.write(bytes)
 
-            await copyImageFile(rootUri, IMAGES_FOLDER_NAME, filename, source.uri)
+            await copyImageFile(rootPath, IMAGES_FOLDER_NAME, filename, source.uri)
         }
     }
 
@@ -145,20 +146,20 @@ export function useDevMenu() {
             let created = null
 
             if (!root) {
-                const directory = await Directory.pickDirectoryAsync()
-                if (repositories.some((repository) => repository.uri === directory.uri)) return
+                const directory = await pickRepositoryDirectory()
+                if (repositories.some((repository) => repository.rootPath === directory.rootPath)) return
 
                 root = buildRepository(directory, true)
                 created = root
             }
 
-            plan.folders.forEach((segments) => createFolder(root.uri, segments.join(PATH_SEPARATOR)))
+            plan.folders.forEach((segments) => createFolder(root.rootPath, segments.join(PATH_SEPARATOR)))
 
-            writeTestNotes(plan.notes, root.uri)
-            writeTestTemplates(plan.templates, root.uri)
-            await writeTestFiles(plan.files, root.uri)
+            writeTestNotes(plan.notes, root.rootPath)
+            writeTestTemplates(plan.templates, root.rootPath)
+            await writeTestFiles(plan.files, root.rootPath)
 
-            const pinnedItems = await readState(root.uri, STATE_FILES.PINNED, [])
+            const pinnedItems = await readState(root.rootPath, STATE_FILES.PINNED, [])
             const pinnedPaths = new Set(pinnedItems.map((item) => item.path))
 
             DEV_TEST_PINNED_TITLES.forEach((title) => {
@@ -167,7 +168,7 @@ export function useDevMenu() {
                     pinnedItems.push({ type: PINNED_TYPES.FILE, ctime: Date.now(), path })
                 }
             })
-            await writeState(root.uri, STATE_FILES.PINNED, pinnedItems)
+            await writeState(root.rootPath, STATE_FILES.PINNED, pinnedItems)
 
             if (created) {
                 await setItem(STORAGE_KEYS.REPOSITORIES, JSON.stringify([...repositories, created]))
@@ -182,7 +183,7 @@ export function useDevMenu() {
     const createWelcomeNote = async () => {
         if (!activeRepository) return
 
-        const uri = activeRepository.uri
+        const uri = activeRepository.rootPath
         const { title, content } = getWelcomeNote()
         const filename = `${sanitizeFilename(title)}${NOTE_FILE_EXTENSION}`
 

@@ -27,7 +27,7 @@ describe('subfolders', () => {
             const result = await api.addSubfolder('child', 'a/b')
 
             expect(props.fileStorage.createFolder)
-                .toHaveBeenCalledWith('file:///root', 'child/a b')
+                .toHaveBeenCalledWith('/root', 'child/a b')
             expect(result).toEqual({
                 path: 'child/a b',
                 name: 'a b'
@@ -47,7 +47,7 @@ describe('subfolders', () => {
 
         test('allows a free subfolder when the root has none', async () => {
             const { api } = await setup({
-                folders: [{ repositoryId: 'root', path: '', rootUri: 'file:///root', parentPath: null }]
+                folders: [{ repositoryId: 'root', path: '', rootPath: '/root', parentPath: null }]
             })
 
             const result = await api.addSubfolder('', 'First')
@@ -83,7 +83,7 @@ describe('subfolders', () => {
 
             expect(props.fileStorage.renameFolder).toHaveBeenCalledWith({
                 repositoryId: 'root',
-                rootUri: 'file:///root',
+                rootPath: '/root',
                 folderPath: 'child',
                 newName: 'New'
             })

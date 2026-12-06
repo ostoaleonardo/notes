@@ -18,12 +18,12 @@ export const createNoteBodyLoader = ({
 }) => {
     const cache = new Map()
     const pinned = new Map()
-    let rootUri = null
+    let rootPath = null
 
     const bind = (nextRootUri) => {
-        if (nextRootUri === rootUri) return
+        if (nextRootUri === rootPath) return
 
-        rootUri = nextRootUri
+        rootPath = nextRootUri
         cache.clear()
         pinned.clear()
     }
@@ -53,7 +53,7 @@ export const createNoteBodyLoader = ({
     const readMissing = async (missing, bodies) => {
         for (let start = 0; start < missing.length; start += NOTE_READ_BATCH_SIZE) {
             const batch = missing.slice(start, start + NOTE_READ_BATCH_SIZE)
-            const texts = await readNotes(rootUri, batch.map((note) => note.path))
+            const texts = await readNotes(rootPath, batch.map((note) => note.path))
 
             batch.forEach((note, index) => {
                 const body = texts[index] == null ? '' : splitBody(texts[index])
@@ -93,5 +93,5 @@ export const createNoteBodyLoader = ({
 }
 
 export const noteBodies = createNoteBodyLoader({
-    readNotes: (rootUri, paths) => repositoryEngine.readNotes(rootUri, paths)
+    readNotes: (rootPath, paths) => repositoryEngine.readNotes(rootPath, paths)
 })

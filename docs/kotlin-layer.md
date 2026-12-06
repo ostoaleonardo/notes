@@ -55,7 +55,7 @@ Android offers two ways, and the layer picks one for each call:
 
 ## From a path to a document
 
-The engine only knows paths such as `Work/2026/Plan.md`. Android needs a document location. `documentUriOf(context, rootUri, path)` builds it: the id of the repository root plus `/` plus the path, as a tree document location. The index never stores these; they are computed when a file is read or written.
+The engine only knows paths such as `Work/2026/Plan.md`. Android needs a document location. `documentUriOf(context, rootPath, path)` builds it: the id of the repository root plus `/` plus the path, as a tree document location. The index never stores these; they are computed when a file is read or written.
 
 Example: root `content://…/tree/primary%3ADocuments%2Fnotes`, path `Work/Plan.md` gives a document location for `primary:Documents/notes/Work/Plan.md`.
 

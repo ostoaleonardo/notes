@@ -54,7 +54,7 @@ export const RepositoryItem = memo(({
     )
 
     const { counts: noteCounts, loading: loadingCounts } = useDescendantNoteCounts(
-        repository.uri,
+        repository.rootPath,
         descendants,
         scanMarkdownFiles,
         expanded
@@ -85,7 +85,7 @@ export const RepositoryItem = memo(({
                         variant='bodySmall'
                         opacity={OPACITY.disabled}
                     >
-                        {getFolderPath(repository.uri)}
+                        {getFolderPath(repository.rootPath)}
                     </Typography>
 
                     <Typography

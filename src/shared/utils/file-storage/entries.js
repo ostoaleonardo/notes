@@ -19,26 +19,26 @@ const isNoteFolder = (entry) => (
     !RESERVED_FOLDER_NAMES.includes(entry.name)
 )
 
-export const entryInfo = (rootUri, path) => repositoryEngine.entryInfo(rootUri, path)
+export const entryInfo = (rootPath, path) => repositoryEngine.entryInfo(rootPath, path)
 
-export const folderExists = (rootUri, path) => !!entryInfo(rootUri, path)?.isDirectory
+export const folderExists = (rootPath, path) => !!entryInfo(rootPath, path)?.isDirectory
 
-export const fileExists = (rootUri, folderPath, filename) => {
-    const entry = entryInfo(rootUri, joinPath(folderPath, filename))
+export const fileExists = (rootPath, folderPath, filename) => {
+    const entry = entryInfo(rootPath, joinPath(folderPath, filename))
 
     return !!entry && !entry.isDirectory
 }
 
-export const createFolder = (rootUri, path) => {
-    repositoryEngine.createFolder(rootUri, path)
+export const createFolder = (rootPath, path) => {
+    repositoryEngine.createFolder(rootPath, path)
 
-    return entryInfo(rootUri, path)
+    return entryInfo(rootPath, path)
 }
 
-export const ensureFolder = (rootUri, path) => entryInfo(rootUri, path) ?? createFolder(rootUri, path)
+export const ensureFolder = (rootPath, path) => entryInfo(rootPath, path) ?? createFolder(rootPath, path)
 
-export const deleteFolder = (rootUri, path) => {
-    repositoryEngine.deleteFolder(rootUri, path)
+export const deleteFolder = (rootPath, path) => {
+    repositoryEngine.deleteFolder(rootPath, path)
     invalidateMediaIndex()
 }
 
@@ -52,11 +52,11 @@ const toEntries = ({ uris, names, directories, lastModified, sizes }) => names.m
     size: sizes[index]
 }))
 
-const scanEntries = (rootUri, folderPath) => {
-    const key = `${rootUri}${PENDING_SCAN_KEY_SEPARATOR}${folderPath}`
+const scanEntries = (rootPath, folderPath) => {
+    const key = `${rootPath}${PENDING_SCAN_KEY_SEPARATOR}${folderPath}`
 
     if (!pendingScans.has(key)) {
-        const scan = repositoryEngine.listFolder(rootUri, folderPath)
+        const scan = repositoryEngine.listFolder(rootPath, folderPath)
             .then(toEntries)
             .finally(() => pendingScans.delete(key))
         pendingScans.set(key, scan)
@@ -65,28 +65,28 @@ const scanEntries = (rootUri, folderPath) => {
     return pendingScans.get(key)
 }
 
-export const scanMarkdownFiles = async (rootUri, folderPath) => (
-    (await scanEntries(rootUri, folderPath)).filter(isMarkdownFile)
+export const scanMarkdownFiles = async (rootPath, folderPath) => (
+    (await scanEntries(rootPath, folderPath)).filter(isMarkdownFile)
 )
 
-export const scanSubdirectories = async (rootUri, folderPath) => (
-    (await scanEntries(rootUri, folderPath)).filter(isNoteFolder)
+export const scanSubdirectories = async (rootPath, folderPath) => (
+    (await scanEntries(rootPath, folderPath)).filter(isNoteFolder)
 )
 
-export const readNotes = (rootUri, paths) => repositoryEngine.readNotes(rootUri, paths)
+export const readNotes = (rootPath, paths) => repositoryEngine.readNotes(rootPath, paths)
 
-export const noteModified = (rootUri, folderPath, filename) => (
-    repositoryEngine.noteModified(rootUri, folderPath, filename)
+export const noteModified = (rootPath, folderPath, filename) => (
+    repositoryEngine.noteModified(rootPath, folderPath, filename)
 )
 
-export const scanAttachments = async (rootUri) => {
-    const { uris, names, folders } = await repositoryEngine.listAttachments(rootUri)
+export const scanAttachments = async (rootPath) => {
+    const { uris, names, folders } = await repositoryEngine.listAttachments(rootPath)
 
     return names.map((filename, index) => ({ filename, uri: uris[index], folder: folders[index] }))
 }
 
-export const copyImageFile = async (rootUri, folderPath, filename, sourceUri) => {
-    const file = await repositoryEngine.copyFileIntoFolder(sourceUri, rootUri, folderPath, filename)
+export const copyImageFile = async (rootPath, folderPath, filename, sourceUri) => {
+    const file = await repositoryEngine.copyFileIntoFolder(sourceUri, rootPath, folderPath, filename)
     invalidateMediaIndex()
 
     return file

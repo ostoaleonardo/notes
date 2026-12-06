@@ -8,15 +8,15 @@ export function useSpecialFolders({ busyRef, fileStorage, seedTemplates }) {
     const { folderExists, ensureFolder } = fileStorage
 
     const ensureTemplatesFolder = useCallback(async (repository) => {
-        if (folderExists(repository.uri, TEMPLATES_FOLDER_NAME)) return
+        if (folderExists(repository.rootPath, TEMPLATES_FOLDER_NAME)) return
 
-        return withBusy(busyRef, async () => seedTemplates(repository.uri))
+        return withBusy(busyRef, async () => seedTemplates(repository.rootPath))
     }, [folderExists, seedTemplates, busyRef])
 
     const ensureAttachmentsFolder = useCallback((repository, folderPath, settings) => {
         const path = resolveAttachmentTarget(settings, folderPath)
 
-        ensureFolder(repository.uri, path)
+        ensureFolder(repository.rootPath, path)
 
         return path
     }, [ensureFolder])

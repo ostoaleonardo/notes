@@ -13,9 +13,9 @@ import { noteBodies } from '../note-body'
 import * as noteVersions from '../note-versions'
 
 const REPO_URI = 'file:///repo'
-const FOLDERS = [{ repositoryId: 'repo-1', path: '', rootUri: REPO_URI }]
+const FOLDERS = [{ repositoryId: 'repo-1', path: '', rootPath: REPO_URI }]
 
-const LOCATION = { repositoryId: 'repo-1', rootUri: REPO_URI }
+const LOCATION = { repositoryId: 'repo-1', rootPath: REPO_URI }
 
 const createFakeStorage = (initialFiles = {}) => {
     const files = new Map(Object.entries(initialFiles))
@@ -24,13 +24,13 @@ const createFakeStorage = (initialFiles = {}) => {
     return {
         files,
         calls,
-        fileExists: jest.fn((_rootUri, _folderPath, name) => files.has(name)),
+        fileExists: jest.fn((_rootPath, _folderPath, name) => files.has(name)),
         scanMarkdownFiles: jest.fn(() => [...files.keys()].map((name) => ({ name }))),
-        noteModified: jest.fn(async (_rootUri, _folderPath, filename) => (
+        noteModified: jest.fn(async (_rootPath, _folderPath, filename) => (
             files.has(filename) ? 20 : null
         )),
-        readNotes: jest.fn(async (_rootUri, paths) => paths.map((path) => files.get(path) ?? null)),
-        writeNoteFile: (_rootUri, _folderPath, filename, content) => {
+        readNotes: jest.fn(async (_rootPath, paths) => paths.map((path) => files.get(path) ?? null)),
+        writeNoteFile: (_rootPath, _folderPath, filename, content) => {
             files.set(filename, content)
             return { creationTime: 10, lastModified: 20 }
         },
@@ -572,8 +572,8 @@ describe('with optimistic update', () => {
 
 describe('persist note move', () => {
     const MOVE_FOLDERS = [
-        { repositoryId: 'root', path: '', rootUri: 'file:///root' },
-        { repositoryId: 'root', path: 'Child', rootUri: 'file:///root' }
+        { repositoryId: 'root', path: '', rootPath: '/root' },
+        { repositoryId: 'root', path: 'Child', rootPath: '/root' }
     ]
 
     const createMoveStorage = (status = 'moved') => ({
@@ -597,7 +597,7 @@ describe('persist note move', () => {
 
         expect(storage.moveNote).toHaveBeenCalledWith({
             repositoryId: 'root',
-            rootUri: 'file:///root',
+            rootPath: '/root',
             filename: 'Idea.md',
             fromPath: '',
             toPath: 'Child'
@@ -632,8 +632,8 @@ describe('persist note move', () => {
 
 describe('plan moved note links', () => {
     const FOLDERS_WITH_FOLDER = [
-        { id: 'root', uri: 'file:///root', name: 'Root' },
-        { id: 'root/Child', uri: 'file:///root/Child', name: 'Child', parentId: 'root' }
+        { id: 'root', rootPath: '/root', name: 'Root' },
+        { id: 'root/Child', uri: '/root/Child', name: 'Child', parentId: 'root' }
     ]
 
     const moved = { path: 'Idea.md', title: 'Idea', folderPath: '', note: '' }

@@ -10,74 +10,74 @@ jest.mock('repository-engine', () => {
         }))
     }
 
-    const noteFile = (rootUri, ...segments) => {
+    const noteFile = (rootPath, ...segments) => {
         const { File } = require('expo-file-system')
 
-        return new File([rootUri, ...segments.filter(Boolean)].join('/'))
+        return new File([rootPath, ...segments.filter(Boolean)].join('/'))
     }
 
-    const joinSegments = (rootUri, path) => [rootUri, path].filter(Boolean).join('/')
+    const joinSegments = (rootPath, path) => [rootPath, path].filter(Boolean).join('/')
 
     return {
         __esModule: true,
         default: {
-            entryInfo: (rootUri, path) => {
-                if (!path) return { uri: rootUri, isDirectory: true, lastModified: null, size: null }
+            entryInfo: (rootPath, path) => {
+                if (!path) return { uri: rootPath, isDirectory: true, lastModified: null, size: null }
 
                 const cut = path.lastIndexOf('/')
-                const parent = joinSegments(rootUri, path.slice(0, Math.max(cut, 0)))
+                const parent = joinSegments(rootPath, path.slice(0, Math.max(cut, 0)))
                 const entry = listEntries(parent).find((item) => item.name === path.slice(cut + 1))
 
                 return entry ? { ...entry, size: entry.size ?? null } : null
             },
-            writeNoteFile: (rootUri, folderPath, filename, text) => {
-                const file = noteFile(rootUri, folderPath, filename)
+            writeNoteFile: (rootPath, folderPath, filename, text) => {
+                const file = noteFile(rootPath, folderPath, filename)
 
                 if (!file.exists) file.create()
                 file.write(text)
 
                 return file.lastModified
             },
-            deleteNoteFile: (rootUri, folderPath, filename) => {
-                const file = noteFile(rootUri, folderPath, filename)
+            deleteNoteFile: (rootPath, folderPath, filename) => {
+                const file = noteFile(rootPath, folderPath, filename)
 
                 if (file.exists) file.delete()
             },
-            createFolder: (rootUri, path) => {
+            createFolder: (rootPath, path) => {
                 const { Directory } = require('expo-file-system')
-                const directory = new Directory(joinSegments(rootUri, path))
+                const directory = new Directory(joinSegments(rootPath, path))
 
                 if (!directory.exists) directory.create({ intermediates: true })
             },
-            copyFileIntoFolder: async (sourceUri, rootUri, folderPath, filename) => {
+            copyFileIntoFolder: async (sourceUri, rootPath, folderPath, filename) => {
                 const { Directory, File } = require('expo-file-system')
                 const source = new File(sourceUri)
                 const bytes = await source.bytes()
-                const file = new Directory(joinSegments(rootUri, folderPath))
+                const file = new Directory(joinSegments(rootPath, folderPath))
                     .createFile(filename, source.type || 'image/jpeg')
 
                 file.write(bytes)
 
                 return { uri: file.uri, name: file.name }
             },
-            deleteFolder: (rootUri, path) => {
+            deleteFolder: (rootPath, path) => {
                 const { Directory } = require('expo-file-system')
-                const directory = new Directory(joinSegments(rootUri, path))
+                const directory = new Directory(joinSegments(rootPath, path))
 
                 if (directory.exists) directory.delete()
             },
-            readNotes: async (rootUri, paths) => Promise.all(paths.map((path) => {
-                const file = noteFile(rootUri, path)
+            readNotes: async (rootPath, paths) => Promise.all(paths.map((path) => {
+                const file = noteFile(rootPath, path)
 
                 return file.exists ? file.text() : null
             })),
-            noteModified: async (rootUri, folderPath, filename) => {
-                const file = noteFile(rootUri, folderPath, filename)
+            noteModified: async (rootPath, folderPath, filename) => {
+                const file = noteFile(rootPath, folderPath, filename)
 
                 return file.exists ? file.lastModified : null
             },
-            listFolder: async (rootUri, folderPath) => {
-                const entries = listEntries([rootUri, folderPath].filter(Boolean).join('/'))
+            listFolder: async (rootPath, folderPath) => {
+                const entries = listEntries([rootPath, folderPath].filter(Boolean).join('/'))
 
                 return {
                     uris: entries.map((entry) => entry.uri),
@@ -87,12 +87,12 @@ jest.mock('repository-engine', () => {
                     sizes: entries.map((entry) => entry.size ?? null)
                 }
             },
-            renameFolder: jest.fn(async (repositoryId, rootUri, path, newName) => ({
+            renameFolder: jest.fn(async (repositoryId, rootPath, path, newName) => ({
                 path: newName,
-                uri: `${rootUri}/${newName}/`
+                uri: `${rootPath}/${newName}/`
             })),
             removeFolder: jest.fn(async () => {}),
-            trashNote: jest.fn(async (repositoryId, rootUri, folderPath, filename) => filename),
+            trashNote: jest.fn(async (repositoryId, rootPath, folderPath, filename) => filename),
             moveNote: jest.fn(async () => ({ status: 'moved', uri: null, modified: 0 })),
             stateRead: jest.fn(async () => null),
             stateWrite: jest.fn(async () => {}),

@@ -1,13 +1,13 @@
 export const repository = {
     id: 'root',
-    uri: 'file:///root',
+    rootPath: '/root',
     name: 'root',
     createdAt: 1
 }
 
 const otherRepository = {
     id: 'other',
-    uri: 'file:///other',
+    rootPath: '/other',
     name: 'other',
     createdAt: 2
 }
@@ -18,9 +18,9 @@ export const makeProps = (overrides = {}) => {
     return {
         repositories,
         folders: [
-            { repositoryId: 'root', path: '', name: 'root', rootUri: 'file:///root', parentPath: null },
-            { repositoryId: 'root', path: 'child', name: 'child', rootUri: 'file:///root', parentPath: '' },
-            { repositoryId: 'root', path: 'child/grand', name: 'grand', rootUri: 'file:///root', parentPath: 'child' }
+            { repositoryId: 'root', path: '', name: 'root', rootPath: '/root', parentPath: null },
+            { repositoryId: 'root', path: 'child', name: 'child', rootPath: '/root', parentPath: '' },
+            { repositoryId: 'root', path: 'child/grand', name: 'grand', rootPath: '/root', parentPath: 'child' }
         ],
         activeRepository: repository,
         activeRepositoryId: 'root',
@@ -50,7 +50,7 @@ export const makeProps = (overrides = {}) => {
         seedTemplates: jest.fn(),
         buildRepository: jest.fn((directory) => ({
             id: 'built',
-            uri: directory.uri,
+            rootPath: directory.rootPath,
             name: directory.name,
             createdAt: 3
         })),

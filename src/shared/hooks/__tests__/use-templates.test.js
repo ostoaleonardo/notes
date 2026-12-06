@@ -37,22 +37,22 @@ beforeEach(() => {
     files = new Map()
 
     jest.clearAllMocks()
-    mockFileStorage.fileExists.mockImplementation((_rootUri, _folderPath, filename) => (
+    mockFileStorage.fileExists.mockImplementation((_rootPath, _folderPath, filename) => (
         files.has(filename)
     ))
     mockFileStorage.scanMarkdownFiles.mockImplementation(() => (
         Array.from(files.keys()).map((name) => ({ name, uri: name }))
     ))
-    mockFileStorage.readNotes.mockImplementation(async (_rootUri, paths) => (
+    mockFileStorage.readNotes.mockImplementation(async (_rootPath, paths) => (
         paths.map((path) => files.get(path.replace('templates/', '')))
     ))
-    mockFileStorage.writeNoteFile.mockImplementation((_rootUri, _folderPath, filename, content) => {
+    mockFileStorage.writeNoteFile.mockImplementation((_rootPath, _folderPath, filename, content) => {
         files.set(filename, content)
     })
-    mockFileStorage.deleteNoteFile.mockImplementation((_rootUri, _folderPath, filename) => {
+    mockFileStorage.deleteNoteFile.mockImplementation((_rootPath, _folderPath, filename) => {
         files.delete(filename)
     })
-    mockFileStorage.renameNoteFile.mockImplementation(async (_rootUri, _folderPath, oldName, newName) => {
+    mockFileStorage.renameNoteFile.mockImplementation(async (_rootPath, _folderPath, oldName, newName) => {
         files.set(newName, files.get(oldName))
         files.delete(oldName)
     })

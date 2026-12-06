@@ -15,9 +15,9 @@ const listFromFiles = (fileStorage) => async (root, folderPaths) => {
     const notes = []
 
     for (const folderPath of folderPaths) {
-        const files = await fileStorage.scanMarkdownFiles(root.uri, folderPath)
+        const files = await fileStorage.scanMarkdownFiles(root.rootPath, folderPath)
         const paths = files.map((file) => (folderPath ? `${folderPath}/${file.name}` : file.name))
-        const contents = await fileStorage.readNotes(root.uri, paths)
+        const contents = await fileStorage.readNotes(root.rootPath, paths)
 
         files.forEach((file, index) => {
             const { body, frontmatter } = parseFrontmatter(contents[index])
@@ -69,7 +69,7 @@ const getLegacyNoteKeys = async (storage) => (
 const createFakeFileStorage = (deviceCache = new Map()) => {
     const files = new Map()
 
-    const locate = (rootUri, folderPath) => (folderPath ? `${rootUri}/${folderPath}` : rootUri)
+    const locate = (rootPath, folderPath) => (folderPath ? `${rootPath}/${folderPath}` : rootPath)
 
     const filesFor = (uri) => files.get(uri) || (files.set(uri, new Map()), files.get(uri))
 
@@ -97,26 +97,26 @@ const createFakeFileStorage = (deviceCache = new Map()) => {
     }
 
     return {
-        scanMarkdownFiles: async (rootUri, folderPath) => (
-            listMarkdownFiles(folderPath ? `${rootUri}/${folderPath}` : rootUri)
+        scanMarkdownFiles: async (rootPath, folderPath) => (
+            listMarkdownFiles(folderPath ? `${rootPath}/${folderPath}` : rootPath)
         ),
-        readNotes: async (rootUri, paths) => paths.map((notePath) => readTextFile(`${rootUri}/${notePath}`)),
-        writeNoteFile: (rootUri, folderPath, filename, content) => {
-            filesFor(locate(rootUri, folderPath)).set(filename, content)
+        readNotes: async (rootPath, paths) => paths.map((notePath) => readTextFile(`${rootPath}/${notePath}`)),
+        writeNoteFile: (rootPath, folderPath, filename, content) => {
+            filesFor(locate(rootPath, folderPath)).set(filename, content)
         },
-        deleteNoteFile: (rootUri, folderPath, filename) => {
-            filesFor(locate(rootUri, folderPath)).delete(filename)
+        deleteNoteFile: (rootPath, folderPath, filename) => {
+            filesFor(locate(rootPath, folderPath)).delete(filename)
         },
         readJson,
         writeJson,
         migrateLegacyVersions: jest.fn(async () => {}),
         folderExists: jest.fn(() => false),
-        ensureFolder: (rootUri, folderPath) => ({ uri: `${rootUri}/${folderPath}` }),
-        copyImageFile: async (rootUri, folderPath, filename, sourceUri) => {
+        ensureFolder: (rootPath, folderPath) => ({ uri: `${rootPath}/${folderPath}` }),
+        copyImageFile: async (rootPath, folderPath, filename, sourceUri) => {
             if (!deviceCache.has(sourceUri)) {
                 throw new Error('source no longer exists on device', sourceUri)
             }
-            const directoryUri = locate(rootUri, folderPath)
+            const directoryUri = locate(rootPath, folderPath)
 
             filesFor(directoryUri).set(filename, deviceCache.get(sourceUri))
             return { uri: `${directoryUri}/${filename}` }
@@ -135,7 +135,7 @@ const legacyNotes = hasLegacyFixtures ? JSON.parse(fs.readFileSync(LEGACY_NOTES_
 const legacyTags = hasLegacyFixtures ? JSON.parse(fs.readFileSync(LEGACY_TAGS_PATH, 'utf8')) : []
 
 const REPO_URI = 'content://fake/repo'
-const folder = { id: 'repo', uri: REPO_URI, path: '' }
+const folder = { id: 'repo', rootPath: REPO_URI, path: '' }
 
 const seedLegacyStorage = () => createFakeStorage({
     [STORAGE_KEYS.NOTES]: JSON.stringify(legacyNotes),
@@ -238,7 +238,7 @@ describe('legacy per-note storage entries', () => {
 })
 
 describe('legacy blob note content', () => {
-    const rootRepository = { id: 'repo-1', uri: REPO_URI }
+    const rootRepository = { id: 'repo-1', rootPath: REPO_URI }
 
     const migrate = async (legacyNote, deviceCache = new Map()) => {
         const storage = createFakeStorage({
@@ -408,9 +408,9 @@ describe('interrupted migration', () => {
         })
         const fileStorage = createFakeFileStorage()
         const writeNoteFile = fileStorage.writeNoteFile
-        fileStorage.writeNoteFile = (rootUri, folderPath, filename, content) => {
+        fileStorage.writeNoteFile = (rootPath, folderPath, filename, content) => {
             if (filename === 'Second.md') throw new Error('disk full')
-            return writeNoteFile(rootUri, folderPath, filename, content)
+            return writeNoteFile(rootPath, folderPath, filename, content)
         }
 
         await expect(
@@ -430,11 +430,11 @@ describe('tree-wide loading', () => {
         const storage = createFakeStorage()
         const fileStorage = createFakeFileStorage()
 
-        const root = { id: 'root-id', uri: 'content://fake/tree-root', path: '' }
-        const subfolder = { id: 'root-id', uri: 'content://fake/tree-root/sub', path: 'sub' }
+        const root = { id: 'root-id', rootPath: 'content://fake/tree-root', path: '' }
+        const subfolder = { id: 'root-id', rootPath: 'content://fake/tree-root/sub', path: 'sub' }
 
-        fileStorage.writeNoteFile(root.uri, '', 'Root note.md', 'in root')
-        fileStorage.writeNoteFile(root.uri, 'sub', 'Sub note.md', 'in subfolder')
+        fileStorage.writeNoteFile(root.rootPath, '', 'Root note.md', 'in root')
+        fileStorage.writeNoteFile(root.rootPath, 'sub', 'Sub note.md', 'in subfolder')
 
         const { notes } = await loadRepositoryData([root, subfolder], root, storage, fileStorage)
 
@@ -449,8 +449,8 @@ describe('tree-wide loading', () => {
 })
 
 describe('loading from the notes index', () => {
-    const tree = [{ repositoryId: 'repo-1', rootUri: REPO_URI, path: '' }]
-    const rootRepository = { id: 'repo-1', uri: REPO_URI }
+    const tree = [{ repositoryId: 'repo-1', rootPath: REPO_URI, path: '' }]
+    const rootRepository = { id: 'repo-1', rootPath: REPO_URI }
     const buildIndexed = (listed) => ({
         sync: jest.fn(async () => {}),
         list: jest.fn(async () => listed)

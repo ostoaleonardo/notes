@@ -5,7 +5,12 @@ import { useStorage } from '@/shared/hooks/use-storage'
 import { STORAGE_KEYS } from '@/shared/constants/storage-keys'
 import { LOG_MESSAGES } from '@/shared/constants/log-messages'
 import { attempt } from '@/shared/utils/attempt'
-import { parseFolderEntries, parseRepositories } from '@/shared/utils/repository-storage'
+import { repositoryEngine } from '@/shared/utils/repository-engine'
+import {
+    needsPathMigration,
+    parseFolderEntries,
+    parseRepositories
+} from '@/shared/utils/repository-storage'
 
 export const RepositoryStateContext = createContext()
 
@@ -19,7 +24,7 @@ export const RepositoryStateProvider = ({ children }) => {
     const [pendingWelcomeNoteId, setPendingWelcomeNoteId] = useState(null)
 
     const busyRef = useRef(false)
-    const { getItem } = useStorage()
+    const { getItem, setItem } = useStorage()
 
     useEffect(() => {
         const loadRepositories = async () => {
@@ -28,7 +33,12 @@ export const RepositoryStateProvider = ({ children }) => {
                 const storedEntries = await getItem(STORAGE_KEYS.FOLDER_PATHS)
                 const storedActiveId = await getItem(STORAGE_KEYS.ACTIVE_REPOSITORY)
 
-                setRepositories(parseRepositories(parseStored(storedRepositories)))
+                const stored = parseStored(storedRepositories)
+                const parsed = parseRepositories(stored, repositoryEngine.pathFromTreeUri)
+
+                if (needsPathMigration(stored)) await setItem(STORAGE_KEYS.REPOSITORIES, JSON.stringify(parsed))
+
+                setRepositories(parsed)
                 setFolderEntries(parseFolderEntries(parseStored(storedEntries)))
                 if (storedActiveId) setActiveRepositoryId(storedActiveId)
             }, { log: LOG_MESSAGES.ERROR_LOADING_REPOSITORIES })
@@ -37,7 +47,7 @@ export const RepositoryStateProvider = ({ children }) => {
         }
 
         loadRepositories()
-    }, [getItem])
+    }, [getItem, setItem])
 
     const value = useMemo(() => ({
         repositories,

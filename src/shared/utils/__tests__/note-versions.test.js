@@ -6,14 +6,14 @@ import {
 
 const FILENAME = 'note-1.md'
 const LOCATION = {
-    rootUri: 'content://fake/repo',
+    rootPath: 'content://fake/repo',
     folderPath: 'sub'
 }
-const KEY = `${LOCATION.rootUri}|sub/${FILENAME}`
+const KEY = `${LOCATION.rootPath}|sub/${FILENAME}`
 
 const createFakeFileStorage = (seed = new Map(), existing = true) => ({
     fileExists: () => existing,
-    readVersions: async (rootUri, key) => seed.get(`${rootUri}|${key}`) || []
+    readVersions: async (rootPath, key) => seed.get(`${rootPath}|${key}`) || []
 })
 
 const legacyVersion = (id, content, title = 'Note') => ({
@@ -97,7 +97,7 @@ describe('commit note version', () => {
 
         expect(committed).toBe(true)
         expect(commitVersion).toHaveBeenCalledWith(
-            LOCATION.rootUri,
+            LOCATION.rootPath,
             `sub/${FILENAME}`,
             'Note',
             'hello',

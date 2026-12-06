@@ -17,9 +17,9 @@ const resolveDailyNoteFolder = ({ folderPath, folders }, folderExists) => {
 
     const selected = findFolder(folders, folderPath)
 
-    if (selected && folderExists(root.rootUri, selected.path)) return selected
+    if (selected && folderExists(root.rootPath, selected.path)) return selected
 
-    return folderExists(root.rootUri, ROOT_FOLDER_PATH) ? root : null
+    return folderExists(root.rootPath, ROOT_FOLDER_PATH) ? root : null
 }
 
 export const planDailyNote = ({ title, notes, folderPath, folders }, folderExists) => {

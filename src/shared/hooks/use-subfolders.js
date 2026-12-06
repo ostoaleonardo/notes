@@ -40,7 +40,7 @@ export function useSubfolders({
             const path = joinPath(parentPath, folderName)
             const entry = { path }
 
-            createFolder(activeRepository.uri, path)
+            createFolder(activeRepository.rootPath, path)
 
             await persistFolderEntries({
                 ...folderEntries,
@@ -68,14 +68,14 @@ export function useSubfolders({
                 const sanitized = sanitizeFilename(name, '')
                 const renamed = await renameFolderFiles({
                     repositoryId: activeRepository.id,
-                    rootUri: activeRepository.uri,
+                    rootPath: activeRepository.rootPath,
                     folderPath: path,
                     newName: sanitized
                 })
 
                 await persistFolderEntries({
                     ...folderEntries,
-                    [activeRepository.id]: await scanFolderEntries(activeRepository.uri)
+                    [activeRepository.id]: await scanFolderEntries(activeRepository.rootPath)
                 })
 
                 return {

@@ -2,7 +2,7 @@ import { createNativeCursor, createNativeSearch, toNativeNode } from '../native-
 import { joinPath } from '../note-path'
 import { parseSearchQuery } from '../search-parser'
 
-const REPOSITORY = { id: 'r', uri: 'file:///r' }
+const REPOSITORY = { id: 'r', rootPath: 'file:///r' }
 
 const note = (folderPath, filename) => ({
     folderPath,

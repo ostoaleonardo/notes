@@ -7,8 +7,8 @@ import {
 
 describe('repository note count', () => {
     test('returns the number of markdown files in the given folder', async () => {
-        const scanMarkdownFiles = async (rootUri, folderPath) => (
-            rootUri === 'repo-a' && folderPath === 'Sub' ? [{ name: 'a.md' }, { name: 'b.md' }] : []
+        const scanMarkdownFiles = async (rootPath, folderPath) => (
+            rootPath === 'repo-a' && folderPath === 'Sub' ? [{ name: 'a.md' }, { name: 'b.md' }] : []
         )
 
         expect(await getFolderNoteCount('repo-a', 'Sub', scanMarkdownFiles)).toBe(2)
@@ -21,27 +21,27 @@ describe('repository total note count', () => {
         'repo-a|Sub': [{ name: 'b.md' }, { name: 'c.md' }],
         'repo-a|Sub/Deep': [{ name: 'd.md' }]
     }
-    const scanMarkdownFiles = async (rootUri, folderPath) => files[`${rootUri}|${folderPath}`] ?? []
+    const scanMarkdownFiles = async (rootPath, folderPath) => files[`${rootPath}|${folderPath}`] ?? []
 
     test('adds the notes of every folder to the root notes', async () => {
         const folders = [{ path: 'Sub' }, { path: 'Sub/Deep' }]
 
-        expect(await getRepositoryNoteCount({ uri: 'repo-a' }, folders, scanMarkdownFiles)).toBe(4)
+        expect(await getRepositoryNoteCount({ rootPath: 'repo-a' }, folders, scanMarkdownFiles)).toBe(4)
     })
 
     test('counts only the root notes when there are no folders', async () => {
-        expect(await getRepositoryNoteCount({ uri: 'repo-a' }, [], scanMarkdownFiles)).toBe(1)
+        expect(await getRepositoryNoteCount({ rootPath: 'repo-a' }, [], scanMarkdownFiles)).toBe(1)
     })
 })
 
 describe('repository note counts', () => {
     test('maps each repository id to its total note count', async () => {
         const repositories = [
-            { id: 'r1', uri: 'repo-a' },
-            { id: 'r2', uri: 'repo-b' }
+            { id: 'r1', rootPath: 'repo-a' },
+            { id: 'r2', rootPath: 'repo-b' }
         ]
         const getFolders = (id) => (id === 'r1' ? [{ path: 'Sub' }] : [])
-        const scanMarkdownFiles = async (rootUri) => (rootUri === 'repo-a' ? [{ name: 'a.md' }] : [])
+        const scanMarkdownFiles = async (rootPath) => (rootPath === 'repo-a' ? [{ name: 'a.md' }] : [])
 
         expect(await getFolderNoteCounts(repositories, getFolders, scanMarkdownFiles))
             .toEqual({ r1: 2, r2: 0 })

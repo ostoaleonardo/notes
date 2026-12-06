@@ -14,8 +14,8 @@ const buildFs = () => ({
     indexRepository: jest.fn(async () => ({}))
 })
 
-const root = { repositoryId: 'root', path: '', rootUri: 'file:///root' }
-const child = { repositoryId: 'root', path: 'child', rootUri: 'file:///root' }
+const root = { repositoryId: 'root', path: '', rootPath: '/root' }
+const child = { repositoryId: 'root', path: 'child', rootPath: '/root' }
 
 describe('repository index sync', () => {
     beforeEach(() => {
@@ -29,8 +29,8 @@ describe('repository index sync', () => {
         await sync([root, child])
 
         expect(fs.indexRepository.mock.calls).toEqual([
-            ['root', 'file:///root', ''],
-            ['root', 'file:///root', 'child']
+            ['root', '/root', ''],
+            ['root', '/root', 'child']
         ])
     })
 

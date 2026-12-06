@@ -37,7 +37,7 @@ const lastWrite = () => mockFileStorage.writeState.mock.calls.at(-1)[2]
 describe('searches of the active repository', () => {
     beforeEach(() => {
         jest.clearAllMocks()
-        mockFolders.activeRepository = { id: 'root', uri: ROOT_URI }
+        mockFolders.activeRepository = { id: 'root', rootPath: ROOT_URI }
         mockFileStorage.writeState.mockResolvedValue()
     })
 
