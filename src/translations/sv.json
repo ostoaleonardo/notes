@@ -214,14 +214,6 @@
 				"description": "Stäng av för att bli tillfrågad innan länkar uppdateras efter att en anteckning döpts om."
 			}
 		},
-		"permissions": {
-			"title": "Behörigheter",
-			"direct_access": {
-				"title": "Åtkomst till alla filer",
-				"granted": "Tillåtet. Stora arkiv läses in snabbare.",
-				"denied": "Inte tillåtet. Tillåt det så att stora arkiv läses in snabbare."
-			}
-		},
 		"history": {
 			"title": "Versionshistorik",
 			"interval": {
@@ -588,8 +580,9 @@
 		"complete": "Indexeringen är klar."
 	},
 	"direct_access": {
-		"title": "Snabbare inläsning",
-		"message": "Tillåt åtkomst till alla filer så att stora arkiv läses in snabbare. Notes fungerar även utan."
+		"title": "Åtkomst till alla filer",
+		"message": "Notes arbetar direkt med filerna på din enhet. Tillåt åtkomst till alla filer för att fortsätta.",
+		"button": "Tillåt åtkomst"
 	},
 	"templates": {
 		"names": {

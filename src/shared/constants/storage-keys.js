@@ -1,6 +1,5 @@
 export const STORAGE_KEYS = {
     LANGUAGE: 'language',
-    DIRECT_ACCESS_DISMISSED: 'direct-access-dismissed',
     WIDGET_GLASS: 'widget-glass',
     WIDGET_GLASS_ALPHA: 'widget-glass-alpha',
     NOTES: 'notes',

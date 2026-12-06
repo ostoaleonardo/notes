@@ -5,7 +5,6 @@ import { Intro } from '@/features/home/screens/home/intro'
 import { NoteToolbarSheets } from '@/features/editor/native/screens/notes/note-toolbar-sheets'
 import { HomeToolbar } from '@/features/home/screens/home/home-toolbar'
 import { AppBar } from '@/shared/components/app-bar/app-bar'
-import { DirectAccessCard } from '@/shared/components/direct-access-card'
 import { BlurTarget, BlurTargetProvider } from '@/ui/blur/blur-target'
 
 import { useBottomSheet } from '@/shared/hooks/use-bottom-sheet'
@@ -79,7 +78,6 @@ export const HomeScreen = () => {
 
             <BlurTarget style={{ flex: 1 }}>
                 <Intro />
-                <DirectAccessCard />
             </BlurTarget>
 
             <HomeToolbar

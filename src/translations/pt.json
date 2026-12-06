@@ -222,14 +222,6 @@
 				"opacity": "Opacidade"
 			}
 		},
-		"permissions": {
-			"title": "Permissões",
-			"direct_access": {
-				"title": "Acesso a todos os arquivos",
-				"granted": "Permitido. Repositórios grandes carregam mais rápido.",
-				"denied": "Não permitido. Permita para que repositórios grandes carreguem mais rápido."
-			}
-		},
 		"history": {
 			"title": "Histórico de versões",
 			"interval": {
@@ -588,8 +580,9 @@
 		"complete": "Indexação concluída."
 	},
 	"direct_access": {
-		"title": "Carregamento mais rápido",
-		"message": "Permita o acesso a todos os arquivos para que repositórios grandes carreguem mais rápido. O Notes funciona sem isso."
+		"title": "Acesso a todos os arquivos",
+		"message": "O Notes trabalha diretamente nos arquivos do seu dispositivo. Permita o acesso a todos os arquivos para continuar.",
+		"button": "Permitir acesso"
 	},
 	"templates": {
 		"names": {

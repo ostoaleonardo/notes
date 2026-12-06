@@ -1,1 +1,1 @@
-export const DIRECT_ACCESS_MIN_NOTES = 500
+export const ALL_FILES_ACCESS_MIN_API = 30

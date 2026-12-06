@@ -3,6 +3,7 @@ import { Slot } from 'expo-router'
 import { useEffect, useEffectEvent, useState } from 'react'
 import { useLocales } from 'expo-localization'
 
+import { DirectAccessGate } from '@/shared/components/direct-access-gate'
 import { ErrorBoundary } from '@/shared/components/error-boundary'
 
 import { useLanguage } from '@/shared/hooks/use-language'
@@ -53,7 +54,9 @@ export default function MainLayout() {
     return (
         <ProProvider isPro={isPro}>
             <Providers>
-                <Slot />
+                <DirectAccessGate>
+                    <Slot />
+                </DirectAccessGate>
             </Providers>
         </ProProvider>
     )

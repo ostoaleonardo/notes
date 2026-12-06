@@ -240,14 +240,6 @@
 				"description": "Fondo translúcido en los widgets",
 				"opacity": "Opacidad"
 			}
-		},
-		"permissions": {
-			"title": "Permisos",
-			"direct_access": {
-				"title": "Acceso a todos los archivos",
-				"granted": "Permitido. Los repositorios grandes cargan más rápido.",
-				"denied": "No permitido. Permítelo para que los repositorios grandes carguen más rápido."
-			}
 		}
 	},
 	"pro": {
@@ -618,8 +610,9 @@
 		"complete": "Indexado completo."
 	},
 	"direct_access": {
-		"title": "Carga más rápida",
-		"message": "Permite el acceso a todos los archivos para que los repositorios grandes carguen más rápido. Notes funciona sin él."
+		"title": "Acceso a todos los archivos",
+		"message": "Notes trabaja directamente sobre los archivos de tu dispositivo. Permite el acceso a todos los archivos para continuar.",
+		"button": "Permitir acceso"
 	},
 	"widget_picker": {
 		"new_note": {

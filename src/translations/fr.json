@@ -214,14 +214,6 @@
 				"description": "Désactivez pour qu'on vous demande avant de mettre à jour les liens après le renommage d'une note."
 			}
 		},
-		"permissions": {
-			"title": "Autorisations",
-			"direct_access": {
-				"title": "Accès à tous les fichiers",
-				"granted": "Autorisé. Les grands dépôts se chargent plus vite.",
-				"denied": "Non autorisé. Autorisez-le pour charger plus vite les grands dépôts."
-			}
-		},
 		"history": {
 			"title": "Historique des versions",
 			"interval": {
@@ -588,8 +580,9 @@
 		"complete": "Indexation terminée."
 	},
 	"direct_access": {
-		"title": "Chargement plus rapide",
-		"message": "Autorisez l'accès à tous les fichiers pour charger plus vite les grands dépôts. Notes fonctionne sans."
+		"title": "Accès à tous les fichiers",
+		"message": "Notes travaille directement sur les fichiers de votre appareil. Autorisez l'accès à tous les fichiers pour continuer.",
+		"button": "Autoriser l'accès"
 	},
 	"templates": {
 		"names": {

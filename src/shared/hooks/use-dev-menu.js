@@ -11,7 +11,6 @@ import { useFileStorage } from './use-file-storage'
 import { useFolders } from './use-folders'
 
 import { getWelcomeNote } from '@/shared/utils/welcome-note'
-import { hasDirectAccess, requestDirectAccess } from '@/shared/utils/direct-access'
 import { revokePermissions } from '@/shared/utils/permissions'
 import { startStallDetector } from '@/shared/utils/stall-detector'
 import { sanitizeFilename } from '@/shared/utils/note-filename'
@@ -58,7 +57,7 @@ const loadDevData = () => Promise.all(devData.keys().map(async (key) => {
 }))
 
 export function useDevMenu() {
-    const { setItem, removeItem } = useStorage()
+    const { setItem } = useStorage()
     const { pro, setPro } = usePro()
 
     const {
@@ -94,13 +93,6 @@ export function useDevMenu() {
         await setItem(STORAGE_KEYS.ACTIVE_REPOSITORY, '')
 
         DevSettings.reload()
-    }
-
-    const resetPermissions = async () => {
-        revokePermissions()
-        await removeItem(STORAGE_KEYS.DIRECT_ACCESS_DISMISSED)
-
-        if (hasDirectAccess()) requestDirectAccess()
     }
 
     const seedLegacyDump = async () => {
@@ -211,7 +203,7 @@ export function useDevMenu() {
             },
             {
                 name: 'Revoke permissions',
-                callback: resetPermissions,
+                callback: revokePermissions,
                 shouldCollapse: true
             },
             {

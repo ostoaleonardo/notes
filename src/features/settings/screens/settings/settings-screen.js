@@ -16,7 +16,6 @@ import { SettingSelectOption } from '@/features/settings/screens/settings/settin
 import { SettingSwitchOption } from '@/features/settings/screens/settings/setting-switch-option'
 import { DailyNoteOption } from '@/features/settings/screens/settings/daily-note-option'
 import { DefaultNoteFolderOption } from '@/features/settings/screens/settings/default-note-folder-option'
-import { DirectAccessOption } from '@/features/settings/screens/settings/direct-access-option'
 import { Scroll } from '@/ui/animated/scroll'
 import { Section } from '@/ui/section'
 
@@ -113,16 +112,6 @@ export const SettingsScreen = () => {
                         contentStyle={styles.items}
                     >
                         <WidgetsOption />
-                    </Section>
-                )}
-
-                {Platform.OS === 'android' && (
-                    <Section
-                        title={t('settings.permissions.title')}
-                        containerStyle={styles.section}
-                        contentStyle={styles.items}
-                    >
-                        <DirectAccessOption />
                     </Section>
                 )}
 

@@ -46,4 +46,13 @@ describe('direct access', () => {
 
         expect(mockRequestDirectAccess).toHaveBeenCalledTimes(1)
     })
+
+    test('updates the state once the request finishes', async () => {
+        const { result } = await renderHook(() => useDirectAccess())
+        mockHasDirectAccess.mockReturnValue(true)
+
+        await act(async () => result.current.request())
+
+        expect(result.current.granted).toBe(true)
+    })
 })

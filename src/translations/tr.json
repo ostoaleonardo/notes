@@ -214,14 +214,6 @@
 				"description": "Bir notu yeniden adlandırdıktan sonra bağlantıları güncellemeden önce sorulmasını istiyorsan kapat."
 			}
 		},
-		"permissions": {
-			"title": "İzinler",
-			"direct_access": {
-				"title": "Tüm dosyalara erişim",
-				"granted": "İzin verildi. Büyük depolar daha hızlı yüklenir.",
-				"denied": "İzin verilmedi. Büyük depoların daha hızlı yüklenmesi için izin verin."
-			}
-		},
 		"history": {
 			"title": "Sürüm geçmişi",
 			"interval": {
@@ -588,8 +580,9 @@
 		"complete": "Dizine ekleme tamamlandı."
 	},
 	"direct_access": {
-		"title": "Daha hızlı yükleme",
-		"message": "Büyük depoların daha hızlı yüklenmesi için tüm dosyalara erişime izin verin. Notes bunsuz da çalışır."
+		"title": "Tüm dosyalara erişim",
+		"message": "Notes, cihazınızdaki dosyalar üzerinde doğrudan çalışır. Devam etmek için tüm dosyalara erişime izin verin.",
+		"button": "Erişime izin ver"
 	},
 	"templates": {
 		"names": {

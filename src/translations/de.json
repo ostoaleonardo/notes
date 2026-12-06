@@ -214,14 +214,6 @@
 				"description": "Deaktivieren, um vor dem Aktualisieren der Links nach dem Umbenennen einer Notiz gefragt zu werden."
 			}
 		},
-		"permissions": {
-			"title": "Berechtigungen",
-			"direct_access": {
-				"title": "Zugriff auf alle Dateien",
-				"granted": "Erlaubt. Große Repositorys laden schneller.",
-				"denied": "Nicht erlaubt. Erlaube es, damit große Repositorys schneller laden."
-			}
-		},
 		"history": {
 			"title": "Versionsverlauf",
 			"interval": {
@@ -588,8 +580,9 @@
 		"complete": "Indexierung abgeschlossen."
 	},
 	"direct_access": {
-		"title": "Schnelleres Laden",
-		"message": "Erlaube den Zugriff auf alle Dateien, damit große Repositorys schneller laden. Notes funktioniert auch ohne."
+		"title": "Zugriff auf alle Dateien",
+		"message": "Notes arbeitet direkt mit den Dateien auf deinem Gerät. Erlaube den Zugriff auf alle Dateien, um fortzufahren.",
+		"button": "Zugriff erlauben"
 	},
 	"templates": {
 		"names": {

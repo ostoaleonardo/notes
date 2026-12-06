@@ -240,14 +240,6 @@
 				"description": "Translucent widget background",
 				"opacity": "Opacity"
 			}
-		},
-		"permissions": {
-			"title": "Permissions",
-			"direct_access": {
-				"title": "Access to all files",
-				"granted": "Allowed. Large repositories load faster.",
-				"denied": "Not allowed. Allow it so large repositories load faster."
-			}
 		}
 	},
 	"pro": {
@@ -618,8 +610,9 @@
 		"complete": "Indexing complete."
 	},
 	"direct_access": {
-		"title": "Faster loading",
-		"message": "Allow access to all files so large repositories load faster. Notes works without it."
+		"title": "Access to all files",
+		"message": "Notes works directly on the files in your device. Allow access to all files to continue.",
+		"button": "Allow access"
 	},
 	"widget_picker": {
 		"new_note": {

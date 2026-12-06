@@ -214,14 +214,6 @@
 				"description": "Vypni, pokud chceš, aby se tě aplikace zeptala před aktualizací odkazů po přejmenování poznámky."
 			}
 		},
-		"permissions": {
-			"title": "Oprávnění",
-			"direct_access": {
-				"title": "Přístup ke všem souborům",
-				"granted": "Povoleno. Velká úložiště se načítají rychleji.",
-				"denied": "Nepovoleno. Povolte, aby se velká úložiště načítala rychleji."
-			}
-		},
 		"history": {
 			"title": "Historie verzí",
 			"interval": {
@@ -604,8 +596,9 @@
 		"complete": "Indexování dokončeno."
 	},
 	"direct_access": {
-		"title": "Rychlejší načítání",
-		"message": "Povolte přístup ke všem souborům, aby se velká úložiště načítala rychleji. Notes funguje i bez něj."
+		"title": "Přístup ke všem souborům",
+		"message": "Notes pracuje přímo se soubory ve vašem zařízení. Pro pokračování povolte přístup ke všem souborům.",
+		"button": "Povolit přístup"
 	},
 	"templates": {
 		"names": {

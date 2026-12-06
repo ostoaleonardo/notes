@@ -214,14 +214,6 @@
 				"description": "Disattiva per ricevere una richiesta prima di aggiornare i link dopo aver rinominato una nota."
 			}
 		},
-		"permissions": {
-			"title": "Autorizzazioni",
-			"direct_access": {
-				"title": "Accesso a tutti i file",
-				"granted": "Consentito. I repository grandi si caricano più velocemente.",
-				"denied": "Non consentito. Consentilo per caricare più velocemente i repository grandi."
-			}
-		},
 		"history": {
 			"title": "Cronologia versioni",
 			"interval": {
@@ -588,8 +580,9 @@
 		"complete": "Indicizzazione completata."
 	},
 	"direct_access": {
-		"title": "Caricamento più veloce",
-		"message": "Consenti l'accesso a tutti i file per caricare più velocemente i repository grandi. Notes funziona anche senza."
+		"title": "Accesso a tutti i file",
+		"message": "Notes lavora direttamente sui file del tuo dispositivo. Consenti l'accesso a tutti i file per continuare.",
+		"button": "Consenti accesso"
 	},
 	"templates": {
 		"names": {

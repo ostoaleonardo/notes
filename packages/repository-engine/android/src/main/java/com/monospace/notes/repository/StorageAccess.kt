@@ -51,7 +51,11 @@ private fun granted(info: PackageInfo): List<String> {
 }
 
 internal var hasDirectAccess: () -> Boolean = {
-    Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && Environment.isExternalStorageManager()
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+        Environment.isExternalStorageManager()
+    } else {
+        Environment.getExternalStorageDirectory().canWrite()
+    }
 }
 
 internal fun documentIdOf(context: Context, uri: Uri): String = if (DocumentsContract.isDocumentUri(context, uri)) {

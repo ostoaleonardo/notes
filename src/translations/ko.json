@@ -214,14 +214,6 @@
 				"description": "끄면 노트 이름을 변경한 후 링크를 업데이트하기 전에 확인 메시지가 표시됩니다."
 			}
 		},
-		"permissions": {
-			"title": "권한",
-			"direct_access": {
-				"title": "모든 파일에 대한 접근",
-				"granted": "허용됨. 큰 저장소를 더 빠르게 불러옵니다.",
-				"denied": "허용 안 됨. 허용하면 큰 저장소를 더 빠르게 불러옵니다."
-			}
-		},
 		"history": {
 			"title": "버전 기록",
 			"interval": {
@@ -588,8 +580,9 @@
 		"complete": "색인이 완료되었습니다."
 	},
 	"direct_access": {
-		"title": "더 빠른 로딩",
-		"message": "모든 파일에 대한 접근을 허용하면 큰 저장소를 더 빠르게 불러옵니다. 허용하지 않아도 Notes는 작동합니다."
+		"title": "모든 파일 접근",
+		"message": "Notes는 기기의 파일을 직접 사용합니다. 계속하려면 모든 파일에 대한 접근을 허용하세요.",
+		"button": "접근 허용"
 	},
 	"templates": {
 		"names": {
