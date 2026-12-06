@@ -8,7 +8,7 @@ root=$(cd "$(dirname "$0")/.." && pwd)
 export PATH="$HOME/.cargo/bin:/opt/homebrew/opt/rustup/bin:$PATH"
 
 for tool in cargo cargo-ndk; do
-  command -v "$tool" >/dev/null || { echo "missing $tool (see docs/rust-engine.md)" >&2; exit 1; }
+  command -v "$tool" >/dev/null || { echo "missing $tool (see docs/development.md)" >&2; exit 1; }
 done
 
 cd "$root"
