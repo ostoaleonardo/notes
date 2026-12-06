@@ -44,43 +44,39 @@ describe('special folders', () => {
     describe('ensure media folders', () => {
         const folder = { path: 'child', uri: 'file:///root/child' }
 
-        test('returns the images folder of the repository', async () => {
-            const { api } = await setup()
-
-            expect(api.ensureImagesFolder(repository)).toBe('file:///root/images')
-        })
-
         test('uses the note folder for the same folder location', async () => {
             const { props, api } = await setup()
 
-            api.ensureAttachmentsFolder(repository, folder, {
+            const path = api.ensureAttachmentsFolder(repository, folder.path, {
                 location: ATTACHMENT_LOCATIONS.SAME_FOLDER,
                 folderName: 'files'
             })
 
+            expect(path).toBe('child')
             expect(props.fileStorage.ensureFolder).toHaveBeenCalledWith('file:///root', 'child')
         })
 
         test('ensures an attachments folder at the repository root', async () => {
-            const { api } = await setup()
+            const { props, api } = await setup()
 
-            const uri = api.ensureAttachmentsFolder(repository, folder, {
+            const path = api.ensureAttachmentsFolder(repository, folder.path, {
                 location: ATTACHMENT_LOCATIONS.FOLDER,
                 folderName: 'files'
             })
 
-            expect(uri).toBe('file:///root/files')
+            expect(path).toBe('files')
+            expect(props.fileStorage.ensureFolder).toHaveBeenCalledWith('file:///root', 'files')
         })
 
         test('ensures the attachments folder inside the note folder', async () => {
             const { props, api } = await setup()
 
-            const uri = api.ensureAttachmentsFolder(repository, folder, {
+            const path = api.ensureAttachmentsFolder(repository, folder.path, {
                 location: ATTACHMENT_LOCATIONS.SUBFOLDER,
                 folderName: 'files'
             })
 
-            expect(uri).toBe('file:///root/child/files')
+            expect(path).toBe('child/files')
             expect(props.fileStorage.ensureFolder)
                 .toHaveBeenCalledWith('file:///root', 'child/files')
         })

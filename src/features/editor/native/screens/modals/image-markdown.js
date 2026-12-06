@@ -89,9 +89,14 @@ export const ImageMarkdown = ({
         const saved = await attempt(async () => {
             const folder = folders.find((item) => item.path === folderPath) || folders[0]
             const settings = decodeAttachmentPath(repositorySettings.attachmentFolderPath)
-            const attachmentsUri = ensureAttachmentsFolder(activeRepository, folder, settings)
+            const attachmentsPath = ensureAttachmentsFolder(activeRepository, folder.path, settings)
             const extension = IMAGE_EXTENSION_BY_MIME_TYPE[asset.mimeType] || 'jpg'
-            const file = await copyImageFile(asset.uri, attachmentsUri, `${randomUUID()}.${extension}`)
+            const file = await copyImageFile(
+                activeRepository.uri,
+                attachmentsPath,
+                `${randomUUID()}.${extension}`,
+                asset.uri
+            )
 
             setUrl(file.uri)
             setDeviceImageName(file.name)

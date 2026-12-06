@@ -1,5 +1,3 @@
-import { Directory, File } from 'expo-file-system'
-
 import { repositoryEngine } from '@/shared/utils/repository-engine'
 import { invalidateMediaIndex } from '@/shared/utils/media-index'
 import { joinPath } from '@/shared/utils/note-path'
@@ -9,7 +7,6 @@ import {
     PENDING_SCAN_KEY_SEPARATOR,
     RESERVED_FOLDER_NAMES
 } from '@/shared/constants/file-storage'
-import { MIME_TYPES } from '@/shared/constants/mime-types'
 
 const isMarkdownFile = (entry) => (
     !entry.isDirectory &&
@@ -88,11 +85,9 @@ export const scanAttachments = async (rootUri) => {
     return names.map((filename, index) => ({ filename, uri: uris[index], folder: folders[index] }))
 }
 
-export const copyImageFile = async (sourceUri, directoryUri, filename) => {
-    const source = new File(sourceUri)
-    const bytes = await source.bytes()
-    const file = new Directory(directoryUri).createFile(filename, source.type || MIME_TYPES.JPEG)
-    file.write(bytes)
+export const copyImageFile = async (rootUri, folderPath, filename, sourceUri) => {
+    const file = await repositoryEngine.copyFileIntoFolder(sourceUri, rootUri, folderPath, filename)
     invalidateMediaIndex()
+
     return file
 }

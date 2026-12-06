@@ -1,6 +1,7 @@
 export const REPOSITORY_ENGINE_METHODS = [
     'addListener',
     'composeNote',
+    'copyFileIntoFolder',
     'createFolder',
     'decomposeNote',
     'deleteFolder',

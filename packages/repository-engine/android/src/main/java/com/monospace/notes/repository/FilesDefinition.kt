@@ -3,7 +3,12 @@ package com.monospace.notes.repository
 import android.content.Context
 import android.net.Uri
 import android.provider.DocumentsContract
+import android.webkit.MimeTypeMap
+import expo.modules.kotlin.functions.Coroutine
 import expo.modules.kotlin.modules.ModuleDefinitionBuilder
+import java.io.IOException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 internal fun ModuleDefinitionBuilder.defineFiles(runtime: RepositoryRuntime) = with(runtime) {
     Function("entryInfo") { rootUri: String, path: String ->
@@ -20,6 +25,10 @@ internal fun ModuleDefinitionBuilder.defineFiles(runtime: RepositoryRuntime) = w
 
     Function("createFolder") { rootUri: String, path: String ->
         repositoryFor(context, rootUri).createDir(path)
+    }
+
+    AsyncFunction("copyFileIntoFolder") Coroutine { sourceUri: String, rootUri: String, folderPath: String, filename: String ->
+        withContext(Dispatchers.IO) { copyIntoFolder(context, sourceUri, rootUri, folderPath, filename) }
     }
 
     Function("deleteFolder") { rootUri: String, path: String ->
@@ -57,4 +66,33 @@ private fun rootExists(context: Context, rootUri: String): Boolean {
     return runCatching {
         context.contentResolver.query(root, columns, null, null, null)?.use { it.moveToFirst() } == true
     }.getOrDefault(false)
+}
+
+private fun copyIntoFolder(
+    context: Context,
+    sourceUri: String,
+    rootUri: String,
+    folderPath: String,
+    filename: String
+): Map<String, Any?> {
+    repositoryFor(context, rootUri).createDir(folderPath)
+
+    val resolver = context.contentResolver
+    val source = Uri.parse(sourceUri)
+    val parent = Uri.parse(documentUriOf(context, rootUri, folderPath))
+    val extension = filename.substringAfterLast('.', "").lowercase()
+    val mime = resolver.getType(source)
+        ?: MimeTypeMap.getSingleton().getMimeTypeFromExtension(extension)
+        ?: DEFAULT_ATTACHMENT_MIME_TYPE
+
+    val target = DocumentsContract.createDocument(resolver, parent, mime, filename)
+        ?: throw IOException("cannot create $filename")
+
+    val input = resolver.openInputStream(source) ?: throw IOException("cannot read $sourceUri")
+    input.use { stream ->
+        resolver.openOutputStream(target, WRITE_TRUNCATE_MODE)?.use { stream.copyTo(it) }
+            ?: throw IOException("cannot write $filename")
+    }
+
+    return findChild(context, parent, filename) ?: throw IOException("missing $filename")
 }

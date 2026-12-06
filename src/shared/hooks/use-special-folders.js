@@ -2,7 +2,7 @@ import { useCallback } from 'react'
 
 import { resolveAttachmentTarget } from '@/shared/utils/attachments'
 import { withBusy } from '@/shared/utils/with-busy'
-import { IMAGES_FOLDER_NAME, TEMPLATES_FOLDER_NAME } from '@/shared/constants/file-storage'
+import { TEMPLATES_FOLDER_NAME } from '@/shared/constants/file-storage'
 
 export function useSpecialFolders({ busyRef, fileStorage, seedTemplates }) {
     const { folderExists, ensureFolder } = fileStorage
@@ -13,15 +13,13 @@ export function useSpecialFolders({ busyRef, fileStorage, seedTemplates }) {
         return withBusy(busyRef, async () => seedTemplates(repository.uri))
     }, [folderExists, seedTemplates, busyRef])
 
-    const ensureImagesFolder = useCallback((repository) => (
-        ensureFolder(repository.uri, IMAGES_FOLDER_NAME).uri
-    ), [ensureFolder])
+    const ensureAttachmentsFolder = useCallback((repository, folderPath, settings) => {
+        const path = resolveAttachmentTarget(settings, folderPath)
 
-    const ensureAttachmentsFolder = useCallback((repository, folder, settings) => {
-        const path = resolveAttachmentTarget(settings, folder.path)
+        ensureFolder(repository.uri, path)
 
-        return ensureFolder(repository.uri, path).uri
+        return path
     }, [ensureFolder])
 
-    return { ensureTemplatesFolder, ensureImagesFolder, ensureAttachmentsFolder }
+    return { ensureTemplatesFolder, ensureAttachmentsFolder }
 }

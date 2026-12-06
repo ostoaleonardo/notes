@@ -33,14 +33,19 @@ const migrateLegacyBlobNotes = async (storage) => {
     await storage.removeItem(STORAGE_KEYS.NOTES)
 }
 
-const migrateLegacyImages = async (images, imagesUri, fileStorage) => {
+const migrateLegacyImages = async (images, rootUri, fileStorage) => {
     const migrated = []
     let failed = 0
 
     for (const uri of images) {
         try {
             const extension = (uri.match(IMAGE_EXTENSION_PATTERN) || [])[1] || DEFAULT_IMAGE_EXTENSION
-            const file = await fileStorage.copyImageFile(uri, imagesUri, `${randomUUID()}.${extension}`)
+            const file = await fileStorage.copyImageFile(
+                rootUri,
+                IMAGES_FOLDER_NAME,
+                `${randomUUID()}.${extension}`,
+                uri
+            )
             migrated.push(file.uri)
         } catch (error) {
             logError(LOG_MESSAGES.ERROR_MIGRATING_LEGACY_NOTE_IMAGE, error)
@@ -81,7 +86,7 @@ const migrateStorageNotesToFiles = async (rootRepository, storage, fileStorage, 
 
     const rootFiles = await fileStorage.scanMarkdownFiles(rootRepository.uri, ROOT_FOLDER_PATH)
     const existingNames = rootFiles.map((file) => file.name)
-    const imagesUri = fileStorage.ensureFolder(rootRepository.uri, IMAGES_FOLDER_NAME).uri
+    fileStorage.ensureFolder(rootRepository.uri, IMAGES_FOLDER_NAME)
 
     for (const [key, value] of entries) {
         const note = JSON.parse(value)
@@ -89,7 +94,7 @@ const migrateStorageNotesToFiles = async (rootRepository, storage, fileStorage, 
         existingNames.push(filename)
         if (filename !== getUniqueFilename([], note.title, null)) report.renamedNotes++
 
-        const { migrated: imageUris, failed } = await migrateLegacyImages(note.images || [], imagesUri, fileStorage)
+        const { migrated: imageUris, failed } = await migrateLegacyImages(note.images || [], rootRepository.uri, fileStorage)
         report.failedImages += failed
 
         const tags = resolveTagNames(note.tags || note.categories || [], tagNameById)

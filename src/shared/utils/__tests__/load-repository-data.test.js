@@ -78,10 +78,12 @@ const createFakeFileStorage = (deviceCache = new Map()) => {
         migrateLegacyVersions: jest.fn(async () => {}),
         folderExists: jest.fn(() => false),
         ensureFolder: (rootUri, folderPath) => ({ uri: `${rootUri}/${folderPath}` }),
-        copyImageFile: async (sourceUri, directoryUri, filename) => {
+        copyImageFile: async (rootUri, folderPath, filename, sourceUri) => {
             if (!deviceCache.has(sourceUri)) {
                 throw new Error('source no longer exists on device', sourceUri)
             }
+            const directoryUri = locate(rootUri, folderPath)
+
             filesFor(directoryUri).set(filename, deviceCache.get(sourceUri))
             return { uri: `${directoryUri}/${filename}` }
         },

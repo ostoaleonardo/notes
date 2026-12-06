@@ -440,7 +440,7 @@ describe('copying images', () => {
         seedFile('picked/photo.png', 'png-bytes', MIME_TYPES.PNG)
         seedDir(`${ROOT}/images`)
 
-        const file = await fileStorage.copyImageFile('picked/photo.png', `${ROOT}/images`, 'p.png')
+        const file = await fileStorage.copyImageFile(ROOT, 'images', 'p.png', 'picked/photo.png')
 
         expect(file.uri).toBe(`${ROOT}/images/p.png`)
         expect(readText(`${ROOT}/images/p.png`)).toBe('png-bytes')
@@ -451,7 +451,7 @@ describe('copying images', () => {
         seedFile('picked/photo', 'bytes', null)
         seedDir(`${ROOT}/images`)
 
-        await fileStorage.copyImageFile('picked/photo', `${ROOT}/images`, 'p.jpg')
+        await fileStorage.copyImageFile(ROOT, 'images', 'p.jpg', 'picked/photo')
 
         expect(mockFs.get(`${ROOT}/images/p.jpg`).mime).toBe(MIME_TYPES.JPEG)
     })

@@ -49,6 +49,17 @@ jest.mock('repository-engine', () => {
 
                 if (!directory.exists) directory.create({ intermediates: true })
             },
+            copyFileIntoFolder: async (sourceUri, rootUri, folderPath, filename) => {
+                const { Directory, File } = require('expo-file-system')
+                const source = new File(sourceUri)
+                const bytes = await source.bytes()
+                const file = new Directory(joinSegments(rootUri, folderPath))
+                    .createFile(filename, source.type || 'image/jpeg')
+
+                file.write(bytes)
+
+                return { uri: file.uri, name: file.name }
+            },
             deleteFolder: (rootUri, path) => {
                 const { Directory } = require('expo-file-system')
                 const directory = new Directory(joinSegments(rootUri, path))

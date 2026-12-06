@@ -76,7 +76,7 @@ const getFileExtension = (filename) => (
     filename.slice(filename.lastIndexOf('.') + 1).toLowerCase()
 )
 
-export const getFileMimeType = (filename) => FILE_MIME_TYPES[getFileExtension(filename)]
+const getFileMimeType = (filename) => FILE_MIME_TYPES[getFileExtension(filename)]
 
 export const getFileKind = (filename) => (
     filename.includes('.') ? FILE_KIND_BY_EXTENSION[getFileExtension(filename)] ?? null : null

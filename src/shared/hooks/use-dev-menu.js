@@ -19,8 +19,6 @@ import { getVersionLocation } from '@/shared/utils/note-version-location'
 import { composeNoteFile, decomposeNoteFile } from '@/shared/utils/note-file-content'
 import { buildDevTestPlan, groupDevData, parseDevDataKey } from '@/shared/utils/dev-test-data'
 import { readBundledBytes, readBundledText } from '@/shared/utils/bundled-asset'
-import { getFileMimeType } from '@/shared/utils/attachments'
-import { invalidateMediaIndex } from '@/shared/utils/media-index'
 import { checkIndex } from '@/shared/utils/index-check'
 import { checkScale } from '@/shared/utils/scale-check'
 
@@ -70,6 +68,7 @@ export function useDevMenu() {
         fileExists,
         clearRepository,
         createFolder,
+        copyImageFile,
         ensureFolder,
         deleteFolder,
         readState,
@@ -135,16 +134,16 @@ export function useDevMenu() {
         })
     }
 
-    const writeTestFiles = (files, rootUri) => {
-        const imagesUri = ensureFolder(rootUri, IMAGES_FOLDER_NAME).uri
+    const writeTestFiles = async (files, rootUri) => {
+        for (const { filename, bytes } of files) {
+            if (fileExists(rootUri, IMAGES_FOLDER_NAME, filename)) continue
 
-        files.forEach(({ filename, bytes }) => {
-            if (fileExists(rootUri, IMAGES_FOLDER_NAME, filename)) return
+            const source = new File(Paths.cache, filename)
+            if (!source.exists) source.create()
+            source.write(bytes)
 
-            new Directory(imagesUri).createFile(filename, getFileMimeType(filename)).write(bytes)
-        })
-
-        invalidateMediaIndex()
+            await copyImageFile(rootUri, IMAGES_FOLDER_NAME, filename, source.uri)
+        }
     }
 
     const generateTestData = async () => {
@@ -165,7 +164,7 @@ export function useDevMenu() {
 
             writeTestNotes(plan.notes, root.uri)
             writeTestTemplates(plan.templates, root.uri)
-            writeTestFiles(plan.files, root.uri)
+            await writeTestFiles(plan.files, root.uri)
 
             const pinnedItems = await readState(root.uri, STATE_FILES.PINNED, [])
             const pinnedPaths = new Set(pinnedItems.map((item) => item.path))
