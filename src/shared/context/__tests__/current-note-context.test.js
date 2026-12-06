@@ -19,9 +19,9 @@ const setup = (activeId) => renderHook(() => useContext(CurrentNoteContext), {
 
 describe('current note context', () => {
     test('exposes the active note of the recent notes state', async () => {
-        const { result } = await setup('repo::Note.md')
+        const { result } = await setup('repo/Note.md')
 
-        expect(result.current.currentId).toBe('repo::Note.md')
+        expect(result.current.currentId).toBe('repo/Note.md')
     })
 
     test('has no current note when none is active', async () => {
@@ -31,8 +31,8 @@ describe('current note context', () => {
     })
 
     test('keeps the current note store in sync', async () => {
-        await setup('repo::Note.md')
+        await setup('repo/Note.md')
 
-        expect(getCurrentNoteId()).toBe('repo::Note.md')
+        expect(getCurrentNoteId()).toBe('repo/Note.md')
     })
 })

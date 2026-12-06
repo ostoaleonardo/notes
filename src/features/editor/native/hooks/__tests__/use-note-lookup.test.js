@@ -20,14 +20,14 @@ jest.mock('@/shared/hooks/use-note-actions', () => ({
 
 beforeEach(() => {
     mockNotes = [
-        { path: 'r::Alpha.md', title: 'Alpha', note: '' },
-        { path: 'r::Beta.md', title: 'Beta', note: '' }
+        { path: 'r/Alpha.md', title: 'Alpha', note: '' },
+        { path: 'r/Beta.md', title: 'Beta', note: '' }
     ]
 })
 
 describe('note lookup', () => {
     test('resolves which link targets point to a note', async () => {
-        const { result } = await renderHook(() => useNoteLookup('r::Alpha.md'))
+        const { result } = await renderHook(() => useNoteLookup('r/Alpha.md'))
 
         expect(await result.current.onResolveLinks(['Alpha', 'Missing'])).toEqual({
             Alpha: true,
@@ -36,7 +36,7 @@ describe('note lookup', () => {
     })
 
     test('searches notes by title', async () => {
-        const { result } = await renderHook(() => useNoteLookup('r::Alpha.md'))
+        const { result } = await renderHook(() => useNoteLookup('r/Alpha.md'))
 
         const matches = await result.current.onSearchNotes('bet')
 
@@ -44,7 +44,7 @@ describe('note lookup', () => {
     })
 
     test('keeps the version while the notes do not change', async () => {
-        const { result, rerender } = await renderHook(() => useNoteLookup('r::Alpha.md'))
+        const { result, rerender } = await renderHook(() => useNoteLookup('r/Alpha.md'))
         const first = result.current.linkVersion
 
         mockNotes = mockNotes.map((note) => ({ ...note }))
@@ -54,10 +54,10 @@ describe('note lookup', () => {
     })
 
     test('changes the version when a note is added', async () => {
-        const { result, rerender } = await renderHook(() => useNoteLookup('r::Alpha.md'))
+        const { result, rerender } = await renderHook(() => useNoteLookup('r/Alpha.md'))
         const first = result.current.linkVersion
 
-        mockNotes = [...mockNotes, { path: 'r::Gamma.md', title: 'Gamma', note: '' }]
+        mockNotes = [...mockNotes, { path: 'r/Gamma.md', title: 'Gamma', note: '' }]
         await rerender()
 
         expect(result.current.linkVersion).toBeGreaterThan(first)

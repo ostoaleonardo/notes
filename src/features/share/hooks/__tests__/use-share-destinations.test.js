@@ -36,37 +36,37 @@ describe('share destinations', () => {
     })
 
     test('creates a new note with the shared text and opens it', async () => {
-        mockSaveNote.mockResolvedValue({ path: 'repo::2026-11-29.md' })
+        mockSaveNote.mockResolvedValue({ path: 'repo/2026-11-29.md' })
         const { result } = await setup()
 
         await act(async () => result.current.addToNew())
 
         expect(mockSaveNote).toHaveBeenCalledWith({ title: '2026-11-29', note: 'shared text', tags: [] })
-        expect(pushOnce).toHaveBeenCalledWith(getEditorPath('repo::2026-11-29.md'))
+        expect(pushOnce).toHaveBeenCalledWith(getEditorPath('repo/2026-11-29.md'))
     })
 
     test('appends the shared text to the daily note and opens it', async () => {
-        mockOpenDaily.mockResolvedValue('repo::Daily.md')
+        mockOpenDaily.mockResolvedValue('repo/Daily.md')
         const { result } = await setup()
 
         await act(async () => result.current.addToDaily())
 
         expect(mockOpenDaily).toHaveBeenCalledWith({ append: 'shared text' })
-        expect(pushOnce).toHaveBeenCalledWith(getEditorPath('repo::Daily.md'))
+        expect(pushOnce).toHaveBeenCalledWith(getEditorPath('repo/Daily.md'))
     })
 
     test('appends the shared text below an existing note and opens it', async () => {
-        const note = { path: 'repo::Ideas.md', title: 'Ideas', note: 'first idea' }
+        const note = { path: 'repo/Ideas.md', title: 'Ideas', note: 'first idea' }
         const { result } = await setup()
 
         await act(async () => result.current.addToNote(note))
 
         const [updated] = mockUpdateNote.mock.calls[0]
 
-        expect(updated.path).toBe('repo::Ideas.md')
+        expect(updated.path).toBe('repo/Ideas.md')
         expect(updated.note.startsWith('first idea')).toBe(true)
         expect(updated.note.endsWith('shared text')).toBe(true)
-        expect(pushOnce).toHaveBeenCalledWith(getEditorPath('repo::Ideas.md'))
+        expect(pushOnce).toHaveBeenCalledWith(getEditorPath('repo/Ideas.md'))
     })
 
     test('logs a failed save and stays on the share screen', async () => {

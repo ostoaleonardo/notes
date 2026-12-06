@@ -4,7 +4,7 @@ import { bodyOf, splitBody } from '../note-body-of'
 jest.mock('repository-engine', () => ({ __esModule: true, default: {} }))
 
 const bodyless = (name, updatedAt = 1) => ({
-    path: `repo::${name}.md`,
+    path: `repo/${name}.md`,
     fileUri: `file:///${name}.md`,
     updatedAt
 })
@@ -49,7 +49,7 @@ describe('load note bodies on demand', () => {
         const { loader, readTextFiles } = build()
         const bodies = await loader.load([{ ...bodyless('a'), note: 'in memory' }])
 
-        expect(bodies.get('repo::a.md')).toBe('in memory')
+        expect(bodies.get('repo/a.md')).toBe('in memory')
         expect(readTextFiles).not.toHaveBeenCalled()
     })
 

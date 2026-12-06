@@ -291,7 +291,7 @@ describe('pruning stale pinned and recent entries', () => {
         const root = { id: 'repo-1', uri: 'content://repo-1' }
         mockActiveFolder = root
         mockActiveFolderTree = [root]
-        mockPinned = new Set(['template:Weekly.md'])
+        mockPinned = new Set(['templates/Weekly.md'])
         mockLoadRepositoryData.mockResolvedValue({ notes: [] })
 
         await renderNoteContext()

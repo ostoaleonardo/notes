@@ -2,7 +2,7 @@ import { DEFAULT_DRAWER_VIEW, DRAWER_VIEWS } from '@/shared/constants/drawer-vie
 import { DEFAULT_NOTE_SORT, NOTE_SORT_LABELS } from '@/shared/constants/note-sort'
 import { DEFAULT_TAG_SORT, TAG_SORT_LABELS } from '@/shared/constants/tags'
 import { PATH_SEPARATOR, TEMPLATES_FOLDER_NAME } from '@/shared/constants/file-storage'
-import { TEMPLATE_FOLDER_KEY_PREFIX } from '@/shared/constants/tabs'
+import { TEMPLATE_FOLDER_KEY_PREFIX } from '@/shared/constants/template-paths'
 
 const TEMPLATES_PREFIX = `${TEMPLATES_FOLDER_NAME}${PATH_SEPARATOR}`
 

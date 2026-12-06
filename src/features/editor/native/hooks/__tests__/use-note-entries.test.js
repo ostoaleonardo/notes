@@ -13,8 +13,8 @@ jest.mock('@/shared/hooks/use-notes', () => ({
 
 beforeEach(() => {
     mockNotes = [
-        { path: 'r::A.md', title: 'A' },
-        { path: 'r::B.md', title: '' }
+        { path: 'r/A.md', title: 'A' },
+        { path: 'r/B.md', title: '' }
     ]
 })
 
@@ -23,7 +23,7 @@ describe('note entries', () => {
         const { result } = await renderHook(() => useNoteEntries())
 
         expect(result.current).toEqual([
-            { id: 'r::A.md', title: 'A', aliases: [], path: 'work' }
+            { id: 'r/A.md', title: 'A', aliases: [], path: 'work' }
         ])
     })
 
@@ -41,7 +41,7 @@ describe('note entries', () => {
         const { result, rerender } = await renderHook(() => useNoteEntries())
         const first = result.current
 
-        mockNotes = [...mockNotes, { path: 'r::C.md', title: 'C' }]
+        mockNotes = [...mockNotes, { path: 'r/C.md', title: 'C' }]
         await rerender()
 
         expect(result.current).not.toBe(first)

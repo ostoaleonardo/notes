@@ -34,9 +34,9 @@ describe('build path tree', () => {
         expect(ids(tree.children)).toEqual([
             'folder:attachments',
             'folder:Projects',
-            'note:r::Alpha.md',
-            'note:r::Index.md',
-            'note:r::Lonely.md'
+            'note:r/Alpha.md',
+            'note:r/Index.md',
+            'note:r/Lonely.md'
         ])
     })
 
@@ -45,7 +45,7 @@ describe('build path tree', () => {
 
         expect(ids(projects.children)).toEqual([
             'folder:Projects/Deep',
-            'note:p::Beta.md',
+            'note:p/Beta.md',
             'file:file:spec'
         ])
     })

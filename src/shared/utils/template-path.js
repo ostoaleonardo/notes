@@ -1,5 +1,14 @@
-import { TEMPLATE_FOLDER_KEY_PREFIX, TEMPLATE_PATH_SEPARATOR } from '@/shared/constants/tabs'
+import { TEMPLATE_FOLDER_KEY_PREFIX, TEMPLATE_PATH_SEPARATOR } from '@/shared/constants/template-paths'
+import { PATH_SEPARATOR, TEMPLATES_FOLDER_NAME } from '@/shared/constants/file-storage'
 import { DRAWER_ITEM_TYPES } from '@/shared/constants/drawer-views'
+
+const TEMPLATES_PREFIX = `${TEMPLATES_FOLDER_NAME}${PATH_SEPARATOR}`
+
+export const toTemplatePath = (filename) => TEMPLATES_PREFIX + filename
+
+export const isTemplatePath = (path) => path.startsWith(TEMPLATES_PREFIX)
+
+export const templateFilenameOf = (path) => path.slice(TEMPLATES_PREFIX.length)
 
 export const joinTemplatePath = (dir, name) => (dir ? dir + TEMPLATE_PATH_SEPARATOR + name : name)
 
@@ -17,7 +26,7 @@ export const flattenTemplateTree = (templates, folders, collapsedFolders, dir = 
     const own = templates
         .filter((template) => template.folder === dir)
         .sort((a, b) => byName(a.name, b.name))
-        .map((template) => ({ type: DRAWER_ITEM_TYPES.TEMPLATE, id: 'template:' + template.filename, template, depth }))
+        .map((template) => ({ type: DRAWER_ITEM_TYPES.TEMPLATE, id: toTemplatePath(template.filename), template, depth }))
 
     const subfolders = folders
         .filter((path) => splitTemplatePath(path).dir === dir)

@@ -9,15 +9,15 @@ import { LOG_MESSAGES } from '@/shared/constants/log-messages'
 
 const NO_VERSIONS = []
 
-export function useVersionList({ location, noteId }) {
+export function useVersionList({ location, filename }) {
     const { pro } = usePro()
     const { getVersions } = useNoteVersions()
 
-    const key = location && noteId ? [location.folderUri, location.folderPath, noteId, pro].join('|') : null
+    const key = location && filename ? [location.folderUri, location.folderPath, filename, pro].join('|') : null
     const [loaded, setLoaded] = useState({ key: null, versions: [] })
 
     const loadVersions = useEffectEvent((requestKey) => {
-        getVersions(location, noteId, pro ? Infinity : FREE_VERSION_HISTORY_LIMIT)
+        getVersions(location, filename, pro ? Infinity : FREE_VERSION_HISTORY_LIMIT)
             .catch((error) => {
                 logError(LOG_MESSAGES.ERROR_LOADING_VERSIONS, error)
                 return []

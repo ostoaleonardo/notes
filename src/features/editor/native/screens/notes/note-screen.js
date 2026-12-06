@@ -29,7 +29,7 @@ import { LOG_MESSAGES } from '@/shared/constants/log-messages'
 export const NoteScreen = () => {
     const { t } = useTranslation()
     const { registerCurrent } = useCurrentNote()
-    const { renameNote } = useRenamePaths()
+    const { renamePaths } = useRenamePaths()
     const params = useLocalSearchParams()
     const { slug } = params
     const anchor = params[ANCHOR_PARAM]
@@ -134,7 +134,7 @@ export const NoteScreen = () => {
 
     const applySaved = (saved) => {
         if (saved.path !== pathRef.current) {
-            renameNote(pathRef.current, saved.path)
+            renamePaths(pathRef.current, saved.path)
             pathRef.current = saved.path
             setCurrentPath(saved.path)
             setFilename(saved.filename)

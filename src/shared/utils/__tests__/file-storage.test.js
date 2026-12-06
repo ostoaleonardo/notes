@@ -591,7 +591,7 @@ describe('scanning a folder', () => {
 
 describe('repository index', () => {
     const INDEX = `documents/${REPOSITORY_INDEX_FOLDER_NAME}/repo.json`
-    const notes = [{ path: 'repo::a.md', note: 'body' }]
+    const notes = [{ path: 'repo/a.md', note: 'body' }]
 
     test('returns no notes when the folder was never indexed', async () => {
         expect(await fileStorage.readRepositoryIndex('repo')).toEqual([])
@@ -604,7 +604,7 @@ describe('repository index', () => {
     })
 
     test('stores the computed tags and restores them without rescanning the body', async () => {
-        const note = { path: 'repo::a.md', note: 'body #inline', tags: ['front'] }
+        const note = { path: 'repo/a.md', note: 'body #inline', tags: ['front'] }
 
         fileStorage.writeRepositoryIndex('repo', [note])
         expect(JSON.parse(readText(INDEX)).tags).toEqual([['front', 'inline']])
@@ -622,7 +622,7 @@ describe('repository index', () => {
     })
 
     test('restores the link texts without rescanning the body', async () => {
-        const note = { path: 'repo::a.md', note: 'body [[Real]]' }
+        const note = { path: 'repo/a.md', note: 'body [[Real]]' }
 
         seedFile(INDEX, JSON.stringify({
             version: REPOSITORY_INDEX_VERSION,

@@ -13,7 +13,7 @@ jest.mock('../use-files', () => ({
 
 const setup = async () => {
     const flush = jest.fn(async () => { })
-    const rendered = await renderHook(() => useNoteSharing({ id: 'repo::note.md', flush }))
+    const rendered = await renderHook(() => useNoteSharing({ id: 'repo/note.md', flush }))
 
     return { flush, ...rendered }
 }
@@ -29,7 +29,7 @@ describe('note sharing', () => {
         await act(async () => result.current.onConfirmExport('pdf'))
 
         expect(flush).toHaveBeenCalledTimes(1)
-        expect(mockFiles.exportFile).toHaveBeenCalledWith('repo::note.md', 'pdf')
+        expect(mockFiles.exportFile).toHaveBeenCalledWith('repo/note.md', 'pdf')
         expect(flush.mock.invocationCallOrder[0]).toBeLessThan(
             mockFiles.exportFile.mock.invocationCallOrder[0]
         )
@@ -41,7 +41,7 @@ describe('note sharing', () => {
         await act(async () => result.current.onConfirmShare('md'))
 
         expect(flush).toHaveBeenCalledTimes(1)
-        expect(mockFiles.shareFile).toHaveBeenCalledWith('repo::note.md', 'md')
+        expect(mockFiles.shareFile).toHaveBeenCalledWith('repo/note.md', 'md')
         expect(flush.mock.invocationCallOrder[0]).toBeLessThan(
             mockFiles.shareFile.mock.invocationCallOrder[0]
         )

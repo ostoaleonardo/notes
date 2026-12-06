@@ -18,7 +18,7 @@ describe('version history session', () => {
     })
 
     test('stores the session and navigates to the history screen', () => {
-        const session = { noteId: 'note-1' }
+        const session = { filename: 'note-1' }
 
         openVersionHistory(session)
 
@@ -27,7 +27,7 @@ describe('version history session', () => {
     })
 
     test('forgets the session once it is cleared', () => {
-        openVersionHistory({ noteId: 'note-1' })
+        openVersionHistory({ filename: 'note-1' })
 
         clearVersionHistorySession()
 

@@ -1,7 +1,10 @@
 import {
     flattenTemplateTree,
+    isTemplatePath,
     joinTemplatePath,
-    splitTemplatePath
+    splitTemplatePath,
+    templateFilenameOf,
+    toTemplatePath
 } from '../template-path'
 
 describe('template path', () => {
@@ -13,6 +16,22 @@ describe('template path', () => {
     test('splits a path into folder and file name', () => {
         expect(splitTemplatePath('a/b/x.md')).toEqual({ dir: 'a/b', base: 'x.md' })
         expect(splitTemplatePath('x.md')).toEqual({ dir: '', base: 'x.md' })
+    })
+})
+
+describe('template location in the repository', () => {
+    test('places a template filename under the templates folder', () => {
+        expect(toTemplatePath('work/Plan.md')).toBe('templates/work/Plan.md')
+    })
+
+    test('recognizes a path inside the templates folder', () => {
+        expect(isTemplatePath('templates/Plan.md')).toBe(true)
+        expect(isTemplatePath('Work/Plan.md')).toBe(false)
+        expect(isTemplatePath('templates.md')).toBe(false)
+    })
+
+    test('gets the template filename back from its path', () => {
+        expect(templateFilenameOf('templates/work/Plan.md')).toBe('work/Plan.md')
     })
 })
 
@@ -29,13 +48,13 @@ describe('flatten template tree', () => {
         const rows = flattenTemplateTree(templates, folders, new Set())
 
         expect(rows.map((row) => [row.type, row.id, row.depth])).toEqual([
-            ['template', 'template:A.md', 0],
-            ['template', 'template:Z.md', 0],
+            ['template', 'templates/A.md', 0],
+            ['template', 'templates/Z.md', 0],
             ['folder', 'template-folder:empty', 0],
             ['folder', 'template-folder:work', 0],
-            ['template', 'template:work/Plan.md', 1],
+            ['template', 'templates/work/Plan.md', 1],
             ['folder', 'template-folder:work/q1', 1],
-            ['template', 'template:work/q1/Goals.md', 2]
+            ['template', 'templates/work/q1/Goals.md', 2]
         ])
     })
 
@@ -43,8 +62,8 @@ describe('flatten template tree', () => {
         const rows = flattenTemplateTree(templates, folders, new Set(['template-folder:work']))
 
         expect(rows.map((row) => row.id)).toEqual([
-            'template:A.md',
-            'template:Z.md',
+            'templates/A.md',
+            'templates/Z.md',
             'template-folder:empty',
             'template-folder:work'
         ])

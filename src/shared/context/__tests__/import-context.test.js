@@ -3,7 +3,7 @@ import { act, renderHook } from '@testing-library/react-native'
 
 import { ImportContext, ImportProvider } from '../import-context'
 
-const mockSaveNote = jest.fn(async () => ({ path: 'repo::Note.md', filename: 'Note.md' }))
+const mockSaveNote = jest.fn(async () => ({ path: 'repo/Note.md', filename: 'Note.md' }))
 const mockPush = jest.fn()
 
 jest.mock('@react-native-async-storage/async-storage', () => ({

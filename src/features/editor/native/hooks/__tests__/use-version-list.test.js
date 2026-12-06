@@ -32,7 +32,7 @@ describe('version list', () => {
 
     test('returns the versions newest first once they load', async () => {
         const { result } = await renderHook(() => useVersionList({
-            location: LOCATION, noteId: 'note-1'
+            location: LOCATION, filename: 'note-1'
         }))
 
         await waitFor(() => expect(result.current.loading).toBe(false))
@@ -42,7 +42,7 @@ describe('version list', () => {
     test('limits the history for free users', async () => {
         mockPro = false
 
-        await renderHook(() => useVersionList({ location: LOCATION, noteId: 'note-1' }))
+        await renderHook(() => useVersionList({ location: LOCATION, filename: 'note-1' }))
 
         await waitFor(() => expect(mockGetVersions).toHaveBeenCalledWith(
             LOCATION,
@@ -53,7 +53,7 @@ describe('version list', () => {
 
     test('does not limit the history for pro users', async () => {
         await renderHook(() => useVersionList({
-            location: LOCATION, noteId: 'note-1'
+            location: LOCATION, filename: 'note-1'
         }))
 
         await waitFor(() => expect(mockGetVersions).toHaveBeenCalledWith(LOCATION, 'note-1', Infinity))
@@ -63,7 +63,7 @@ describe('version list', () => {
         mockGetVersions.mockRejectedValue(new Error('read failed'))
 
         const { result } = await renderHook(() => useVersionList({
-            location: LOCATION, noteId: 'note-1'
+            location: LOCATION, filename: 'note-1'
         }))
 
         await waitFor(() => expect(result.current.loading).toBe(false))
@@ -72,7 +72,7 @@ describe('version list', () => {
 
     test('stays empty without a location', async () => {
         const { result } = await renderHook(() => useVersionList({
-            location: null, noteId: 'note-1'
+            location: null, filename: 'note-1'
         }))
 
         await waitFor(() => expect(result.current.loading).toBe(false))

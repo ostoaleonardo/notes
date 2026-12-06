@@ -19,6 +19,7 @@ import { useUtils } from '@/shared/hooks/use-utils'
 import { useRecentNotes } from '@/shared/hooks/use-recent-notes'
 import { collectTags } from '@/shared/utils/note-tags'
 import { getFolderPathByNote } from '@/shared/utils/note-path'
+import { isTemplatePath } from '@/shared/utils/template-path'
 import { mergeLoadedNotes } from '@/shared/utils/merge-loaded-notes'
 import { getIndexingStatus, setIndexingStatus } from '@/shared/utils/indexing-status'
 import { isBodylessRepository } from '@/shared/utils/body-mode'
@@ -29,7 +30,6 @@ import { indexCoverage } from '@/shared/utils/index-coverage'
 
 import { BOOT_MARKS } from '@/shared/constants/boot-marks'
 import { INDEXING_COMPLETE, INDEXING_NOTICE_MIN_FILES, INDEXING_STARTED } from '@/shared/constants/indexing'
-import { TEMPLATE_TAB_PREFIX } from '@/shared/constants/tabs'
 import { LOG_MESSAGES } from '@/shared/constants/log-messages'
 import { logError } from '@/shared/utils/log-error'
 import { bootMark } from '@/shared/utils/boot-mark'
@@ -59,7 +59,7 @@ export const NoteProvider = ({ children }) => {
 
     const pruneStaleFavoritesRef = useLatestRef((loadedNotes) => {
         const folderPathByNote = new Set(loadedNotes.map((note) => note.path))
-        const isStale = (entry) => !entry.startsWith(TEMPLATE_TAB_PREFIX) && !folderPathByNote.has(entry)
+        const isStale = (entry) => !isTemplatePath(entry) && !folderPathByNote.has(entry)
 
         const stalePinned = [...pinned].filter(isStale)
         if (stalePinned.length > 0) {

@@ -29,7 +29,7 @@ export const NewNoteScreen = () => {
     const { t } = useTranslation()
     const { activeFolder } = useFolders()
     const { notes, loading, saveNote, updateNote } = useNotes()
-    const { renameNote } = useRenamePaths()
+    const { renamePaths } = useRenamePaths()
     const { folderId: targetFolderId } = useLocalSearchParams()
     const { saveWithLinkCheck, ...renameDialogProps } = useWikiLinkRenameConfirm()
     const defaultFolderId = useDefaultNoteFolder()
@@ -91,7 +91,7 @@ export const NewNoteScreen = () => {
 
     const applySaved = (saved) => {
         if (pathRef.current && pathRef.current !== saved.path) {
-            renameNote(pathRef.current, saved.path)
+            renamePaths(pathRef.current, saved.path)
         }
 
         pathRef.current = saved.path

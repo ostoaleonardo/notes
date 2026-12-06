@@ -17,7 +17,11 @@ import { useRecentNotes } from '@/shared/hooks/use-recent-notes'
 import { useFolders } from '@/shared/hooks/use-folders'
 import { useTemplates } from '@/shared/hooks/use-templates'
 import { useUtils } from '@/shared/hooks/use-utils'
-import { splitTemplatePath, joinTemplatePath } from '@/shared/utils/template-path'
+import {
+    splitTemplatePath,
+    joinTemplatePath,
+    toTemplatePath
+} from '@/shared/utils/template-path'
 import { toggleInSet } from '@/shared/utils/toggle-in-set'
 import { stripNoteExtension } from '@/shared/utils/note-filename'
 import { useVersionHistory } from '@/shared/hooks/use-version-history'
@@ -25,7 +29,6 @@ import { useVersionHistory } from '@/shared/hooks/use-version-history'
 import { EDITOR_MODES } from '@/shared/constants/editor-modes'
 import { TEMPLATES_FOLDER_NAME } from '@/shared/constants/file-storage'
 import { ROUTES } from '@/shared/constants/routes'
-import { TEMPLATE_TAB_PREFIX } from '@/shared/constants/tabs'
 import { TEMPLATE_SCOPE } from '@/shared/constants/toolbar'
 import { LOG_MESSAGES } from '@/shared/constants/log-messages'
 import { logError } from '@/shared/utils/log-error'
@@ -38,12 +41,11 @@ export const TemplateScreen = () => {
     const { removeRecent } = useRecentNotes()
     const { activeFolder, getRootRepository } = useFolders()
 
-    const tabId = TEMPLATE_TAB_PREFIX + filename
-    useRegisterCurrent(tabId)
+    useRegisterCurrent(toTemplatePath(filename))
 
     const [loading, setLoading] = useState(true)
     const currentFilename = useRef(filename)
-    const [versionNoteId, setVersionNoteId] = useState(() => splitTemplatePath(filename).base)
+    const [versionFilename, setVersionFilename] = useState(() => splitTemplatePath(filename).base)
     const originalName = useRef('')
     const originalContent = useRef('')
 
@@ -70,7 +72,7 @@ export const TemplateScreen = () => {
             : null
     ), [folderUri, activeFolder, getRootRepository, filename])
 
-    const latestContent = useLatestRef({ noteId: versionNoteId, title: name, content })
+    const latestContent = useLatestRef({ filename: versionFilename, title: name, content })
 
     const onRestoreVersion = useCallback((version) => {
         setName(version.title)
@@ -88,10 +90,10 @@ export const TemplateScreen = () => {
         try {
             await deleteTemplate(currentFilename.current)
 
-            const deletedId = TEMPLATE_TAB_PREFIX + currentFilename.current
-            removeRecent(deletedId)
+            const deletedPath = toTemplatePath(currentFilename.current)
+            removeRecent(deletedPath)
 
-            if (pinned.has(deletedId)) updatePinned(toggleInSet(pinned, deletedId))
+            if (pinned.has(deletedPath)) updatePinned(toggleInSet(pinned, deletedPath))
 
             router.back()
         } catch (error) {
@@ -152,7 +154,7 @@ export const TemplateScreen = () => {
             : trimmedName
 
         currentFilename.current = await updateTemplate(currentFilename.current, nextName, content)
-        setVersionNoteId(splitTemplatePath(currentFilename.current).base)
+        setVersionFilename(splitTemplatePath(currentFilename.current).base)
         originalName.current = trimmedName
         originalContent.current = content
     }, [name, content], { skip: loading || !name.trim() })

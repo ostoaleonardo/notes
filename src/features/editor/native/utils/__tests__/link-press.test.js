@@ -11,16 +11,16 @@ describe('resolve link press', () => {
     })
 
     test('resolves a wiki link to the decoded note id', () => {
-        expect(resolveLinkPress('wikilink://repo-1%3A%3AMy%20note.md')).toEqual({
+        expect(resolveLinkPress('wikilink://repo-1%2FMy%20note.md')).toEqual({
             type: 'note',
-            id: 'repo-1::My note.md'
+            id: 'repo-1/My note.md'
         })
     })
 
     test('resolves a link mention to the decoded note path', () => {
-        expect(resolveLinkPress('linkmention://repo-1%3A%3AMy%20note.md')).toEqual({
+        expect(resolveLinkPress('linkmention://repo-1%2FMy%20note.md')).toEqual({
             type: 'link-mention',
-            path: 'repo-1::My note.md'
+            path: 'repo-1/My note.md'
         })
     })
 

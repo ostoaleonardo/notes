@@ -9,20 +9,20 @@ beforeEach(() => {
 
 describe('is current note', () => {
     test('is false until the note becomes the current one', async () => {
-        const { result } = await renderHook(() => useIsCurrentNote('r::A.md'))
+        const { result } = await renderHook(() => useIsCurrentNote('r/A.md'))
 
         expect(result.current).toBe(false)
 
-        await act(async () => setCurrentNoteId('r::A.md'))
+        await act(async () => setCurrentNoteId('r/A.md'))
 
         expect(result.current).toBe(true)
     })
 
     test('turns false again when another note becomes current', async () => {
-        setCurrentNoteId('r::A.md')
-        const { result } = await renderHook(() => useIsCurrentNote('r::A.md'))
+        setCurrentNoteId('r/A.md')
+        const { result } = await renderHook(() => useIsCurrentNote('r/A.md'))
 
-        await act(async () => setCurrentNoteId('r::B.md'))
+        await act(async () => setCurrentNoteId('r/B.md'))
 
         expect(result.current).toBe(false)
     })
@@ -31,12 +31,12 @@ describe('is current note', () => {
         let renders = 0
         const { result } = await renderHook(() => {
             renders += 1
-            return useIsCurrentNote('r::Other.md')
+            return useIsCurrentNote('r/Other.md')
         })
         const before = renders
 
-        await act(async () => setCurrentNoteId('r::A.md'))
-        await act(async () => setCurrentNoteId('r::B.md'))
+        await act(async () => setCurrentNoteId('r/A.md'))
+        await act(async () => setCurrentNoteId('r/B.md'))
 
         expect(result.current).toBe(false)
         expect(renders).toBe(before)

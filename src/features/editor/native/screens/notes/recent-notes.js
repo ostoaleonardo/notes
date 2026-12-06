@@ -19,6 +19,7 @@ import { getEditorNavigation } from '@/shared/utils/editor-path'
 import { getPreviewNote } from '@/features/editor/native/utils/preview-note'
 import { bodyOf } from '@/shared/utils/note-body-of'
 import { getRecentIds } from '@/shared/utils/recent-ids'
+import { isTemplatePath, templateFilenameOf } from '@/shared/utils/template-path'
 import { toggleInSet } from '@/shared/utils/toggle-in-set'
 import { pushOnce } from '@/shared/utils/navigation'
 
@@ -27,7 +28,6 @@ import { KeepFilled } from '@/icons/keep-filled'
 import { Add } from '@/icons/add'
 
 import { ROUTES } from '@/shared/constants/routes'
-import { TEMPLATE_TAB_PREFIX } from '@/shared/constants/tabs'
 import { ICON_BUTTON } from '@/ui/tokens/components'
 
 export const RecentNotes = ({ onClose, home = false }) => {
@@ -46,7 +46,7 @@ export const RecentNotes = ({ onClose, home = false }) => {
     )
 
     const recentNotes = useMemo(() => ids
-        .filter((id) => !id.startsWith(TEMPLATE_TAB_PREFIX))
+        .filter((id) => !isTemplatePath(id))
         .map((id) => notes.find((entry) => entry.path === id))
         .filter(Boolean), [ids, notes])
 
@@ -54,8 +54,8 @@ export const RecentNotes = ({ onClose, home = false }) => {
 
     const cards = useMemo(() => {
         return ids.map((id) => {
-            if (id.startsWith(TEMPLATE_TAB_PREFIX)) {
-                const filename = id.slice(TEMPLATE_TAB_PREFIX.length)
+            if (isTemplatePath(id)) {
+                const filename = templateFilenameOf(id)
                 const template = templates.find((entry) => entry.filename === filename)
 
                 return {

@@ -64,7 +64,7 @@ export const VersionHistoryScreen = () => {
             <VersionHistoryContent
                 selected={selected}
                 onSelect={setSelected}
-                noteId={session.noteId}
+                filename={session.filename}
                 location={session.location}
                 currentContentRef={session.contentRef}
             />

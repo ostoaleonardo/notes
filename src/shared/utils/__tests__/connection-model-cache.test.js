@@ -46,7 +46,7 @@ describe('changed input', () => {
 describe('link graph', () => {
     test('keeps the links of the notes when only the files change', () => {
         const input = makeInput({
-            notes: [{ path: 'r::A.md', title: 'A', note: 'see [[B]]', tags: [] }]
+            notes: [{ path: 'r/A.md', title: 'A', note: 'see [[B]]', tags: [] }]
         })
         const model = getConnectionModel(input)
 
@@ -58,12 +58,12 @@ describe('link graph', () => {
     })
 
     test('rebuilds the links when the notes change', () => {
-        const input = makeInput({ notes: [{ path: 'r::A.md', title: 'A', note: '', tags: [] }] })
+        const input = makeInput({ notes: [{ path: 'r/A.md', title: 'A', note: '', tags: [] }] })
         const model = getConnectionModel(input)
 
         const next = getConnectionModel({
             ...input,
-            notes: [{ path: 'r::A.md', title: 'A', note: '', tags: [] }]
+            notes: [{ path: 'r/A.md', title: 'A', note: '', tags: [] }]
         })
 
         expect(next.outgoing).not.toBe(model.outgoing)

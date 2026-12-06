@@ -47,39 +47,39 @@ describe('find file references', () => {
 
 describe('build connection model', () => {
     test('records resolved links in both directions', () => {
-        expect(model.incoming.get('r::Alpha.md')).toEqual(['r::Index.md', 'd::Gamma.md'])
-        expect(model.incoming.get('r::Index.md')).toEqual(['r::Alpha.md'])
+        expect(model.incoming.get('r/Alpha.md')).toEqual(['r/Index.md', 'd/Gamma.md'])
+        expect(model.incoming.get('r/Index.md')).toEqual(['r/Alpha.md'])
     })
 
     test('collects unresolved links with the notes that use them', () => {
-        expect(model.unresolved.get('missing:ghost').sources).toEqual(['r::Index.md'])
+        expect(model.unresolved.get('missing:ghost').sources).toEqual(['r/Index.md'])
     })
 
     test('maps notes to the files they use and back', () => {
-        expect(model.noteFiles.get('r::Index.md')).toEqual(['file:photo'])
-        expect(model.fileNotes.get('file:spec')).toEqual(['d::Gamma.md'])
+        expect(model.noteFiles.get('r/Index.md')).toEqual(['file:photo'])
+        expect(model.fileNotes.get('file:spec')).toEqual(['d/Gamma.md'])
     })
 
     test('maps tags to their notes', () => {
-        expect(model.tagNotes.get('work')).toEqual(['r::Index.md', 'r::Alpha.md'])
+        expect(model.tagNotes.get('work')).toEqual(['r/Index.md', 'r/Alpha.md'])
     })
 })
 
 describe('list relations', () => {
     test('lists links, backlinks, tags and files of a note', () => {
-        const note = makeEntity(NOTE, 'r::Index.md')
+        const note = makeEntity(NOTE, 'r/Index.md')
 
         expect(ids(section(note, CONNECTION_SECTIONS.LINKS_OUT).entities)).toEqual([
-            'r::Alpha.md',
+            'r/Alpha.md',
             'missing:ghost'
         ])
-        expect(ids(section(note, CONNECTION_SECTIONS.LINKS_IN).entities)).toEqual(['r::Alpha.md'])
+        expect(ids(section(note, CONNECTION_SECTIONS.LINKS_IN).entities)).toEqual(['r/Alpha.md'])
         expect(ids(section(note, CONNECTION_SECTIONS.TAGS).entities)).toEqual(['work', 'ideas'])
         expect(ids(section(note, CONNECTION_SECTIONS.FILES).entities)).toEqual(['file:photo'])
     })
 
     test('omits empty sections', () => {
-        const keys = listRelations(makeEntity(NOTE, 'r::Lonely.md'), model)
+        const keys = listRelations(makeEntity(NOTE, 'r/Lonely.md'), model)
 
         expect(keys).toEqual([])
     })
@@ -88,8 +88,8 @@ describe('list relations', () => {
         const tag = makeEntity(TAG, 'ideas')
 
         expect(ids(section(tag, CONNECTION_SECTIONS.NOTES).entities)).toEqual([
-            'd::Gamma.md',
-            'r::Index.md'
+            'd/Gamma.md',
+            'r/Index.md'
         ])
         expect(ids(section(tag, CONNECTION_SECTIONS.RELATED_TAGS).entities)).toEqual(['work'])
         expect(ids(section(tag, CONNECTION_SECTIONS.FILES).entities)).toEqual([
@@ -101,14 +101,14 @@ describe('list relations', () => {
     test('lists the notes that use a file', () => {
         const file = makeEntity(FILE, 'file:photo')
 
-        expect(ids(section(file, CONNECTION_SECTIONS.NOTES).entities)).toEqual(['r::Index.md'])
+        expect(ids(section(file, CONNECTION_SECTIONS.NOTES).entities)).toEqual(['r/Index.md'])
     })
 
     test('lists the notes that link to an unresolved target', () => {
         const missing = makeEntity(MISSING, 'missing:ghost')
 
         expect(ids(section(missing, CONNECTION_SECTIONS.LINKS_IN).entities))
-            .toEqual(['r::Index.md'])
+            .toEqual(['r/Index.md'])
     })
 
     test('lists subfolders, notes and files of a folder', () => {
@@ -116,7 +116,7 @@ describe('list relations', () => {
 
         expect(ids(section(folder, CONNECTION_SECTIONS.FOLDERS).entities))
             .toEqual(['Projects/Deep'])
-        expect(ids(section(folder, CONNECTION_SECTIONS.NOTES).entities)).toEqual(['p::Beta.md'])
+        expect(ids(section(folder, CONNECTION_SECTIONS.NOTES).entities)).toEqual(['p/Beta.md'])
         expect(ids(section(folder, CONNECTION_SECTIONS.FILES).entities)).toEqual(['file:spec'])
     })
 
@@ -133,7 +133,7 @@ describe('list relations', () => {
 describe('entity helpers', () => {
     test('resolves a readable title for every entity type', () => {
         expect(entityTitle(ROOT_ENTITY, model)).toBe('Repository')
-        expect(entityTitle(makeEntity(NOTE, 'r::Alpha.md'), model)).toBe('Alpha')
+        expect(entityTitle(makeEntity(NOTE, 'r/Alpha.md'), model)).toBe('Alpha')
         expect(entityTitle(makeEntity(FILE, 'file:spec'), model)).toBe('spec.pdf')
         expect(entityTitle(makeEntity(FOLDER, 'Projects/Deep'), model)).toBe('Deep')
         expect(entityTitle(makeEntity(MISSING, 'missing:ghost'), model)).toBe('Ghost')
@@ -141,7 +141,7 @@ describe('entity helpers', () => {
     })
 
     test('detects entities that no longer exist', () => {
-        expect(entityExists(makeEntity(NOTE, 'r::Alpha.md'), model)).toBe(true)
+        expect(entityExists(makeEntity(NOTE, 'r/Alpha.md'), model)).toBe(true)
         expect(entityExists(makeEntity(NOTE, 'gone'), model)).toBe(false)
         expect(entityExists(makeEntity(FOLDER, 'Projects/Deep'), model)).toBe(true)
         expect(entityExists(makeEntity(FOLDER, 'Nowhere'), model)).toBe(false)
@@ -160,11 +160,11 @@ describe('list origin options', () => {
 
     test('lists notes sorted by title', () => {
         expect(ids(listOriginOptions(NOTE, model))).toEqual([
-            'r::Alpha.md',
-            'p::Beta.md',
-            'd::Gamma.md',
-            'r::Index.md',
-            'r::Lonely.md'
+            'r/Alpha.md',
+            'p/Beta.md',
+            'd/Gamma.md',
+            'r/Index.md',
+            'r/Lonely.md'
         ])
     })
 

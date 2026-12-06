@@ -1,7 +1,6 @@
 import { createContext, useCallback, useMemo } from 'react'
 
 import { useRepositoryStateFile } from '@/shared/hooks/use-repository-state-file'
-import { noteIdToPath, notePathToId } from '@/shared/utils/note-ids'
 import {
     clearActivePath,
     clearRecentPaths,
@@ -32,21 +31,17 @@ export const RecentNotesProvider = ({ children }) => {
         saveError: LOG_MESSAGES.ERROR_SAVING_RECENTS
     })
 
-    const recent = useMemo(() => state.recents.map(notePathToId), [state.recents])
-
-    const activeId = useMemo(
-        () => (state.active ? notePathToId(state.active) : ''),
-        [state.active]
-    )
+    const recent = state.recents
+    const activeId = state.active ?? ''
 
     const registerCurrent = useCallback((id) => {
         if (!id) return update(clearActivePath)
 
-        update((current) => registerRecentPath(current, noteIdToPath(id), RECENT_NOTES_LIMIT))
+        update((current) => registerRecentPath(current, id, RECENT_NOTES_LIMIT))
     }, [update])
 
     const removeRecent = useCallback((id) => {
-        update((current) => removeRecentPath(current, noteIdToPath(id)))
+        update((current) => removeRecentPath(current, id))
     }, [update])
 
     const clearRecent = useCallback(() => update(clearRecentPaths), [update])

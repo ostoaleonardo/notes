@@ -94,20 +94,20 @@ describe('note link completion', () => {
 
     test('inserts a markdown link when that format is selected', async () => {
         const view = createView('[[al|', [
-            searchWith([{ id: 'repo::Alpha.md', title: 'Alpha' }]),
+            searchWith([{ id: 'repo/Alpha.md', title: 'Alpha' }]),
             wikiLinkFormatFacet.of(WIKI_LINK_FORMATS.MARKDOWN)
         ])
 
         const result = await complete(wikiLinkCompletionSource, view)
         applyOption(view, result, result.options[0])
 
-        expect(view.state.doc.toString()).toBe('[Alpha](wikilink://repo::Alpha.md)')
+        expect(view.state.doc.toString()).toBe('[Alpha](wikilink://repo/Alpha.md)')
     })
 })
 
 describe('block link completion', () => {
     const blocks = {
-        path: 'repo::Alpha.md',
+        path: 'repo/Alpha.md',
         labeled: [{ id: 'abc123', preview: 'First block' }],
         unlabeled: [{ preview: 'Second block' }, { preview: 'Other text' }]
     }
@@ -155,7 +155,7 @@ describe('block link completion', () => {
         expect(id).not.toBe('abc123')
         expect(view.state.doc.toString()).toBe(`[[Alpha#^${id}]]`)
         expect(creator).toHaveBeenCalledWith({
-            path: 'repo::Alpha.md',
+            path: 'repo/Alpha.md',
             index: 0,
             preview: 'Second block',
             id

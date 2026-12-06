@@ -3,9 +3,9 @@ import { act, renderHook } from '@testing-library/react-native'
 import { useBacklinksHtml } from '../use-backlinks-html'
 
 const mockNotes = [
-    { path: 'r::Target.md', title: 'Target', note: '' },
-    { path: 'r::Source.md', title: 'Source', note: 'see [[Target]]' },
-    { path: 'r::Mention.md', title: 'Mention', note: 'about Target here' }
+    { path: 'r/Target.md', title: 'Target', note: '' },
+    { path: 'r/Source.md', title: 'Source', note: 'see [[Target]]' },
+    { path: 'r/Mention.md', title: 'Mention', note: 'about Target here' }
 ]
 
 const mockTranslate = (key) => key
@@ -38,13 +38,13 @@ const settle = () => act(async () => {})
 
 describe('backlinks html', () => {
     test('is empty when backlinks are disabled', async () => {
-        const { result } = await renderHook(() => useBacklinksHtml('r::Target.md', false))
+        const { result } = await renderHook(() => useBacklinksHtml('r/Target.md', false))
 
         expect(result.current).toBe('')
     })
 
     test('lists the notes linking to the target when enabled', async () => {
-        const { result } = await renderHook(() => useBacklinksHtml('r::Target.md', true))
+        const { result } = await renderHook(() => useBacklinksHtml('r/Target.md', true))
         await settle()
 
         expect(result.current).toContain('Source')
@@ -52,14 +52,14 @@ describe('backlinks html', () => {
     })
 
     test('is empty when nothing links to the note', async () => {
-        const { result } = await renderHook(() => useBacklinksHtml('r::Source.md', true))
+        const { result } = await renderHook(() => useBacklinksHtml('r/Source.md', true))
         await settle()
 
         expect(result.current).toBe('')
     })
 
     test('adds the unlinked mentions after the idle callback', async () => {
-        const { result } = await renderHook(() => useBacklinksHtml('r::Target.md', true))
+        const { result } = await renderHook(() => useBacklinksHtml('r/Target.md', true))
         await settle()
 
         expect(result.current).not.toContain('title.unlinked_mentions')

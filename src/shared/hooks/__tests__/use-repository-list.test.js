@@ -105,12 +105,12 @@ describe('repository list', () => {
         test('marks the welcome note as pending when one is seeded', async () => {
             Directory.pickDirectoryAsync.mockResolvedValue(picked)
             const { props, api } = await setup({ folders: [] })
-            props.seedWelcomeNote.mockResolvedValue('built::Welcome.md')
+            props.seedWelcomeNote.mockResolvedValue('built/Welcome.md')
 
             const result = await api.addRepository()
 
-            expect(props.setPendingWelcomeNoteId).toHaveBeenCalledWith('built::Welcome.md')
-            expect(result.welcomeNotePath).toBe('built::Welcome.md')
+            expect(props.setPendingWelcomeNoteId).toHaveBeenCalledWith('built/Welcome.md')
+            expect(result.welcomeNotePath).toBe('built/Welcome.md')
         })
 
         test('releases the busy flag when it finishes', async () => {

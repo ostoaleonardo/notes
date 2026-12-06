@@ -14,10 +14,10 @@ export function useVersionHistory({ location, latestContent, onRestore }) {
 
     const folderUri = location?.folderUri
 
-    const commitSnapshot = useEffectEvent(({ noteId, title, content }) => {
-        if (!noteId) return
+    const commitSnapshot = useEffectEvent(({ filename, title, content }) => {
+        if (!filename) return
 
-        commitVersion(location, noteId, title, content)
+        commitVersion(location, filename, title, content)
     })
 
     const commitLatest = useEffectEvent(() => commitSnapshot(latestContent.current))
@@ -47,7 +47,7 @@ export function useVersionHistory({ location, latestContent, onRestore }) {
     const onOpen = useCallback(() => {
         openVersionHistory({
             location,
-            noteId: latestContent.current.noteId,
+            filename: latestContent.current.filename,
             contentRef: latestContent,
             onRestore: (version) => onRestoreRef.current?.(version)
         })

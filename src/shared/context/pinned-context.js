@@ -1,7 +1,7 @@
 import { createContext, useCallback, useMemo } from 'react'
 
 import { useRepositoryStateFile } from '@/shared/hooks/use-repository-state-file'
-import { pinnedIdsFromItems, pinnedItemsWithIds } from '@/shared/utils/pinned-items'
+import { pinnedPathsFromItems, pinnedItemsFromPaths } from '@/shared/utils/pinned-items'
 import { rewritePinnedItems } from '@/shared/utils/rewrite-paths'
 
 import { LOG_MESSAGES } from '@/shared/constants/log-messages'
@@ -23,13 +23,13 @@ export const PinnedProvider = ({ children }) => {
         saveError: LOG_MESSAGES.ERROR_SAVING_PINNED
     })
 
-    const pinned = useMemo(() => pinnedIdsFromItems(items), [items])
+    const pinned = useMemo(() => pinnedPathsFromItems(items), [items])
 
     const updatePinned = useCallback((next) => {
-        update((current) => pinnedItemsWithIds({
+        update((current) => pinnedItemsFromPaths({
             items: current,
-            previousIds: pinnedIdsFromItems(current),
-            nextIds: next,
+            previousPaths: pinnedPathsFromItems(current),
+            nextPaths: next,
             now: Date.now()
         }))
     }, [update])

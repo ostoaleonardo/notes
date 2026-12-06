@@ -5,7 +5,6 @@ import { useDrawerState } from './use-drawer-state'
 import { useRecentNotes } from './use-recent-notes'
 import { useSettings } from './use-settings'
 import { PinnedContext } from '@/shared/context/pinned-context'
-import { noteIdToPath } from '@/shared/utils/note-ids'
 
 export const useRenamePaths = () => {
     const { renamePaths: renamePinned } = useContext(PinnedContext)
@@ -24,9 +23,5 @@ export const useRenamePaths = () => {
         renameDailyNote(from, to)
     }, [renamePinned, renameRecents, renameDrawer, renameRepository, renameDailyNote])
 
-    const renameNote = useCallback((fromId, toId) => {
-        renamePaths(noteIdToPath(fromId), noteIdToPath(toId))
-    }, [renamePaths])
-
-    return useMemo(() => ({ renamePaths, renameNote }), [renamePaths, renameNote])
+    return useMemo(() => ({ renamePaths }), [renamePaths])
 }

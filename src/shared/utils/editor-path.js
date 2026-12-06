@@ -1,17 +1,17 @@
 import { ANCHOR_PARAM } from '@/shared/constants/block-refs'
 import { ROUTES } from '@/shared/constants/routes'
-import { TEMPLATE_TAB_PREFIX } from '@/shared/constants/tabs'
+import { isTemplatePath, templateFilenameOf } from '@/shared/utils/template-path'
 
-export const getEditorPath = (id, anchor) => {
-    if (id.startsWith(TEMPLATE_TAB_PREFIX)) {
-        return ROUTES.EDIT_TEMPLATE + encodeURIComponent(id.slice(TEMPLATE_TAB_PREFIX.length))
+export const getEditorPath = (notePath, anchor) => {
+    if (isTemplatePath(notePath)) {
+        return ROUTES.EDIT_TEMPLATE + encodeURIComponent(templateFilenameOf(notePath))
     }
 
-    const path = ROUTES.EDIT_NOTE + encodeURIComponent(id)
-    return anchor ? `${path}?${ANCHOR_PARAM}=${encodeURIComponent(anchor)}` : path
+    const route = ROUTES.EDIT_NOTE + encodeURIComponent(notePath)
+    return anchor ? `${route}?${ANCHOR_PARAM}=${encodeURIComponent(anchor)}` : route
 }
 
-export const getEditorNavigation = (id, currentId) => ({
-    path: getEditorPath(id),
-    replace: !!currentId
+export const getEditorNavigation = (notePath, currentPath) => ({
+    path: getEditorPath(notePath),
+    replace: !!currentPath
 })

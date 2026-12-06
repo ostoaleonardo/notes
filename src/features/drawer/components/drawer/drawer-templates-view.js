@@ -13,7 +13,12 @@ import { useFolders } from '@/shared/hooks/use-folders'
 import { useTemplatesList } from '@/shared/hooks/use-templates-list'
 import { useUtils } from '@/shared/hooks/use-utils'
 import { openEditor } from '@/shared/utils/open-editor'
-import { flattenTemplateTree } from '@/shared/utils/template-path'
+import {
+    flattenTemplateTree,
+    isTemplatePath,
+    templateFilenameOf,
+    toTemplatePath
+} from '@/shared/utils/template-path'
 
 import { CreateNewFolder } from '@/icons/create-new-folder'
 import { Add } from '@/icons/add'
@@ -21,7 +26,7 @@ import { CollapseAll } from '@/icons/collapse-all'
 import { ExpandAll } from '@/icons/expand-all'
 
 import { REPOSITORY_ACTIONS } from '@/features/drawer/constants/repository-actions'
-import { TEMPLATE_FOLDER_KEY_PREFIX, TEMPLATE_TAB_PREFIX } from '@/shared/constants/tabs'
+import { TEMPLATE_FOLDER_KEY_PREFIX } from '@/shared/constants/template-paths'
 import { DRAWER_ITEM_TYPES, DRAWER_TOOLBAR_KEYS } from '@/shared/constants/drawer-views'
 import { TEST_IDS } from '@/shared/constants/test-ids'
 
@@ -39,12 +44,10 @@ export const DrawerTemplatesView = ({ closeDrawer }) => {
         [templates, folders, collapsedFolders]
     )
 
-    const activeFilename = currentId.startsWith(TEMPLATE_TAB_PREFIX)
-        ? currentId.slice(TEMPLATE_TAB_PREFIX.length)
-        : ''
+    const activeFilename = isTemplatePath(currentId) ? templateFilenameOf(currentId) : ''
 
     const onOpenTemplate = useCallback((filename) => {
-        openEditor(TEMPLATE_TAB_PREFIX + filename, currentId)
+        openEditor(toTemplatePath(filename), currentId)
         closeDrawer()
     }, [closeDrawer, currentId])
 

@@ -15,7 +15,7 @@ const isDuplicateTitle = (error) => error.code === DUPLICATE_TITLE_ERROR
 export function useNoteMove({ id, busyRef, flush, onMoved }) {
     const { t } = useTranslation()
     const { moveNote } = useNoteActions()
-    const { renameNote } = useRenamePaths()
+    const { renamePaths } = useRenamePaths()
     const sheet = useBottomSheet()
     const { onClose } = sheet
 
@@ -30,7 +30,7 @@ export function useNoteMove({ id, busyRef, flush, onMoved }) {
             const moved = await moveNote(id, destinationId)
             if (!moved) return
 
-            renameNote(id, moved.path)
+            renamePaths(id, moved.path)
             onMoved?.(moved)
         }, {
             log: LOG_MESSAGES.ERROR_MOVING_NOTE,

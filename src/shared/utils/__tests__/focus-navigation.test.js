@@ -26,9 +26,9 @@ describe('get satellites', () => {
         expect(ids(getSatellites(ROOT_ENTITY, model, index))).toEqual([
             'attachments',
             'Projects',
-            'r::Alpha.md',
-            'r::Index.md',
-            'r::Lonely.md'
+            'r/Alpha.md',
+            'r/Index.md',
+            'r/Lonely.md'
         ])
     })
 
@@ -37,44 +37,44 @@ describe('get satellites', () => {
 
         expect(ids(getSatellites(folder, model, index))).toEqual([
             'Projects/Deep',
-            'p::Beta.md',
+            'p/Beta.md',
             'file:spec'
         ])
     })
 
     test('lists the notes linked with a note and the direction of each link', () => {
-        const satellites = getSatellites(makeEntity(NOTE, 'r::Index.md'), model, index)
+        const satellites = getSatellites(makeEntity(NOTE, 'r/Index.md'), model, index)
 
         expect(satellites).toEqual([
-            { entity: makeEntity(NOTE, 'r::Alpha.md'), relation: RELATION_BADGES.BOTH },
+            { entity: makeEntity(NOTE, 'r/Alpha.md'), relation: RELATION_BADGES.BOTH },
             { entity: makeEntity(MISSING, 'missing:ghost'), relation: RELATION_BADGES.OUT }
         ])
     })
 
     test('marks links that only leave or only arrive at the note', () => {
-        expect(getSatellites(makeEntity(NOTE, 'd::Gamma.md'), model, index)).toEqual([
-            { entity: makeEntity(NOTE, 'r::Alpha.md'), relation: RELATION_BADGES.OUT }
+        expect(getSatellites(makeEntity(NOTE, 'd/Gamma.md'), model, index)).toEqual([
+            { entity: makeEntity(NOTE, 'r/Alpha.md'), relation: RELATION_BADGES.OUT }
         ])
         expect(
-            getSatellites(makeEntity(NOTE, 'r::Alpha.md'), model, index)
-                .find((item) => item.entity.id === 'd::Gamma.md').relation
+            getSatellites(makeEntity(NOTE, 'r/Alpha.md'), model, index)
+                .find((item) => item.entity.id === 'd/Gamma.md').relation
         ).toBe(RELATION_BADGES.IN)
     })
 
     test('lists the notes of a tag, a file and an unresolved target', () => {
         expect(ids(getSatellites(makeEntity(TAG, 'ideas'), model, index))).toEqual([
-            'd::Gamma.md',
-            'r::Index.md'
+            'd/Gamma.md',
+            'r/Index.md'
         ])
         expect(ids(getSatellites(makeEntity(FILE, 'file:photo'), model, index)))
-            .toEqual(['r::Index.md'])
+            .toEqual(['r/Index.md'])
         expect(ids(getSatellites(makeEntity(MISSING, 'missing:ghost'), model, index))).toEqual([
-            'r::Index.md'
+            'r/Index.md'
         ])
     })
 
     test('returns nothing for a note without links', () => {
-        expect(getSatellites(makeEntity(NOTE, 'r::Lonely.md'), model, index)).toEqual([])
+        expect(getSatellites(makeEntity(NOTE, 'r/Lonely.md'), model, index)).toEqual([])
     })
 })
 

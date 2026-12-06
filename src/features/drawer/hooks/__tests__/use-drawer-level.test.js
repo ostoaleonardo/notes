@@ -36,7 +36,7 @@ jest.mock('@/shared/hooks/use-utils', () => {
     }
 })
 
-const note = (title, folderId) => ({ path: `${folderId}::${title}.md`, title, folderId })
+const note = (title, folderId) => ({ path: `${folderId}/${title}.md`, title, folderId })
 
 const setup = (props = {}) => renderHook(
     (hookProps) => useDrawerLevel(hookProps),
@@ -83,7 +83,7 @@ describe('drawer level', () => {
     })
 
     test('opens the folder of the current note', async () => {
-        mockCurrentId = 'work::Task.md'
+        mockCurrentId = 'work/Task.md'
 
         const { result } = await setup()
 

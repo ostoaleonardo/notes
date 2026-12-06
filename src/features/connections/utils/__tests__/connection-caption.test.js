@@ -20,8 +20,8 @@ const t = (key, options) => (options ? `${key}:${options.count}` : key)
 
 describe('describe entity', () => {
     test('shows the folder of a note or the folder name at the root', () => {
-        expect(describeEntity(makeEntity(NOTE, 'd::Gamma.md'), model, t)).toBe('Projects/Deep')
-        expect(describeEntity(makeEntity(NOTE, 'r::Index.md'), model, t)).toBe('Repository')
+        expect(describeEntity(makeEntity(NOTE, 'd/Gamma.md'), model, t)).toBe('Projects/Deep')
+        expect(describeEntity(makeEntity(NOTE, 'r/Index.md'), model, t)).toBe('Repository')
     })
 
     test('shows the folder of a file', () => {

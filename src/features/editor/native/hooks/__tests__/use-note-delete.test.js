@@ -27,7 +27,7 @@ jest.mock('@/shared/hooks/use-setting', () => ({
     useSetting: () => [mockBehavior]
 }))
 
-const setup = () => renderHook(() => useNoteDelete('repo::note.md'))
+const setup = () => renderHook(() => useNoteDelete('repo/note.md'))
 
 beforeEach(() => {
     jest.clearAllMocks()
@@ -61,7 +61,7 @@ describe('confirm delete', () => {
 
         await act(async () => result.current.onConfirm())
 
-        expect(mockDeleteNote).toHaveBeenCalledWith('repo::note.md')
+        expect(mockDeleteNote).toHaveBeenCalledWith('repo/note.md')
         expect(router.back).toHaveBeenCalledTimes(1)
     })
 
@@ -72,7 +72,7 @@ describe('confirm delete', () => {
             busyDuringDelete = busyRef.current
         })
 
-        const { result } = await renderHook(() => useNoteDelete('repo::note.md', busyRef))
+        const { result } = await renderHook(() => useNoteDelete('repo/note.md', busyRef))
         await act(async () => result.current.onConfirm())
 
         expect(busyDuringDelete).toBe(true)
@@ -82,7 +82,7 @@ describe('confirm delete', () => {
         const busyRef = { current: false }
         mockDeleteNote.mockRejectedValue(new Error('boom'))
 
-        const { result } = await renderHook(() => useNoteDelete('repo::note.md', busyRef))
+        const { result } = await renderHook(() => useNoteDelete('repo/note.md', busyRef))
         await act(async () => result.current.onConfirm())
 
         expect(busyRef.current).toBe(false)

@@ -23,7 +23,7 @@ jest.mock('@/shared/hooks/use-templates-list', () => ({
     useTemplatesList: () => ({ templates: [{ name: 'Daily' }], refresh: mockRefresh })
 }))
 
-const setup = async (content = { noteId: 'a.md', title: 'My note', content: 'body' }) => {
+const setup = async (content = { filename: 'a.md', title: 'My note', content: 'body' }) => {
     const latestContent = { current: content }
     const setNote = jest.fn()
     const rendered = await renderHook(() => useNoteTemplates({ latestContent, setNote }))
@@ -60,7 +60,7 @@ describe('select template', () => {
 
 describe('save note as template', () => {
     test('saves the latest title and content and confirms', async () => {
-        const { result } = await setup({ noteId: 'a.md', title: '  My note ', content: 'latest' })
+        const { result } = await setup({ filename: 'a.md', title: '  My note ', content: 'latest' })
 
         await act(async () => result.current.onSaveAsTemplate())
 
@@ -69,7 +69,7 @@ describe('save note as template', () => {
     })
 
     test('falls back to the placeholder title when the title is blank', async () => {
-        const { result } = await setup({ noteId: 'a.md', title: '   ', content: 'latest' })
+        const { result } = await setup({ filename: 'a.md', title: '   ', content: 'latest' })
 
         await act(async () => result.current.onSaveAsTemplate())
 

@@ -22,14 +22,14 @@ describe('recent ids', () => {
         expect(result).toEqual(['a'])
     })
 
-    test('keeps template ids that still exist', () => {
-        const result = getRecentIds(new Set(), ['template:daily.md'], notes, templates)
+    test('keeps template paths that still exist', () => {
+        const result = getRecentIds(new Set(), ['templates/daily.md'], notes, templates)
 
-        expect(result).toEqual(['template:daily.md'])
+        expect(result).toEqual(['templates/daily.md'])
     })
 
-    test('drops template ids that no longer exist', () => {
-        const result = getRecentIds(new Set(), ['template:old.md'], notes, templates)
+    test('drops template paths that no longer exist', () => {
+        const result = getRecentIds(new Set(), ['templates/old.md'], notes, templates)
 
         expect(result).toEqual([])
     })

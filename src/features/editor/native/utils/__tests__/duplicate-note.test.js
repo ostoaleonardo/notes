@@ -3,7 +3,7 @@ import { buildDuplicateNote } from '../duplicate-note'
 describe('build duplicate note', () => {
     test('copies the note content and tags, keeping the original repository', () => {
         const note = {
-            path: 'repo-1::Groceries.md',
+            path: 'repo-1/Groceries.md',
             filename: 'Groceries.md',
             title: 'Groceries',
             note: 'Milk, eggs',
@@ -19,7 +19,7 @@ describe('build duplicate note', () => {
         })
 
         expect(result).toEqual({
-            path: 'repo-1::Groceries.md',
+            path: 'repo-1/Groceries.md',
             filename: 'Groceries.md',
             title: 'Groceries (copy)',
             note: 'Milk, eggs',
@@ -31,10 +31,10 @@ describe('build duplicate note', () => {
     })
 
     test('does not mutate the original note', () => {
-        const note = { path: 'repo-1::Groceries.md', title: 'Groceries', tags: [] }
+        const note = { path: 'repo-1/Groceries.md', title: 'Groceries', tags: [] }
 
         buildDuplicateNote(note, { createdAt: 1, copySuffix: '(copy)' })
 
-        expect(note).toEqual({ path: 'repo-1::Groceries.md', title: 'Groceries', tags: [] })
+        expect(note).toEqual({ path: 'repo-1/Groceries.md', title: 'Groceries', tags: [] })
     })
 })

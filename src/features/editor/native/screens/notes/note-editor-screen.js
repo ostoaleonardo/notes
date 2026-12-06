@@ -117,7 +117,7 @@ export const NoteEditorScreen = ({
 
     const titleField = useTitleField({ id, title, note, mode })
 
-    const latestContent = useLatestRef({ noteId: filename, title, content: note })
+    const latestContent = useLatestRef({ filename, title, content: note })
 
     const noteTemplates = useNoteTemplates({ latestContent, setNote })
 

@@ -8,7 +8,7 @@ import {
 import { CONNECTION_TYPES, FOCUS_ACTIONS, HISTORY_LIMIT } from '@/shared/constants/connections'
 
 const folder = makeEntity(CONNECTION_TYPES.FOLDER, 'Projects')
-const note = makeEntity(CONNECTION_TYPES.NOTE, 'p::Beta.md')
+const note = makeEntity(CONNECTION_TYPES.NOTE, 'p/Beta.md')
 
 const reduce = (state, ...actions) => actions.reduce(focusReducer, state)
 

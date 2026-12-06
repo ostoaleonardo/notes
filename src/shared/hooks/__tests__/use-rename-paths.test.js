@@ -69,16 +69,8 @@ describe('rename paths', () => {
     test('rewrites a renamed note by its path', async () => {
         const { result } = await setup()
 
-        result.current.renameNote('Work/A.md', 'Jobs/A.md')
+        result.current.renamePaths('Work/A.md', 'Jobs/A.md')
 
         expectAllCalledWith('Work/A.md', 'Jobs/A.md')
-    })
-
-    test('maps template ids to their templates path', async () => {
-        const { result } = await setup()
-
-        result.current.renameNote('template:a.md', 'template:b.md')
-
-        expectAllCalledWith('templates/a.md', 'templates/b.md')
     })
 })

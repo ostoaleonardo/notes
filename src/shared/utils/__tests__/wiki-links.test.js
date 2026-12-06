@@ -39,11 +39,11 @@ describe('matching note', () => {
     })
 
     test('encodes the path so it survives as a single URL segment', () => {
-        const withSpecialChars = [{ path: 'repo-1::My Note.md', title: 'My Note' }]
+        const withSpecialChars = [{ path: 'repo-1/My Note.md', title: 'My Note' }]
         const result = renderLink('[[My Note]]', withSpecialChars)
 
         expect(result).toBe(
-            '<a href="wikilink://repo-1%3A%3AMy%20Note.md" class="wiki-link">My Note</a>'
+            '<a href="wikilink://repo-1%2FMy%20Note.md" class="wiki-link">My Note</a>'
         )
     })
 })

@@ -16,13 +16,13 @@ const keyExtractor = (version) => version.id
 
 export const VersionHistoryContent = ({
     location,
-    noteId,
+    filename,
     currentContentRef,
     selected,
     onSelect
 }) => {
     const { t } = useTranslation()
-    const { versions, loading } = useVersionList({ location, noteId })
+    const { versions, loading } = useVersionList({ location, filename })
 
     const renderItem = useCallback(({ item: version }) => (
         <VersionItem

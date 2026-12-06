@@ -8,7 +8,7 @@ import { showSnackbar } from '@/ui/snackbar/snackbar-host'
 import { EXPORT_FORMATS } from '@/features/editor/native/constants/export'
 
 const mockNote = {
-    path: 'repo::Note.md',
+    path: 'repo/Note.md',
     title: 'Note',
     note: 'Body',
     tags: ['a'],

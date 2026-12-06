@@ -5,13 +5,13 @@ import { showSnackbar } from '@/ui/snackbar/snackbar-host'
 import { DUPLICATE_TITLE_ERROR } from '@/shared/constants/note-errors'
 
 const mockMoveNote = jest.fn()
-const mockRenameNote = jest.fn()
+const mockRenamePaths = jest.fn()
 
 jest.mock('@/shared/hooks/use-note-actions', () => ({
     useNoteActions: () => ({ moveNote: mockMoveNote })
 }))
 jest.mock('@/shared/hooks/use-rename-paths', () => ({
-    useRenamePaths: () => ({ renameNote: mockRenameNote })
+    useRenamePaths: () => ({ renamePaths: mockRenamePaths })
 }))
 jest.mock('@/ui/snackbar/snackbar-host', () => ({
     showSnackbar: jest.fn()
@@ -23,11 +23,11 @@ jest.mock('@/shared/utils/log-error', () => ({
     logError: jest.fn()
 }))
 
-const MOVED = { path: 'child::Idea.md', filename: 'Idea.md', folderId: 'child', updatedAt: 9 }
+const MOVED = { path: 'child/Idea.md', filename: 'Idea.md', folderId: 'child', updatedAt: 9 }
 
 const setup = async (overrides = {}) => {
     const props = {
-        id: 'root::Idea.md',
+        id: 'root/Idea.md',
         busyRef: { current: false },
         flush: jest.fn(async () => {}),
         onMoved: jest.fn(),
@@ -51,9 +51,9 @@ describe('note move', () => {
         await act(async () => result.current.onSelect('child'))
 
         expect(props.flush).toHaveBeenCalled()
-        expect(mockMoveNote).toHaveBeenCalledWith('root::Idea.md', 'child')
+        expect(mockMoveNote).toHaveBeenCalledWith('root/Idea.md', 'child')
         expect(props.onMoved).toHaveBeenCalledWith(MOVED)
-        expect(mockRenameNote).toHaveBeenCalledWith('root::Idea.md', 'child::Idea.md')
+        expect(mockRenamePaths).toHaveBeenCalledWith('root/Idea.md', 'child/Idea.md')
     })
 
     test('marks the editor busy only while moving', async () => {
@@ -78,7 +78,7 @@ describe('note move', () => {
         await act(async () => result.current.onSelect('root'))
 
         expect(props.onMoved).not.toHaveBeenCalled()
-        expect(mockRenameNote).not.toHaveBeenCalled()
+        expect(mockRenamePaths).not.toHaveBeenCalled()
     })
 
     test('shows the duplicate message when the destination has the same name', async () => {
