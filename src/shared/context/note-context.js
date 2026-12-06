@@ -168,6 +168,8 @@ export const NoteProvider = ({ children }) => {
     })
 
     const syncIndex = useEffectEvent(async () => {
+        if (!activeRepository) return
+
         const startNotes = notes
 
         await syncRepositoryIndex(folders)
