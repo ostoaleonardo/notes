@@ -8,10 +8,13 @@ import uniffi.engine.EngineException
 import uniffi.engine.NoteReader
 import uniffi.engine.SearchHandle
 
-internal class LocationNoteReader(private val context: Context, private val dispatcher: CoroutineDispatcher) :
-    NoteReader {
-    override fun read(locations: List<String>): List<String?> =
-        runBlocking { readAll(context, locations, dispatcher) { it } }
+internal class PathNoteReader(
+    private val context: Context,
+    private val rootUri: String,
+    private val dispatcher: CoroutineDispatcher
+) : NoteReader {
+    override fun read(paths: List<String>): List<String?> =
+        runBlocking { readAll(context, paths.map { documentUriOf(context, rootUri, it) }, dispatcher) { it } }
 }
 
 internal class SearchRegistry {
@@ -19,9 +22,15 @@ internal class SearchRegistry {
     private val warming = java.util.concurrent.atomic.AtomicBoolean(false)
     private val counter = java.util.concurrent.atomic.AtomicInteger(FIRST_SEARCH_ID)
 
-    fun open(context: Context, engine: Engine, dispatcher: CoroutineDispatcher, requestJson: String): Int? {
+    fun open(
+        context: Context,
+        engine: Engine,
+        rootUri: String,
+        dispatcher: CoroutineDispatcher,
+        requestJson: String
+    ): Int? {
         val handle = try {
-            engine.search(requestJson, LocationNoteReader(context, dispatcher))
+            engine.search(requestJson, PathNoteReader(context, rootUri, dispatcher))
         } catch (error: EngineException.InvalidQuery) {
             return null
         }
@@ -33,7 +42,7 @@ internal class SearchRegistry {
         val step = handles[id]?.step(size.toUInt())
 
         return mapOf(
-            SearchKeys.FOLDER_IDS to (step?.folderIds ?: emptyList()),
+            SearchKeys.FOLDER_PATHS to (step?.folderPaths ?: emptyList()),
             SearchKeys.FILENAMES to (step?.filenames ?: emptyList()),
             SearchKeys.DONE to (step?.done ?: true),
             SearchKeys.SCANNED to (step?.scanned?.toDouble() ?: 0.0),
@@ -45,11 +54,17 @@ internal class SearchRegistry {
         handles.remove(id)?.cancel()
     }
 
-    fun warm(context: Context, engine: Engine, dispatcher: CoroutineDispatcher, folderIds: List<String>) {
+    fun warm(
+        context: Context,
+        engine: Engine,
+        rootUri: String,
+        dispatcher: CoroutineDispatcher,
+        folderPaths: List<String>
+    ) {
         if (!warming.compareAndSet(false, true)) return
 
         try {
-            val warmup = engine.warm(folderIds, LocationNoteReader(context, dispatcher))
+            val warmup = engine.warm(folderPaths, PathNoteReader(context, rootUri, dispatcher))
 
             while (!warmup.step(WARM_STEP_SIZE.toUInt())) {
                 continue
@@ -61,7 +76,7 @@ internal class SearchRegistry {
 }
 
 internal object SearchKeys {
-    const val FOLDER_IDS = "folderIds"
+    const val FOLDER_PATHS = "folderPaths"
     const val FILENAMES = "filenames"
     const val DONE = "done"
     const val SCANNED = "scanned"

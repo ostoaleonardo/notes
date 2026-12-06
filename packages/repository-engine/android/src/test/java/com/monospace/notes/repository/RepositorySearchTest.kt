@@ -13,7 +13,7 @@ class RepositorySearchTest {
         val step = SearchRegistry().step(UNKNOWN_SEARCH, SEARCH_PAGE)
 
         assertTrue((step[SearchKeys.FILENAMES] as List<*>).isEmpty())
-        assertTrue((step[SearchKeys.FOLDER_IDS] as List<*>).isEmpty())
+        assertTrue((step[SearchKeys.FOLDER_PATHS] as List<*>).isEmpty())
         assertEquals(true, step[SearchKeys.DONE])
     }
 }

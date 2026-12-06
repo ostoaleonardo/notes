@@ -8,6 +8,8 @@ import uniffi.engine.StateHandle
 import uniffi.engine.VersionsHandle
 import java.util.concurrent.ConcurrentHashMap
 
+internal data class ActiveRepository(val repositoryId: String, val rootUri: String)
+
 internal class RepositoryRuntime(
     private val contextProvider: () -> Context,
     val sendEvent: (String, Map<String, Any?>) -> Unit
@@ -19,13 +21,31 @@ internal class RepositoryRuntime(
     val indexLock = Mutex()
     val searches = SearchRegistry()
 
-    private val engineLock = Any()
-    private var sharedEngine: Engine? = null
+    private val engines = ConcurrentHashMap<String, Engine>()
+
+    @Volatile
+    private var active: ActiveRepository? = null
     private val versionStores = ConcurrentHashMap<String, VersionsHandle>()
     private val stateStores = ConcurrentHashMap<String, StateHandle>()
 
-    fun engine(): Engine = synchronized(engineLock) {
-        sharedEngine ?: openEngine(context).also { sharedEngine = it }
+    fun engine(repositoryId: String): Engine =
+        engines.getOrPut(repositoryId) { openEngine(context, repositoryId) }
+
+    fun setActive(repositoryId: String, rootUri: String) {
+        active = ActiveRepository(repositoryId, rootUri)
+    }
+
+    fun active(): ActiveRepository = active ?: error("no active repository")
+
+    fun activeEngine(): Engine = engine(active().repositoryId)
+
+    fun removeEngine(repositoryId: String) {
+        engines.remove(repositoryId)?.close()
+
+        val database = indexDatabase(context, repositoryId)
+
+        database.delete()
+        INDEX_DATABASE_EXTRAS.forEach { java.io.File(database.path + it).delete() }
     }
 
     fun versionsFor(rootUri: String): VersionsHandle =

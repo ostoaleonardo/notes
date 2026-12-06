@@ -42,22 +42,21 @@ private class ProviderNoteSink(private val context: Context, private val directo
     }
 
     private fun stampOf(entry: Map<String, Any?>) = FileStamp(
-        entry[EntryKeys.URI] as String,
         (entry[EntryKeys.LAST_MODIFIED] as Double?)?.toLong() ?: 0L,
         (entry[EntryKeys.SIZE] as Double?)?.toLong() ?: 0L
     )
 }
 
-internal fun noteSinkFor(context: Context, directoryUri: String): NoteSink {
-    val uri = Uri.parse(directoryUri)
+internal fun noteSinkFor(context: Context, rootUri: String, folderPath: String): NoteSink {
+    val uri = Uri.parse(documentUriOf(context, rootUri, folderPath))
 
-    return directNotesTarget(context, uri)?.let { FsNoteSink(it.path, it.uriPrefix) } ?: ProviderNoteSink(context, uri)
+    return directNotesTarget(context, uri)?.let { FsNoteSink(it.path) } ?: ProviderNoteSink(context, uri)
 }
 
-internal fun saveReportToMap(report: SaveReport): Map<String, Any> = when (report) {
+internal fun saveReportToMap(report: SaveReport, uri: String): Map<String, Any> = when (report) {
     is SaveReport.Saved -> mapOf(
         SaveKeys.STATUS to SaveKeys.SAVED,
-        SaveKeys.URI to report.stamp.location,
+        SaveKeys.URI to uri,
         SaveKeys.MODIFIED to report.stamp.modified,
         SaveKeys.SIZE to report.stamp.size
     )
@@ -77,10 +76,10 @@ internal fun decomposeNoteToMap(parts: DecomposeReport): Map<String, Any?> = map
     DecomposedKeys.RAW_FRONTMATTER to parts.rawFrontmatter
 )
 
-internal fun moveReportToMap(report: MoveReport): Map<String, Any> = when (report) {
+internal fun moveReportToMap(report: MoveReport, uri: String): Map<String, Any> = when (report) {
     is MoveReport.Moved -> mapOf(
         MoveKeys.STATUS to MoveKeys.MOVED,
-        MoveKeys.URI to report.stamp.location,
+        MoveKeys.URI to uri,
         MoveKeys.MODIFIED to report.stamp.modified,
         MoveKeys.SIZE to report.stamp.size
     )

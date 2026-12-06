@@ -71,13 +71,12 @@ internal fun directFile(context: Context, uri: Uri): File? {
     return File(root, relativePath)
 }
 
-internal data class DirectNotesTarget(val path: String, val uriPrefix: String)
+internal data class DirectNotesTarget(val path: String)
 
 internal fun directNotesTarget(context: Context, uri: Uri): DirectNotesTarget? {
     val directory = directFile(context, uri)?.takeIf { it.isDirectory } ?: return null
-    val childPrefix = DocumentsContract.buildDocumentUriUsingTree(uri, documentIdOf(context, uri) + PATH_SEPARATOR)
 
-    return DirectNotesTarget(directory.path, childPrefix.toString())
+    return DirectNotesTarget(directory.path)
 }
 
 internal fun listDirectory(context: Context, uri: Uri): List<Map<String, Any?>> = directFile(context, uri)?.takeIf {

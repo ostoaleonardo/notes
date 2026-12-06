@@ -11,7 +11,7 @@ import uniffi.engine.SaveReport
 class NoteWritesTest {
     @Test
     fun `saved report exposes the new stamp`() {
-        val report = SaveReport.Saved(FileStamp("content://note", 42L, 7L))
+        val report = SaveReport.Saved(FileStamp(42L, 7L))
 
         assertEquals(
             mapOf(
@@ -20,7 +20,7 @@ class NoteWritesTest {
                 SaveKeys.MODIFIED to 42L,
                 SaveKeys.SIZE to 7L
             ),
-            saveReportToMap(report)
+            saveReportToMap(report, "content://note")
         )
     }
 
@@ -28,14 +28,14 @@ class NoteWritesTest {
     fun `conflict report carries the modified time found on disk`() {
         assertEquals(
             mapOf(SaveKeys.STATUS to SaveKeys.CONFLICT, SaveKeys.DISK_MODIFIED to 99L),
-            saveReportToMap(SaveReport.Conflict(99L))
+            saveReportToMap(SaveReport.Conflict(99L), "content://note")
         )
     }
 
     @Test
     fun `missing and failed reports only carry their status`() {
-        assertEquals(mapOf(SaveKeys.STATUS to SaveKeys.MISSING), saveReportToMap(SaveReport.Missing))
-        assertEquals(mapOf(SaveKeys.STATUS to SaveKeys.FAILED), saveReportToMap(SaveReport.Failed("disk full")))
+        assertEquals(mapOf(SaveKeys.STATUS to SaveKeys.MISSING), saveReportToMap(SaveReport.Missing, "content://note"))
+        assertEquals(mapOf(SaveKeys.STATUS to SaveKeys.FAILED), saveReportToMap(SaveReport.Failed("disk full"), "content://note"))
     }
 
     @Test

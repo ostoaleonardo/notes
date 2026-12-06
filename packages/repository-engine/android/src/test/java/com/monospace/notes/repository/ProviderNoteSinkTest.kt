@@ -19,7 +19,8 @@ class ProviderNoteSinkTest {
         fixture = SafFixture()
     }
 
-    private fun sink(directory: android.net.Uri = fixture.root) = noteSinkFor(fixture.context, directory.toString())
+    private fun sink(folderPath: String = "") =
+        noteSinkFor(fixture.context, fixture.root.toString(), folderPath)
 
     @Test
     fun `writing creates the note and reports its size`() {
@@ -65,7 +66,7 @@ class ProviderNoteSinkTest {
     fun `writes into a nested directory`() {
         val nested = fixture.directory(fixture.root, "inner")
 
-        sink(nested).write("note.md", "nested")
+        sink("inner").write("note.md", "nested")
 
         assertNotNull(findChild(fixture.context, nested, "note.md"))
         assertEquals("nested", fixture.read(nested, "note.md"))

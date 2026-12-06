@@ -1,13 +1,16 @@
 package com.monospace.notes.repository
 
-internal const val INDEX_DATABASE_NAME = "repository-index.db"
+internal const val INDEX_DATABASE_PREFIX = "repository-index-"
+internal const val INDEX_DATABASE_SUFFIX = ".db"
+internal val INDEX_DATABASE_EXTRAS = listOf("-wal", "-shm")
 internal const val INDEX_PROGRESS_EVENT = "onIndexProgress"
 internal const val INDEX_BATCH_SIZE = 500
 internal const val PIPELINE_DEPTH = 1
 internal const val NANOS_PER_MILLI = 1_000_000L
 
 internal object ProgressKeys {
-    const val FOLDER_ID = "folderId"
+    const val REPOSITORY_ID = "repositoryId"
+    const val FOLDER_PATH = "folderPath"
     const val DONE = "done"
     const val TOTAL = "total"
 }
@@ -30,7 +33,7 @@ internal object QueryKeys {
 }
 
 internal object IndexedKeys {
-    const val FOLDER_IDS = "folderIds"
+    const val FOLDER_PATHS = "folderPaths"
     const val FILENAMES = "filenames"
     const val MODIFIED = "modified"
 }

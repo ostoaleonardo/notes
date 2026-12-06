@@ -9,7 +9,7 @@ import uniffi.engine.NoteSource
 import uniffi.engine.ProgressListener
 import uniffi.engine.SourceFile
 
-data class ScannedFile(val uri: String, val filename: String, val modified: Long, val size: Long)
+data class ScannedFile(val filename: String, val modified: Long, val size: Long)
 
 data class IndexStats(
     val total: Int,
@@ -34,7 +34,6 @@ fun scanNotes(context: Context, directoryUri: String): List<ScannedFile> =
         }
 
         ScannedFile(
-            uri = entry[EntryKeys.URI] as String,
             filename = name,
             modified = (entry[EntryKeys.LAST_MODIFIED] as Double?)?.toLong() ?: 0L,
             size = (entry[EntryKeys.SIZE] as Double?)?.toLong() ?: 0L
@@ -43,14 +42,16 @@ fun scanNotes(context: Context, directoryUri: String): List<ScannedFile> =
 
 private class ProviderNoteSource(
     private val context: Context,
-    private val directoryUri: String,
+    private val rootUri: String,
+    private val folderPath: String,
     private val dispatcher: CoroutineDispatcher
 ) : NoteSource {
     override fun scan(): List<SourceFile> =
-        scanNotes(context, directoryUri).map { SourceFile(it.uri, it.filename, it.modified, it.size) }
+        scanNotes(context, documentUriOf(context, rootUri, folderPath))
+            .map { SourceFile(it.filename, it.modified, it.size) }
 
-    override fun read(locations: List<String>): List<String?> =
-        runBlocking { readAll(context, locations, dispatcher) { it } }
+    override fun read(paths: List<String>): List<String?> =
+        runBlocking { readAll(context, paths.map { documentUriOf(context, rootUri, it) }, dispatcher) { it } }
 }
 
 private class ProgressBridge(private val onProgress: (done: Int, total: Int) -> Unit) : ProgressListener {
@@ -60,18 +61,18 @@ private class ProgressBridge(private val onProgress: (done: Int, total: Int) -> 
 fun indexRepository(
     context: Context,
     engine: Engine,
-    folderId: String,
-    directoryUri: String,
+    rootUri: String,
+    folderPath: String,
     dispatcher: CoroutineDispatcher,
     onProgress: (done: Int, total: Int) -> Unit
 ): IndexStats {
     val listener = ProgressBridge(onProgress)
-    val direct = directNotesTarget(context, Uri.parse(directoryUri))
+    val direct = directNotesTarget(context, Uri.parse(documentUriOf(context, rootUri, folderPath)))
 
     val report = if (direct != null) {
-        engine.syncDirectory(folderId, direct.path, direct.uriPrefix, listener)
+        engine.syncDirectory(folderPath, direct.path, listener)
     } else {
-        engine.sync(folderId, ProviderNoteSource(context, directoryUri, dispatcher), listener)
+        engine.sync(folderPath, ProviderNoteSource(context, rootUri, folderPath, dispatcher), listener)
     }
 
     return IndexStats(

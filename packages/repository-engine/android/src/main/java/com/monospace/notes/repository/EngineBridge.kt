@@ -7,11 +7,14 @@ import uniffi.engine.Value
 import java.io.File
 import java.util.Locale
 
-fun openEngine(context: Context): Engine {
-    val directory = File(context.filesDir, DATABASE_DIRECTORY).apply { mkdirs() }
+internal fun indexDatabase(context: Context, repositoryId: String): File =
+    File(
+        File(context.filesDir, DATABASE_DIRECTORY).apply { mkdirs() },
+        "$INDEX_DATABASE_PREFIX$repositoryId$INDEX_DATABASE_SUFFIX"
+    )
 
-    return Engine(File(directory, INDEX_DATABASE_NAME).path, Locale.getDefault().toLanguageTag())
-}
+fun openEngine(context: Context, repositoryId: String): Engine =
+    Engine(indexDatabase(context, repositoryId).path, Locale.getDefault().toLanguageTag())
 
 fun toValue(raw: Any?): Value = when (raw) {
     null -> Value.Null
@@ -51,13 +54,13 @@ fun listIndexed(engine: Engine): Map<String, List<Any>> {
     val notes = engine.indexedNotes()
 
     return mapOf(
-        IndexedKeys.FOLDER_IDS to notes.folderIds,
+        IndexedKeys.FOLDER_PATHS to notes.folderPaths,
         IndexedKeys.FILENAMES to notes.filenames,
         IndexedKeys.MODIFIED to notes.modified
     )
 }
 
 fun toRefs(report: NoteRefsReport): Map<String, List<String>> = mapOf(
-    IndexedKeys.FOLDER_IDS to report.folderIds,
+    IndexedKeys.FOLDER_PATHS to report.folderPaths,
     IndexedKeys.FILENAMES to report.filenames
 )

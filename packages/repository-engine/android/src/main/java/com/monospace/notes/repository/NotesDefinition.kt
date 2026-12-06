@@ -1,6 +1,5 @@
 package com.monospace.notes.repository
 
-import android.net.Uri
 import expo.modules.kotlin.functions.Coroutine
 import expo.modules.kotlin.modules.ModuleDefinitionBuilder
 import kotlinx.coroutines.Dispatchers
@@ -12,26 +11,32 @@ import uniffi.engine.SaveRequest
 
 internal fun ModuleDefinitionBuilder.defineNotes(runtime: RepositoryRuntime) = with(runtime) {
     AsyncFunction("saveNote") Coroutine
-        { folderId: String, directoryUri: String, filename: String, text: String, expectedModified: Double? ->
+        {
+                repositoryId: String,
+                rootUri: String,
+                folderPath: String,
+                filename: String,
+                text: String,
+                expectedModified: Double?
+            ->
             withContext(Dispatchers.IO) {
-                engine().let { engine ->
-                    saveReportToMap(
-                        engine.saveNote(
-                            folderId,
-                            noteSinkFor(context, directoryUri),
-                            filename,
-                            text,
-                            expectedModified?.toLong()
-                        )
-                    )
-                }
+                val report = engine(repositoryId).saveNote(
+                    folderPath,
+                    noteSinkFor(context, rootUri, folderPath),
+                    filename,
+                    text,
+                    expectedModified?.toLong()
+                )
+
+                saveReportToMap(report, documentUriOf(context, rootUri, joinPath(folderPath, filename)))
             }
         }
 
     AsyncFunction("saveNotes") Coroutine
         {
-                folderId: String,
-                directoryUri: String,
+                repositoryId: String,
+                rootUri: String,
+                folderPath: String,
                 filenames: List<String>,
                 texts: List<String>,
                 expectedModified: List<Double?>
@@ -41,70 +46,72 @@ internal fun ModuleDefinitionBuilder.defineNotes(runtime: RepositoryRuntime) = w
                     SaveRequest(filenames[it], texts[it], expectedModified[it]?.toLong())
                 }
 
-                engine().saveNotes(folderId, noteSinkFor(context, directoryUri), requests).map(::saveReportToMap)
+                engine(repositoryId)
+                    .saveNotes(folderPath, noteSinkFor(context, rootUri, folderPath), requests)
+                    .mapIndexed { index, report ->
+                        saveReportToMap(
+                            report,
+                            documentUriOf(context, rootUri, joinPath(folderPath, filenames[index]))
+                        )
+                    }
             }
         }
 
     AsyncFunction("renameNote") Coroutine
         {
-                folderId: String,
-                directoryUri: String,
+                repositoryId: String,
+                rootUri: String,
+                folderPath: String,
                 from: String,
                 to: String,
-                text: String,
-                rootUri: String,
-                fromPath: String,
-                toPath: String
+                text: String
             ->
             withContext(Dispatchers.IO) {
-                engine().let { engine ->
-                    val sink = noteSinkFor(context, directoryUri)
+                val report = engine(repositoryId).renameNote(
+                    folderPath,
+                    noteSinkFor(context, rootUri, folderPath),
+                    RenameRequest(from, to, text, joinPath(folderPath, from), joinPath(folderPath, to)),
+                    versionsFor(rootUri)
+                )
 
-                    saveReportToMap(
-                        engine.renameNote(
-                            folderId,
-                            sink,
-                            RenameRequest(from, to, text, fromPath, toPath),
-                            versionsFor(rootUri)
-                        )
-                    )
-                }
+                saveReportToMap(report, documentUriOf(context, rootUri, joinPath(folderPath, to)))
             }
         }
 
-    AsyncFunction("deleteNote") Coroutine { folderId: String, directoryUri: String, filename: String ->
-        withContext(Dispatchers.IO) {
-            engine().deleteNote(folderId, noteSinkFor(context, directoryUri), filename)
+    AsyncFunction("deleteNote") Coroutine
+        { repositoryId: String, rootUri: String, folderPath: String, filename: String ->
+            withContext(Dispatchers.IO) {
+                engine(repositoryId).deleteNote(folderPath, noteSinkFor(context, rootUri, folderPath), filename)
+            }
         }
-    }
 
     AsyncFunction("renameFolder") Coroutine
-        { rootUri: String, path: String, newName: String, folderIds: List<String>, parentUri: String ->
+        { repositoryId: String, rootUri: String, path: String, newName: String ->
             indexLock.withLock {
                 withContext(Dispatchers.IO) {
-                    val newPath = engine().renameFolder(
+                    val newPath = engine(repositoryId).renameFolder(
                         repositoryFor(context, rootUri),
                         versionsFor(rootUri),
                         path,
-                        newName,
-                        folderIds
+                        newName
                     )
-                    val renamed = findChild(context, Uri.parse(parentUri.trimEnd('/')), newName)
 
-                    mapOf(RenamedKeys.PATH to newPath, RenamedKeys.URI to renamed?.get(EntryKeys.URI))
+                    mapOf(
+                        RenamedKeys.PATH to newPath,
+                        RenamedKeys.URI to documentUriOf(context, rootUri, newPath) + PATH_SEPARATOR
+                    )
                 }
             }
         }
 
     AsyncFunction("removeFolder") Coroutine
-        { rootUri: String, path: String, folderIds: List<String>, dropVersions: Boolean ->
+        { repositoryId: String, rootUri: String, path: String, dropVersions: Boolean ->
             indexLock.withLock {
                 withContext(Dispatchers.IO) {
-                    engine().removeFolder(
+                    engine(repositoryId).removeFolder(
                         repositoryFor(context, rootUri),
                         versionsFor(rootUri),
                         path,
-                        folderIds,
                         dropVersions
                     )
                 }
@@ -112,13 +119,18 @@ internal fun ModuleDefinitionBuilder.defineNotes(runtime: RepositoryRuntime) = w
         }
 
     AsyncFunction("trashNote") Coroutine
-        { rootUri: String, folderId: String, folderPath: String, filename: String, trashPath: String ->
+        {
+                repositoryId: String,
+                rootUri: String,
+                folderPath: String,
+                filename: String,
+                trashPath: String
+            ->
             indexLock.withLock {
                 withContext(Dispatchers.IO) {
-                    engine().trashNote(
+                    engine(repositoryId).trashNote(
                         repositoryFor(context, rootUri),
                         versionsFor(rootUri),
-                        folderId,
                         folderPath,
                         filename,
                         trashPath
@@ -129,24 +141,22 @@ internal fun ModuleDefinitionBuilder.defineNotes(runtime: RepositoryRuntime) = w
 
     AsyncFunction("moveNote") Coroutine
         {
+                repositoryId: String,
                 rootUri: String,
                 filename: String,
-                fromFolderId: String,
                 fromPath: String,
-                toFolderId: String,
-                toPath: String,
-                destinationUri: String
+                toPath: String
             ->
             indexLock.withLock {
                 withContext(Dispatchers.IO) {
-                    moveReportToMap(
-                        engine().moveNote(
-                            repositoryFor(context, rootUri),
-                            versionsFor(rootUri),
-                            MoveRequest(filename, fromFolderId, fromPath, toFolderId, toPath),
-                            noteSinkFor(context, destinationUri)
-                        )
+                    val report = engine(repositoryId).moveNote(
+                        repositoryFor(context, rootUri),
+                        versionsFor(rootUri),
+                        MoveRequest(filename, fromPath, toPath),
+                        noteSinkFor(context, rootUri, toPath)
                     )
+
+                    moveReportToMap(report, documentUriOf(context, rootUri, joinPath(toPath, filename)))
                 }
             }
         }
