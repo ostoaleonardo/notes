@@ -5,6 +5,7 @@ pub mod engine;
 pub mod error;
 pub mod index;
 pub mod links;
+pub mod merge;
 pub mod model;
 pub mod names;
 pub mod ops;

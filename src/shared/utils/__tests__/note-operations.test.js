@@ -249,20 +249,20 @@ describe('persist note update with external edits', () => {
 
     test('writes the draft when only the timestamp changed', async () => {
         const disk = createDisk(`---\ntags: []\n---\n\n${base}`, 30)
-        const { run, storage } = persist({ ...previous, note: `${base} typed` }, disk)
+        const { run, storage } = persist({ ...previous, note: `${base}\ntyped` }, disk)
 
         const { merged } = await run()
 
         expect(merged).toBeNull()
-        expect(parseFrontmatter(storage.files.get('Groceries.md')).body).toBe(`${base} typed`)
+        expect(parseFrontmatter(storage.files.get('Groceries.md')).body).toBe(`${base}\ntyped`)
     })
 
     test('combines edits made in different parts of the note', async () => {
         const disk = createDisk(base.replace('gamma', 'GAMMA'), 30)
-        const { run, storage } = persist({ ...previous, note: `${base} typed` }, disk)
+        const { run, storage } = persist({ ...previous, note: `${base}\ntyped` }, disk)
 
         const { merged } = await run()
-        const expected = `${base.replace('gamma', 'GAMMA')} typed`
+        const expected = `${base.replace('gamma', 'GAMMA')}\ntyped`
 
         expect(merged.note).toBe(expected)
         expect(parseFrontmatter(storage.files.get('Groceries.md')).body).toBe(expected)
@@ -272,11 +272,11 @@ describe('persist note update with external edits', () => {
         const opened = { ...previous, path: 'Pinned.md', note: undefined }
         noteBodies.pin(opened, base)
         const disk = createDisk(base.replace('gamma', 'GAMMA'), 30, 'Pinned.md')
-        const { run } = persist({ ...opened, note: `${base} typed` }, disk, opened)
+        const { run } = persist({ ...opened, note: `${base}\ntyped` }, disk, opened)
 
         const { merged } = await run()
 
-        expect(merged.note).toBe(`${base.replace('gamma', 'GAMMA')} typed`)
+        expect(merged.note).toBe(`${base.replace('gamma', 'GAMMA')}\ntyped`)
     })
 
     test('keeps the external text in the versions when the base body is unknown', async () => {
@@ -284,13 +284,13 @@ describe('persist note update with external edits', () => {
         const opened = { ...previous, path: 'Unknown.md', note: undefined }
         const external = base.replace('gamma', 'GAMMA')
         const disk = createDisk(external, 30, 'Unknown.md')
-        const { run, storage } = persist({ ...opened, note: `${base} typed` }, disk, opened)
+        const { run, storage } = persist({ ...opened, note: `${base}\ntyped` }, disk, opened)
 
         const { merged } = await run()
 
         expect(merged).toBeNull()
         expect(commit).toHaveBeenCalledWith(expect.anything(), expect.anything(), 'Groceries.md', opened.title, external)
-        expect(parseFrontmatter(storage.files.get('Groceries.md')).body).toBe(`${base} typed`)
+        expect(parseFrontmatter(storage.files.get('Groceries.md')).body).toBe(`${base}\ntyped`)
         commit.mockRestore()
     })
 

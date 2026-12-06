@@ -1,4 +1,6 @@
-use crate::records::{DecomposeReport, EngineError, NoteFieldsRequest};
+use crate::records::{
+	DecomposeReport, EngineError, MergeReport, NoteFieldsRequest, NotePartsRecord,
+};
 
 #[uniffi::export]
 pub fn compose_note(fields: NoteFieldsRequest, body: String) -> Result<String, EngineError> {
@@ -23,4 +25,23 @@ pub fn unique_filename(
 	current: Option<String>,
 ) -> String {
 	engine::names::unique_name(&existing, &stem, &extension, current.as_deref())
+}
+
+#[uniffi::export]
+pub fn title_taken(existing: Vec<String>, title: String, current: Option<String>) -> bool {
+	engine::names::title_taken(&existing, &title, current.as_deref())
+}
+
+#[uniffi::export]
+pub fn merge_note(
+	base: NotePartsRecord,
+	mine: NotePartsRecord,
+	theirs: NotePartsRecord,
+) -> MergeReport {
+	engine::merge::merge_note(&base.into(), &mine.into(), &theirs.into()).into()
+}
+
+#[uniffi::export]
+pub fn has_link_breaking_chars(title: String) -> bool {
+	engine::names::has_link_breaking_chars(&title)
 }

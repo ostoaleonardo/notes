@@ -33,8 +33,10 @@
 - [File names: `names`](#file-names-names)
   - [`sanitize_filename`](#sanitize_filenametitle-extension)
   - [`unique_name`](#unique_nameexisting-stem-extension-current)
+  - [`title_taken`](#title_takenexisting-title-current)
   - [`name_key` and `names_collide(a, b)`](#name_keyname-and-names_collidea-b)
   - [`has_link_breaking_chars`](#has_link_breaking_charstitle)
+- [Merging edits: `merge`](#merging-edits-merge)
 - [Files by path: `repository`](#files-by-path-repository)
 - [Source and sink: `source`](#source-and-sink-source)
 - [Parsing: `syntax`](#parsing-syntax)
@@ -242,6 +244,14 @@ First free `stem.ext`, `stem (2).ext`, `stem (3).ext`… `existing` are the name
 unique_name(&["Plan.md".into()], "Plan", ".md", None) // "Plan (2).md"
 ```
 
+### `title_taken(existing, title, current)`
+
+True when saving a note with this title would need a copy suffix, because another note in the folder already has that file name. `current` is the note being renamed, which never clashes with itself.
+
+```rust
+title_taken(&["Plan.md".into()], "plan", None) // true
+```
+
 ### `name_key(name)` and `names_collide(a, b)`
 
 `name_key` is NFC plus lower-case. `names_collide` is true when two names differ only in case or normalization, so a repository stays valid on macOS and Windows.
@@ -251,6 +261,17 @@ unique_name(&["Plan.md".into()], "Plan", ".md", None) // "Plan (2).md"
 True when a title contains `#`, `^`, `[` or `]`, which break wiki links.
 
 Existing files are never renamed; the rules apply to new names and comparisons.
+
+## Merging edits: `merge`
+
+When a note changed on disk while it was open, the app combines both sides with a three-way merge. `base` is the text the app last knew, `mine` the draft, `theirs` the file on disk.
+
+- **`merge_text(base, mine, theirs)`** returns `{ text, lost }`. If only one side changed, that side wins. Otherwise changes are merged by line: edits in different places are combined, the same edit on both sides counts once. If both sides changed the same lines, the draft is kept and `lost` is true so the disk text can be saved in the history.
+- **`merge_note(base, mine, theirs)`** merges whole notes (`NoteParts`: body, tags, properties JSON, raw and invalid frontmatter). The body goes through `merge_text`; every other field comes from the draft if it changed it, else from disk.
+
+```rust
+merge_text("a\nb\nc", "A\nb\nc", "a\nb\nC") // { text: "A\nb\nC", lost: false }
+```
 
 ## Files by path: `repository`
 

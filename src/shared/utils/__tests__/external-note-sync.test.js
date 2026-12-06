@@ -20,12 +20,12 @@ describe('plan external sync', () => {
     })
 
     test('merges disk changes into a draft with unsaved edits', () => {
-        const draft = { ...base, note: `${base.note} typed` }
+        const draft = { ...base, note: `${base.note}\ntyped` }
         const incoming = { ...base, note: base.note.replace('gamma', 'GAMMA') }
 
         const plan = planExternalSync({ draft, original: base, incoming })
 
-        expect(plan.draft.note).toBe(`${incoming.note} typed`)
+        expect(plan.draft.note).toBe(`${incoming.note}\ntyped`)
         expect(plan.original).toBe(incoming)
         expect(plan.lostExternalText).toBe(false)
     })

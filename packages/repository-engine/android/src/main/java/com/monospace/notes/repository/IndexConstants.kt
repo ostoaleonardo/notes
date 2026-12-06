@@ -57,6 +57,10 @@ internal object DecomposedKeys {
     const val RAW_FRONTMATTER = "rawFrontmatter"
 }
 
+internal object MergeKeys {
+    const val LOST_TEXT = "lostText"
+}
+
 internal const val WRITE_ATTEMPTS = 3
 internal const val MARKDOWN_MIME_TYPE = "text/markdown"
 internal const val WRITE_TRUNCATE_MODE = "wt"

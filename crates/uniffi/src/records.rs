@@ -1,6 +1,7 @@
 use crate::constants::ERROR_PROPERTIES_NOT_OBJECT;
 use engine::error::ErrorCode;
 use engine::links::LinkNote;
+use engine::merge::{NoteMerge, NoteParts};
 use engine::model::{self, FileStamp, IndexedNotes, SaveRequest, SourceFile, SyncStats};
 use engine::repository::{DirEntry, MoveResult};
 use engine::syntax::{Decomposed, NoteFields};
@@ -303,4 +304,52 @@ pub struct RenameRequest {
 	pub text: String,
 	pub from_path: String,
 	pub to_path: String,
+}
+
+#[derive(uniffi::Record)]
+pub struct NotePartsRecord {
+	pub body: String,
+	pub tags: Vec<String>,
+	pub properties_json: String,
+	pub raw_frontmatter: Option<String>,
+	pub invalid_frontmatter: Option<String>,
+}
+
+#[derive(uniffi::Record)]
+pub struct MergeReport {
+	pub parts: NotePartsRecord,
+	pub lost_text: bool,
+}
+
+impl From<NotePartsRecord> for NoteParts {
+	fn from(record: NotePartsRecord) -> Self {
+		Self {
+			body: record.body,
+			tags: record.tags,
+			properties_json: record.properties_json,
+			raw_frontmatter: record.raw_frontmatter,
+			invalid_frontmatter: record.invalid_frontmatter,
+		}
+	}
+}
+
+impl From<NoteParts> for NotePartsRecord {
+	fn from(parts: NoteParts) -> Self {
+		Self {
+			body: parts.body,
+			tags: parts.tags,
+			properties_json: parts.properties_json,
+			raw_frontmatter: parts.raw_frontmatter,
+			invalid_frontmatter: parts.invalid_frontmatter,
+		}
+	}
+}
+
+impl From<NoteMerge> for MergeReport {
+	fn from(merge: NoteMerge) -> Self {
+		Self {
+			parts: merge.parts.into(),
+			lost_text: merge.lost_text,
+		}
+	}
 }

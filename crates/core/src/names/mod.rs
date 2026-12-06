@@ -2,9 +2,9 @@ mod constants;
 
 use constants::{
 	BYTE_ORDER_MARK, DEFAULT_FILENAME, FILENAME_MAX_BYTES, FIRST_COPY_NUMBER, ILLEGAL_CHARS,
-	LAST_CONTROL_CHAR, LINK_BREAKING_CHARS, NUMBERED_DEVICE_DIGITS, NUMBERED_DEVICES, PIPE_CHAR,
-	REPLACEMENT_CHAR, RESERVED_DEVICES, RESERVED_SUFFIX, STEM_END, TRAILING_TRIMMED,
-	UNIQUE_SUFFIX_RESERVE_BYTES,
+	LAST_CONTROL_CHAR, LINK_BREAKING_CHARS, NOTE_EXTENSION, NUMBERED_DEVICE_DIGITS,
+	NUMBERED_DEVICES, PIPE_CHAR, REPLACEMENT_CHAR, RESERVED_DEVICES, RESERVED_SUFFIX, STEM_END,
+	TRAILING_TRIMMED, UNIQUE_SUFFIX_RESERVE_BYTES,
 };
 use icu_normalizer::ComposingNormalizerBorrowed;
 use std::collections::HashSet;
@@ -100,6 +100,12 @@ pub fn names_collide(first: &str, second: &str) -> bool {
 
 pub fn has_link_breaking_chars(title: &str) -> bool {
 	title.contains(LINK_BREAKING_CHARS)
+}
+
+pub fn title_taken(existing: &[String], title: &str, current: Option<&str>) -> bool {
+	let stem = sanitize_filename(title, NOTE_EXTENSION);
+
+	unique_name(existing, &stem, NOTE_EXTENSION, current) != format!("{stem}{NOTE_EXTENSION}")
 }
 
 pub fn unique_name(

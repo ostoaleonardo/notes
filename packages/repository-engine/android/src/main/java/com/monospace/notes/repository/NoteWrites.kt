@@ -6,7 +6,9 @@ import android.provider.DocumentsContract
 import uniffi.engine.DecomposeReport
 import uniffi.engine.FileStamp
 import uniffi.engine.FsNoteSink
+import uniffi.engine.MergeReport
 import uniffi.engine.MoveReport
+import uniffi.engine.NotePartsRecord
 import uniffi.engine.NoteSink
 import uniffi.engine.SaveReport
 
@@ -66,6 +68,24 @@ internal fun saveReportToMap(report: SaveReport): Map<String, Any> = when (repor
 
     is SaveReport.Failed -> mapOf(SaveKeys.STATUS to SaveKeys.FAILED)
 }
+
+@Suppress("UNCHECKED_CAST")
+internal fun notePartsOf(map: Map<String, Any?>) = NotePartsRecord(
+    map[DecomposedKeys.BODY] as String,
+    map[DecomposedKeys.TAGS] as List<String>,
+    map[DecomposedKeys.PROPERTIES_JSON] as String,
+    map[DecomposedKeys.RAW_FRONTMATTER] as String?,
+    map[DecomposedKeys.INVALID_FRONTMATTER] as String?
+)
+
+internal fun mergeReportToMap(report: MergeReport): Map<String, Any?> = mapOf(
+    DecomposedKeys.BODY to report.parts.body,
+    DecomposedKeys.TAGS to report.parts.tags,
+    DecomposedKeys.PROPERTIES_JSON to report.parts.propertiesJson,
+    DecomposedKeys.RAW_FRONTMATTER to report.parts.rawFrontmatter,
+    DecomposedKeys.INVALID_FRONTMATTER to report.parts.invalidFrontmatter,
+    MergeKeys.LOST_TEXT to report.lostText
+)
 
 internal fun decomposeNoteToMap(parts: DecomposeReport): Map<String, Any?> = mapOf(
     DecomposedKeys.BODY to parts.body,

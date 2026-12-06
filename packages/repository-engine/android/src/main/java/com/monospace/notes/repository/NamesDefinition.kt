@@ -2,9 +2,13 @@ package com.monospace.notes.repository
 
 import expo.modules.kotlin.modules.ModuleDefinitionBuilder
 import uniffi.engine.NoteFieldsRequest
+import uniffi.engine.NotePartsRecord
 import uniffi.engine.composeNote
 import uniffi.engine.decomposeNote
+import uniffi.engine.hasLinkBreakingChars
+import uniffi.engine.mergeNote
 import uniffi.engine.sanitizeFilename
+import uniffi.engine.titleTaken
 import uniffi.engine.uniqueFilename
 
 internal fun ModuleDefinitionBuilder.defineNames(runtime: RepositoryRuntime) = with(runtime) {
@@ -28,5 +32,17 @@ internal fun ModuleDefinitionBuilder.defineNames(runtime: RepositoryRuntime) = w
 
     Function("decomposeNote") { content: String ->
         decomposeNoteToMap(decomposeNote(content))
+    }
+
+    Function("hasLinkBreakingChars") { title: String ->
+        hasLinkBreakingChars(title)
+    }
+
+    Function("titleTaken") { existing: List<String>, title: String, current: String? ->
+        titleTaken(existing, title, current)
+    }
+
+    Function("mergeNote") { base: Map<String, Any?>, mine: Map<String, Any?>, theirs: Map<String, Any?> ->
+        mergeReportToMap(mergeNote(notePartsOf(base), notePartsOf(mine), notePartsOf(theirs)))
     }
 }

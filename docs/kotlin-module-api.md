@@ -29,6 +29,9 @@
   - [`decomposeNote` · sync](#decomposenotecontent--sync)
   - [`sanitizeFilename` · sync](#sanitizefilenametitle-extension--sync)
   - [`uniqueFilename` · sync](#uniquefilenameexisting-stem-extension-current--sync)
+  - [`titleTaken` · sync](#titletakenexisting-title-current--sync)
+  - [`hasLinkBreakingChars` · sync](#haslinkbreakingcharstitle--sync)
+  - [`mergeNote` · sync](#mergenotebase-mine-theirs--sync)
   - [`findBacklinkPaths` · async](#findbacklinkpathstitles-aliases-paths-folders-targetpath-candidatepaths-candidatebodies--async)
   - [`renameLinksInBodies` · async](#renamelinksinbodiestitles-aliases-paths-folders-resolvefolders-targetpath-newtitle-bodies--async)
 - [Search](#search)
@@ -249,6 +252,26 @@ Confirms which candidates really link to `targetPath`. `titles`, `aliases` (a li
 ### `renameLinksInBodies(titles, aliases, paths, folders, resolveFolders, targetPath, newTitle, bodies)` · async
 
 Rewrites links after a rename. The first four arguments describe the notes as above, `resolveFolders` is the optional folder map used to disambiguate (or `null`), `targetPath` the renamed note, `newTitle` its new title and `bodies` the texts to rewrite. Returns the new texts in the same order.
+
+### `titleTaken(existing, title, current)` · sync
+
+True when another note in the folder already has the file name this title would produce. `existing` are the file names, `current` the note being renamed (or `null`).
+
+```js
+RepositoryEngine.titleTaken(['Plan.md'], 'plan', null) // true
+```
+
+### `hasLinkBreakingChars(title)` · sync
+
+True when the title has `#`, `^`, `[` or `]`, which break wiki links.
+
+### `mergeNote(base, mine, theirs)` · sync
+
+Three-way merge of a note changed on disk while open. Each argument is `{ body, tags, propertiesJson, rawFrontmatter, invalidFrontmatter }`: the last known text, the draft and the file on disk. Returns the same fields merged, plus `lostText`: `true` when both sides rewrote the same lines, in which case the draft is kept.
+
+```js
+const merged = RepositoryEngine.mergeNote(base, draft, onDisk)
+```
 
 ## Search
 

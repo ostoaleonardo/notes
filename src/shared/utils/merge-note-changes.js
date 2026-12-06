@@ -1,32 +1,24 @@
-import { diff_match_patch as DiffMatchPatch } from 'diff-match-patch'
+import { repositoryEngine } from '@/shared/utils/repository-engine'
 
-const differ = new DiffMatchPatch()
-
-const sameText = (a, b) => (a ?? '').trim() === (b ?? '').trim()
-
-const sameValue = (a, b) => JSON.stringify(a) === JSON.stringify(b)
-
-const pickChanged = (base, mine, theirs) => (sameValue(mine, base) ? theirs : mine)
-
-const mergeText = (base, mine, theirs) => {
-    if (sameText(mine, base)) return { text: theirs, lost: false }
-    if (sameText(theirs, base) || sameText(mine, theirs)) return { text: mine, lost: false }
-
-    const [text, applied] = differ.patch_apply(differ.patch_make(base, theirs), mine)
-    return applied.every(Boolean) ? { text, lost: false } : { text: mine, lost: true }
-}
+const toParts = (note) => ({
+    body: note.note ?? '',
+    tags: note.tags ?? [],
+    propertiesJson: JSON.stringify(note.properties ?? {}),
+    rawFrontmatter: note.rawFrontmatter ?? null,
+    invalidFrontmatter: note.invalidFrontmatter ?? null
+})
 
 export const mergeNoteChanges = ({ base, mine, theirs }) => {
-    const body = mergeText(base.note, mine.note, theirs.note)
+    const result = repositoryEngine.mergeNote(toParts(base), toParts(mine), toParts(theirs))
 
     return {
         merged: {
-            note: body.text,
-            tags: pickChanged(base.tags, mine.tags, theirs.tags),
-            properties: pickChanged(base.properties, mine.properties, theirs.properties),
-            rawFrontmatter: pickChanged(base.rawFrontmatter, mine.rawFrontmatter, theirs.rawFrontmatter),
-            invalidFrontmatter: pickChanged(base.invalidFrontmatter, mine.invalidFrontmatter, theirs.invalidFrontmatter)
+            note: result.body,
+            tags: result.tags,
+            properties: JSON.parse(result.propertiesJson),
+            rawFrontmatter: result.rawFrontmatter,
+            invalidFrontmatter: result.invalidFrontmatter
         },
-        lostExternalText: body.lost
+        lostExternalText: result.lostText
     }
 }
