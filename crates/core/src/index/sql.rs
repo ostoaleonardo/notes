@@ -1,4 +1,4 @@
-pub const SCHEMA_VERSION: i64 = 2;
+pub const SCHEMA_VERSION: i64 = 1;
 pub const LOCALE_META_KEY: &str = "collation_locale";
 
 pub const PRAGMAS: [&str; 3] = [
