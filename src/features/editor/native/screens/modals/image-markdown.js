@@ -92,7 +92,7 @@ export const ImageMarkdown = ({
             const attachmentsPath = ensureAttachmentsFolder(activeRepository, folder.path, settings)
             const extension = IMAGE_EXTENSION_BY_MIME_TYPE[asset.mimeType] || 'jpg'
             const file = await copyImageFile(
-                activeRepository.rootPath,
+                activeRepository.id,
                 attachmentsPath,
                 `${randomUUID()}.${extension}`,
                 asset.uri

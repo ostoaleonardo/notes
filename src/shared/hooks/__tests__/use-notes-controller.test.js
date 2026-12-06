@@ -2,7 +2,6 @@ import { useMemo, useState } from 'react'
 import { act, renderHook } from '@testing-library/react-native'
 
 import { useNotesController } from '../use-notes-controller'
-import { MOCK_REPO_URI } from '../__fixtures__/constants'
 import {
     MOCK_DUPLICATE_TITLE_DRAFT,
     MOCK_GHOST_NOTE,
@@ -46,8 +45,8 @@ jest.mock('../use-repository-data', () => ({
 }))
 jest.mock('../use-folders', () => ({
     useFolders: () => ({
-        activeRepository: { id: 'repo-1', uri: MOCK_REPO_URI },
-        folders: [{ repositoryId: 'repo-1', path: '', rootPath: MOCK_REPO_URI }]
+        activeRepository: { id: 'repo-1' },
+        folders: [{ repositoryId: 'repo-1', path: '' }]
     })
 }))
 
@@ -87,14 +86,14 @@ beforeEach(() => {
     mockDeleteBehavior = 'repository-trash'
 
     jest.clearAllMocks()
-    mockFileStorage.fileExists.mockImplementation((_rootPath, _folderPath, name) => files.has(name))
+    mockFileStorage.fileExists.mockImplementation((_repositoryId, _folderPath, name) => files.has(name))
     mockFileStorage.scanMarkdownFiles.mockImplementation(() => (
         [...files.keys()].map((name) => ({ name }))
     ))
-    mockFileStorage.noteModified.mockImplementation(async (_rootPath, _folderPath, filename) => (
+    mockFileStorage.noteModified.mockImplementation(async (_repositoryId, _folderPath, filename) => (
         files.has(filename) ? 2000 : null
     ))
-    mockFileStorage.readNotes.mockImplementation(async (_rootPath, paths) => (
+    mockFileStorage.readNotes.mockImplementation(async (_repositoryId, paths) => (
         paths.map((path) => files.get(path) ?? null)
     ))
     mockFileStorage.writeNoteFile.mockImplementation((_uri, filename, content) => {
@@ -114,10 +113,10 @@ beforeEach(() => {
         files.set(to, content)
         return { updatedAt: 2000 }
     })
-    mockFileStorage.deleteNoteFile.mockImplementation((_rootPath, _folderPath, filename) => {
+    mockFileStorage.deleteNoteFile.mockImplementation((_repositoryId, _folderPath, filename) => {
         files.delete(filename)
     })
-    mockFileStorage.fileExists.mockImplementation((_rootPath, _folderPath, filename) => (
+    mockFileStorage.fileExists.mockImplementation((_repositoryId, _folderPath, filename) => (
         files.has(filename)
     ))
 })
@@ -237,8 +236,8 @@ describe('update note', () => {
             await result.current.updateNote({ ...MOCK_OLD_TITLE_NOTE, title: 'New title' })
         })
 
-        expect(mockFileStorage.scanMarkdownFiles).toHaveBeenCalledWith(MOCK_REPO_URI, '')
-        expect(mockFileStorage.noteModified).toHaveBeenCalledWith(MOCK_REPO_URI, '', 'Old title.md')
+        expect(mockFileStorage.scanMarkdownFiles).toHaveBeenCalledWith('repo-1', '')
+        expect(mockFileStorage.noteModified).toHaveBeenCalledWith('repo-1', '', 'Old title.md')
     })
 
     test('throws a duplicate-title error without touching the filesystem', async () => {
@@ -429,7 +428,7 @@ describe('delete note', () => {
 
         expect(result.current.notes).toEqual([])
         expect(files.has('Groceries.md')).toBe(false)
-        expect(mockFileStorage.deleteVersions).toHaveBeenCalledWith(MOCK_REPO_URI, 'Groceries.md')
+        expect(mockFileStorage.deleteVersions).toHaveBeenCalledWith('repo-1', 'Groceries.md')
     })
 
     test('moves the note to the repository trash folder by default', async () => {
@@ -442,7 +441,6 @@ describe('delete note', () => {
 
         expect(mockFileStorage.trashNote).toHaveBeenCalledWith({
             repositoryId: 'repo-1',
-            rootPath: MOCK_REPO_URI,
             folderPath: '',
             filename: 'Groceries.md'
         })

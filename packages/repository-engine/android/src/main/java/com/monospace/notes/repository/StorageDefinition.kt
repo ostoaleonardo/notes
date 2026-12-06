@@ -6,7 +6,9 @@ import android.provider.Settings
 import expo.modules.kotlin.functions.Coroutine
 import expo.modules.kotlin.modules.ModuleDefinitionBuilder
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import java.io.File
 
 internal fun ModuleDefinitionBuilder.defineStorage(runtime: RepositoryRuntime) = with(runtime) {
     Function("hasDirectAccess") { hasDirectAccess() }
@@ -25,7 +27,17 @@ internal fun ModuleDefinitionBuilder.defineStorage(runtime: RepositoryRuntime) =
         revokePermissions(context)
     }
 
+    Function("openRepository") { repositoryId: String, rootPath: String -> open(repositoryId, rootPath) }
+
+    AsyncFunction("renameRepository") Coroutine { repositoryId: String, newName: String ->
+        indexLock.withLock {
+            withContext(Dispatchers.IO) { renameRoot(repositoryId, newName) }
+        }
+    }
+
     Function("pathFromTreeUri") { treeUri: String -> treePathOf(treeUri) }
+
+    Function("createDirectory") { path: String -> File(path).mkdirs() }
 
     Function("storageRoots") { storageRoots() }
 
@@ -33,10 +45,10 @@ internal fun ModuleDefinitionBuilder.defineStorage(runtime: RepositoryRuntime) =
         withContext(Dispatchers.IO) { listSubdirectories(path) }
     }
 
-    AsyncFunction("listAttachments") Coroutine { rootPath: String ->
+    AsyncFunction("listAttachments") Coroutine { repositoryId: String ->
         withContext(Dispatchers.IO) {
             val found = mutableListOf<Triple<String, String, String>>()
-            walkAttachments(rootFile(rootPath), "", found)
+            walkAttachments(rootFile(rootOf(repositoryId)), "", found)
 
             mapOf(
                 ColumnKeys.URIS to found.map { it.first },
@@ -46,11 +58,11 @@ internal fun ModuleDefinitionBuilder.defineStorage(runtime: RepositoryRuntime) =
         }
     }
 
-    AsyncFunction("listFolder") Coroutine { rootPath: String, folderPath: String ->
-        withContext(Dispatchers.IO) { toColumns(listDirectory(rootFile(rootPath, folderPath))) }
+    AsyncFunction("listFolder") Coroutine { repositoryId: String, folderPath: String ->
+        withContext(Dispatchers.IO) { toColumns(listDirectory(rootFile(rootOf(repositoryId), folderPath))) }
     }
 
-    AsyncFunction("readNotes") Coroutine { rootPath: String, paths: List<String> ->
-        readAll(paths.map { rootFile(rootPath, it) }, readDispatcher) { it }
+    AsyncFunction("readNotes") Coroutine { repositoryId: String, paths: List<String> ->
+        readAll(paths.map { rootFile(rootOf(repositoryId), it) }, readDispatcher) { it }
     }
 }

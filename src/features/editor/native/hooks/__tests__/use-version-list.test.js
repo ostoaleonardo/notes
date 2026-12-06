@@ -18,7 +18,7 @@ jest.mock('@/shared/hooks/use-note-versions', () => ({
 jest.mock('@/shared/utils/log-error', () => ({ logError: jest.fn() }))
 
 const LOCATION = {
-    rootPath: 'uri',
+    repositoryId: 'uri',
     folderUri: 'uri',
     folderPath: ''
 }

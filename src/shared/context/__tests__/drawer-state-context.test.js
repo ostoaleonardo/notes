@@ -25,7 +25,6 @@ jest.mock('@/shared/utils/log-error', () => ({
     logError: jest.fn()
 }))
 
-const ROOT_URI = 'content://repo'
 
 const setup = async (stored = {}) => {
     mockFileStorage.readState.mockResolvedValue(stored)
@@ -41,7 +40,7 @@ const lastWrite = () => mockFileStorage.writeState.mock.calls.at(-1)[2]
 describe('drawer state of the active repository', () => {
     beforeEach(() => {
         jest.clearAllMocks()
-        mockFolders.activeRepository = { id: 'root', rootPath: ROOT_URI }
+        mockFolders.activeRepository = { id: 'root' }
         mockFileStorage.writeState.mockResolvedValue()
     })
 
@@ -63,7 +62,7 @@ describe('drawer state of the active repository', () => {
         await waitFor(() => expect(result.current.view).toBe(DRAWER_VIEWS.TEMPLATES))
         expect(result.current.sort).toBe(NOTE_SORTS.CREATED_DESC)
         expect(result.current.collapsedFolders).toEqual(new Set(['template-folder:a']))
-        expect(mockFileStorage.readState).toHaveBeenCalledWith(ROOT_URI, 'drawer.json', {})
+        expect(mockFileStorage.readState).toHaveBeenCalledWith('root', 'drawer.json', {})
     })
 
     test('does not read when there is no active repository', async () => {

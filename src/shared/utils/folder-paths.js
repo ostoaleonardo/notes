@@ -22,7 +22,6 @@ export const buildRepositoryFolders = (repository, entries) => [
         path: ROOT_FOLDER_PATH,
         repositoryId: repository.id,
         name: repository.name,
-        rootPath: repository.rootPath,
         parentPath: null,
         depth: 0
     },
@@ -30,7 +29,6 @@ export const buildRepositoryFolders = (repository, entries) => [
         repositoryId: repository.id,
         path,
         name: folderNameOf(path),
-        rootPath: repository.rootPath,
         parentPath: parentFolderPath(path),
         depth: path.split(PATH_SEPARATOR).length
     }))

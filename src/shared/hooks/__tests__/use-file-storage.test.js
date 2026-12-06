@@ -220,7 +220,7 @@ describe('native note moves', () => {
         native.moveNote.mockResolvedValueOnce({ status: 'moved', uri: 'content://bin/note.md', modified: 3 })
 
         const moved = await result.current.moveNote({
-            rootPath: 'content://root',
+            repositoryId: 'content://root',
             filename: 'note.md',
             from: { folderId: 'repo', path: '' },
             to: { folderId: 'repo/Bin', path: 'Bin' }
@@ -236,13 +236,12 @@ describe('native note moves', () => {
 
         const target = await result.current.trashNote({
             repositoryId: 'repo',
-            rootPath: 'content://root',
             folderPath: '',
             filename: 'note.md'
         })
 
         expect(target).toBe('note (2).md')
-        expect(native.trashNote).toHaveBeenCalledWith('repo', 'content://root', '', 'note.md', '.trash')
+        expect(native.trashNote).toHaveBeenCalledWith('repo', '', 'note.md', '.trash')
     })
 })
 
@@ -287,7 +286,7 @@ describe('clear repository', () => {
         seedDirectory('content://root/Work', [new File('content://root/Work/a.md')])
         setFileContent('content://root/Work/a.md', 'body')
 
-        await result.current.clearRepository({ rootPath: 'content://root', folderPath: 'Work' })
+        await result.current.clearRepository({ repositoryId: 'content://root', folderPath: 'Work' })
 
         expect(result.current.fileExists('content://root', 'Work', 'a.md')).toBe(false)
         expect(native.versionsDelete).toHaveBeenCalledWith('content://root', 'Work/a.md')
@@ -328,7 +327,6 @@ describe('rename folder', () => {
     const native = jest.requireMock('repository-engine').default
     const request = {
         repositoryId: 'repo',
-        rootPath: 'content://root',
         folderPath: 'Old',
         newName: 'New'
     }
@@ -341,7 +339,7 @@ describe('rename folder', () => {
         const renamed = await result.current.renameFolder(request)
 
         expect(renamed).toEqual({ path: 'New', uri: 'content://repo/New/' })
-        expect(native.renameFolder).toHaveBeenCalledWith('repo', 'content://root', 'Old', 'New')
+        expect(native.renameFolder).toHaveBeenCalledWith('repo', 'Old', 'New')
     })
 
     test('propagates a failed rename', async () => {

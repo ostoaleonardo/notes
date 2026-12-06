@@ -10,7 +10,7 @@ export const useAttachmentFiles = () => {
     const { scanAttachments } = useFileStorage()
 
     return useCallback(async () => {
-        const entries = await getAttachmentEntries(activeRepository.rootPath, scanAttachments)
+        const entries = await getAttachmentEntries(activeRepository.id, scanAttachments)
 
         return buildFileRows(filterFileEntries(entries))
     }, [activeRepository, scanAttachments])

@@ -25,7 +25,6 @@ jest.mock('@/shared/utils/log-error', () => ({
     logError: jest.fn()
 }))
 
-const ROOT_URI = 'content://repo'
 
 const setup = async (stored = {}) => {
     mockFileStorage.readState.mockResolvedValue(stored)
@@ -41,7 +40,7 @@ const lastWrite = () => mockFileStorage.writeState.mock.calls.at(-1)[2]
 describe('daily note settings of the active repository', () => {
     beforeEach(() => {
         jest.clearAllMocks()
-        mockFolders.activeRepository = { id: 'root', rootPath: ROOT_URI }
+        mockFolders.activeRepository = { id: 'root' }
         mockFileStorage.writeState.mockResolvedValue()
     })
 
@@ -50,7 +49,7 @@ describe('daily note settings of the active repository', () => {
 
         await waitFor(() => expect(result.current.settings.folderPath).toBe('Journal'))
         expect(result.current.settings.template).toBe('daily.md')
-        expect(mockFileStorage.readState).toHaveBeenCalledWith(ROOT_URI, 'daily-notes.json', {})
+        expect(mockFileStorage.readState).toHaveBeenCalledWith('root', 'daily-notes.json', {})
     })
 
     test('merges a patch and writes the whole file', async () => {

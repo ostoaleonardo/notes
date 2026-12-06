@@ -24,7 +24,6 @@ jest.mock('@/shared/utils/log-error', () => ({
     logError: jest.fn()
 }))
 
-const ROOT_URI = 'content://repo'
 
 const setup = async (files = {}) => {
     mockFileStorage.readState.mockImplementation(async (_root, file) => files[file] ?? {})
@@ -40,7 +39,7 @@ const writesTo = (file) => mockFileStorage.writeState.mock.calls
 describe('settings of the active repository', () => {
     beforeEach(() => {
         jest.clearAllMocks()
-        mockFolders.activeRepository = { id: 'root', rootPath: ROOT_URI }
+        mockFolders.activeRepository = { id: 'root' }
         mockFileStorage.writeState.mockResolvedValue()
     })
 

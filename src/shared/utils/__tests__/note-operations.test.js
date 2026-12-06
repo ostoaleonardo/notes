@@ -13,9 +13,9 @@ import { noteBodies } from '../note-body'
 import * as noteVersions from '../note-versions'
 
 const REPO_URI = 'file:///repo'
-const FOLDERS = [{ repositoryId: 'repo-1', path: '', rootPath: REPO_URI }]
+const FOLDERS = [{ repositoryId: 'repo-1', path: '' }]
 
-const LOCATION = { repositoryId: 'repo-1', rootPath: REPO_URI }
+const LOCATION = { repositoryId: 'repo-1' }
 
 const createFakeStorage = (initialFiles = {}) => {
     const files = new Map(Object.entries(initialFiles))
@@ -24,13 +24,13 @@ const createFakeStorage = (initialFiles = {}) => {
     return {
         files,
         calls,
-        fileExists: jest.fn((_rootPath, _folderPath, name) => files.has(name)),
+        fileExists: jest.fn((_repositoryId, _folderPath, name) => files.has(name)),
         scanMarkdownFiles: jest.fn(() => [...files.keys()].map((name) => ({ name }))),
-        noteModified: jest.fn(async (_rootPath, _folderPath, filename) => (
+        noteModified: jest.fn(async (_repositoryId, _folderPath, filename) => (
             files.has(filename) ? 20 : null
         )),
-        readNotes: jest.fn(async (_rootPath, paths) => paths.map((path) => files.get(path) ?? null)),
-        writeNoteFile: (_rootPath, _folderPath, filename, content) => {
+        readNotes: jest.fn(async (_repositoryId, paths) => paths.map((path) => files.get(path) ?? null)),
+        writeNoteFile: (_repositoryId, _folderPath, filename, content) => {
             files.set(filename, content)
             return { creationTime: 10, lastModified: 20 }
         },
@@ -121,7 +121,7 @@ describe('plan note update', () => {
         )
 
         expect(plan.path).toBe(previous.path)
-        expect(storage.noteModified).toHaveBeenCalledWith(REPO_URI, '', 'Groceries.md')
+        expect(storage.noteModified).toHaveBeenCalledWith('repo-1', '', 'Groceries.md')
         expect(storage.fileExists).not.toHaveBeenCalled()
     })
 
@@ -144,7 +144,7 @@ describe('plan note update', () => {
             storage
         )
 
-        expect(storage.scanMarkdownFiles).toHaveBeenCalledWith(REPO_URI, '')
+        expect(storage.scanMarkdownFiles).toHaveBeenCalledWith('repo-1', '')
     })
 
     test('flags a rename when the title changes', async () => {
@@ -572,8 +572,8 @@ describe('with optimistic update', () => {
 
 describe('persist note move', () => {
     const MOVE_FOLDERS = [
-        { repositoryId: 'root', path: '', rootPath: '/root' },
-        { repositoryId: 'root', path: 'Child', rootPath: '/root' }
+        { repositoryId: 'root', path: '' },
+        { repositoryId: 'root', path: 'Child' }
     ]
 
     const createMoveStorage = (status = 'moved') => ({
@@ -597,7 +597,6 @@ describe('persist note move', () => {
 
         expect(storage.moveNote).toHaveBeenCalledWith({
             repositoryId: 'root',
-            rootPath: '/root',
             filename: 'Idea.md',
             fromPath: '',
             toPath: 'Child'
@@ -632,7 +631,7 @@ describe('persist note move', () => {
 
 describe('plan moved note links', () => {
     const FOLDERS_WITH_FOLDER = [
-        { id: 'root', rootPath: '/root', name: 'Root' },
+        { id: 'root', repositoryId: '/root', name: 'Root' },
         { id: 'root/Child', uri: '/root/Child', name: 'Child', parentId: 'root' }
     ]
 

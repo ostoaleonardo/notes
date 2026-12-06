@@ -7,7 +7,7 @@ import {
     renameFolderPath
 } from '../folder-paths'
 
-const REPOSITORY = { id: 'repo', rootPath: 'file:///repo', name: 'Notes' }
+const REPOSITORY = { id: 'repo', name: 'Notes' }
 
 const ENTRIES = [
     { path: 'Work' },
@@ -43,7 +43,6 @@ describe('repository folders', () => {
                 repositoryId: 'repo',
                 path: '',
                 name: 'Notes',
-                rootPath: 'file:///repo',
                 parentPath: null,
                 depth: 0
             },
@@ -51,7 +50,6 @@ describe('repository folders', () => {
                 repositoryId: 'repo',
                 path: 'Work',
                 name: 'Work',
-                rootPath: 'file:///repo',
                 parentPath: '',
                 depth: 1
             },
@@ -59,7 +57,6 @@ describe('repository folders', () => {
                 repositoryId: 'repo',
                 path: 'Work/Deep',
                 name: 'Deep',
-                rootPath: 'file:///repo',
                 parentPath: 'Work',
                 depth: 2
             },
@@ -67,7 +64,6 @@ describe('repository folders', () => {
                 repositoryId: 'repo',
                 path: 'Home',
                 name: 'Home',
-                rootPath: 'file:///repo',
                 parentPath: '',
                 depth: 1
             }

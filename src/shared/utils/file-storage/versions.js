@@ -3,21 +3,21 @@ import { randomUUID } from 'expo-crypto'
 import { repositoryEngine } from '@/shared/utils/repository-engine'
 import { DEFAULT_HISTORY_SETTINGS } from '@/shared/utils/history-settings'
 
-export const readVersions = async (rootPath, notePath) => {
-    const raw = await repositoryEngine.versionsRead(rootPath, notePath)
+export const readVersions = async (repositoryId, notePath) => {
+    const raw = await repositoryEngine.versionsRead(repositoryId, notePath)
 
     return raw ? JSON.parse(raw) : []
 }
 
-export const writeVersions = (rootPath, notePath, versions) => (
-    repositoryEngine.versionsWrite(rootPath, notePath, JSON.stringify(versions))
+export const writeVersions = (repositoryId, notePath, versions) => (
+    repositoryEngine.versionsWrite(repositoryId, notePath, JSON.stringify(versions))
 )
 
-export const deleteVersions = (rootPath, notePath) => repositoryEngine.versionsDelete(rootPath, notePath)
+export const deleteVersions = (repositoryId, notePath) => repositoryEngine.versionsDelete(repositoryId, notePath)
 
-export const commitVersion = (rootPath, notePath, title, content, limits = DEFAULT_HISTORY_SETTINGS) => (
+export const commitVersion = (repositoryId, notePath, title, content, limits = DEFAULT_HISTORY_SETTINGS) => (
     repositoryEngine.versionsCommit(
-        rootPath,
+        repositoryId,
         notePath,
         title,
         content,
@@ -28,6 +28,6 @@ export const commitVersion = (rootPath, notePath, title, content, limits = DEFAU
     )
 )
 
-export const migrateLegacyVersions = (rootPath, folderPath) => (
-    repositoryEngine.versionsMigrateLegacy(rootPath, folderPath)
+export const migrateLegacyVersions = (repositoryId, folderPath) => (
+    repositoryEngine.versionsMigrateLegacy(repositoryId, folderPath)
 )

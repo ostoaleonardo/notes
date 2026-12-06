@@ -141,14 +141,54 @@ describe('repository list', () => {
     })
 
     describe('rename repository', () => {
-        test('changes only the name of the repository', async () => {
+        test('renames the directory on disk and stores its new path and name', async () => {
             const { props, api } = await setup()
 
             const renamed = await api.renameRepository('root', 'Renamed')
 
-            expect(renamed.name).toBe('Renamed')
+            expect(props.fileStorage.renameRepositoryDirectory).toHaveBeenCalledWith('root', 'Renamed')
+            expect(renamed).toMatchObject({ rootPath: '/parent/Renamed', name: 'Renamed' })
             expect(props.persistRepositories.mock.calls[0][0].map((item) => item.name))
                 .toEqual(['Renamed', 'other'])
+        })
+
+        test('only changes the name of a repository that is a storage root', async () => {
+            const { props, api } = await setup()
+            props.fileStorage.isStorageRoot.mockReturnValue(true)
+
+            const renamed = await api.renameRepository('root', 'Renamed')
+
+            expect(props.fileStorage.renameRepositoryDirectory).not.toHaveBeenCalled()
+            expect(renamed).toMatchObject({ rootPath: '/root', name: 'Renamed' })
+        })
+
+        test('does nothing when the name is unchanged', async () => {
+            const { props, api } = await setup()
+
+            await api.renameRepository('root', 'root')
+
+            expect(props.fileStorage.renameRepositoryDirectory).not.toHaveBeenCalled()
+            expect(props.persistRepositories).not.toHaveBeenCalled()
+        })
+
+        test('returns an error and keeps the state when the directory cannot be renamed', async () => {
+            const { props, api } = await setup()
+            props.fileStorage.renameRepositoryDirectory.mockRejectedValueOnce(new Error('exists'))
+
+            const result = await api.renameRepository('root', 'Renamed')
+
+            expect(result).toBe(REPOSITORY_RESULTS.ERROR)
+            expect(props.persistRepositories).not.toHaveBeenCalled()
+        })
+
+        test('moves the directory back when the new path cannot be saved', async () => {
+            const { props, api } = await setup()
+            props.persistRepositories.mockRejectedValueOnce(new Error('disk full'))
+
+            const result = await api.renameRepository('root', 'Renamed')
+
+            expect(result).toBe(REPOSITORY_RESULTS.ERROR)
+            expect(props.fileStorage.renameRepositoryDirectory).toHaveBeenLastCalledWith('root', 'root')
         })
 
         test('returns null for an unknown repository', async () => {
@@ -210,7 +250,7 @@ describe('repository list', () => {
 
             const result = await api.deleteRepository('other')
 
-            expect(props.fileStorage.deleteFolder).toHaveBeenCalledWith('/other', '')
+            expect(props.fileStorage.deleteFolder).toHaveBeenCalledWith('other', '')
             expect(props.persistRepositories.mock.calls[0][0].map((item) => item.id)).toEqual(['root'])
             expect(result.id).toBe('other')
         })
@@ -230,7 +270,6 @@ describe('repository list', () => {
 
             expect(props.fileStorage.removeFolder).toHaveBeenCalledWith({
                 repositoryId: 'root',
-                rootPath: '/root',
                 folderPath: 'child',
                 dropVersions: true
             })

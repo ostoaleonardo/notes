@@ -49,7 +49,7 @@ The functions the JavaScript app calls. They are defined in Kotlin (`packages/re
 ```js
 import RepositoryEngine from 'repository-engine'
 
-const stats = await RepositoryEngine.indexRepository(repositoryId, rootPath, '')
+const stats = await RepositoryEngine.indexRepository(repositoryId, '')
 ```
 
 Functions marked *async* return a promise. Functions marked *sync* return directly.
@@ -59,7 +59,7 @@ Functions marked *async* return a promise. Functions marked *sync* return direct
 | Parameter | Meaning | Example |
 |---|---|---|
 | `repositoryId` | Random id of the repository. Selects which index to use. | `'9f1c…'` |
-| `rootPath` | Absolute path of the repository root. Used to reach the real files. | `'/storage/emulated/0/Documents/notes'` |
+| `rootPath` | Absolute path of the repository root. Registered once with `openRepository`; every other call finds it by `repositoryId`. | `'/storage/emulated/0/Documents/notes'` |
 | `folderPath` | Folder inside the repository. Empty string is the root. | `''`, `'Work'`, `'Work/2026'` |
 | `filename` | Note file name inside that folder, with extension. | `'Plan.md'` |
 | `notePath` | Folder path and filename joined with `/`. The note's name. | `'Work/2026/Plan.md'` |
@@ -67,14 +67,14 @@ Functions marked *async* return a promise. Functions marked *sync* return direct
 
 ## Indexing
 
-### `indexRepository(repositoryId, rootPath, folderPath)` · async
+### `indexRepository(repositoryId, folderPath)` · async
 
 Scans a folder and updates the index with new, changed and removed notes. Progress arrives as `onIndexProgress` events (`{ repositoryId, folderPath, done, total }`).
 
 Returns `{ total, added, updated, removed, unchanged, unreadable, scanMs, readParseMs, writeMs }`.
 
 ```js
-const stats = await RepositoryEngine.indexRepository(id, rootPath, '')
+const stats = await RepositoryEngine.indexRepository(id, '')
 // { total: 93, added: 0, updated: 2, removed: 1, unchanged: 90, unreadable: 0, … }
 ```
 
@@ -131,19 +131,19 @@ Drops a folder, its subfolders and their notes from the index. Files are untouch
 
 Deletes the whole index file of a repository (used when forgetting it).
 
-### `noteUris(rootPath, paths)` · async
+### `noteUris(repositoryId, paths)` · async
 
 Converts note or folder paths into Android document locations, in the same order.
 
 ```js
-const [uri] = await RepositoryEngine.noteUris(rootPath, ['Work/2026/Plan.md'])
+const [uri] = await RepositoryEngine.noteUris(repositoryId, ['Work/2026/Plan.md'])
 ```
 
 ## Saving and changing notes
 
 All of these update files, the index and the version history together.
 
-### `saveNote(repositoryId, rootPath, folderPath, filename, text, expectedModified)` · async
+### `saveNote(repositoryId, folderPath, filename, text, expectedModified)` · async
 
 Writes one note. `text` is the complete file content. Returns one of:
 
@@ -156,7 +156,7 @@ Writes one note. `text` is the complete file content. Returns one of:
 
 ```js
 const result = await RepositoryEngine.saveNote(
-  id, rootPath, 'Work', 'Plan.md', '# Plan\n\nShip it', lastModified
+  id, 'Work', 'Plan.md', '# Plan\n\nShip it', lastModified
 )
 if (result.status === 'saved') lastModified = result.modified
 if (result.status === 'conflict') showMergeDialog(result.diskModified)
@@ -164,52 +164,52 @@ if (result.status === 'conflict') showMergeDialog(result.diskModified)
 
 Create a new note with `expectedModified = null`: if the file already exists the result is a conflict.
 
-### `saveNotes(repositoryId, rootPath, folderPath, filenames, texts, expectedModified)` · async
+### `saveNotes(repositoryId, folderPath, filenames, texts, expectedModified)` · async
 
 Same as `saveNote` for several notes of one folder. The three arrays line up by position. Returns one result per note, in order.
 
 ```js
-await RepositoryEngine.saveNotes(id, rootPath, 'Work', ['A.md', 'B.md'], [textA, textB], [null, 1733500000000])
+await RepositoryEngine.saveNotes(id, 'Work', ['A.md', 'B.md'], [textA, textB], [null, 1733500000000])
 ```
 
-### `renameNote(repositoryId, rootPath, folderPath, from, to, text)` · async
+### `renameNote(repositoryId, folderPath, from, to, text)` · async
 
 Renames a note: writes `to` with `text`, moves its history, removes `from`. `from` and `to` are filenames in `folderPath`. Returns a save result; `'conflict'` means `to` already exists.
 
 ```js
-await RepositoryEngine.renameNote(id, rootPath, 'Work', 'Plan.md', 'Roadmap.md', newText)
+await RepositoryEngine.renameNote(id, 'Work', 'Plan.md', 'Roadmap.md', newText)
 ```
 
-### `deleteNote(repositoryId, rootPath, folderPath, filename)` · async
+### `deleteNote(repositoryId, folderPath, filename)` · async
 
 Deletes the file and its index row. A file that is already gone is not an error.
 
-### `trashNote(repositoryId, rootPath, folderPath, filename, trashPath)` · async
+### `trashNote(repositoryId, folderPath, filename, trashPath)` · async
 
 Moves the note to the trash folder instead of deleting it. `trashPath` is the trash folder path (for example `'.trash'`). If the name is taken it becomes `Plan (2).md`. Returns the final filename.
 
 ```js
-const finalName = await RepositoryEngine.trashNote(id, rootPath, 'Work', 'Plan.md', '.trash')
+const finalName = await RepositoryEngine.trashNote(id, 'Work', 'Plan.md', '.trash')
 ```
 
-### `moveNote(repositoryId, rootPath, filename, fromPath, toPath)` · async
+### `moveNote(repositoryId, filename, fromPath, toPath)` · async
 
 Moves a note to another folder of the same repository. `fromPath` and `toPath` are folder paths. Returns `{ status, modified, size }` with `status` `'moved'`, `'targetExists'` (a note with that name is already there; nothing moved) or `'sourceMissing'`.
 
 ```js
-const r = await RepositoryEngine.moveNote(id, rootPath, 'Plan.md', 'Work', 'Archive')
+const r = await RepositoryEngine.moveNote(id, 'Plan.md', 'Work', 'Archive')
 ```
 
-### `renameFolder(repositoryId, rootPath, path, newName)` · async
+### `renameFolder(repositoryId, path, newName)` · async
 
 Renames a folder. `path` is its current path and `newName` only the new last segment (`'Projects'`, not `'Work/Projects'`). Returns `{ path }`: the new path.
 
 ```js
-const { path } = await RepositoryEngine.renameFolder(id, rootPath, 'Work', 'Projects')
+const { path } = await RepositoryEngine.renameFolder(id, 'Work', 'Projects')
 // path === 'Projects'
 ```
 
-### `removeFolder(repositoryId, rootPath, path, dropVersions)` · async
+### `removeFolder(repositoryId, path, dropVersions)` · async
 
 Deletes a folder with everything in it. With `dropVersions` true the history of its notes is deleted too.
 
@@ -275,7 +275,7 @@ const merged = RepositoryEngine.mergeNote(base, draft, onDisk)
 
 ## Search
 
-### `searchOpen(repositoryId, rootPath, requestJson)` · async
+### `searchOpen(repositoryId, requestJson)` · async
 
 Starts a search and returns an `id`, or `null` when the query is invalid (show no results). `requestJson` is a JSON string: `{ query, sort, folderPaths, pinned, matchCase, unindexed }` (`query` is the parsed query tree, `pinned` the pinned note paths, `unindexed` notes the app lists but the index does not know yet).
 
@@ -287,12 +287,12 @@ Checks the next `size` candidates. Returns `{ folderPaths, filenames, done, scan
 
 Cancels a search and frees it. Call it when the user leaves or edits the query.
 
-### `searchWarm(repositoryId, rootPath, folderPaths)` · async
+### `searchWarm(repositoryId, folderPaths)` · async
 
 Reads the notes of those folders into the engine's text cache in the background so the first search is fast.
 
 ```js
-const id = await RepositoryEngine.searchOpen(repoId, rootPath, JSON.stringify(request))
+const id = await RepositoryEngine.searchOpen(repoId, JSON.stringify(request))
 let step
 do {
   step = await RepositoryEngine.searchStep(id, 200)
@@ -303,19 +303,19 @@ RepositoryEngine.searchClose(id)
 
 ## Version history
 
-`rootPath` and `notePath` select the note; the history is one JSON file per note.
+`repositoryId` and `notePath` select the note; the history is one JSON file per note.
 
 | Function | Parameters | What it does |
 |---|---|---|
-| `versionsRead` | `rootPath`, `notePath` | Returns the history JSON, or `null` if none. |
-| `versionsWrite` | `rootPath`, `notePath`, `json` | Replaces the history. |
-| `versionsDelete` | `rootPath`, `notePath` | Deletes the history. |
-| `versionsCommit` | `rootPath`, `notePath`, `title`, `content`, `id`, `createdAt`, `maxVersions`, `maxAgeMs` | Adds a version unless nothing changed. `id` is a unique id for it, `createdAt` its time in ms, `maxVersions` the most to keep, `maxAgeMs` the oldest to keep (0 = no limit). |
-| `versionsMigrateLegacy` | `rootPath`, `folderPath` | Moves old per-folder history files into `.notes/`. |
+| `versionsRead` | `repositoryId`, `notePath` | Returns the history JSON, or `null` if none. |
+| `versionsWrite` | `repositoryId`, `notePath`, `json` | Replaces the history. |
+| `versionsDelete` | `repositoryId`, `notePath` | Deletes the history. |
+| `versionsCommit` | `repositoryId`, `notePath`, `title`, `content`, `id`, `createdAt`, `maxVersions`, `maxAgeMs` | Adds a version unless nothing changed. `id` is a unique id for it, `createdAt` its time in ms, `maxVersions` the most to keep, `maxAgeMs` the oldest to keep (0 = no limit). |
+| `versionsMigrateLegacy` | `repositoryId`, `folderPath` | Moves old per-folder history files into `.notes/`. |
 
 ```js
 await RepositoryEngine.versionsCommit(
-  rootPath, 'Work/Plan.md', 'Plan', text, newId(), Date.now(), 200, 0
+  id, 'Work/Plan.md', 'Plan', text, newId(), Date.now(), 200, 0
 )
 ```
 
@@ -325,29 +325,29 @@ await RepositoryEngine.versionsCommit(
 
 | Function | Parameters | What it does |
 |---|---|---|
-| `stateRead` | `rootPath`, `name` | File content, or `null`. |
-| `stateWrite` | `rootPath`, `name`, `json` | Writes it. |
-| `stateDelete` | `rootPath`, `name` | Deletes it. |
+| `stateRead` | `repositoryId`, `name` | File content, or `null`. |
+| `stateWrite` | `repositoryId`, `name`, `json` | Writes it. |
+| `stateDelete` | `repositoryId`, `name` | Deletes it. |
 
 ```js
-const pinned = JSON.parse((await RepositoryEngine.stateRead(rootPath, 'pinned.json')) ?? '[]')
+const pinned = JSON.parse((await RepositoryEngine.stateRead(repositoryId, 'pinned.json')) ?? '[]')
 ```
 
 ## Android storage
 
-Everything is addressed by `rootPath` plus a path inside the repository. JavaScript never builds or stores document locations.
+Everything is addressed by `repositoryId` plus a path inside the repository. JavaScript never builds or stores document locations.
 
 | Function | Parameters | What it does |
 |---|---|---|
-| `listFolder` · async | `rootPath`, `folderPath` | Direct children of a folder, as columns: names, directory flags, modified times and sizes. |
-| `readNotes` · async | `rootPath`, `paths` | Text of each note, in order. |
-| `entryInfo` · sync | `rootPath`, `path` | `{ isDirectory, lastModified, size }` of a file or folder, or `null` if it does not exist. The root path is `''`. |
-| `writeNoteFile` · sync | `rootPath`, `folderPath`, `filename`, `text` | Writes a text file, creating or replacing it. |
-| `deleteNoteFile` · sync | `rootPath`, `folderPath`, `filename` | Deletes a file; a missing file is not an error. |
-| `createFolder` · sync | `rootPath`, `path` | Creates a folder and its parents; an existing folder is not an error. Returns its entry. |
-| `deleteFolder` · sync | `rootPath`, `path` | Deletes a folder and everything in it; a missing folder is not an error. |
-| `copyFileIntoFolder` · async | `sourceUri`, `rootPath`, `folderPath`, `filename` | Copies a picked file (a location from the system image or file picker) into a repository folder and returns its entry. |
-| `listAttachments` · async | `rootPath` | Attachment files of the repository, as `file://` locations with their folders. |
+| `listFolder` · async | `repositoryId`, `folderPath` | Direct children of a folder, as columns: names, directory flags, modified times and sizes. |
+| `readNotes` · async | `repositoryId`, `paths` | Text of each note, in order. |
+| `entryInfo` · sync | `repositoryId`, `path` | `{ isDirectory, lastModified, size }` of a file or folder, or `null` if it does not exist. The root path is `''`. |
+| `writeNoteFile` · sync | `repositoryId`, `folderPath`, `filename`, `text` | Writes a text file, creating or replacing it. |
+| `deleteNoteFile` · sync | `repositoryId`, `folderPath`, `filename` | Deletes a file; a missing file is not an error. |
+| `createFolder` · sync | `repositoryId`, `path` | Creates a folder and its parents; an existing folder is not an error. Returns its entry. |
+| `deleteFolder` · sync | `repositoryId`, `path` | Deletes a folder and everything in it; a missing folder is not an error. |
+| `copyFileIntoFolder` · async | `sourceUri`, `repositoryId`, `folderPath`, `filename` | Copies a picked file (a location from the system image or file picker) into a repository folder and returns its entry. |
+| `listAttachments` · async | `repositoryId` | Attachment files of the repository, as `file://` locations with their folders. |
 | `hasDirectAccess` | none (sync) | Whether the app has all-files access. |
 | `requestDirectAccess` | none (sync) | Opens the system screen to grant it. |
 | `pathFromTreeUri` | `treeUri` (sync) | Absolute path of an old Android tree uri, or `null` when it is not on device storage. Used once to migrate stored repositories. |
@@ -360,3 +360,13 @@ Everything is addressed by `rootPath` plus a path inside the repository. JavaScr
 
 ← [JavaScript app](javascript-app.md) · [Documentation](README.md) · [Kotlin layer](kotlin-layer.md) →
 <!-- /nav -->
+
+## Repository registry
+
+The native side keeps `repositoryId → rootPath`. JavaScript registers each repository once and then passes only the id.
+
+| Function | Arguments | What it does |
+|---|---|---|
+| `openRepository` · sync | `repositoryId`, `rootPath` | Registers the repository and drops its cached handles. Call it for every stored repository at startup. |
+| `renameRepository` · async | `repositoryId`, `newName` | Renames the root directory on disk, updates the registry and returns the new `rootPath`. Fails if the target exists. |
+| `createDirectory` · sync | `path` | Creates a directory (used by the in-app folder picker). |

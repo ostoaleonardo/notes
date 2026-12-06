@@ -10,7 +10,7 @@ export const useMediaUris = () => {
     const { scanAttachments } = useFileStorage()
 
     return useCallback(async () => {
-        const entries = await getAttachmentEntries(activeRepository.rootPath, scanAttachments)
+        const entries = await getAttachmentEntries(activeRepository.id, scanAttachments)
 
         return buildMediaUris(entries)
     }, [activeRepository, scanAttachments])

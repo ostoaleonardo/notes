@@ -10,11 +10,11 @@ import { notifyTemplatesChanged } from '@/shared/utils/templates-events'
 
 import { TEMPLATE_FILE_EXTENSION_PATTERN } from '@/shared/constants/markdown-patterns'
 
-const collectTemplateTree = async (rootPath, dir, withContent, deps) => {
+const collectTemplateTree = async (repositoryId, dir, withContent, deps) => {
     const folderPath = templatesFolderOf(dir)
-    const files = await deps.scanMarkdownFiles(rootPath, folderPath)
+    const files = await deps.scanMarkdownFiles(repositoryId, folderPath)
     const contents = withContent
-        ? await deps.readNotes(rootPath, files.map((file) => joinPath(folderPath, file.name)))
+        ? await deps.readNotes(repositoryId, files.map((file) => joinPath(folderPath, file.name)))
         : []
 
     const own = files.map((file, index) => ({
@@ -24,17 +24,17 @@ const collectTemplateTree = async (rootPath, dir, withContent, deps) => {
         content: contents[index] ?? ''
     }))
 
-    const nested = await Promise.all((await deps.scanSubdirectories(rootPath, folderPath)).map((directory) => (
-        collectTemplateTree(rootPath, joinTemplatePath(dir, directory.name), withContent, deps)
+    const nested = await Promise.all((await deps.scanSubdirectories(repositoryId, folderPath)).map((directory) => (
+        collectTemplateTree(repositoryId, joinTemplatePath(dir, directory.name), withContent, deps)
     )))
 
     return [...own, ...nested.flat()]
 }
 
-const collectTemplateFolders = async (rootPath, dir, scanSubdirectories) => {
-    const nested = await Promise.all((await scanSubdirectories(rootPath, templatesFolderOf(dir))).map(async (directory) => {
+const collectTemplateFolders = async (repositoryId, dir, scanSubdirectories) => {
+    const nested = await Promise.all((await scanSubdirectories(repositoryId, templatesFolderOf(dir))).map(async (directory) => {
         const path = joinTemplatePath(dir, directory.name)
-        return [path, ...await collectTemplateFolders(rootPath, path, scanSubdirectories)]
+        return [path, ...await collectTemplateFolders(repositoryId, path, scanSubdirectories)]
     }))
 
     return nested.flat()
@@ -54,7 +54,7 @@ export function useTemplates() {
         deleteNoteFile
     } = useFileStorage()
 
-    const rootPath = activeRepository?.rootPath
+    const repositoryId = activeRepository?.id
 
     const hasTemplatesFolder = useCallback(async () => {
         if (!activeRepository) return false
@@ -64,17 +64,17 @@ export function useTemplates() {
     }, [activeRepository, ensureTemplatesFolder])
 
     const collectTemplates = useCallback(
-        (dir, withContent) => collectTemplateTree(rootPath, dir, withContent, {
+        (dir, withContent) => collectTemplateTree(repositoryId, dir, withContent, {
             scanMarkdownFiles,
             scanSubdirectories,
             readNotes
         }),
-        [rootPath, scanMarkdownFiles, scanSubdirectories, readNotes]
+        [repositoryId, scanMarkdownFiles, scanSubdirectories, readNotes]
     )
 
     const collectFolders = useCallback(
-        (dir) => collectTemplateFolders(rootPath, dir, scanSubdirectories),
-        [rootPath, scanSubdirectories]
+        (dir) => collectTemplateFolders(repositoryId, dir, scanSubdirectories),
+        [repositoryId, scanSubdirectories]
     )
 
     const listTemplates = useCallback(async ({ withContent = true } = {}) => {
@@ -90,30 +90,30 @@ export function useTemplates() {
     const getTemplate = useCallback(async (path) => {
         const { dir, base } = splitTemplatePath(path)
         const folderPath = templatesFolderOf(dir)
-        if (!await hasTemplatesFolder() || !fileExists(rootPath, folderPath, base)) return null
+        if (!await hasTemplatesFolder() || !fileExists(repositoryId, folderPath, base)) return null
 
-        const [content] = await readNotes(rootPath, [joinPath(folderPath, base)])
+        const [content] = await readNotes(repositoryId, [joinPath(folderPath, base)])
 
         return { filename: path, name: stripNoteExtension(base), content: content ?? '' }
-    }, [rootPath, hasTemplatesFolder, fileExists, readNotes])
+    }, [repositoryId, hasTemplatesFolder, fileExists, readNotes])
 
     const updateTemplate = useCallback(async (currentPath, name, content) => {
         const { dir, base } = splitTemplatePath(currentPath)
         const folderPath = templatesFolderOf(dir)
-        if (!await hasTemplatesFolder() || !fileExists(rootPath, folderPath, base)) return currentPath
+        if (!await hasTemplatesFolder() || !fileExists(repositoryId, folderPath, base)) return currentPath
 
-        const existingNames = (await scanMarkdownFiles(rootPath, folderPath)).map((file) => file.name)
+        const existingNames = (await scanMarkdownFiles(repositoryId, folderPath)).map((file) => file.name)
         const filename = getUniqueFilename(existingNames, name, base)
 
         if (filename !== base) {
-            await renameNoteFile(rootPath, folderPath, base, filename)
+            await renameNoteFile(repositoryId, folderPath, base, filename)
         }
 
-        writeNoteFile(rootPath, folderPath, filename, content)
+        writeNoteFile(repositoryId, folderPath, filename, content)
         notifyTemplatesChanged()
         return joinTemplatePath(dir, filename)
     }, [
-        rootPath,
+        repositoryId,
         hasTemplatesFolder,
         fileExists,
         scanMarkdownFiles,
@@ -124,20 +124,20 @@ export function useTemplates() {
     const deleteTemplate = useCallback(async (path) => {
         const { dir, base } = splitTemplatePath(path)
 
-        if (await hasTemplatesFolder()) deleteNoteFile(rootPath, templatesFolderOf(dir), base)
+        if (await hasTemplatesFolder()) deleteNoteFile(repositoryId, templatesFolderOf(dir), base)
         notifyTemplatesChanged()
-    }, [rootPath, hasTemplatesFolder, deleteNoteFile])
+    }, [repositoryId, hasTemplatesFolder, deleteNoteFile])
 
     const addTemplate = useCallback(async (name, content = '', folder = '') => {
         const folderPath = templatesFolderOf(folder)
         await hasTemplatesFolder()
-        const existingNames = (await scanMarkdownFiles(rootPath, folderPath)).map((file) => file.name)
+        const existingNames = (await scanMarkdownFiles(repositoryId, folderPath)).map((file) => file.name)
         const filename = getUniqueFilename(existingNames, name, null)
 
-        writeNoteFile(rootPath, folderPath, filename, content)
+        writeNoteFile(repositoryId, folderPath, filename, content)
         notifyTemplatesChanged()
         return joinTemplatePath(folder, filename)
-    }, [rootPath, hasTemplatesFolder, scanMarkdownFiles, writeNoteFile])
+    }, [repositoryId, hasTemplatesFolder, scanMarkdownFiles, writeNoteFile])
 
     const importTemplate = useCallback(async (fileUri, name, folder = '') => {
         const file = new File(fileUri)
@@ -152,11 +152,11 @@ export function useTemplates() {
         const path = templatesFolderOf(joinTemplatePath(parent, folderName))
         await hasTemplatesFolder()
 
-        if (!folderExists(rootPath, path)) createFolder(rootPath, path)
+        if (!folderExists(repositoryId, path)) createFolder(repositoryId, path)
         notifyTemplatesChanged()
 
         return joinTemplatePath(parent, folderName)
-    }, [rootPath, hasTemplatesFolder, folderExists, createFolder])
+    }, [repositoryId, hasTemplatesFolder, folderExists, createFolder])
 
     return {
         listTemplates,

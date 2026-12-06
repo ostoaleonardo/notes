@@ -2,10 +2,10 @@ import { renderHook } from '@testing-library/react-native'
 
 import { useRepositorySync } from '../use-repository-sync'
 
-const repo = (id, rootPath) => ({ id, rootPath, name: id, createdAt: 1 })
+const repo = (id) => ({ id, name: id, createdAt: 1 })
 
-const root = repo('root', '/root')
-const other = repo('other', '/other')
+const root = repo('root')
+const other = repo('other')
 
 const kept = { path: 'kept', uri: '/root/kept' }
 const removed = { path: 'removed', uri: '/root/removed' }
@@ -65,7 +65,7 @@ describe('repository sync', () => {
         const { props, result } = await setup({
             repositories: [root],
             folderEntries: { root: [kept] },
-            scans: { '/root': [kept] }
+            scans: { root: [kept] }
         })
 
         await result.current.reconcileFolders()
@@ -78,7 +78,7 @@ describe('repository sync', () => {
         const { props, result } = await setup({
             repositories: [root],
             folderEntries: { root: [kept, removed] },
-            scans: { '/root': [kept] }
+            scans: { root: [kept] }
         })
 
         await result.current.reconcileFolders()
@@ -92,7 +92,7 @@ describe('repository sync', () => {
         const { props, result } = await setup({
             repositories: [root],
             folderEntries: { root: [] },
-            scans: { '/root': [kept] }
+            scans: { root: [kept] }
         })
 
         await result.current.reconcileFolders()
@@ -105,7 +105,7 @@ describe('repository sync', () => {
         const { props, result } = await setup({
             repositories: [root, other],
             folderEntries: { root: [kept], other: [] },
-            existingUris: ['/other']
+            existingUris: ['other']
         })
 
         await result.current.reconcileFolders()
@@ -119,7 +119,7 @@ describe('repository sync', () => {
         const { props, result } = await setup({
             repositories: [root],
             folderEntries: { root: [kept] },
-            scans: { '/root': new Error('denied') }
+            scans: { root: new Error('denied') }
         })
 
         await result.current.reconcileFolders()
@@ -132,7 +132,7 @@ describe('repository sync', () => {
             repositories: [root, other],
             folderEntries: { root: [], other: [] },
             activeRepositoryId: 'root',
-            existingUris: ['/other']
+            existingUris: ['other']
         })
 
         await result.current.reconcileFolders()

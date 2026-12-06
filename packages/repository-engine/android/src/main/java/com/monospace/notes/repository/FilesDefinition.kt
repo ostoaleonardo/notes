@@ -10,28 +10,28 @@ import java.io.File
 import java.io.IOException
 
 internal fun ModuleDefinitionBuilder.defineFiles(runtime: RepositoryRuntime) = with(runtime) {
-    Function("entryInfo") { rootPath: String, path: String ->
-        entryInfo(rootPath, path)
+    Function("entryInfo") { repositoryId: String, path: String ->
+        entryInfo(rootOf(repositoryId), path)
     }
 
-    Function("writeNoteFile") { rootPath: String, folderPath: String, filename: String, text: String ->
-        noteSinkFor(rootPath, folderPath).write(filename, text).modified.toDouble()
+    Function("writeNoteFile") { repositoryId: String, folderPath: String, filename: String, text: String ->
+        sinkOf(repositoryId, folderPath).write(filename, text).modified.toDouble()
     }
 
-    Function("deleteNoteFile") { rootPath: String, folderPath: String, filename: String ->
-        noteSinkFor(rootPath, folderPath).delete(filename)
+    Function("deleteNoteFile") { repositoryId: String, folderPath: String, filename: String ->
+        sinkOf(repositoryId, folderPath).delete(filename)
     }
 
-    Function("createFolder") { rootPath: String, path: String ->
-        repositoryFor(rootPath).createDir(path)
+    Function("createFolder") { repositoryId: String, path: String ->
+        filesOf(repositoryId).createDir(path)
     }
 
-    AsyncFunction("copyFileIntoFolder") Coroutine { sourceUri: String, rootPath: String, folderPath: String, filename: String ->
-        withContext(Dispatchers.IO) { copyIntoFolder(context, sourceUri, rootPath, folderPath, filename) }
+    AsyncFunction("copyFileIntoFolder") Coroutine { sourceUri: String, repositoryId: String, folderPath: String, filename: String ->
+        withContext(Dispatchers.IO) { copyIntoFolder(context, sourceUri, rootOf(repositoryId), folderPath, filename) }
     }
 
-    Function("deleteFolder") { rootPath: String, path: String ->
-        repositoryFor(rootPath).removeDir(path)
+    Function("deleteFolder") { repositoryId: String, path: String ->
+        filesOf(repositoryId).removeDir(path)
     }
 }
 

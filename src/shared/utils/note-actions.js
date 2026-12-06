@@ -89,14 +89,13 @@ export const createNoteActions = ({ latest, setNotes, fileStorage, saveQueue, li
                 const location = getVersionLocation(folders, note.folderPath)
                 if (!location) return
 
-                const { repositoryId, rootPath } = location
-                if (!fileStorage.fileExists(rootPath, note.folderPath, note.filename)) return
+                const { repositoryId } = location
+                if (!fileStorage.fileExists(repositoryId, note.folderPath, note.filename)) return
 
                 const behavior = latest().deleteBehavior
 
                 await deleteNoteFiles(behavior, {
                     repositoryId,
-                    rootPath,
                     folderPath: note.folderPath,
                     filename: note.filename
                 }, fileStorage)

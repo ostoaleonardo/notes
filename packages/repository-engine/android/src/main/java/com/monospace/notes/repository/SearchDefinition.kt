@@ -6,9 +6,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 internal fun ModuleDefinitionBuilder.defineSearch(runtime: RepositoryRuntime) = with(runtime) {
-    AsyncFunction("searchOpen") Coroutine { repositoryId: String, rootPath: String, requestJson: String ->
+    AsyncFunction("searchOpen") Coroutine { repositoryId: String, requestJson: String ->
         withContext(Dispatchers.IO) {
-            searches.open(engine(repositoryId), rootPath, readDispatcher, requestJson)
+            searches.open(engine(repositoryId), rootOf(repositoryId), readDispatcher, requestJson)
         }
     }
 
@@ -16,9 +16,9 @@ internal fun ModuleDefinitionBuilder.defineSearch(runtime: RepositoryRuntime) = 
         withContext(Dispatchers.IO) { searches.step(id, size) }
     }
 
-    AsyncFunction("searchWarm") Coroutine { repositoryId: String, rootPath: String, folderPaths: List<String> ->
+    AsyncFunction("searchWarm") Coroutine { repositoryId: String, folderPaths: List<String> ->
         withContext(Dispatchers.IO) {
-            searches.warm(engine(repositoryId), rootPath, readDispatcher, folderPaths)
+            searches.warm(engine(repositoryId), rootOf(repositoryId), readDispatcher, folderPaths)
         }
     }
 

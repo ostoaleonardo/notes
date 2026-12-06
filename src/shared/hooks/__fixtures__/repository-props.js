@@ -40,7 +40,9 @@ export const makeProps = (overrides = {}) => {
             deleteFolder: jest.fn(),
             renameFolder: jest.fn(async ({ newName }) => ({ path: newName })),
             removeFolder: jest.fn(async () => {}),
-            deleteFolderIndex: jest.fn()
+            deleteFolderIndex: jest.fn(),
+            renameRepositoryDirectory: jest.fn(async (id, name) => `/parent/${name}`),
+            isStorageRoot: jest.fn(() => false)
         },
         seedWelcomeNote: jest.fn(async () => null),
         setPendingWelcomeNoteId: jest.fn(),

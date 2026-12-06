@@ -24,9 +24,8 @@ jest.mock('@/shared/utils/log-error', () => ({
     logError: jest.fn()
 }))
 
-const ROOT_URI = 'content://repo'
 
-const repository = { id: 'root', rootPath: ROOT_URI, name: 'repo' }
+const repository = { id: 'root', name: 'repo' }
 
 const rootNote = (name) => name
 const workNote = (name) => `Work/${name}`
@@ -59,7 +58,7 @@ describe('recent notes of the active repository', () => {
             expect(result.current.recent).toEqual([workNote('b.md'), rootNote('a.md')])
         })
         expect(result.current.activeId).toBe(workNote('b.md'))
-        expect(mockFileStorage.readState).toHaveBeenCalledWith(ROOT_URI, 'recents.json', {})
+        expect(mockFileStorage.readState).toHaveBeenCalledWith('root', 'recents.json', {})
     })
 
 

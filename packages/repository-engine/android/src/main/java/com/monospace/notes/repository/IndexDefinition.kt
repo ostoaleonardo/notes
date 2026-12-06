@@ -9,12 +9,12 @@ import kotlinx.coroutines.withContext
 internal fun ModuleDefinitionBuilder.defineIndex(runtime: RepositoryRuntime) = with(runtime) {
     Events(INDEX_PROGRESS_EVENT)
 
-    AsyncFunction("indexRepository") Coroutine { repositoryId: String, rootPath: String, folderPath: String ->
+    AsyncFunction("indexRepository") Coroutine { repositoryId: String, folderPath: String ->
         indexLock.withLock {
             withContext(Dispatchers.IO) {
                 val stats = indexRepository(
                     engine(repositoryId),
-                    rootPath,
+                    rootOf(repositoryId),
                     folderPath
                 ) { done, total ->
                     sendEvent(

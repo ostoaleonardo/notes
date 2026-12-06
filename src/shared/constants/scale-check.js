@@ -1,5 +1,5 @@
 export const SCALE_CHECK_LOG_PREFIX = '[scale]'
-export const SCALE_CHECK_FOLDER_URI = 'content://com.android.externalstorage.documents/tree/primary%3ADocuments%2Fstress-20k'
+export const SCALE_CHECK_FOLDER_PATH = '/storage/emulated/0/Documents/stress-20k'
 export const SCALE_CHECK_FOLDER_ID = 'scale-check'
 export const SCALE_CHECK_READ_BATCH = 500
 export const SCALE_CHECK_RUNS = 3

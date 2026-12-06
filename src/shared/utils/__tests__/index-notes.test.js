@@ -60,7 +60,7 @@ describe('build a note from index metadata', () => {
 })
 
 describe('load notes from the index', () => {
-    const repository = { id: 'repo', rootPath: 'file:///repo' }
+    const repository = { id: 'repo', repositoryId: 'file:///repo' }
 
     const buildFs = (items) => ({
         listNoteMetadata: jest.fn(async () => JSON.stringify(items))

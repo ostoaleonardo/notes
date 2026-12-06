@@ -8,8 +8,8 @@ export const invalidateMediaIndex = () => {
     cached = null
 }
 
-export const getAttachmentEntries = (rootPath, scanAttachments) => {
-    if (cached?.rootPath !== rootPath) cached = { rootPath, entries: scanAttachments(rootPath) }
+export const getAttachmentEntries = (repositoryId, scanAttachments) => {
+    if (cached?.repositoryId !== repositoryId) cached = { repositoryId, entries: scanAttachments(repositoryId) }
 
     return cached.entries
 }

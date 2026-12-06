@@ -4,10 +4,14 @@ import android.content.Context
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import uniffi.engine.Engine
+import uniffi.engine.FsNoteSink
 import uniffi.engine.FsRepositoryHandle
+import uniffi.engine.NoteSink
 import uniffi.engine.RepositoryFiles
 import uniffi.engine.StateHandle
 import uniffi.engine.VersionsHandle
+import java.io.File
+import java.io.IOException
 import java.util.concurrent.ConcurrentHashMap
 
 internal class RepositoryRuntime(
@@ -21,6 +25,7 @@ internal class RepositoryRuntime(
     val indexLock = Mutex()
     val searches = SearchRegistry()
 
+    private val roots = ConcurrentHashMap<String, String>()
     private val engines = ConcurrentHashMap<String, Engine>()
 
     private val versionStores = ConcurrentHashMap<String, VersionsHandle>()
@@ -38,11 +43,35 @@ internal class RepositoryRuntime(
         INDEX_DATABASE_EXTRAS.forEach { java.io.File(database.path + it).delete() }
     }
 
-    fun versionsFor(rootPath: String): VersionsHandle =
-        versionStores.getOrPut(rootPath) { VersionsHandle(repositoryFor(rootPath)) }
+    fun open(repositoryId: String, rootPath: String) {
+        roots[repositoryId] = rootPath
+        versionStores.remove(repositoryId)
+        stateStores.remove(repositoryId)
+    }
 
-    fun stateFor(rootPath: String): StateHandle =
-        stateStores.getOrPut(rootPath) { StateHandle(repositoryFor(rootPath)) }
+    fun rootOf(repositoryId: String): String =
+        roots[repositoryId] ?: throw IOException("repository is not open: $repositoryId")
+
+    fun filesOf(repositoryId: String): RepositoryFiles = FsRepositoryHandle(rootOf(repositoryId))
+
+    fun sinkOf(repositoryId: String, folderPath: String): NoteSink =
+        FsNoteSink(rootFile(rootOf(repositoryId), folderPath).path)
+
+    fun versionsFor(repositoryId: String): VersionsHandle =
+        versionStores.getOrPut(repositoryId) { VersionsHandle(filesOf(repositoryId)) }
+
+    fun stateFor(repositoryId: String): StateHandle =
+        stateStores.getOrPut(repositoryId) { StateHandle(filesOf(repositoryId)) }
+
+    fun renameRoot(repositoryId: String, newName: String): String {
+        val current = File(rootOf(repositoryId))
+        val target = File(current.parentFile, newName)
+
+        if (target.exists()) throw IOException("$newName already exists")
+        if (!current.renameTo(target)) throw IOException("cannot rename ${current.name}")
+
+        open(repositoryId, target.path)
+
+        return target.path
+    }
 }
-
-internal fun repositoryFor(rootPath: String): RepositoryFiles = FsRepositoryHandle(rootPath)

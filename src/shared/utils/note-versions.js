@@ -21,14 +21,14 @@ export const unpackVersions = (raw, limit = Infinity) => {
 
 export const loadNoteVersions = async (fileStorage, location, filename, limit) => {
     const notePath = joinPath(location.folderPath, filename)
-    return unpackVersions(await fileStorage.readVersions(location.rootPath, notePath), limit)
+    return unpackVersions(await fileStorage.readVersions(location.repositoryId, notePath), limit)
 }
 
 export const commitNoteVersion = async (fileStorage, location, filename, title, content, limits) => {
-    if (!location || !fileStorage.fileExists(location.rootPath, location.folderPath, filename)) return false
+    if (!location || !fileStorage.fileExists(location.repositoryId, location.folderPath, filename)) return false
 
     return fileStorage.commitVersion(
-        location.rootPath,
+        location.repositoryId,
         joinPath(location.folderPath, filename),
         title,
         content,

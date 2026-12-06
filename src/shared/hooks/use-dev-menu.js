@@ -86,8 +86,8 @@ export function useDevMenu() {
     const resetApp = async () => {
         if (activeRepository) {
             await clearRepository(getVersionLocation(folders, ROOT_FOLDER_PATH))
-            deleteFolder(activeRepository.rootPath, TEMPLATES_FOLDER_NAME)
-            deleteFolder(activeRepository.rootPath, NOTES_FOLDER_NAME)
+            deleteFolder(activeRepository.id, TEMPLATES_FOLDER_NAME)
+            deleteFolder(activeRepository.id, NOTES_FOLDER_NAME)
         }
 
         await setItem(STORAGE_KEYS.REPOSITORIES, JSON.stringify([]))
@@ -110,32 +110,32 @@ export function useDevMenu() {
         await setItem(STORAGE_KEYS.CATEGORIES, JSON.stringify(legacyTags))
     }
 
-    const writeTestNotes = (notes, rootPath) => {
+    const writeTestNotes = (notes, repositoryId) => {
         notes.forEach(({ folder, filename, content }) => {
-            writeNoteFile(rootPath, folder.join(PATH_SEPARATOR), filename, content)
+            writeNoteFile(repositoryId, folder.join(PATH_SEPARATOR), filename, content)
         })
     }
 
-    const writeTestTemplates = (templates, rootPath) => {
-        ensureFolder(rootPath, TEMPLATES_FOLDER_NAME)
+    const writeTestTemplates = (templates, repositoryId) => {
+        ensureFolder(repositoryId, TEMPLATES_FOLDER_NAME)
 
         templates.forEach(({ folder, filename, content }) => {
             const folderPath = templatesFolderOf(folder.join(TEMPLATE_PATH_SEPARATOR))
 
-            createFolder(rootPath, folderPath)
-            writeNoteFile(rootPath, folderPath, filename, content)
+            createFolder(repositoryId, folderPath)
+            writeNoteFile(repositoryId, folderPath, filename, content)
         })
     }
 
-    const writeTestFiles = async (files, rootPath) => {
+    const writeTestFiles = async (files, repositoryId) => {
         for (const { filename, bytes } of files) {
-            if (fileExists(rootPath, IMAGES_FOLDER_NAME, filename)) continue
+            if (fileExists(repositoryId, IMAGES_FOLDER_NAME, filename)) continue
 
             const source = new File(Paths.cache, filename)
             if (!source.exists) source.create()
             source.write(bytes)
 
-            await copyImageFile(rootPath, IMAGES_FOLDER_NAME, filename, source.uri)
+            await copyImageFile(repositoryId, IMAGES_FOLDER_NAME, filename, source.uri)
         }
     }
 
@@ -153,13 +153,13 @@ export function useDevMenu() {
                 created = root
             }
 
-            plan.folders.forEach((segments) => createFolder(root.rootPath, segments.join(PATH_SEPARATOR)))
+            plan.folders.forEach((segments) => createFolder(root.id, segments.join(PATH_SEPARATOR)))
 
-            writeTestNotes(plan.notes, root.rootPath)
-            writeTestTemplates(plan.templates, root.rootPath)
-            await writeTestFiles(plan.files, root.rootPath)
+            writeTestNotes(plan.notes, root.id)
+            writeTestTemplates(plan.templates, root.id)
+            await writeTestFiles(plan.files, root.id)
 
-            const pinnedItems = await readState(root.rootPath, STATE_FILES.PINNED, [])
+            const pinnedItems = await readState(root.id, STATE_FILES.PINNED, [])
             const pinnedPaths = new Set(pinnedItems.map((item) => item.path))
 
             DEV_TEST_PINNED_TITLES.forEach((title) => {
@@ -168,7 +168,7 @@ export function useDevMenu() {
                     pinnedItems.push({ type: PINNED_TYPES.FILE, ctime: Date.now(), path })
                 }
             })
-            await writeState(root.rootPath, STATE_FILES.PINNED, pinnedItems)
+            await writeState(root.id, STATE_FILES.PINNED, pinnedItems)
 
             if (created) {
                 await setItem(STORAGE_KEYS.REPOSITORIES, JSON.stringify([...repositories, created]))
@@ -183,7 +183,7 @@ export function useDevMenu() {
     const createWelcomeNote = async () => {
         if (!activeRepository) return
 
-        const uri = activeRepository.rootPath
+        const uri = activeRepository.id
         const { title, content } = getWelcomeNote()
         const filename = `${sanitizeFilename(title)}${NOTE_FILE_EXTENSION}`
 

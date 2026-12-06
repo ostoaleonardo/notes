@@ -88,13 +88,13 @@ export const createNativeSearch = (fs, {
     warm: async (repository, notes) => {
         if (typeof fs.searchWarm !== 'function' || !notes.length) return
 
-        await fs.searchWarm(repository.id, repository.rootPath, collectFolderPaths(notes))
+        await fs.searchWarm(repository.id, collectFolderPaths(notes))
     },
 
     open: async ({ repository, ast, notes, pinned, matchCase, sort, isCancelled }) => {
         if (typeof fs.searchOpen !== 'function' || !notes.length) return null
 
-        const id = await fs.searchOpen(repository.id, repository.rootPath, JSON.stringify({
+        const id = await fs.searchOpen(repository.id, JSON.stringify({
             query: toNativeNode(ast),
             sort,
             folderPaths: collectFolderPaths(notes),

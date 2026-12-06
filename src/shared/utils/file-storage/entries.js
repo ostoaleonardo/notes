@@ -19,26 +19,26 @@ const isNoteFolder = (entry) => (
     !RESERVED_FOLDER_NAMES.includes(entry.name)
 )
 
-export const entryInfo = (rootPath, path) => repositoryEngine.entryInfo(rootPath, path)
+export const entryInfo = (repositoryId, path) => repositoryEngine.entryInfo(repositoryId, path)
 
-export const folderExists = (rootPath, path) => !!entryInfo(rootPath, path)?.isDirectory
+export const folderExists = (repositoryId, path) => !!entryInfo(repositoryId, path)?.isDirectory
 
-export const fileExists = (rootPath, folderPath, filename) => {
-    const entry = entryInfo(rootPath, joinPath(folderPath, filename))
+export const fileExists = (repositoryId, folderPath, filename) => {
+    const entry = entryInfo(repositoryId, joinPath(folderPath, filename))
 
     return !!entry && !entry.isDirectory
 }
 
-export const createFolder = (rootPath, path) => {
-    repositoryEngine.createFolder(rootPath, path)
+export const createFolder = (repositoryId, path) => {
+    repositoryEngine.createFolder(repositoryId, path)
 
-    return entryInfo(rootPath, path)
+    return entryInfo(repositoryId, path)
 }
 
-export const ensureFolder = (rootPath, path) => entryInfo(rootPath, path) ?? createFolder(rootPath, path)
+export const ensureFolder = (repositoryId, path) => entryInfo(repositoryId, path) ?? createFolder(repositoryId, path)
 
-export const deleteFolder = (rootPath, path) => {
-    repositoryEngine.deleteFolder(rootPath, path)
+export const deleteFolder = (repositoryId, path) => {
+    repositoryEngine.deleteFolder(repositoryId, path)
     invalidateMediaIndex()
 }
 
@@ -52,11 +52,11 @@ const toEntries = ({ uris, names, directories, lastModified, sizes }) => names.m
     size: sizes[index]
 }))
 
-const scanEntries = (rootPath, folderPath) => {
-    const key = `${rootPath}${PENDING_SCAN_KEY_SEPARATOR}${folderPath}`
+const scanEntries = (repositoryId, folderPath) => {
+    const key = `${repositoryId}${PENDING_SCAN_KEY_SEPARATOR}${folderPath}`
 
     if (!pendingScans.has(key)) {
-        const scan = repositoryEngine.listFolder(rootPath, folderPath)
+        const scan = repositoryEngine.listFolder(repositoryId, folderPath)
             .then(toEntries)
             .finally(() => pendingScans.delete(key))
         pendingScans.set(key, scan)
@@ -65,28 +65,28 @@ const scanEntries = (rootPath, folderPath) => {
     return pendingScans.get(key)
 }
 
-export const scanMarkdownFiles = async (rootPath, folderPath) => (
-    (await scanEntries(rootPath, folderPath)).filter(isMarkdownFile)
+export const scanMarkdownFiles = async (repositoryId, folderPath) => (
+    (await scanEntries(repositoryId, folderPath)).filter(isMarkdownFile)
 )
 
-export const scanSubdirectories = async (rootPath, folderPath) => (
-    (await scanEntries(rootPath, folderPath)).filter(isNoteFolder)
+export const scanSubdirectories = async (repositoryId, folderPath) => (
+    (await scanEntries(repositoryId, folderPath)).filter(isNoteFolder)
 )
 
-export const readNotes = (rootPath, paths) => repositoryEngine.readNotes(rootPath, paths)
+export const readNotes = (repositoryId, paths) => repositoryEngine.readNotes(repositoryId, paths)
 
-export const noteModified = (rootPath, folderPath, filename) => (
-    repositoryEngine.noteModified(rootPath, folderPath, filename)
+export const noteModified = (repositoryId, folderPath, filename) => (
+    repositoryEngine.noteModified(repositoryId, folderPath, filename)
 )
 
-export const scanAttachments = async (rootPath) => {
-    const { uris, names, folders } = await repositoryEngine.listAttachments(rootPath)
+export const scanAttachments = async (repositoryId) => {
+    const { uris, names, folders } = await repositoryEngine.listAttachments(repositoryId)
 
     return names.map((filename, index) => ({ filename, uri: uris[index], folder: folders[index] }))
 }
 
-export const copyImageFile = async (rootPath, folderPath, filename, sourceUri) => {
-    const file = await repositoryEngine.copyFileIntoFolder(sourceUri, rootPath, folderPath, filename)
+export const copyImageFile = async (repositoryId, folderPath, filename, sourceUri) => {
+    const file = await repositoryEngine.copyFileIntoFolder(sourceUri, repositoryId, folderPath, filename)
     invalidateMediaIndex()
 
     return file

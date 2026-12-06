@@ -22,9 +22,8 @@ jest.mock('@/shared/utils/log-error', () => ({
     logError: jest.fn()
 }))
 
-const ROOT_URI = 'content://repo'
 
-const repository = { id: 'root', rootPath: ROOT_URI, name: 'repo' }
+const repository = { id: 'root', name: 'repo' }
 
 const setup = () => renderHook(() => useContext(PinnedContext), { wrapper: PinnedProvider })
 
@@ -46,7 +45,7 @@ describe('pinned notes of the active repository', () => {
         await waitFor(() => {
             expect(result.current.pinned).toEqual(new Set(['Work/b.md']))
         })
-        expect(mockFileStorage.readState).toHaveBeenCalledWith(ROOT_URI, 'pinned.json', [])
+        expect(mockFileStorage.readState).toHaveBeenCalledWith('root', 'pinned.json', [])
     })
 
     test('starts empty when there is no active repository', async () => {
@@ -66,7 +65,7 @@ describe('pinned notes of the active repository', () => {
 
         expect(result.current.pinned).toEqual(new Set(['a.md']))
         expect(mockFileStorage.writeState).toHaveBeenCalledWith(
-            ROOT_URI,
+            'root',
             'pinned.json',
             [expect.objectContaining({ type: 'file', path: 'a.md' })]
         )
@@ -93,6 +92,6 @@ describe('pinned notes of the active repository', () => {
         await act(async () => result.current.updatePinned(new Set()))
 
         expect(result.current.pinned.size).toBe(0)
-        expect(mockFileStorage.writeState).toHaveBeenCalledWith(ROOT_URI, 'pinned.json', [])
+        expect(mockFileStorage.writeState).toHaveBeenCalledWith('root', 'pinned.json', [])
     })
 })

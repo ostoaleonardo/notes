@@ -1,15 +1,10 @@
 package com.monospace.notes.repository
 
 import uniffi.engine.DecomposeReport
-import uniffi.engine.FsNoteSink
 import uniffi.engine.MergeReport
 import uniffi.engine.MoveReport
 import uniffi.engine.NotePartsRecord
-import uniffi.engine.NoteSink
 import uniffi.engine.SaveReport
-
-internal fun noteSinkFor(rootPath: String, folderPath: String): NoteSink =
-    FsNoteSink(rootFile(rootPath, folderPath).path)
 
 internal fun saveReportToMap(report: SaveReport): Map<String, Any> = when (report) {
     is SaveReport.Saved -> mapOf(

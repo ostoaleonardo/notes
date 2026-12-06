@@ -229,14 +229,13 @@ describe('renaming, moving and deleting notes', () => {
 
         const moved = await fileStorage.moveNote({
             repositoryId: 'repo',
-            rootPath: ROOT,
             filename: 'a.md',
             fromPath: 'Folder',
             toPath: 'Other'
         })
 
         expect(moved).toEqual({ status: 'moved', updatedAt: 7 })
-        expect(native.moveNote).toHaveBeenCalledWith('repo', ROOT, 'a.md', 'Folder', 'Other')
+        expect(native.moveNote).toHaveBeenCalledWith('repo', 'a.md', 'Folder', 'Other')
     })
 
     test('trashes a note natively into the repository trash folder', async () => {
@@ -246,13 +245,12 @@ describe('renaming, moving and deleting notes', () => {
 
         const target = await fileStorage.trashNote({
             repositoryId: 'repo',
-            rootPath: ROOT,
             folderPath: 'Folder',
             filename: 'a.md'
         })
 
         expect(target).toBe('a (2).md')
-        expect(native.trashNote).toHaveBeenCalledWith('repo', ROOT, 'Folder', 'a.md', '.trash')
+        expect(native.trashNote).toHaveBeenCalledWith('repo', 'Folder', 'a.md', '.trash')
     })
 })
 
@@ -265,7 +263,7 @@ describe('clearing a repository', () => {
         seedFile(`${FOLDER}/b.md`)
         seedFile(`${FOLDER}/keep.txt`)
 
-        await fileStorage.clearRepository({ rootPath: ROOT, folderPath: 'work' })
+        await fileStorage.clearRepository({ repositoryId: ROOT, folderPath: 'work' })
 
         expect(names(await fileStorage.scanMarkdownFiles(FOLDER, ''))).toEqual([])
         expect(mockFs.has(`${FOLDER}/keep.txt`)).toBe(true)
@@ -393,13 +391,12 @@ describe('directories', () => {
 
         const renamed = await fileStorage.renameFolder({
             repositoryId: 'repo',
-            rootPath: ROOT,
             folderPath: 'old',
             newName: 'renamed'
         })
 
         expect(renamed).toEqual({ path: 'renamed', uri: `${ROOT}/renamed/` })
-        expect(native.renameFolder).toHaveBeenCalledWith('repo', ROOT, 'old', 'renamed')
+        expect(native.renameFolder).toHaveBeenCalledWith('repo', 'old', 'renamed')
     })
 
     test('propagates a failed folder rename', async () => {
@@ -410,7 +407,6 @@ describe('directories', () => {
         await expect(
             fileStorage.renameFolder({
                 repositoryId: 'repo',
-                rootPath: ROOT,
                 folderPath: 'old',
                 newName: 'renamed'
             })
@@ -422,12 +418,11 @@ describe('directories', () => {
 
         await fileStorage.removeFolder({
             repositoryId: 'repo',
-            rootPath: ROOT,
             folderPath: 'old',
             dropVersions: true
         })
 
-        expect(native.removeFolder).toHaveBeenCalledWith('repo', ROOT, 'old', true)
+        expect(native.removeFolder).toHaveBeenCalledWith('repo', 'old', true)
     })
 })
 

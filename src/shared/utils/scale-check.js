@@ -8,7 +8,7 @@ import { collectTags } from '@/shared/utils/note-tags'
 
 import { NOTE_FILE_EXTENSION } from '@/shared/constants/file-storage'
 import {
-    SCALE_CHECK_FOLDER_URI,
+    SCALE_CHECK_FOLDER_PATH,
     SCALE_CHECK_FTS_QUERIES,
     SCALE_CHECK_LOG_PREFIX,
     SCALE_CHECK_READ_BATCH,
@@ -44,7 +44,7 @@ const readAll = async (paths) => {
     for (let from = 0; from < paths.length; from += SCALE_CHECK_READ_BATCH) {
         const batch = paths.slice(from, from + SCALE_CHECK_READ_BATCH)
 
-        texts.push(...await repositoryEngine.readNotes(SCALE_CHECK_FOLDER_URI, batch))
+        texts.push(...await repositoryEngine.readNotes(SCALE_CHECK_FOLDER_ID, batch))
     }
 
     return texts
@@ -88,13 +88,13 @@ const queryTime = async (label, sql, ...params) => {
 const measureNative = async () => {
     const indexed = await best(async () => {
         await repositoryEngine.removeRepositoryIndex(SCALE_CHECK_FOLDER_ID)
-        return repositoryEngine.indexRepository(SCALE_CHECK_FOLDER_ID, SCALE_CHECK_FOLDER_URI, '')
+        return repositoryEngine.indexRepository(SCALE_CHECK_FOLDER_ID, '')
     })
 
     const stats = indexed.result
     log(`native cold index: best ${indexed.ms} ms (scan ${stats.scanMs}, read+parse ${stats.readParseMs}, write ${stats.writeMs}), ${stats.total} notes`)
 
-    const noop = await best(() => repositoryEngine.indexRepository(SCALE_CHECK_FOLDER_ID, SCALE_CHECK_FOLDER_URI, ''))
+    const noop = await best(() => repositoryEngine.indexRepository(SCALE_CHECK_FOLDER_ID, ''))
     log(`native reconcile with no changes: best ${noop.ms} ms`)
 
     await queryTime('tags with counts', SCALE_CHECK_SQL.TAGS)
@@ -110,8 +110,9 @@ const measureNative = async () => {
 
 export const checkScale = async () => {
     log(`js heap at start: ${heapMb()}`)
+    repositoryEngine.openRepository(SCALE_CHECK_FOLDER_ID, SCALE_CHECK_FOLDER_PATH)
 
-    const scan = await best(() => repositoryEngine.listFolder(SCALE_CHECK_FOLDER_URI, ''))
+    const scan = await best(() => repositoryEngine.listFolder(SCALE_CHECK_FOLDER_ID, ''))
     const { names, lastModified } = scan.result
     const markdown = names.map((_, index) => index).filter((index) => names[index].endsWith(NOTE_FILE_EXTENSION))
     const noteNames = markdown.map((index) => names[index])

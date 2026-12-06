@@ -23,7 +23,6 @@ jest.mock('@/shared/utils/log-error', () => ({
     logError: jest.fn()
 }))
 
-const ROOT_URI = 'content://repo'
 
 const setup = async (stored = {}) => {
     mockFileStorage.readState.mockResolvedValue(stored)
@@ -37,7 +36,7 @@ const lastWrite = () => mockFileStorage.writeState.mock.calls.at(-1)[2]
 describe('searches of the active repository', () => {
     beforeEach(() => {
         jest.clearAllMocks()
-        mockFolders.activeRepository = { id: 'root', rootPath: ROOT_URI }
+        mockFolders.activeRepository = { id: 'root' }
         mockFileStorage.writeState.mockResolvedValue()
     })
 
@@ -49,7 +48,7 @@ describe('searches of the active repository', () => {
 
         await waitFor(() => expect(result.current.recent).toEqual(['a']))
         expect(result.current.saved).toEqual([{ query: 'tag:work', matchCase: true }])
-        expect(mockFileStorage.readState).toHaveBeenCalledWith(ROOT_URI, 'searches.json', {})
+        expect(mockFileStorage.readState).toHaveBeenCalledWith('root', 'searches.json', {})
     })
 
     test('saves a search and writes it', async () => {

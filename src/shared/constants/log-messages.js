@@ -4,6 +4,7 @@ export const LOG_MESSAGES = {
     ERROR_COPYING_CODE: 'error copying code to the clipboard',
     ERROR_DELETING_NOTE: 'error deleting note',
     ERROR_DELETING_FOLDER: 'error deleting folder',
+    ERROR_RENAMING_REPOSITORY: 'error renaming repository',
     ERROR_MOVING_NOTE: 'error moving note',
     ERROR_DELETING_TEMPLATE: 'error deleting template',
     ERROR_GENERATING_TEST_DATA: 'error generating test data',

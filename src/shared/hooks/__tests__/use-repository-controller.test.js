@@ -18,7 +18,9 @@ const mockFileStorage = {
     removeFolder: jest.fn(async () => {}),
     renameFolder: jest.fn(),
     folderExists: jest.fn(() => true),
-    fileExists: jest.fn(() => false)
+    fileExists: jest.fn(() => false),
+    isStorageRoot: jest.fn(() => true),
+    renameRepositoryDirectory: jest.fn()
 }
 
 const mockSetItem = jest.fn()
@@ -39,8 +41,8 @@ jest.mock('../use-pro', () => ({
     usePro: () => ({ pro: mockPro })
 }))
 
-const ROOT = { id: 'root-1', rootPath: 'content://root-1', name: 'Root', createdAt: 1 }
-const OTHER = { id: 'other-1', rootPath: 'content://other-1', name: 'Other', createdAt: 2 }
+const ROOT = { id: 'root-1', name: 'Root', createdAt: 1 }
+const OTHER = { id: 'other-1', repositoryId: 'content://other-1', name: 'Other', createdAt: 2 }
 const CHILD_ENTRY = { path: 'child' }
 
 const renderRepositoryHook = ({
@@ -176,7 +178,7 @@ describe('delete repository', () => {
         })
 
         expect(outcome).toEqual(ROOT)
-        expect(mockFileStorage.deleteFolder).toHaveBeenCalledWith('content://root-1', '')
+        expect(mockFileStorage.deleteFolder).toHaveBeenCalledWith('root-1', '')
         expect(result.current.repositories.map((item) => item.id)).toEqual(['other-1'])
     })
 
@@ -213,7 +215,6 @@ describe('delete folder', () => {
 
         expect(mockFileStorage.removeFolder).toHaveBeenCalledWith({
             repositoryId: 'root-1',
-            rootPath: 'content://root-1',
             folderPath: 'child',
             dropVersions: true
         })
@@ -239,8 +240,8 @@ describe('reconcile repositories', () => {
 
     test('discovers a new folder created on disk outside the app', async () => {
         mockFileStorage.folderExists.mockReturnValue(true)
-        mockFileStorage.scanSubdirectories.mockImplementation(async (rootPath, folderPath) => (
-            rootPath === 'content://root-1' && folderPath === '' ? [{ uri: 'content://new-folder', name: 'new-folder' }] : []
+        mockFileStorage.scanSubdirectories.mockImplementation(async (repositoryId, folderPath) => (
+            repositoryId === 'root-1' && folderPath === '' ? [{ uri: 'content://new-folder', name: 'new-folder' }] : []
         ))
 
         const { result } = await renderRepositoryHook({ activeRepositoryId: ROOT.id })
@@ -260,8 +261,8 @@ describe('rename folder', () => {
         mockFileStorage.renameFolder.mockResolvedValue({
             path: 'renamed'
         })
-        mockFileStorage.scanSubdirectories.mockImplementation(async (rootPath, folderPath) => (
-            rootPath === 'content://root-1' && folderPath === '' ? [{ uri: 'content://root-1/renamed', name: 'renamed' }] : []
+        mockFileStorage.scanSubdirectories.mockImplementation(async (repositoryId, folderPath) => (
+            repositoryId === 'root-1' && folderPath === '' ? [{ uri: 'content://root-1/renamed', name: 'renamed' }] : []
         ))
 
         const { result } = await renderRepositoryHook({
@@ -294,7 +295,6 @@ describe('rename folder', () => {
 
         expect(mockFileStorage.renameFolder).toHaveBeenCalledWith({
             repositoryId: 'root-1',
-            rootPath: 'content://root-1',
             folderPath: 'child',
             newName: 'renamed'
         })
@@ -302,7 +302,7 @@ describe('rename folder', () => {
 })
 
 describe('rename repository', () => {
-    test('persists the new name without touching the disk', async () => {
+    test('persists the new name of a storage root without touching the disk', async () => {
         const { result } = await renderRepositoryHook({ activeRepositoryId: ROOT.id })
 
         await act(async () => {
@@ -310,7 +310,7 @@ describe('rename repository', () => {
         })
 
         expect(persistedValue('folders')[0].name).toBe('Renamed')
-        expect(mockFileStorage.renameFolder).not.toHaveBeenCalled()
+        expect(mockFileStorage.renameRepositoryDirectory).not.toHaveBeenCalled()
     })
 })
 
@@ -337,7 +337,7 @@ describe('ensure templates folder', () => {
             await result.current.ensureTemplatesFolder(ROOT)
         })
 
-        expect(mockFileStorage.ensureFolder).toHaveBeenCalledWith('content://root-1', 'templates')
+        expect(mockFileStorage.ensureFolder).toHaveBeenCalledWith('root-1', 'templates')
     })
 })
 

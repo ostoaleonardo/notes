@@ -38,6 +38,7 @@ export const RepositoryStateProvider = ({ children }) => {
 
                 if (needsPathMigration(stored)) await setItem(STORAGE_KEYS.REPOSITORIES, JSON.stringify(parsed))
 
+                parsed.forEach((repository) => repositoryEngine.openRepository(repository.id, repository.rootPath))
                 setRepositories(parsed)
                 setFolderEntries(parseFolderEntries(parseStored(storedEntries)))
                 if (storedActiveId) setActiveRepositoryId(storedActiveId)

@@ -11,7 +11,7 @@ const bodyless = (name, updatedAt = 1) => ({
 const ROOT_URI = 'file:///repo'
 
 const build = (files = {}, maxNotes, maxPinned) => {
-    const readNotes = jest.fn(async (rootPath, paths) => paths.map((path) => files[path] ?? null))
+    const readNotes = jest.fn(async (repositoryId, paths) => paths.map((path) => files[path] ?? null))
     const loader = createNoteBodyLoader({ readNotes, maxNotes, maxPinned })
 
     loader.bind(ROOT_URI)

@@ -15,17 +15,17 @@ export function useWelcomeNote() {
     const { getItem, setItem } = useStorage()
     const { scanMarkdownFiles, writeNoteFile } = useFileStorage()
 
-    const seedWelcomeNote = useCallback(async (rootPath) => {
+    const seedWelcomeNote = useCallback(async (repositoryId) => {
         const alreadyCreated = await getItem(STORAGE_KEYS.WELCOME_NOTE_CREATED)
         if (alreadyCreated) return null
 
         await setItem(STORAGE_KEYS.WELCOME_NOTE_CREATED, STORAGE_BOOLEAN.TRUE)
 
         const { title, content } = getWelcomeNote()
-        const names = (await scanMarkdownFiles(rootPath, ROOT_FOLDER_PATH)).map((entry) => entry.name)
+        const names = (await scanMarkdownFiles(repositoryId, ROOT_FOLDER_PATH)).map((entry) => entry.name)
         const filename = getUniqueFilename(names, title, null)
 
-        writeNoteFile(rootPath, ROOT_FOLDER_PATH, filename, composeNoteFile({ tags: [] }, content))
+        writeNoteFile(repositoryId, ROOT_FOLDER_PATH, filename, composeNoteFile({ tags: [] }, content))
 
         return filename
     }, [

@@ -62,7 +62,7 @@ export function useFolderPicker() {
 
         if (!folderName) return false
 
-        repositoryEngine.createFolder(current, folderName)
+        repositoryEngine.createDirectory(childPath(current, folderName))
         setVersion((value) => value + 1)
     }, [current])
 

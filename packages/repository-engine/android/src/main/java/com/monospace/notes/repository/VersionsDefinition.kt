@@ -7,21 +7,21 @@ import kotlinx.coroutines.withContext
 import uniffi.engine.VersionRequest
 
 internal fun ModuleDefinitionBuilder.defineVersions(runtime: RepositoryRuntime) = with(runtime) {
-    AsyncFunction("versionsRead") Coroutine { rootPath: String, notePath: String ->
-        withContext(Dispatchers.IO) { versionsFor(rootPath).read(notePath) }
+    AsyncFunction("versionsRead") Coroutine { repositoryId: String, notePath: String ->
+        withContext(Dispatchers.IO) { versionsFor(repositoryId).read(notePath) }
     }
 
-    AsyncFunction("versionsWrite") Coroutine { rootPath: String, notePath: String, json: String ->
-        withContext(Dispatchers.IO) { versionsFor(rootPath).write(notePath, json) }
+    AsyncFunction("versionsWrite") Coroutine { repositoryId: String, notePath: String, json: String ->
+        withContext(Dispatchers.IO) { versionsFor(repositoryId).write(notePath, json) }
     }
 
-    AsyncFunction("versionsDelete") Coroutine { rootPath: String, notePath: String ->
-        withContext(Dispatchers.IO) { versionsFor(rootPath).delete(notePath) }
+    AsyncFunction("versionsDelete") Coroutine { repositoryId: String, notePath: String ->
+        withContext(Dispatchers.IO) { versionsFor(repositoryId).delete(notePath) }
     }
 
     AsyncFunction("versionsCommit") Coroutine
         {
-                rootPath: String,
+                repositoryId: String,
                 notePath: String,
                 title: String,
                 content: String,
@@ -32,7 +32,7 @@ internal fun ModuleDefinitionBuilder.defineVersions(runtime: RepositoryRuntime) 
             ->
             withContext(Dispatchers.IO) {
                 versionsFor(
-                    rootPath
+                    repositoryId
                 ).commit(
                     notePath,
                     VersionRequest(id, title, content, createdAt.toLong(), maxVersions.toUInt(), maxAgeMs.toLong())
@@ -40,7 +40,7 @@ internal fun ModuleDefinitionBuilder.defineVersions(runtime: RepositoryRuntime) 
             }
         }
 
-    AsyncFunction("versionsMigrateLegacy") Coroutine { rootPath: String, folderPath: String ->
-        withContext(Dispatchers.IO) { versionsFor(rootPath).migrateLegacy(folderPath, folderPath) }
+    AsyncFunction("versionsMigrateLegacy") Coroutine { repositoryId: String, folderPath: String ->
+        withContext(Dispatchers.IO) { versionsFor(repositoryId).migrateLegacy(folderPath, folderPath) }
     }
 }

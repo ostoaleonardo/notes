@@ -4,6 +4,7 @@ import { pickRepositoryDirectory } from '@/shared/utils/repository-picker'
 import { withBusy } from '@/shared/utils/with-busy'
 import { yieldToUi } from '@/shared/utils/yield-to-ui'
 import { attempt } from '@/shared/utils/attempt'
+import { sanitizeFilename } from '@/shared/utils/note-filename'
 import { ROOT_FOLDER_PATH, isFolderWithin } from '@/shared/utils/folder-paths'
 import { REPOSITORY_RESULTS } from '@/shared/constants/repository-results'
 import { PICKER_ERROR_CODES } from '@/shared/constants/picker-errors'
@@ -25,7 +26,13 @@ export function useRepositoryList({
     buildRepository,
     scanFolderEntries
 }) {
-    const { deleteFolder: deleteFolderFiles, removeFolder: removeFolderFiles, deleteFolderIndex } = fileStorage
+    const {
+        deleteFolder: deleteFolderFiles,
+        removeFolder: removeFolderFiles,
+        deleteFolderIndex,
+        renameRepositoryDirectory,
+        isStorageRoot
+    } = fileStorage
 
     const addRepository = useCallback((onPicked) => withBusy(busyRef, async () => {
         const { value, error } = await attempt(async () => {
@@ -38,8 +45,8 @@ export function useRepositoryList({
             }
 
             const repository = buildRepository(directory)
-            const entries = await scanFolderEntries(directory.rootPath)
-            const welcomeNotePath = await seedWelcomeNote(directory.rootPath)
+            const entries = await scanFolderEntries(repository.id)
+            const welcomeNotePath = await seedWelcomeNote(repository.id)
             if (welcomeNotePath) setPendingWelcomeNoteId(welcomeNotePath)
 
             await persistRepositories([...repositories, repository])
@@ -73,14 +80,47 @@ export function useRepositoryList({
         setPendingWelcomeNoteId(null)
     }, [setPendingWelcomeNoteId])
 
-    const renameRepository = useCallback(async (id, name) => {
+    const renameRepository = useCallback((id, name) => withBusy(busyRef, async () => {
         const repository = repositories.find((item) => item.id === id)
         if (!repository) return null
 
-        await persistRepositories(repositories.map((item) => (item.id === id ? { ...item, name } : item)))
+        const folderName = sanitizeFilename(name, '')
+        if (!folderName) return REPOSITORY_RESULTS.ERROR
 
-        return { ...repository, name }
-    }, [repositories, persistRepositories])
+        const persistRenamed = (renamed) => persistRepositories(
+            repositories.map((item) => (item.id === id ? renamed : item))
+        )
+
+        if (isStorageRoot(repository.rootPath)) {
+            const renamed = { ...repository, name: folderName }
+            await persistRenamed(renamed)
+
+            return renamed
+        }
+
+        if (folderName === repository.name) return repository
+
+        const { value: rootPath, error } = await attempt(
+            () => renameRepositoryDirectory(id, folderName),
+            { log: LOG_MESSAGES.ERROR_RENAMING_REPOSITORY }
+        )
+
+        if (error) return REPOSITORY_RESULTS.ERROR
+
+        const renamed = { ...repository, rootPath, name: folderName }
+        const { error: persistError } = await attempt(
+            () => persistRenamed(renamed),
+            { log: LOG_MESSAGES.ERROR_RENAMING_REPOSITORY }
+        )
+
+        if (persistError) {
+            await attempt(() => renameRepositoryDirectory(id, repository.name))
+
+            return REPOSITORY_RESULTS.ERROR
+        }
+
+        return renamed
+    }), [repositories, persistRepositories, renameRepositoryDirectory, isStorageRoot, busyRef])
 
     const forgetRepositoryById = useCallback(async (id) => {
         const remaining = repositories.filter((repository) => repository.id !== id)
@@ -115,7 +155,7 @@ export function useRepositoryList({
 
         return withBusy(busyRef, async () => {
             const { error } = await attempt(
-                () => deleteFolderFiles(repository.rootPath, ROOT_FOLDER_PATH),
+                () => deleteFolderFiles(repository.id, ROOT_FOLDER_PATH),
                 { log: LOG_MESSAGES.ERROR_DELETING_FOLDER }
             )
 
@@ -136,7 +176,6 @@ export function useRepositoryList({
         return withBusy(busyRef, async () => {
             const { error } = await attempt(() => removeFolderFiles({
                 repositoryId: repository.id,
-                rootPath: repository.rootPath,
                 folderPath: path,
                 dropVersions: true
             }), { log: LOG_MESSAGES.ERROR_DELETING_FOLDER })

@@ -16,7 +16,7 @@
 ## Code conventions
 
 - Vocabulary: a repository is the root folder the user picks; every directory in it, root included, is a folder (`folderId`, `activeFolder`, `folders`). Notes move only between folders of the same repository.
-- The app requires all-files access, so a repository is a real directory: every file operation takes `(rootPath, relative path)` with an absolute `rootPath`. The only URI JS handles is a file picked from the system picker (images, imports) or a `file://` location returned for attachments.
+- The app requires all-files access, so a repository is a real directory: every file operation takes `(repositoryId, relative path)`; the native registry (`openRepository`) maps the id to the absolute `rootPath`. The only URI JS handles is a file picked from the system picker (images, imports) or a `file://` location returned for attachments.
 - No comments. Only a short one-liner for a non-obvious constraint or workaround; never describe what the code already says.
 - No magic numbers or strings. Put constants in `src/shared/constants/` (several features) or `src/features/<feature>/constants/` (one feature), one file per concern.
 - Layout: `src/features/<feature>/` holds what only that feature uses (hooks, utils, constants, components, tests); anything used by two or more features goes in `src/shared/`. The editor splits by runtime: `dom/` (WebView only, no React Native or Expo native imports), `native/` (app side), `shared/` (both). `scripts/feature-tool.js` moves files and rewrites imports.

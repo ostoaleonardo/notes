@@ -6,15 +6,15 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 internal fun ModuleDefinitionBuilder.defineState(runtime: RepositoryRuntime) = with(runtime) {
-    AsyncFunction("stateRead") Coroutine { rootPath: String, name: String ->
-        withContext(Dispatchers.IO) { stateFor(rootPath).read(name) }
+    AsyncFunction("stateRead") Coroutine { repositoryId: String, name: String ->
+        withContext(Dispatchers.IO) { stateFor(repositoryId).read(name) }
     }
 
-    AsyncFunction("stateWrite") Coroutine { rootPath: String, name: String, json: String ->
-        withContext(Dispatchers.IO) { stateFor(rootPath).write(name, json) }
+    AsyncFunction("stateWrite") Coroutine { repositoryId: String, name: String, json: String ->
+        withContext(Dispatchers.IO) { stateFor(repositoryId).write(name, json) }
     }
 
-    AsyncFunction("stateDelete") Coroutine { rootPath: String, name: String ->
-        withContext(Dispatchers.IO) { stateFor(rootPath).delete(name) }
+    AsyncFunction("stateDelete") Coroutine { repositoryId: String, name: String ->
+        withContext(Dispatchers.IO) { stateFor(repositoryId).delete(name) }
     }
 }

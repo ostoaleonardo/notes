@@ -150,7 +150,7 @@ export const NoteProvider = ({ children }) => {
 
         const isRepositorySwitch = previousRepositoryIdRef.current !== activeRepository.id
         previousRepositoryIdRef.current = activeRepository.id
-        noteBodies.bind(activeRepository.rootPath)
+        noteBodies.bind(activeRepository.id)
 
         getNotesRef.current(isRepositorySwitch)
     })

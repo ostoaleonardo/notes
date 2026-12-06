@@ -59,7 +59,7 @@ export const TemplateScreen = () => {
 
     const location = useMemo(() => (
         activeRepository
-            ? { rootPath: activeRepository.rootPath, folderPath: templateFolderPath(filename) }
+            ? { repositoryId: activeRepository.id, folderPath: templateFolderPath(filename) }
             : null
     ), [activeRepository, filename])
 

@@ -42,7 +42,7 @@ flowchart LR
 
 ## Files are reached by path
 
-The app requires all-files access, so every repository is a real directory. `rootPath` is its absolute path (for example `/storage/emulated/0/Documents/notes`). A note or folder is `rootFile(rootPath, path)`. The engine's own `std::fs` implementations (`FsNoteSink`, `FsRepositoryHandle`, and `syncDirectory` for indexing) do the work; Kotlin only lists, reads in parallel and copies picked files.
+The app requires all-files access, so every repository is a real directory. `rootPath` is its absolute path (for example `/storage/emulated/0/Documents/notes`). A note or folder is `rootFile(rootOf(repositoryId), path)`, where `rootOf` reads the registry filled by `openRepository`. The engine's own `std::fs` implementations (`FsNoteSink`, `FsRepositoryHandle`, and `syncDirectory` for indexing) do the work; Kotlin only lists, reads in parallel and copies picked files.
 
 The only Android location left is `pathFromTreeUri`, which turns the tree uri stored by older versions into a path once, when the repositories are loaded.
 
