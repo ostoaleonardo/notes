@@ -69,13 +69,13 @@ describe('subfolders', () => {
             expect(await api.renameFolder('missing', 'Name')).toBeNull()
         })
 
-        test('only changes the alias of a root repository', async () => {
+        test('only changes the name of a root repository', async () => {
             const { props, api } = await setup()
 
             await api.renameFolder('root', 'Renamed')
 
             const persisted = props.persistFolders.mock.calls[0][0]
-            expect(persisted.find((r) => r.id === 'root').alias).toBe('Renamed')
+            expect(persisted.find((r) => r.id === 'root').name).toBe('Renamed')
             expect(props.fileStorage.renameFolder).not.toHaveBeenCalled()
         })
 
@@ -90,16 +90,16 @@ describe('subfolders', () => {
                 folderId: 'root/child',
                 newName: 'New'
             })
-            expect(result).toMatchObject({ alias: 'New', uri: 'file:///root/New' })
+            expect(result).toMatchObject({ name: 'New', uri: 'file:///root/New' })
             const persisted = props.persistFolders.mock.calls[0][0]
             expect(persisted.find((r) => r.id === 'root/New/grand').uri).toBe('file:///root/New/grand')
         })
 
         test('moves the subtree under the id derived from the new name', async () => {
             const folders = [
-                { id: 'repo', uri: 'file:///repo', alias: 'repo', parentId: null },
-                { id: 'repo/Old', uri: 'file:///repo/Old', alias: 'Old', parentId: 'repo' },
-                { id: 'repo/Old/Deep', uri: 'file:///repo/Old/Deep', alias: 'Deep', parentId: 'repo/Old' }
+                { id: 'repo', uri: 'file:///repo', name: 'repo', parentId: null },
+                { id: 'repo/Old', uri: 'file:///repo/Old', name: 'Old', parentId: 'repo' },
+                { id: 'repo/Old/Deep', uri: 'file:///repo/Old/Deep', name: 'Deep', parentId: 'repo/Old' }
             ]
             const { props, api } = await setup({ folders })
             props.getRootRepository.mockReturnValue(folders[0])

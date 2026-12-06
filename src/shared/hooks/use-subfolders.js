@@ -53,12 +53,12 @@ export function useSubfolders({
         busyRef
     ])
 
-    const renameFolder = useCallback(async (id, alias) => {
+    const renameFolder = useCallback(async (id, name) => {
         const folder = folders.find((r) => r.id === id)
         if (!folder) return null
 
         if (!folder.parentId) {
-            await persistFolders(folders.map((r) => (r.id === id ? { ...r, alias } : r)))
+            await persistFolders(folders.map((r) => (r.id === id ? { ...r, name } : r)))
             return folder
         }
 
@@ -67,13 +67,13 @@ export function useSubfolders({
                 const parent = folders.find((r) => r.id === folder.parentId)
                 if (!parent) return REPOSITORY_RESULTS.ERROR
 
-                const sanitized = sanitizeFilename(alias, '')
+                const sanitized = sanitizeFilename(name, '')
                 const { uri: newUri } = await renameFolderFiles({
                     rootUri: getRootRepository(folder).uri,
                     folderId: id,
                     newName: sanitized
                 })
-                const renamedFolder = { ...folder, uri: newUri, alias: sanitized }
+                const renamedFolder = { ...folder, uri: newUri, name: sanitized }
                 const relinked = await relinkUris(renamedFolder)
                 const relinkedById = new Map(relinked.map((r) => [r.id, r]))
 

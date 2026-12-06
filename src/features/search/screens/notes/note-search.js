@@ -61,7 +61,7 @@ export const NoteSearch = ({ onClose, initialQuery = '' }) => {
     const trimmedQuery = query.trim()
 
     const aliasById = useMemo(() => (
-        new Map(folders.map((folder) => [folder.id, folder.alias]))
+        new Map(folders.map((folder) => [folder.id, folder.name]))
     ), [folders])
 
     const ast = useMemo(() => parseSearchQuery(query), [query])

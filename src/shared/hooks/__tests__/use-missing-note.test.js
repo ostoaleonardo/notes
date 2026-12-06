@@ -6,8 +6,8 @@ import { useMissingNote } from '../use-missing-note'
 const mockSaveNote = jest.fn()
 
 const mockRepositories = [
-    { id: 'root', alias: 'Root', parentId: null },
-    { id: 'root/Work', alias: 'Work', parentId: 'root' }
+    { id: 'root', name: 'Root', parentId: null },
+    { id: 'root/Work', name: 'Work', parentId: 'root' }
 ]
 
 jest.mock('expo-router', () => ({

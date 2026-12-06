@@ -23,7 +23,7 @@ export const DrawerLevelFolder = memo(({
         <View>
             <TreeRow
                 collapsed
-                label={folder.alias}
+                label={folder.name}
                 onPress={onPress}
                 onLongPress={menu.onOpen}
             />

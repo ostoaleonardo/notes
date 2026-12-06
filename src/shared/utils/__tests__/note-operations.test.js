@@ -595,9 +595,9 @@ describe('with optimistic update', () => {
 
 describe('persist note move', () => {
     const MOVE_FOLDERS = [
-        { id: 'root', uri: 'file:///root', alias: 'Root' },
-        { id: 'root/Child', uri: 'file:///root/Child', alias: 'Child', parentId: 'root' },
-        { id: 'other', uri: 'file:///other', alias: 'Other' }
+        { id: 'root', uri: 'file:///root', name: 'Root' },
+        { id: 'root/Child', uri: 'file:///root/Child', name: 'Child', parentId: 'root' },
+        { id: 'other', uri: 'file:///other', name: 'Other' }
     ]
 
     const createMoveStorage = (status = 'moved') => ({
@@ -666,8 +666,8 @@ describe('persist note move', () => {
 
 describe('plan moved note links', () => {
     const REPOSITORIES_WITH_FOLDER = [
-        { id: 'root', uri: 'file:///root', alias: 'Root' },
-        { id: 'root/Child', uri: 'file:///root/Child', alias: 'Child', parentId: 'root' }
+        { id: 'root', uri: 'file:///root', name: 'Root' },
+        { id: 'root/Child', uri: 'file:///root/Child', name: 'Child', parentId: 'root' }
     ]
 
     const moved = { path: 'Idea.md', title: 'Idea', folderId: 'root', note: '' }

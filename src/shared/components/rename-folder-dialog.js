@@ -28,19 +28,19 @@ export const RenameFolderDialog = ({
 
     const isFolder = !!folders.find((folder) => folder.id === folderId)?.parentId
 
-    const getInitialAlias = (id) => folders.find((folder) => folder.id === id)?.alias || ''
-    const [alias, setAlias, placeholder, disabled] = useEditDialogInput(folderId, getInitialAlias)
+    const getInitialName = (id) => folders.find((folder) => folder.id === id)?.name || ''
+    const [name, setName, placeholder, disabled] = useEditDialogInput(folderId, getInitialName)
 
     const [onUpdate, updating] = useSingleFlight(async () => {
         if (disabled) return
 
         const oldPath = folderPathOf(folderId)
-        const result = await renameFolder(folderId, alias.trim())
+        const result = await renameFolder(folderId, name.trim())
         onDismiss()
 
-        if (isFolder && result?.alias) {
+        if (isFolder && result?.name) {
             const parentPath = oldPath.slice(0, oldPath.lastIndexOf(PATH_SEPARATOR) + 1)
-            renamePaths(oldPath, parentPath + result.alias)
+            renamePaths(oldPath, parentPath + result.name)
         }
 
         if (result === REPOSITORY_RESULTS.ERROR) {
@@ -71,9 +71,9 @@ export const RenameFolderDialog = ({
                 autoFocus
                 multiline={false}
                 disabled={updating}
-                value={alias}
+                value={name}
                 placeholder={placeholder}
-                onChangeText={setAlias}
+                onChangeText={setName}
             />
         </Dialog>
     )

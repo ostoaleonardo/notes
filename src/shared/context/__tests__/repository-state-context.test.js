@@ -41,7 +41,7 @@ describe('repository state context', () => {
     })
 
     test('loads stored folders and the active repository', async () => {
-        const folders = [{ id: 'a', alias: 'A' }]
+        const folders = [{ id: 'a', name: 'A' }]
         stubStorage({
             [STORAGE_KEYS.REPOSITORIES]: JSON.stringify(folders),
             [STORAGE_KEYS.ACTIVE_REPOSITORY]: 'a'

@@ -13,8 +13,8 @@ jest.mock('../use-folders', () => ({
     useFolders: () => mockFolders
 }))
 
-const ROOT = { id: 'root', uri: 'content://repo', alias: 'repo', parentId: null }
-const CHILD = { id: 'root/Work', uri: 'content://repo/Work', alias: 'Work', parentId: 'root' }
+const ROOT = { id: 'root', uri: 'content://repo', name: 'repo', parentId: null }
+const CHILD = { id: 'root/Work', uri: 'content://repo/Work', name: 'Work', parentId: 'root' }
 
 const setup = (settings) => {
     mockSettings = settings

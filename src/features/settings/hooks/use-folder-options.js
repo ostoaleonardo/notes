@@ -15,7 +15,7 @@ export function useFolderOptions(folderId, rootLabel) {
         { value: '', title: rootLabel },
         ...descendants.map((folder) => ({
             value: folder.id,
-            title: folder.alias,
+            title: folder.name,
             indent: folder.depth * SPACING.lg
         }))
     ], [descendants, rootLabel])
@@ -25,6 +25,6 @@ export function useFolderOptions(folderId, rootLabel) {
     return {
         items,
         selectedValue: folderId,
-        description: selected ? selected.alias : rootLabel
+        description: selected ? selected.name : rootLabel
     }
 }

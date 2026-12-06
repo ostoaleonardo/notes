@@ -1,7 +1,7 @@
 const repo = (id, parentId = null, extra = {}) => ({
     id,
     uri: `file:///${id}`,
-    alias: id.split('/').pop(),
+    name: id.split('/').pop(),
     parentId,
     ...extra
 })
@@ -52,7 +52,7 @@ export const makeProps = (overrides = {}) => {
         buildFolder: jest.fn((directory, parentId) => ({
             id: 'built',
             uri: directory.uri,
-            alias: directory.name,
+            name: directory.name,
             parentId
         })),
         discoverSubfolders: jest.fn(() => []),

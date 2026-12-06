@@ -2,7 +2,7 @@ import { renderHook } from '@testing-library/react-native'
 
 import { useRepositorySync } from '../use-repository-sync'
 
-const repo = (id, uri, parentId = null) => ({ id, uri, alias: id, parentId })
+const repo = (id, uri, parentId = null) => ({ id, uri, name: id, parentId })
 
 const root = repo('root', 'file:///root')
 const kept = repo('kept', 'file:///root/kept', 'root')
@@ -28,7 +28,7 @@ const setup = async ({
         buildFolder: jest.fn((directory, parentId) => ({
             id: `new-${directory.name}`,
             uri: directory.uri,
-            alias: directory.name,
+            name: directory.name,
             parentId
         })),
         discoverSubfolders: jest.fn(() => []),

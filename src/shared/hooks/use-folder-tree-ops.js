@@ -26,7 +26,7 @@ const relinkFolderTree = async (folder, deps) => {
     const diskByName = new Map(diskChildren.map((d) => [d.name, d]))
 
     const relinked = await Promise.all(trackedChildren.map(async (child) => {
-        const disk = diskByName.get(child.alias)
+        const disk = diskByName.get(child.name)
         if (!disk) return []
 
         const relinkedChild = { ...child, uri: disk.uri }
@@ -66,7 +66,7 @@ export function useFolderTreeOps({ folders, fileStorage }) {
         return {
             id: buildFolderId(parentId, directory.name),
             uri: directory.uri,
-            alias: directory.name,
+            name: directory.name,
             createdAt: Date.now(),
             templatesUri,
             parentId

@@ -51,7 +51,7 @@ export const normalizeFolderIds = (folders) => {
     const normalized = []
 
     const visit = (folder, parentId) => {
-        const id = parentId ? `${parentId}${PATH_SEPARATOR}${folder.alias}` : folder.id
+        const id = parentId ? `${parentId}${PATH_SEPARATOR}${folder.name}` : folder.id
         normalized.push({ ...folder, id, parentId: parentId ?? folder.parentId })
         childrenByParent.get(folder.id)?.forEach((child) => visit(child, id))
     }

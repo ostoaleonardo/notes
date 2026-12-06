@@ -28,7 +28,7 @@ export function useConnectionModel() {
         return () => { cancelled = true }
     }, [listFiles, notes])
 
-    const rootName = activeFolder ? getRootRepository(activeFolder).alias : ''
+    const rootName = activeFolder ? getRootRepository(activeFolder).name : ''
 
     return useMemo(() => (
         getConnectionModel({ notes, folderPathByNote, files, rootName })

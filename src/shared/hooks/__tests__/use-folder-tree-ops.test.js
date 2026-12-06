@@ -77,7 +77,7 @@ describe('repository tree ops', () => {
             expect(folder).toMatchObject({
                 id: 'uuid-1',
                 uri: 'file:///notes',
-                alias: 'notes',
+                name: 'notes',
                 templatesUri: 'file:///notes/templates',
                 parentId: null
             })
@@ -106,7 +106,7 @@ describe('repository tree ops', () => {
 
             const entries = await result.current.discoverSubfolders(dir('root'), 'root-id')
 
-            expect(entries.map(({ alias, parentId }) => [alias, parentId])).toEqual([
+            expect(entries.map(({ name, parentId }) => [name, parentId])).toEqual([
                 ['a', 'root-id'],
                 ['b', 'root-id/a']
             ])
@@ -120,9 +120,9 @@ describe('repository tree ops', () => {
     })
 
     describe('relink uris', () => {
-        const root = { id: 'root', uri: 'file:///root', alias: 'root', parentId: null }
-        const child = { id: 'child', uri: 'file:///old/a', alias: 'a', parentId: 'root' }
-        const grand = { id: 'grand', uri: 'file:///old/b', alias: 'b', parentId: 'child' }
+        const root = { id: 'root', uri: 'file:///root', name: 'root', parentId: null }
+        const child = { id: 'child', uri: 'file:///old/a', name: 'a', parentId: 'root' }
+        const grand = { id: 'grand', uri: 'file:///old/b', name: 'b', parentId: 'child' }
 
         test('updates tracked children uris from the matching folders on disk', async () => {
             const { result } = await setup({

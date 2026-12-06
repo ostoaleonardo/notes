@@ -51,9 +51,9 @@ describe('reidentify folders', () => {
 describe('normalize folder ids', () => {
     test('derives subfolder ids from the repository root and the aliases', () => {
         const folders = [
-            { id: 'uuid', alias: 'Vault', parentId: null },
-            { id: 'random-1', alias: 'Work', parentId: 'uuid' },
-            { id: 'random-2', alias: 'Plans', parentId: 'random-1' }
+            { id: 'uuid', name: 'Vault', parentId: null },
+            { id: 'random-1', name: 'Work', parentId: 'uuid' },
+            { id: 'random-2', name: 'Plans', parentId: 'random-1' }
         ]
 
         expect(normalizeFolderIds(folders).map(({ id, parentId }) => [id, parentId])).toEqual([
@@ -65,8 +65,8 @@ describe('normalize folder ids', () => {
 
     test('keeps the same list when the ids are already derived', () => {
         const folders = [
-            { id: 'uuid', alias: 'Vault', parentId: null },
-            { id: 'uuid/Work', alias: 'Work', parentId: 'uuid' }
+            { id: 'uuid', name: 'Vault', parentId: null },
+            { id: 'uuid/Work', name: 'Work', parentId: 'uuid' }
         ]
 
         expect(normalizeFolderIds(folders)).toBe(folders)

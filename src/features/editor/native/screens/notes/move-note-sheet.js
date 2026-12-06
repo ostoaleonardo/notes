@@ -19,7 +19,7 @@ export const MoveNoteSheet = memo(({
 
     const items = useMemo(() => markChildren(activeFolderTree).map((folder) => ({
         key: folder.id,
-        title: folder.alias,
+        title: folder.name,
         depth: folder.depth,
         hasChildren: folder.hasChildren,
         disabled: folder.id === folderId,

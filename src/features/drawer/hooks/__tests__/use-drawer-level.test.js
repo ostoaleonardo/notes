@@ -5,9 +5,9 @@ import { useDrawerLevel } from '../use-drawer-level'
 
 import { DRAWER_ITEM_TYPES } from '@/shared/constants/drawer-views'
 
-const ROOT = { id: 'root', uri: 'content://root', alias: 'Notes', parentId: null }
-const WORK = { id: 'work', uri: 'content://root/work', alias: 'Work', parentId: 'root' }
-const PLANS = { id: 'plans', uri: 'content://root/work/plans', alias: 'Plans', parentId: 'work' }
+const ROOT = { id: 'root', uri: 'content://root', name: 'Notes', parentId: null }
+const WORK = { id: 'work', uri: 'content://root/work', name: 'Work', parentId: 'root' }
+const PLANS = { id: 'plans', uri: 'content://root/work/plans', name: 'Plans', parentId: 'work' }
 
 let mockNotes = []
 let mockCurrentId = ''

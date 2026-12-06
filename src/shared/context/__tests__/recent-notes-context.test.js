@@ -28,8 +28,8 @@ jest.mock('@/shared/utils/log-error', () => ({
 const ROOT_URI = 'content://repo'
 
 const tree = [
-    { id: 'root', uri: ROOT_URI, alias: 'repo', parentId: null },
-    { id: 'root/Work', uri: `${ROOT_URI}/Work`, alias: 'Work', parentId: 'root' }
+    { id: 'root', uri: ROOT_URI, name: 'repo', parentId: null },
+    { id: 'root/Work', uri: `${ROOT_URI}/Work`, name: 'Work', parentId: 'root' }
 ]
 
 const rootNote = (name) => buildNotePath('root', name)

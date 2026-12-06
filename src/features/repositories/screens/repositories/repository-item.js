@@ -82,7 +82,7 @@ export const RepositoryItem = memo(({
                         bold={active}
                         uppercase
                     >
-                        {folder.alias}
+                        {folder.name}
                     </Typography>
                     <Typography
                         variant='bodySmall'
@@ -130,7 +130,7 @@ export const RepositoryItem = memo(({
                                 style={{ paddingLeft: descendant.depth * SPACING.lg }}
                             >
                                 <Typography variant='bodySmall'>
-                                    {descendant.alias}
+                                    {descendant.name}
                                 </Typography>
                                 <Typography
                                     variant='bodySmall'

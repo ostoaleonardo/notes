@@ -185,7 +185,7 @@ describe('delete folder', () => {
         const child = {
             id: 'root-1/child',
             uri: 'content://root-1/child',
-            alias: 'child',
+            name: 'child',
             parentId: 'root-1'
         }
         const { result } = await renderFoldersHook([root, child], 'root-1')
@@ -247,13 +247,13 @@ describe('rename repository', () => {
         const child = {
             id: 'root-1/child',
             uri: 'content://root-1/child',
-            alias: 'child',
+            name: 'child',
             parentId: 'root-1'
         }
         const grandchild = {
             id: 'grand-1',
             uri: 'content://root-1/child/grand',
-            alias: 'grand',
+            name: 'grand',
             parentId: 'root-1/child'
         }
 
@@ -286,7 +286,7 @@ describe('rename repository', () => {
         const child = {
             id: 'root-1/child',
             uri: 'content://root-1/child',
-            alias: 'child',
+            name: 'child',
             parentId: 'root-1'
         }
 

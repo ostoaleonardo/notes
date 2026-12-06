@@ -136,7 +136,7 @@ export const checkIndex = async (folders, scanMarkdownFiles) => {
     })))
 
     const { folder, files } = scans.sort((a, b) => b.files.length - a.files.length)[0]
-    log(`repository ${folder.alias || folder.id}: ${files.length} notes`)
+    log(`repository ${folder.name || folder.id}: ${files.length} notes`)
 
     let progressEvents = 0
     const subscription = repositoryEngine.addListener(INDEX_PROGRESS_EVENT, () => { progressEvents += 1 })

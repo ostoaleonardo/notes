@@ -2,8 +2,8 @@ import { buildVersionPath, getVersionLocation } from '../note-version-location'
 
 const folders = [
     { id: 'root', uri: 'file:///repository' },
-    { id: 'root/Work', uri: 'file:///repository/Work', parentId: 'root', alias: 'Work' },
-    { id: 'root/Work/Q1', uri: 'file:///repository/Work/Q1', parentId: 'root/Work', alias: 'Q1' }
+    { id: 'root/Work', uri: 'file:///repository/Work', parentId: 'root', name: 'Work' },
+    { id: 'root/Work/Q1', uri: 'file:///repository/Work/Q1', parentId: 'root/Work', name: 'Q1' }
 ]
 
 describe('version key', () => {

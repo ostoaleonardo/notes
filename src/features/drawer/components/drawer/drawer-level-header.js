@@ -17,7 +17,7 @@ export const DrawerLevelHeader = memo(({
             variant='titleSmall'
             icon={ArrowBack}
             expandable={false}
-            label={folder.alias}
+            label={folder.name}
             onPress={onBack}
         />
     </View>

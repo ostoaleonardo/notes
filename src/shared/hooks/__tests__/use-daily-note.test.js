@@ -11,7 +11,7 @@ const mockGetDescendants = jest.fn()
 const mockActiveFolder = { id: 'repo', uri: 'content://repo', parentId: null }
 const mockActiveFolderTree = [
     mockActiveFolder,
-    { id: 'repo/Work', uri: 'content://repo/Work', parentId: 'repo', alias: 'Work' }
+    { id: 'repo/Work', uri: 'content://repo/Work', parentId: 'repo', name: 'Work' }
 ]
 let mockNotes = []
 let mockSettings = { folderPath: '', template: '' }

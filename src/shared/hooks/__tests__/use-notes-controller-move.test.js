@@ -6,8 +6,8 @@ import { NoteContext } from '@/shared/context/note-context'
 import { parseFrontmatter } from '@/shared/utils/frontmatter'
 
 const REPOSITORIES = [
-    { id: 'root', uri: 'file:///root', alias: 'Root' },
-    { id: 'root/Child', uri: 'file:///root/Child', alias: 'Child', parentId: 'root' }
+    { id: 'root', uri: 'file:///root', name: 'Root' },
+    { id: 'root/Child', uri: 'file:///root/Child', name: 'Child', parentId: 'root' }
 ]
 
 const mockFileStorage = {
