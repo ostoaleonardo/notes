@@ -30,40 +30,27 @@ flowchart LR
 | `*Definition.kt` | One file per area, each declaring its functions: `StorageDefinition` (listing and reading), `FilesDefinition` (write, delete and create files and folders by path), `IndexDefinition`, `NotesDefinition` (save, rename, move, trash), `LinksDefinition`, `VersionsDefinition`, `StateDefinition` (`.notes/` files), `NamesDefinition`, `SearchDefinition`. |
 | `RepositoryRuntime.kt` | Shared state of all areas: the Android context, one engine per repository, the version and state stores, the open searches, the index lock and the read thread pool. |
 | `EngineBridge.kt` | Opens an engine for a repository and converts values between Expo and the engine (SQL parameters, query results, note lists). |
-| `RepositoryIndexer.kt` | Runs a sync, choosing direct files or Android's document API. |
-| `NoteWrites.kt`, `RepositoryMoves.kt` | Writing notes and moving files and folders through Android's document API; turn engine results into maps for JavaScript. |
-| `RepositoryProvider.kt` | `ProviderRepository`: small files and folders by path (history, `.notes/` state, folder operations). |
+| `RepositoryIndexer.kt` | Runs a sync of one folder over its real directory. |
+| `NoteWrites.kt` | Opens the note writer of a folder and turns engine results into maps for JavaScript. |
 | `RepositorySearch.kt` | Keeps open searches by id and reads note text for them. |
-| `StorageAccess.kt` | Lists folders, finds children, reads files and handles the all-files permission. |
-| `NoteLocations.kt` | `documentUriOf` and `joinPath`. |
+| `StorageAccess.kt` | Lists folders, reads files, lists storage volumes and subfolders for the folder picker, converts an old tree uri to a path and handles the all-files permission. |
 | `*Constants.kt` | Names of result fields and fixed values. |
 
 ## One engine per repository
 
 `RepositoryRuntime.engine(repositoryId)` opens (once) the engine on `files/SQLite/repository-index-<repositoryId>.db`, using the device language to sort titles. Every call names its repository; nothing is "active" on this side. `removeEngine` closes it and deletes the database files when a repository is forgotten.
 
-## Two ways to reach files
+## Files are reached by path
 
-Android offers two ways, and the layer picks one for each call:
+The app requires all-files access, so every repository is a real directory. `rootPath` is its absolute path (for example `/storage/emulated/0/Documents/notes`). A note or folder is `rootFile(rootPath, path)`. The engine's own `std::fs` implementations (`FsNoteSink`, `FsRepositoryHandle`, and `syncDirectory` for indexing) do the work; Kotlin only lists, reads in parallel and copies picked files.
 
-| Mode | When | How |
-|---|---|---|
-| Direct files | The user granted all-files access | Rust `std::fs` implementations (`FsSource`, `FsNoteSink`, `FsRepositoryHandle`). Fast. |
-| Documents API (SAF) | Otherwise | Kotlin implements the engine's traits: `ProviderNoteSource`, `ProviderNoteSink`, `ProviderRepository`. About ten times slower to scan and read. |
-
-`directNotesTarget(context, uri)` decides: if the location maps to a real path the app may use, it returns it and the direct classes are used.
-
-## From a path to a document
-
-The engine only knows paths such as `Work/2026/Plan.md`. Android needs a document location. `documentUriOf(context, rootPath, path)` builds it: the id of the repository root plus `/` plus the path, as a tree document location. The index never stores these; they are computed when a file is read or written.
-
-Example: root `content://…/tree/primary%3ADocuments%2Fnotes`, path `Work/Plan.md` gives a document location for `primary:Documents/notes/Work/Plan.md`.
+The only Android location left is `pathFromTreeUri`, which turns the tree uri stored by older versions into a path once, when the repositories are loaded.
 
 ## Concurrency
 
 - `indexLock` (a mutex) makes the operations that change the index run one at a time: `indexRepository`, `listIndexedNotes`, `deleteFolderIndex`, `markNotesStale`, `renameFolder`, `removeFolder`, `trashNote`, `moveNote`, `removeRepositoryIndex`. Saving one note and reading do not take it.
 - Reads of many files run on a pool limited to 16 parallel tasks (`READ_PARALLELISM`).
-- Version and state stores are created once per repository and access mode, and serialize their own writes.
+- Version and state stores are created once per repository, and serialize their own writes.
 
 ## Tests
 
@@ -71,7 +58,7 @@ Example: root `content://…/tree/primary%3ADocuments%2Fnotes`, path `Work/Plan.
 ./gradlew :repository-engine:testDebugUnitTest -x lint -PreactNativeArchitectures=arm64-v8a
 ```
 
-Robolectric tests against a fake in-memory documents provider (SAF) and temporary directories (direct files).
+Robolectric tests over temporary directories.
 
 ## uniffi adapter
 

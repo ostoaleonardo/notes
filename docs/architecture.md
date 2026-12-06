@@ -68,13 +68,7 @@ Links in other notes that point to it are rewritten, so nothing breaks. Example:
 
 ## Why a separate engine layer
 
-The engine only asks for four things: list notes, read notes, write notes, and handle small files and folders. Android implements them with its file system API (SAF), or with plain file access when the user grants all-files access. A future desktop version would only need the plain version.
-
-| Need | Plain files | Android (SAF) |
-|---|---|---|
-| List and read notes | `FsSource` | `ProviderNoteSource` |
-| Write and delete a note | `FsSink` | `ProviderNoteSink` |
-| Small files and folders (history, settings) | `FsRepository` | `ProviderRepository` |
+The engine only asks for four things: list notes, read notes, write notes, and handle small files and folders. The app requires all-files access, so it uses the plain implementations (`FsSource`, `FsSink`, `FsRepository`) over real paths. A future desktop version uses the same ones.
 
 <!-- nav -->
 ---

@@ -59,7 +59,7 @@ Functions marked *async* return a promise. Functions marked *sync* return direct
 | Parameter | Meaning | Example |
 |---|---|---|
 | `repositoryId` | Random id of the repository. Selects which index to use. | `'9f1c…'` |
-| `rootPath` | Android location (`uri`) of the repository root. Used to reach the real files. | `'content://…/tree/primary%3ADocuments%2Fnotes'` |
+| `rootPath` | Absolute path of the repository root. Used to reach the real files. | `'/storage/emulated/0/Documents/notes'` |
 | `folderPath` | Folder inside the repository. Empty string is the root. | `''`, `'Work'`, `'Work/2026'` |
 | `filename` | Note file name inside that folder, with extension. | `'Plan.md'` |
 | `notePath` | Folder path and filename joined with `/`. The note's name. | `'Work/2026/Plan.md'` |
@@ -346,10 +346,13 @@ Everything is addressed by `rootPath` plus a path inside the repository. JavaScr
 | `deleteNoteFile` · sync | `rootPath`, `folderPath`, `filename` | Deletes a file; a missing file is not an error. |
 | `createFolder` · sync | `rootPath`, `path` | Creates a folder and its parents; an existing folder is not an error. Returns its entry. |
 | `deleteFolder` · sync | `rootPath`, `path` | Deletes a folder and everything in it; a missing folder is not an error. |
-| `copyFileIntoFolder` · async | `sourceUri`, `rootPath`, `folderPath`, `filename` | Copies a picked file (the only Android location JavaScript still holds, from the system picker) into a repository folder. |
-| `listAttachments` · async | `uri` | Attachment files of a folder. |
+| `copyFileIntoFolder` · async | `sourceUri`, `rootPath`, `folderPath`, `filename` | Copies a picked file (a location from the system image or file picker) into a repository folder and returns its entry. |
+| `listAttachments` · async | `rootPath` | Attachment files of the repository, as `file://` locations with their folders. |
 | `hasDirectAccess` | none (sync) | Whether the app has all-files access. |
 | `requestDirectAccess` | none (sync) | Opens the system screen to grant it. |
+| `pathFromTreeUri` | `treeUri` (sync) | Absolute path of an old Android tree uri, or `null` when it is not on device storage. Used once to migrate stored repositories. |
+| `storageRoots` | none (sync) | Storage volumes (internal first) as `{ name, path }`, for the folder picker. |
+| `listDirectories` · async | `path` | Names of the visible subfolders of an absolute path, sorted. |
 | `revokePermissions` | none (sync) | Releases the folder permissions the app holds. |
 
 <!-- nav -->

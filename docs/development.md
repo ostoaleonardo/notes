@@ -66,7 +66,7 @@ adb shell find /sdcard/Documents/<repository> -name '*.md'
 npm run test:maestro
 ```
 
-Check that a moved note is in its new folder, a trashed one in `<repository>/.trash/`, and with "Delete permanently" a deleted one is gone. Without all-files access everything goes through SAF, about ten times slower. `npm run bench:boot` and `npm run bench:device` measure startup.
+Check that a moved note is in its new folder, a trashed one in `<repository>/.trash/`, and with "Delete permanently" a deleted one is gone. The app asks for all-files access before it starts; to see that screen again revoke it with `adb shell appops set --uid com.monospace.notes MANAGE_EXTERNAL_STORAGE deny`. `npm run bench:boot` and `npm run bench:device` measure startup.
 
 <!-- nav -->
 ---
