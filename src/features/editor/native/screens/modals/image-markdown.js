@@ -34,12 +34,12 @@ const isPermissionRejected = (error) => error.code === PICKER_ERROR_CODES.PERMIS
 export const ImageMarkdown = ({
     onClose,
     onInsert,
-    folderId
+    folderPath
 }) => {
     const { t } = useTranslation()
     const { copyImageFile } = useFileStorage()
     const { settings: repositorySettings } = useRepositorySettings()
-    const { folders, activeFolder, ensureAttachmentsFolder } = useFolders()
+    const { folders, activeRepository, ensureAttachmentsFolder } = useFolders()
     const { colors } = useTheme()
 
     const [title, setTitle] = useState('')
@@ -87,9 +87,9 @@ export const ImageMarkdown = ({
         if (!asset) return
 
         const saved = await attempt(async () => {
-            const folder = folders.find((item) => item.id === folderId) || activeFolder
+            const folder = folders.find((item) => item.path === folderPath) || folders[0]
             const settings = decodeAttachmentPath(repositorySettings.attachmentFolderPath)
-            const attachmentsUri = ensureAttachmentsFolder(folder, settings)
+            const attachmentsUri = ensureAttachmentsFolder(activeRepository, folder, settings)
             const extension = IMAGE_EXTENSION_BY_MIME_TYPE[asset.mimeType] || 'jpg'
             const file = await copyImageFile(asset.uri, attachmentsUri, `${randomUUID()}.${extension}`)
 

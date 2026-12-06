@@ -1,3 +1,5 @@
+import { ROOT_FOLDER_PATH, findFolder } from '@/shared/utils/folder-paths'
+
 import { DATE_PART_PAD_LENGTH, DATE_PART_PAD_CHAR } from '@/shared/constants/date-format'
 import { DAILY_NOTE_TITLE_PATTERN, DAILY_DIRECTIONS } from '@/shared/constants/daily-note'
 
@@ -9,19 +11,21 @@ export const getDailyNoteTitle = (date = new Date()) => {
     return `${year}-${month}-${day}`
 }
 
-const resolveDailyNoteFolder = ({ folderId, activeFolder, descendants }, directoryExists) => {
-    const selected = [activeFolder, ...descendants].find((folder) => folder.id === folderId)
+const resolveDailyNoteFolder = ({ folderPath, folders }, directoryExists) => {
+    const selected = findFolder(folders, folderPath)
 
     if (selected && directoryExists(selected.uri)) return selected
 
-    return directoryExists(activeFolder.uri) ? activeFolder : null
+    const root = findFolder(folders, ROOT_FOLDER_PATH)
+
+    return root && directoryExists(root.uri) ? root : null
 }
 
-export const planDailyNote = ({ title, notes, folderId, activeFolder, descendants }, directoryExists) => {
-    const folder = resolveDailyNoteFolder({ folderId, activeFolder, descendants }, directoryExists)
+export const planDailyNote = ({ title, notes, folderPath, folders }, directoryExists) => {
+    const folder = resolveDailyNoteFolder({ folderPath, folders }, directoryExists)
     if (!folder) return null
 
-    const existing = notes.find((note) => note.folderId === folder.id && note.title === title)
+    const existing = notes.find((note) => note.folderPath === folder.path && note.title === title)
 
     return { folder, existing }
 }
@@ -32,7 +36,7 @@ export const findAdjacentDailyNote = (notes, current, direction) => {
     if (!current || !isDailyNoteTitle(current.title)) return null
 
     const dailies = notes.filter((note) => (
-        note.folderId === current.folderId && isDailyNoteTitle(note.title)
+        note.folderPath === current.folderPath && isDailyNoteTitle(note.title)
     ))
 
     const isPrevious = direction === DAILY_DIRECTIONS.PREVIOUS

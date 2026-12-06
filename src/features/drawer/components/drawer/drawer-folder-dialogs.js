@@ -5,18 +5,18 @@ import { AddSubfolder } from '@/features/drawer/screens/dialogs/add-subfolder'
 export const DrawerFolderDialogs = ({ dialogs }) => (
     <>
         <RenameFolderDialog
-            visible={!!dialogs.editFolderId}
-            folderId={dialogs.editFolderId}
+            visible={dialogs.editFolderPath !== null}
+            folderPath={dialogs.editFolderPath}
             onDismiss={dialogs.onDismissEdit}
         />
         <AddSubfolder
-            visible={!!dialogs.subfolderParentId}
-            parentId={dialogs.subfolderParentId}
+            visible={dialogs.subfolderParentPath !== null}
+            parentPath={dialogs.subfolderParentPath}
             onDismiss={dialogs.onDismissSubfolder}
         />
         <DeleteFolderDialog
-            visible={!!dialogs.deleteId}
-            folderId={dialogs.deleteId}
+            visible={dialogs.deletePath !== null}
+            folderPath={dialogs.deletePath}
             onDismiss={dialogs.onDismissDelete}
         />
     </>

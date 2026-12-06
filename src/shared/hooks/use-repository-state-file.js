@@ -14,7 +14,7 @@ export const useRepositoryStateFile = ({
     readError,
     saveError
 }) => {
-    const { activeFolderTree } = useFolders()
+    const { activeRepository } = useFolders()
     const { readState, writeState } = useFileStorage()
 
     const empty = useMemo(() => ({ rootUri: null, model: parse(fallback) }), [parse, fallback])
@@ -23,7 +23,7 @@ export const useRepositoryStateFile = ({
     const storedRef = useRef(empty)
     const writeQueueRef = useRef(Promise.resolve())
 
-    const rootUri = activeFolderTree[0]?.uri ?? null
+    const rootUri = activeRepository?.uri ?? null
     const rootUriRef = useLatestRef(rootUri)
     const model = stored.rootUri === rootUri ? stored.model : empty.model
     const loaded = !rootUri || stored.rootUri === rootUri || failedRoot === rootUri

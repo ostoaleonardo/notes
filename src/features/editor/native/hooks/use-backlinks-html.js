@@ -2,9 +2,9 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { useNotes } from '@/shared/hooks/use-notes'
+import { useFolders } from '@/shared/hooks/use-folders'
 import { buildBacklinksHtml } from '@/shared/utils/wiki-links'
 import { linkIndex } from '@/shared/utils/link-index'
-import { repositoryIdOf } from '@/shared/utils/folder-ids'
 import {
     buildUnlinkedMentionsHtml,
     findUnlinkedMentions,
@@ -16,6 +16,7 @@ const EMPTY_HTML = { id: null, backlinks: '', mentions: '' }
 export function useBacklinksHtml(id, enabled) {
     const { t } = useTranslation()
     const { notes, folderPathByNote } = useNotes()
+    const { activeRepository } = useFolders()
     const [html, setHtml] = useState(EMPTY_HTML)
 
     useEffect(() => {
@@ -29,7 +30,7 @@ export function useBacklinksHtml(id, enabled) {
             const linked = new Set(backlinks.map((note) => note.path))
             const pool = await linkIndex.selectPool(
                 notes,
-                () => linkIndex.mentionCandidates(repositoryIdOf(target.folderId), getMentionNames(target))
+                () => linkIndex.mentionCandidates(activeRepository.id, getMentionNames(target))
             )
 
             const poolNotes = pool ? notes.filter((note) => pool.has(note.path)) : notes
@@ -51,7 +52,12 @@ export function useBacklinksHtml(id, enabled) {
         }
 
         const load = async () => {
-            const backlinks = await linkIndex.findBacklinks(target || { path: id }, notes, folderPathByNote)
+            const backlinks = await linkIndex.findBacklinks(
+                target || { path: id },
+                notes,
+                folderPathByNote,
+                activeRepository.id
+            )
             if (cancelled) return
 
             setHtml({
@@ -69,7 +75,7 @@ export function useBacklinksHtml(id, enabled) {
             cancelled = true
             if (task !== null) cancelIdleCallback(task)
         }
-    }, [enabled, id, notes, folderPathByNote, t])
+    }, [enabled, id, notes, folderPathByNote, activeRepository, t])
 
     return enabled && html.id === id ? html.backlinks + html.mentions : ''
 }

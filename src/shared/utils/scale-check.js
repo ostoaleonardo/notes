@@ -4,7 +4,6 @@ import { queryIndex } from '@/shared/utils/index-query'
 import { buildLinkGraph } from '@/shared/utils/connection-model'
 import { buildTagTree } from '@/shared/utils/drawer-tags'
 import { extractProperties, parseFrontmatter, readFrontmatterTags } from '@/shared/utils/frontmatter'
-import { buildNotePath } from '@/shared/utils/note-path'
 import { collectTags } from '@/shared/utils/note-tags'
 
 import { NOTE_FILE_EXTENSION } from '@/shared/constants/file-storage'
@@ -54,8 +53,8 @@ const buildNotes = (names, uris, texts, modified) => names.map((filename, index)
 
     return {
         filename,
-        folderId: SCALE_CHECK_FOLDER_ID,
-        path: buildNotePath(SCALE_CHECK_FOLDER_ID, filename),
+        folderPath: '',
+        path: filename,
         fileUri: uris[index],
         title: filename.slice(0, -NOTE_FILE_EXTENSION.length),
         note: body,

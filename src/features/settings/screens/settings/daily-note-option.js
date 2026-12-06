@@ -8,8 +8,6 @@ import { useDailyNoteSettings } from '@/shared/hooks/use-daily-note-settings'
 import { useFolders } from '@/shared/hooks/use-folders'
 import { useTemplates } from '@/shared/hooks/use-templates'
 import { useFolderOptions } from '@/features/settings/hooks/use-folder-options'
-import { findFolderIdByPath } from '@/shared/utils/folder-ids'
-import { dailyNoteFolderPath } from '@/shared/utils/daily-note-settings'
 import { logError } from '@/shared/utils/log-error'
 
 import { LOG_MESSAGES } from '@/shared/constants/log-messages'
@@ -18,18 +16,15 @@ import { TEST_IDS } from '@/shared/constants/test-ids'
 export const DailyNoteOption = () => {
     const { t } = useTranslation()
     const { settings, updateSettings } = useDailyNoteSettings()
-    const { activeFolder, activeFolderTree } = useFolders()
+    const { activeRepository } = useFolders()
     const { listTemplates } = useTemplates()
 
     const [templates, setTemplates] = useState([])
 
-    const folderId = settings.folderPath
-        ? findFolderIdByPath(activeFolderTree, settings.folderPath) ?? ''
-        : ""
-    const folder = useFolderOptions(folderId, t('settings.daily_note.folder.root'))
+    const folder = useFolderOptions(settings.folderPath, t('settings.daily_note.folder.root'))
 
     useEffect(() => {
-        if (!activeFolder) return
+        if (!activeRepository) return
 
         let cancelled = false
         listTemplates({ withContent: false })
@@ -39,11 +34,11 @@ export const DailyNoteOption = () => {
             .catch((error) => logError(LOG_MESSAGES.ERROR_LISTING_TEMPLATES, error))
 
         return () => { cancelled = true }
-    }, [activeFolder, listTemplates])
+    }, [activeRepository, listTemplates])
 
-    const onSelectFolder = useCallback((id) => {
-        updateSettings({ folderPath: dailyNoteFolderPath(id, activeFolder?.id) })
-    }, [updateSettings, activeFolder])
+    const onSelectFolder = useCallback((path) => {
+        updateSettings({ folderPath: path })
+    }, [updateSettings])
 
     const onSelectTemplate = useCallback((filename) => {
         updateSettings({ template: filename })

@@ -12,14 +12,13 @@ import { useTitleCommit } from '@/shared/hooks/use-title-commit'
 import { useNotes } from '@/shared/hooks/use-notes'
 import { useWikiLinkRenameConfirm } from '@/shared/hooks/use-wiki-link-rename-confirm'
 import { useRegisterCurrent } from '@/shared/hooks/use-current-note'
-import { useFolders } from '@/shared/hooks/use-folders'
 import { useRenamePaths } from '@/shared/hooks/use-rename-paths'
 import { useRedirectWhenMissing } from '@/shared/hooks/use-redirect-when-missing'
 import { useDefaultNoteFolder } from '@/shared/hooks/use-default-note-folder'
 import {
     getNewNoteTitle,
     isDraftSaved,
-    resolveNewNoteFolderId,
+    resolveNewNoteFolderPath,
     toSavedSnapshot
 } from '@/shared/utils/note-draft'
 
@@ -27,14 +26,13 @@ import { EDITOR_MODES } from '@/shared/constants/editor-modes'
 
 export const NewNoteScreen = () => {
     const { t } = useTranslation()
-    const { activeFolder } = useFolders()
     const { notes, loading, saveNote, updateNote } = useNotes()
     const { renamePaths } = useRenamePaths()
-    const { folderId: targetFolderId } = useLocalSearchParams()
+    const { folderPath: targetFolderPath } = useLocalSearchParams()
     const { saveWithLinkCheck, ...renameDialogProps } = useWikiLinkRenameConfirm()
-    const defaultFolderId = useDefaultNoteFolder()
+    const defaultFolderPath = useDefaultNoteFolder()
 
-    const defaultFolderRef = useLatestRef(defaultFolderId)
+    const defaultFolderRef = useLatestRef(defaultFolderPath)
 
     const isSaved = useRef(false)
     const pathRef = useRef('')
@@ -54,8 +52,8 @@ export const NewNoteScreen = () => {
         setNote,
         tags,
         properties,
-        folderId,
-        setFolderId,
+        folderPath,
+        setFolderPath,
         setFilename,
         invalidFrontmatter,
         rawFrontmatter,
@@ -67,23 +65,22 @@ export const NewNoteScreen = () => {
     }, [notes])
 
     const initDraftRef = useLatestRef(() => {
-        const resolvedFolderId = resolveNewNoteFolderId({
-            targetFolderId,
-            defaultFolderId: defaultFolderRef.current,
-            activeFolderId: activeFolder.id
+        const resolvedFolderPath = resolveNewNoteFolderPath({
+            targetFolderPath,
+            defaultFolderPath: defaultFolderRef.current
         })
-        setFolderId(resolvedFolderId)
+        setFolderPath(resolvedFolderPath)
 
-        const nextTitle = getNewNoteTitle(notesRef.current, resolvedFolderId, t('notes.untitled'))
+        const nextTitle = getNewNoteTitle(notesRef.current, resolvedFolderPath, t('notes.untitled'))
         setAutoTitle(nextTitle)
         setTitle(nextTitle)
     })
 
     useEffect(() => {
-        if (targetFolderId || isSaved.current || !defaultFolderId) return
+        if (targetFolderPath !== undefined || isSaved.current) return
 
-        setFolderId(defaultFolderId)
-    }, [targetFolderId, defaultFolderId, setFolderId])
+        setFolderPath(defaultFolderPath)
+    }, [targetFolderPath, defaultFolderPath, setFolderPath])
 
     useFocusEffect(
         useCallback(() => initDraftRef.current(), [initDraftRef])
@@ -104,7 +101,7 @@ export const NewNoteScreen = () => {
 
         if (!isSaved.current) {
             const payload = buildPayload(title)
-            const saved = await saveNote(payload, folderId)
+            const saved = await saveNote(payload, folderPath)
 
             applySaved(saved)
             isSaved.current = true
@@ -124,7 +121,7 @@ export const NewNoteScreen = () => {
         note,
         tags,
         properties,
-        folderId,
+        folderPath,
         invalidFrontmatter,
         rawFrontmatter
     ], {

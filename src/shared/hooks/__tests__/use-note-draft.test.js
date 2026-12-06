@@ -2,7 +2,7 @@ import { act, renderHook } from '@testing-library/react-native'
 
 import { useNoteDraft } from '../use-note-draft'
 
-const pathRef = { current: { folderId: 'r1', filename: 'a.md' } }
+const pathRef = { current: { folderPath: 'r1', filename: 'a.md' } }
 
 describe('note draft', () => {
     test('starts empty', async () => {
@@ -21,7 +21,7 @@ describe('note draft', () => {
             note: 'body',
             tags: ['x'],
             properties: { status: 'done' },
-            folderId: 'r1',
+            folderPath: 'r1',
             filename: 'a.md'
         }
 
@@ -40,7 +40,7 @@ describe('note draft', () => {
         await act(async () => {
             result.current.setNote('  body  ')
             result.current.setTags(['x'])
-            result.current.setFolderId('r1')
+            result.current.setFolderPath('r1')
         })
 
         expect(result.current.buildPayload('  Title  ')).toEqual({
@@ -49,7 +49,7 @@ describe('note draft', () => {
             note: '  body  ',
             tags: ['x'],
             properties: {},
-            folderId: 'r1',
+            folderPath: 'r1',
             invalidFrontmatter: null,
             rawFrontmatter: null
         })
@@ -85,7 +85,7 @@ describe('note draft', () => {
         const { result } = await renderHook(() => useNoteDraft(pathRef))
 
         expect(result.current.draft).toHaveProperty('setTitle')
-        expect(result.current.draft).not.toHaveProperty('setFolderId')
+        expect(result.current.draft).not.toHaveProperty('setFolderPath')
         expect(result.current.draft).not.toHaveProperty('setFilename')
     })
 

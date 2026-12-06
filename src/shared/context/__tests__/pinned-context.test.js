@@ -2,14 +2,13 @@ import { useContext } from 'react'
 import { act, renderHook, waitFor } from '@testing-library/react-native'
 
 import { PinnedContext, PinnedProvider } from '../pinned-context'
-import { buildNotePath } from '@/shared/utils/note-path'
 
 const mockFileStorage = {
     readState: jest.fn(),
     writeState: jest.fn()
 }
 
-const mockFolders = { activeFolderTree: [] }
+const mockFolders = { activeRepository: null }
 
 jest.mock('@/shared/hooks/use-file-storage', () => ({
     useFileStorage: () => mockFileStorage
@@ -25,17 +24,14 @@ jest.mock('@/shared/utils/log-error', () => ({
 
 const ROOT_URI = 'content://repo'
 
-const tree = [
-    { id: 'root', uri: ROOT_URI, name: 'repo', parentId: null },
-    { id: 'root/Work', uri: `${ROOT_URI}/Work`, name: 'Work', parentId: 'root' }
-]
+const repository = { id: 'root', uri: ROOT_URI, name: 'repo' }
 
 const setup = () => renderHook(() => useContext(PinnedContext), { wrapper: PinnedProvider })
 
 describe('pinned notes of the active repository', () => {
     beforeEach(() => {
         jest.clearAllMocks()
-        mockFolders.activeFolderTree = tree
+        mockFolders.activeRepository = repository
         mockFileStorage.readState.mockResolvedValue([])
         mockFileStorage.writeState.mockResolvedValue()
     })
@@ -48,13 +44,13 @@ describe('pinned notes of the active repository', () => {
         const { result } = await setup()
 
         await waitFor(() => {
-            expect(result.current.pinned).toEqual(new Set([buildNotePath('root/Work', 'b.md')]))
+            expect(result.current.pinned).toEqual(new Set(['Work/b.md']))
         })
         expect(mockFileStorage.readState).toHaveBeenCalledWith(ROOT_URI, 'pinned.json', [])
     })
 
     test('starts empty when there is no active repository', async () => {
-        mockFolders.activeFolderTree = []
+        mockFolders.activeRepository = null
 
         const { result } = await setup()
 
@@ -66,9 +62,9 @@ describe('pinned notes of the active repository', () => {
         const { result } = await setup()
         await waitFor(() => expect(mockFileStorage.readState).toHaveBeenCalled())
 
-        await act(async () => result.current.updatePinned(new Set([buildNotePath('root', 'a.md')])))
+        await act(async () => result.current.updatePinned(new Set(['a.md'])))
 
-        expect(result.current.pinned).toEqual(new Set([buildNotePath('root', 'a.md')]))
+        expect(result.current.pinned).toEqual(new Set(['a.md']))
         expect(mockFileStorage.writeState).toHaveBeenCalledWith(
             ROOT_URI,
             'pinned.json',
@@ -82,7 +78,7 @@ describe('pinned notes of the active repository', () => {
         const { result } = await setup()
         await waitFor(() => expect(mockFileStorage.readState).toHaveBeenCalled())
 
-        await act(async () => result.current.updatePinned(new Set([buildNotePath('root', 'a.md')])))
+        await act(async () => result.current.updatePinned(new Set(['a.md'])))
 
         expect(mockFileStorage.writeState.mock.calls[0][2][0]).toEqual(folder)
     })

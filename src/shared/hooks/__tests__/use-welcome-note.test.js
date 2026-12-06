@@ -2,7 +2,6 @@ import { renderHook } from '@testing-library/react-native'
 
 import { useWelcomeNote } from '../use-welcome-note'
 import { parseFrontmatter } from '@/shared/utils/frontmatter'
-import { buildNotePath } from '@/shared/utils/note-path'
 import { STORAGE_KEYS } from '@/shared/constants/storage-keys'
 import { STORAGE_BOOLEAN } from '@/shared/constants/storage-values'
 
@@ -36,12 +35,12 @@ describe('seed welcome note', () => {
         mockFileStorage.scanMarkdownFiles.mockReturnValue([])
     })
 
-    test('writes the welcome note and returns its path', async () => {
+    test('writes the welcome note and returns its filename', async () => {
         const { result } = await setup()
 
-        const path = await result.current.seedWelcomeNote('file:///repo', 'r1')
+        const created = await result.current.seedWelcomeNote('file:///repo')
 
-        expect(path).toBe(buildNotePath('r1', 'Welcome.md'))
+        expect(created).toBe('Welcome.md')
 
         const [uri, filename, content] = mockFileStorage.writeNoteFile.mock.calls[0]
         expect(uri).toBe('file:///repo')
@@ -52,7 +51,7 @@ describe('seed welcome note', () => {
     test('marks the welcome note as created', async () => {
         const { result } = await setup()
 
-        await result.current.seedWelcomeNote('file:///repo', 'r1')
+        await result.current.seedWelcomeNote('file:///repo')
 
         expect(mockStorage.setItem).toHaveBeenCalledWith(
             STORAGE_KEYS.WELCOME_NOTE_CREATED,
@@ -64,9 +63,9 @@ describe('seed welcome note', () => {
         mockStorage.getItem.mockResolvedValue(STORAGE_BOOLEAN.TRUE)
         const { result } = await setup()
 
-        const path = await result.current.seedWelcomeNote('file:///repo', 'r1')
+        const created = await result.current.seedWelcomeNote('file:///repo')
 
-        expect(path).toBeNull()
+        expect(created).toBeNull()
         expect(mockFileStorage.writeNoteFile).not.toHaveBeenCalled()
     })
 
@@ -74,10 +73,10 @@ describe('seed welcome note', () => {
         mockFileStorage.scanMarkdownFiles.mockReturnValue([{ name: 'Welcome.md' }])
         const { result } = await setup()
 
-        const path = await result.current.seedWelcomeNote('file:///repo', 'r1')
+        const created = await result.current.seedWelcomeNote('file:///repo')
 
         const filename = mockFileStorage.writeNoteFile.mock.calls[0][1]
         expect(filename).not.toBe('Welcome.md')
-        expect(path).toBe(buildNotePath('r1', filename))
+        expect(created).toBe(filename)
     })
 })

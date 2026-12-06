@@ -2,7 +2,7 @@ import {
     fromSavedSnapshot,
     getNewNoteTitle,
     isDraftSaved,
-    resolveNewNoteFolderId,
+    resolveNewNoteFolderPath,
     toDraft,
     toSavedSnapshot
 } from '../note-draft'
@@ -22,7 +22,7 @@ describe('stored note to draft', () => {
             note: 'body',
             tags: ['a'],
             properties: { x: 1 },
-            folderId: 'r1',
+            folderPath: 'r1',
             filename: 'a.md',
             invalidFrontmatter: 'bad',
             rawFrontmatter: 'raw'
@@ -33,7 +33,7 @@ describe('stored note to draft', () => {
             note: 'body',
             tags: ['a'],
             properties: { x: 1 },
-            folderId: 'r1',
+            folderPath: 'r1',
             filename: 'a.md',
             invalidFrontmatter: 'bad',
             rawFrontmatter: 'raw'
@@ -46,7 +46,7 @@ describe('stored note to draft', () => {
             note: '',
             tags: [],
             properties: {},
-            folderId: '',
+            folderPath: '',
             filename: '',
             invalidFrontmatter: null,
             rawFrontmatter: null
@@ -95,19 +95,19 @@ describe('draft saved check', () => {
 })
 
 describe('resolve new note repository', () => {
-    test('prefers the requested folder, then the default folder, then the active one', () => {
-        const ids = { targetFolderId: 't', defaultFolderId: 'd', activeFolderId: 'a' }
+    test('prefers the requested folder, then the default folder', () => {
+        const paths = { targetFolderPath: 't', defaultFolderPath: 'd' }
 
-        expect(resolveNewNoteFolderId(ids)).toBe('t')
-        expect(resolveNewNoteFolderId({ ...ids, targetFolderId: undefined })).toBe('d')
-        expect(resolveNewNoteFolderId({ activeFolderId: 'a' })).toBe('a')
+        expect(resolveNewNoteFolderPath(paths)).toBe('t')
+        expect(resolveNewNoteFolderPath({ ...paths, targetFolderPath: undefined })).toBe('d')
+        expect(resolveNewNoteFolderPath({ targetFolderPath: '', defaultFolderPath: 'd' })).toBe('')
     })
 })
 
 describe('new note title', () => {
     const notes = [
-        { folderId: 'r1', title: 'Untitled' },
-        { folderId: 'r2', title: 'Untitled (2)' }
+        { folderPath: 'r1', title: 'Untitled' },
+        { folderPath: 'r2', title: 'Untitled (2)' }
     ]
 
     test('numbers the title when it is taken in the same folder', () => {

@@ -1,5 +1,4 @@
 import { repositoryEngine } from '@/shared/utils/repository-engine'
-import { folderPathOf, repositoryIdOf } from '@/shared/utils/folder-ids'
 
 import { bootMark } from '@/shared/utils/boot-mark'
 
@@ -26,13 +25,9 @@ export const createRepositoryIndexSync = (fs) => {
 
         try {
             for (const folder of tree) {
-                const stats = await fs.indexRepository(
-                    repositoryIdOf(folder.id),
-                    tree[0].uri,
-                    folderPathOf(folder.id)
-                )
+                const stats = await fs.indexRepository(folder.repositoryId, tree[0].uri, folder.path)
 
-                bootMark(BOOT_MARKS.INDEX_SYNC, { folderId: folder.id, ...stats })
+                bootMark(BOOT_MARKS.INDEX_SYNC, { folderPath: folder.path, ...stats })
                 changed = hasChanges(stats) || changed
             }
         } catch (error) {

@@ -5,48 +5,56 @@ import { useStorage } from '@/shared/hooks/use-storage'
 import { STORAGE_KEYS } from '@/shared/constants/storage-keys'
 import { LOG_MESSAGES } from '@/shared/constants/log-messages'
 import { attempt } from '@/shared/utils/attempt'
-import { normalizeFolderIds } from '@/shared/utils/folder-ids'
+import { parseFolderEntries, parseRepositories } from '@/shared/utils/repository-storage'
 
 export const RepositoryStateContext = createContext()
 
+const parseStored = (value) => (value ? JSON.parse(value) : null)
+
 export const RepositoryStateProvider = ({ children }) => {
     const [loading, setLoading] = useState(true)
-    const [folders, setFolders] = useState([])
-    const [activeFolderId, setActiveFolderId] = useState('')
+    const [repositories, setRepositories] = useState([])
+    const [folderEntries, setFolderEntries] = useState({})
+    const [activeRepositoryId, setActiveRepositoryId] = useState('')
     const [pendingWelcomeNoteId, setPendingWelcomeNoteId] = useState(null)
 
     const busyRef = useRef(false)
     const { getItem } = useStorage()
 
     useEffect(() => {
-        const getRepositories = async () => {
+        const loadRepositories = async () => {
             await attempt(async () => {
-                const storedFolders = await getItem(STORAGE_KEYS.REPOSITORIES)
+                const storedRepositories = await getItem(STORAGE_KEYS.REPOSITORIES)
+                const storedEntries = await getItem(STORAGE_KEYS.FOLDER_PATHS)
                 const storedActiveId = await getItem(STORAGE_KEYS.ACTIVE_REPOSITORY)
 
-                if (storedFolders) setFolders(normalizeFolderIds(JSON.parse(storedFolders)))
-                if (storedActiveId) setActiveFolderId(storedActiveId)
+                setRepositories(parseRepositories(parseStored(storedRepositories)))
+                setFolderEntries(parseFolderEntries(parseStored(storedEntries)))
+                if (storedActiveId) setActiveRepositoryId(storedActiveId)
             }, { log: LOG_MESSAGES.ERROR_LOADING_REPOSITORIES })
 
             setLoading(false)
         }
 
-        getRepositories()
+        loadRepositories()
     }, [getItem])
 
     const value = useMemo(() => ({
-        folders,
-        setFolders,
-        activeFolderId,
-        setActiveFolderId,
+        repositories,
+        setRepositories,
+        folderEntries,
+        setFolderEntries,
+        activeRepositoryId,
+        setActiveRepositoryId,
         loading,
         pendingWelcomeNoteId,
         setPendingWelcomeNoteId,
         busyRef
     }), [
         loading,
-        folders,
-        activeFolderId,
+        repositories,
+        folderEntries,
+        activeRepositoryId,
         pendingWelcomeNoteId
     ])
 

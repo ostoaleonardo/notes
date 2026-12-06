@@ -33,12 +33,12 @@ describe('repository note counts', () => {
 describe('child folder counts', () => {
     test('counts the direct children of each folder', () => {
         const descendants = [
-            { id: 'a', parentId: 'root' },
-            { id: 'b', parentId: 'a' },
-            { id: 'c', parentId: 'a' }
+            { path: 'a', parentPath: '' },
+            { path: 'a/b', parentPath: 'a' },
+            { path: 'a/c', parentPath: 'a' }
         ]
 
-        expect(getChildFolderCounts(descendants)).toEqual({ root: 1, a: 2 })
+        expect(getChildFolderCounts(descendants)).toEqual({ a: 2 })
     })
 
     test('returns an empty object when there are no folders', () => {

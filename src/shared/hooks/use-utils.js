@@ -6,7 +6,7 @@ import { PinnedContext } from '@/shared/context/pinned-context'
 import { UtilsContext } from '@/shared/context/utils-context'
 
 export const useUtils = () => {
-    const { drawerFolderId, setDrawerFolderId } = useContext(UtilsContext)
+    const { drawerFolderPath, setDrawerFolderPath } = useContext(UtilsContext)
     const { collapsedFolders, setCollapsedFolders } = useDrawerState()
     const { pinned, updatePinned } = useContext(PinnedContext)
 
@@ -40,8 +40,8 @@ export const useUtils = () => {
     return useMemo(() => ({
         pinned,
         collapsedFolders,
-        drawerFolderId,
-        setDrawerFolderId,
+        drawerFolderPath,
+        setDrawerFolderPath,
         updatePinned,
         onPinned,
         toggleFolder,
@@ -51,8 +51,8 @@ export const useUtils = () => {
     }), [
         pinned,
         collapsedFolders,
-        drawerFolderId,
-        setDrawerFolderId,
+        drawerFolderPath,
+        setDrawerFolderPath,
         updatePinned,
         onPinned,
         toggleFolder,

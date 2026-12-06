@@ -46,9 +46,8 @@ jest.mock('../use-repository-data', () => ({
 }))
 jest.mock('../use-folders', () => ({
     useFolders: () => ({
-        activeFolder: { id: 'repo-1', uri: MOCK_REPO_URI },
-        folders: [{ id: 'repo-1', uri: MOCK_REPO_URI }],
-        getRootRepository: (folder) => folder
+        activeRepository: { id: 'repo-1', uri: MOCK_REPO_URI },
+        folders: [{ repositoryId: 'repo-1', path: '', uri: MOCK_REPO_URI }]
     })
 }))
 
@@ -163,7 +162,7 @@ describe('save note', () => {
             updatedAt: 2000
         })
         expect(result.current.notes).toHaveLength(1)
-        expect(result.current.notes[0].folderId).toBe('repo-1')
+        expect(result.current.notes[0].folderPath).toBe('')
         expect(result.current.notes[0].path).toBe('Groceries.md')
         expect(readBody('Groceries.md')).toBe('milk, eggs')
         expect(readFrontmatter('Groceries.md')).toEqual({})
@@ -299,7 +298,7 @@ describe('update note', () => {
             title: 'Linker',
             note: 'See [[Old title]] for details',
             tags: [],
-            folderId: 'repo-1',
+            folderPath: '',
             createdAt: 1
         }
 
@@ -326,7 +325,7 @@ describe('update note', () => {
             title: 'Linker',
             note: 'See [[Old title]] for details',
             tags: [],
-            folderId: 'repo-1',
+            folderPath: '',
             createdAt: 1
         }
 
@@ -365,7 +364,7 @@ describe('update note', () => {
             title: 'Linker',
             note: 'See [[Old title#Old]] and [[Other#Old]]',
             tags: [],
-            folderId: 'repo-1',
+            folderPath: '',
             createdAt: 1
         }
 
@@ -455,8 +454,8 @@ describe('delete note', () => {
         })
 
         expect(mockFileStorage.trashNote).toHaveBeenCalledWith({
+            repositoryId: 'repo-1',
             rootUri: MOCK_REPO_URI,
-            folderId: 'repo-1',
             folderPath: '',
             filename: 'Groceries.md'
         })

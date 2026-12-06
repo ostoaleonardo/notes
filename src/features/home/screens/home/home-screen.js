@@ -35,7 +35,7 @@ export const HomeScreen = () => {
     const { registerCurrent } = useCurrentNote()
 
     const [templates, setTemplates] = useState([])
-    const defaultFolderId = useDefaultNoteFolder()
+    const defaultFolderPath = useDefaultNoteFolder()
 
     const recentCount = useMemo(
         () => getRecentIds(pinned, recent, notes, templates).length,
@@ -64,7 +64,7 @@ export const HomeScreen = () => {
     const onCreateNote = () => {
         pushOnce({
             pathname: ROUTES.ADD_NOTE,
-            params: { folderId: defaultFolderId }
+            params: { folderPath: defaultFolderPath }
         })
     }
 

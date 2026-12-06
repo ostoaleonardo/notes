@@ -32,7 +32,7 @@ import { ICON_BUTTON } from '@/ui/tokens/components'
 
 export const RecentNotes = ({ onClose, home = false }) => {
     const { t } = useTranslation()
-    const defaultFolderId = useDefaultNoteFolder()
+    const defaultFolderPath = useDefaultNoteFolder()
 
     const { notes } = useNotes()
     const { currentId } = useCurrentNote()
@@ -83,7 +83,7 @@ export const RecentNotes = ({ onClose, home = false }) => {
         onClose()
         pushOnce({
             pathname: ROUTES.ADD_NOTE,
-            params: { folderId: defaultFolderId }
+            params: { folderPath: defaultFolderPath }
         })
     }
 

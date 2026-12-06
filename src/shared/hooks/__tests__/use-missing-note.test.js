@@ -5,9 +5,9 @@ import { useMissingNote } from '../use-missing-note'
 
 const mockSaveNote = jest.fn()
 
-const mockRepositories = [
-    { id: 'root', name: 'Root', parentId: null },
-    { id: 'root/Work', name: 'Work', parentId: 'root' }
+const mockFolders = [
+    { path: '', name: 'Root' },
+    { path: 'Work', name: 'Work' }
 ]
 
 jest.mock('expo-router', () => ({
@@ -17,10 +17,7 @@ jest.mock('../use-note-actions', () => ({
     useNoteActions: () => ({ saveNote: mockSaveNote })
 }))
 jest.mock('../use-folders', () => ({
-    useFolders: () => ({
-        folders: mockRepositories,
-        activeFolderTree: mockRepositories
-    })
+    useFolders: () => ({ folders: mockFolders })
 }))
 
 beforeEach(() => {
@@ -52,7 +49,7 @@ describe('missing note', () => {
 
         expect(mockSaveNote).toHaveBeenCalledWith(
             expect.objectContaining({ title: 'Ideas', note: '', tags: [] }),
-            'root/Work'
+            'Work'
         )
         expect(router.push).toHaveBeenCalledTimes(1)
     })

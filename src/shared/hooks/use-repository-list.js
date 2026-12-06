@@ -4,6 +4,7 @@ import { Directory } from 'expo-file-system'
 import { withBusy } from '@/shared/utils/with-busy'
 import { yieldToUi } from '@/shared/utils/yield-to-ui'
 import { attempt } from '@/shared/utils/attempt'
+import { isFolderWithin } from '@/shared/utils/folder-paths'
 import { REPOSITORY_RESULTS } from '@/shared/constants/repository-results'
 import { PICKER_ERROR_CODES } from '@/shared/constants/picker-errors'
 import { LOG_MESSAGES } from '@/shared/constants/log-messages'
@@ -11,20 +12,18 @@ import { LOG_MESSAGES } from '@/shared/constants/log-messages'
 const isPickerCancelled = (error) => error.code === PICKER_ERROR_CODES.CANCELLED
 
 export function useRepositoryList({
-    folders,
-    activeFolder,
-    activeFolderId,
+    repositories,
+    folderEntries,
+    activeRepositoryId,
     busyRef,
     fileStorage,
     seedWelcomeNote,
     setPendingWelcomeNoteId,
-    persistFolders,
-    persistActiveFolder,
-    getRootRepository,
-    getDescendants,
-    isAncestorOf,
-    buildFolder,
-    discoverSubfolders
+    persistRepositories,
+    persistFolderEntries,
+    persistActiveRepository,
+    buildRepository,
+    scanFolderEntries
 }) {
     const { deleteDirectory, removeFolder: removeFolderFiles, deleteFolderIndex } = fileStorage
 
@@ -34,19 +33,20 @@ export function useRepositoryList({
             onPicked?.()
             await yieldToUi()
 
-            if (folders.some((folder) => folder.uri === directory.uri)) {
+            if (repositories.some((repository) => repository.uri === directory.uri)) {
                 return REPOSITORY_RESULTS.DUPLICATE
             }
 
-            const folder = buildFolder(directory)
-            const discovered = await discoverSubfolders(directory, folder.id)
-            const welcomeNotePath = await seedWelcomeNote(directory.uri, folder.id)
+            const repository = buildRepository(directory)
+            const entries = await scanFolderEntries(directory.uri)
+            const welcomeNotePath = await seedWelcomeNote(directory.uri)
             if (welcomeNotePath) setPendingWelcomeNoteId(welcomeNotePath)
 
-            await persistFolders([...folders, folder, ...discovered])
-            if (!activeFolderId) await persistActiveFolder(folder.id)
+            await persistRepositories([...repositories, repository])
+            await persistFolderEntries({ ...folderEntries, [repository.id]: entries })
+            if (!activeRepositoryId) await persistActiveRepository(repository.id)
 
-            return { ...folder, welcomeNotePath }
+            return { ...repository, welcomeNotePath }
         }, {
             log: LOG_MESSAGES.ERROR_PICKING_REPOSITORY,
             expected: isPickerCancelled
@@ -56,14 +56,16 @@ export function useRepositoryList({
 
         return value
     }), [
-        folders,
-        activeFolderId,
-        buildFolder,
-        discoverSubfolders,
+        repositories,
+        folderEntries,
+        activeRepositoryId,
+        buildRepository,
+        scanFolderEntries,
         seedWelcomeNote,
         setPendingWelcomeNoteId,
-        persistFolders,
-        persistActiveFolder,
+        persistRepositories,
+        persistFolderEntries,
+        persistActiveRepository,
         busyRef
     ])
 
@@ -71,90 +73,105 @@ export function useRepositoryList({
         setPendingWelcomeNoteId(null)
     }, [setPendingWelcomeNoteId])
 
-    const removeFoldersFromList = useCallback(async (ids) => {
-        const idSet = new Set(ids)
-        const remaining = folders.filter((r) => !idSet.has(r.id))
-        await persistFolders(remaining)
-        ids.forEach(deleteFolderIndex)
+    const renameRepository = useCallback(async (id, name) => {
+        const repository = repositories.find((item) => item.id === id)
+        if (!repository) return null
 
-        if (idSet.has(activeFolderId)) {
-            await persistActiveFolder(remaining[0]?.id || '')
-        }
+        await persistRepositories(repositories.map((item) => (item.id === id ? { ...item, name } : item)))
+
+        return { ...repository, name }
+    }, [repositories, persistRepositories])
+
+    const forgetRepositoryById = useCallback(async (id) => {
+        const remaining = repositories.filter((repository) => repository.id !== id)
+        const { [id]: _removed, ...remainingEntries } = folderEntries
+
+        await persistRepositories(remaining)
+        await persistFolderEntries(remainingEntries)
+        deleteFolderIndex(id, '')
+
+        if (id === activeRepositoryId) await persistActiveRepository(remaining[0]?.id || '')
     }, [
-        folders,
-        persistFolders,
-        deleteFolderIndex,
-        activeFolderId,
-        persistActiveFolder
+        repositories,
+        folderEntries,
+        activeRepositoryId,
+        persistRepositories,
+        persistFolderEntries,
+        persistActiveRepository,
+        deleteFolderIndex
     ])
 
     const forgetRepository = useCallback(async (id) => {
-        const folder = folders.find((r) => r.id === id)
-        if (!folder) return
+        if (!repositories.some((repository) => repository.id === id)) return
+
+        return withBusy(busyRef, () => forgetRepositoryById(id))
+    }, [repositories, forgetRepositoryById, busyRef])
+
+    const deleteRepository = useCallback(async (id) => {
+        const repository = repositories.find((item) => item.id === id)
+        if (!repository) return null
+
+        if (id === activeRepositoryId) return REPOSITORY_RESULTS.ACTIVE
 
         return withBusy(busyRef, async () => {
-            const descendantIds = getDescendants(id).map((d) => d.id)
-            await removeFoldersFromList([id, ...descendantIds])
-        })
-    }, [
-        folders,
-        getDescendants,
-        removeFoldersFromList,
-        busyRef
-    ])
-
-    const deleteFolder = useCallback(async (id) => {
-        const folder = folders.find((r) => r.id === id)
-        if (!folder) return null
-
-        if (activeFolder && isAncestorOf(id, activeFolder)) {
-            return REPOSITORY_RESULTS.ACTIVE
-        }
-
-        return withBusy(busyRef, async () => {
-            const descendantIds = getDescendants(id).map((d) => d.id)
-
-            const { error } = await attempt(async () => {
-                if (folder.parentId) {
-                    await removeFolderFiles({
-                        rootUri: getRootRepository(folder).uri,
-                        folderId: id,
-                        dropVersions: true
-                    })
-                } else {
-                    await deleteDirectory(folder.uri)
-                }
-            }, { log: LOG_MESSAGES.ERROR_DELETING_FOLDER })
+            const { error } = await attempt(
+                () => deleteDirectory(repository.uri),
+                { log: LOG_MESSAGES.ERROR_DELETING_FOLDER }
+            )
 
             if (error) return REPOSITORY_RESULTS.ERROR
 
-            await removeFoldersFromList([id, ...descendantIds])
+            await forgetRepositoryById(id)
+
+            return repository
+        })
+    }, [repositories, activeRepositoryId, deleteDirectory, forgetRepositoryById, busyRef])
+
+    const deleteFolder = useCallback(async (path) => {
+        const repository = repositories.find((item) => item.id === activeRepositoryId)
+        const entries = folderEntries[activeRepositoryId] ?? []
+        const folder = entries.find((entry) => entry.path === path)
+        if (!repository || !folder) return null
+
+        return withBusy(busyRef, async () => {
+            const { error } = await attempt(() => removeFolderFiles({
+                repositoryId: repository.id,
+                rootUri: repository.uri,
+                folderPath: path,
+                dropVersions: true
+            }), { log: LOG_MESSAGES.ERROR_DELETING_FOLDER })
+
+            if (error) return REPOSITORY_RESULTS.ERROR
+
+            const removed = entries.filter((entry) => isFolderWithin(entry.path, path))
+            const kept = entries.filter((entry) => !isFolderWithin(entry.path, path))
+
+            await persistFolderEntries({ ...folderEntries, [repository.id]: kept })
+            removed.forEach((entry) => deleteFolderIndex(repository.id, entry.path))
 
             return folder
         })
     }, [
-        folders,
-        activeFolder,
-        isAncestorOf,
-        deleteDirectory,
+        repositories,
+        folderEntries,
+        activeRepositoryId,
         removeFolderFiles,
-        getRootRepository,
-        getDescendants,
-        removeFoldersFromList,
+        persistFolderEntries,
+        deleteFolderIndex,
         busyRef
     ])
 
-
-
-    const setActiveFolder = useCallback((id) => {
-        persistActiveFolder(id)
-    }, [persistActiveFolder])
+    const setActiveRepository = useCallback((id) => {
+        persistActiveRepository(id)
+    }, [persistActiveRepository])
 
     return {
         addRepository,
         clearPendingWelcomeNote,
+        renameRepository,
         forgetRepository,
+        deleteRepository,
         deleteFolder,
-        setActiveFolder
+        setActiveRepository
     }
 }

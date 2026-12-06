@@ -12,16 +12,17 @@ import { REPOSITORY_RESULTS } from '@/shared/constants/repository-results'
 export const DeleteFolderDialog = ({
     visible,
     onDismiss,
-    folderId
+    repositoryId,
+    folderPath
 }) => {
     const { t } = useTranslation()
     const { vibrate } = useHaptics()
-    const { folders, deleteFolder } = useFolders()
+    const { deleteFolder, deleteRepository } = useFolders()
 
-    const isFolder = !!folders.find((folder) => folder.id === folderId)?.parentId
+    const isFolder = folderPath !== undefined && folderPath !== null
 
     const onDelete = async () => {
-        const result = await deleteFolder(folderId)
+        const result = isFolder ? await deleteFolder(folderPath) : await deleteRepository(repositoryId)
 
         if (result === REPOSITORY_RESULTS.ACTIVE) {
             ToastAndroid.show(t('repositories.delete.active_error'), ToastAndroid.SHORT)

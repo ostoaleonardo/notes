@@ -14,7 +14,7 @@ import { REPOSITORY_RESULTS } from '@/shared/constants/repository-results'
 
 export default function RepositoryGate() {
     const { t } = useTranslation()
-    const { activeFolder, addRepository } = useFolders()
+    const { activeRepository, addRepository } = useFolders()
     const loading = useNotesLoading()
 
     const [onAddRepository, adding] = useSingleFlight(async () => {
@@ -31,7 +31,7 @@ export default function RepositoryGate() {
         >
             <FilledButton
                 onPress={onAddRepository}
-                loading={adding || (!!activeFolder && loading)}
+                loading={adding || (!!activeRepository && loading)}
             >
                 {t('repositories.choose.button')}
             </FilledButton>

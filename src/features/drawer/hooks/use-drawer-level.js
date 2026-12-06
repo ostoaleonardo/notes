@@ -20,43 +20,43 @@ const ENTERINGS = {
 export const useDrawerLevel = ({ sort, drawerOpen }) => {
     const { notes } = useNotes()
     const { currentId } = useCurrentNote()
-    const { activeFolderTree } = useFolders()
-    const { drawerFolderId, setDrawerFolderId } = useUtils()
+    const { folders } = useFolders()
+    const { drawerFolderPath, setDrawerFolderPath } = useUtils()
 
     const [direction, setDirection] = useState(null)
     const listRef = useRef(null)
 
     const notesByFolder = useMemo(() => {
         const map = new Map()
-        notes.forEach((note) => pushToMap(map, note.folderId, note))
+        notes.forEach((note) => pushToMap(map, note.folderPath, note))
         return map
     }, [notes])
 
     const tree = useMemo(
-        () => buildFolderTree(activeFolderTree, notesByFolder, sort),
-        [activeFolderTree, notesByFolder, sort]
+        () => buildFolderTree(folders, notesByFolder, sort),
+        [folders, notesByFolder, sort]
     )
 
-    const level = useMemo(() => resolveLevel(tree, drawerFolderId), [tree, drawerFolderId])
+    const level = useMemo(() => resolveLevel(tree, drawerFolderPath), [tree, drawerFolderPath])
     const rows = useMemo(() => (level ? buildLevelRows(level) : []), [level])
     const hasFolders = useMemo(() => rows.some((row) => row.type === DRAWER_ITEM_TYPES.REPOSITORY), [rows])
 
-    const folderId = level?.folder.id
-    const parentId = level?.folder.parentId || null
-    const isRoot = !parentId
+    const folderPath = level?.folder.path
+    const parentPath = level?.folder.parentPath ?? null
+    const isRoot = parentPath === null
 
-    const goToFolder = useCallback((id, next) => {
+    const goToFolder = useCallback((path, next) => {
         setDirection(next)
-        setDrawerFolderId(id)
-    }, [setDrawerFolderId])
+        setDrawerFolderPath(path)
+    }, [setDrawerFolderPath])
 
-    const onEnterFolder = useCallback((id) => {
-        goToFolder(id, LEVEL_DIRECTIONS.FORWARD)
+    const onEnterFolder = useCallback((path) => {
+        goToFolder(path, LEVEL_DIRECTIONS.FORWARD)
     }, [goToFolder])
 
     const onUpLevel = useCallback(() => {
-        goToFolder(parentId, LEVEL_DIRECTIONS.BACK)
-    }, [goToFolder, parentId])
+        goToFolder(parentPath, LEVEL_DIRECTIONS.BACK)
+    }, [goToFolder, parentPath])
 
     useEffect(() => {
         if (drawerOpen) listRef.current?.scrollToOffset({ offset: 0, animated: false })
@@ -64,7 +64,7 @@ export const useDrawerLevel = ({ sort, drawerOpen }) => {
 
     const revealCurrentNote = useEffectEvent(() => {
         const note = notes.find((item) => item.path === currentId)
-        if (note) goToFolder(note.folderId, LEVEL_DIRECTIONS.FORWARD)
+        if (note) goToFolder(note.folderPath, LEVEL_DIRECTIONS.FORWARD)
     })
 
     useEffect(() => {
@@ -86,7 +86,7 @@ export const useDrawerLevel = ({ sort, drawerOpen }) => {
     return {
         rows,
         hasFolders,
-        folderId,
+        folderPath,
         isRoot,
         listRef,
         entering: ENTERINGS[direction],

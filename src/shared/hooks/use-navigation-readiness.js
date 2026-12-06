@@ -2,11 +2,11 @@ import { useState } from 'react'
 
 export function useNavigationReadiness({
     loading,
-    activeFolder,
+    activeRepository,
     notesLoading
 }) {
-    const isReady = !loading && !!activeFolder && !notesLoading
-    const needsGate = !loading && !activeFolder
+    const isReady = !loading && !!activeRepository && !notesLoading
+    const needsGate = !loading && !activeRepository
 
     const [history, setHistory] = useState({ neededGate: false, beenReady: false })
     const neededGate = history.neededGate || needsGate

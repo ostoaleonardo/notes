@@ -257,10 +257,11 @@ describe('renaming, moving and deleting notes', () => {
         native.moveNote.mockResolvedValueOnce({ status: 'moved', uri: 'content://x/a.md', modified: 7 })
 
         const moved = await fileStorage.moveNote({
+            repositoryId: 'repo',
             rootUri: ROOT,
             filename: 'a.md',
-            from: { folderId: 'repo/f', path: 'Folder' },
-            to: { folderId: 'repo/o', path: 'Other' }
+            fromPath: 'Folder',
+            toPath: 'Other'
         })
 
         expect(moved).toEqual({ status: 'moved', fileUri: 'content://x/a.md', updatedAt: 7 })
@@ -273,8 +274,8 @@ describe('renaming, moving and deleting notes', () => {
         native.trashNote.mockResolvedValueOnce('a (2).md')
 
         const target = await fileStorage.trashNote({
+            repositoryId: 'repo',
             rootUri: ROOT,
-            folderId: 'repo/Folder',
             folderPath: 'Folder',
             filename: 'a.md'
         })
@@ -448,8 +449,9 @@ describe('directories', () => {
         native.renameFolder.mockResolvedValueOnce({ path: 'renamed', uri: `${ROOT}/renamed/` })
 
         const renamed = await fileStorage.renameFolder({
+            repositoryId: 'repo',
             rootUri: ROOT,
-            folderId: 'repo/old',
+            folderPath: 'old',
             newName: 'renamed'
         })
 
@@ -464,8 +466,9 @@ describe('directories', () => {
 
         await expect(
             fileStorage.renameFolder({
+                repositoryId: 'repo',
                 rootUri: ROOT,
-                folderId: 'repo/old',
+                folderPath: 'old',
                 newName: 'renamed'
             })
         ).rejects.toThrow('cannot rename')
@@ -475,8 +478,9 @@ describe('directories', () => {
         const native = jest.requireMock('repository-engine').default
 
         await fileStorage.removeFolder({
+            repositoryId: 'repo',
             rootUri: ROOT,
-            folderId: 'repo/old',
+            folderPath: 'old',
             dropVersions: true
         })
 

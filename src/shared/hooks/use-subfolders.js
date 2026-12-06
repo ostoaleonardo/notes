@@ -1,6 +1,7 @@
 import { useCallback } from 'react'
 
-import { buildFolderId, reidentifyFolders } from '@/shared/utils/folder-ids'
+import { ROOT_FOLDER_PATH, parentFolderPath } from '@/shared/utils/folder-paths'
+import { joinPath } from '@/shared/utils/note-path'
 import { sanitizeFilename } from '@/shared/utils/note-filename'
 import { withBusy } from '@/shared/utils/with-busy'
 import { logError } from '@/shared/utils/log-error'
@@ -10,82 +11,76 @@ import { LOG_MESSAGES } from '@/shared/constants/log-messages'
 
 export function useSubfolders({
     folders,
+    activeRepository,
+    folderEntries,
     pro,
     busyRef,
     fileStorage,
-    persistFolders,
-    getRootRepository,
-    buildFolder,
-    relinkUris
+    persistFolderEntries,
+    scanFolderEntries
 }) {
     const { createSubdirectory, renameFolder: renameFolderFiles } = fileStorage
 
-    const canAddSubfolder = useCallback((parentId) => {
+    const canAddSubfolder = useCallback((parentPath) => {
         if (pro) return true
+        if (parentPath !== ROOT_FOLDER_PATH) return false
 
-        const parent = folders.find((folder) => folder.id === parentId)
-        if (!parent) return false
-        if (parent.parentId) return false
-
-        const siblingCount = folders.filter((folder) => folder.parentId === parentId).length
+        const siblingCount = folders.filter((folder) => folder.parentPath === parentPath).length
         return siblingCount < FREE_SUBFOLDERS_PER_REPOSITORY
     }, [pro, folders])
 
-    const addSubfolder = useCallback(async (parentId, name) => {
-        if (!canAddSubfolder(parentId)) return REPOSITORY_RESULTS.PRO_REQUIRED
+    const addSubfolder = useCallback(async (parentPath, name) => {
+        if (!canAddSubfolder(parentPath)) return REPOSITORY_RESULTS.PRO_REQUIRED
 
-        const parent = folders.find((folder) => folder.id === parentId)
+        const parent = folders.find((folder) => folder.path === parentPath)
         if (!parent) return null
 
         return withBusy(busyRef, async () => {
             const directory = createSubdirectory(parent.uri, sanitizeFilename(name, ''))
-            const folder = buildFolder(directory, parentId, false)
+            const entry = { path: joinPath(parentPath, directory.name), uri: directory.uri }
 
-            await persistFolders([...folders, folder])
-            return folder
+            await persistFolderEntries({
+                ...folderEntries,
+                [activeRepository.id]: [...(folderEntries[activeRepository.id] ?? []), entry]
+            })
+
+            return { ...entry, name: directory.name }
         })
     }, [
         folders,
-        buildFolder,
+        activeRepository,
+        folderEntries,
         canAddSubfolder,
         createSubdirectory,
-        persistFolders,
+        persistFolderEntries,
         busyRef
     ])
 
-    const renameFolder = useCallback(async (id, name) => {
-        const folder = folders.find((r) => r.id === id)
+    const renameFolder = useCallback(async (path, name) => {
+        const folder = folders.find((item) => item.path === path)
         if (!folder) return null
-
-        if (!folder.parentId) {
-            await persistFolders(folders.map((r) => (r.id === id ? { ...r, name } : r)))
-            return folder
-        }
 
         return withBusy(busyRef, async () => {
             try {
-                const parent = folders.find((r) => r.id === folder.parentId)
-                if (!parent) return REPOSITORY_RESULTS.ERROR
-
                 const sanitized = sanitizeFilename(name, '')
-                const { uri: newUri } = await renameFolderFiles({
-                    rootUri: getRootRepository(folder).uri,
-                    folderId: id,
+                const renamed = await renameFolderFiles({
+                    repositoryId: activeRepository.id,
+                    rootUri: activeRepository.uri,
+                    folderPath: path,
                     newName: sanitized
                 })
-                const renamedFolder = { ...folder, uri: newUri, name: sanitized }
-                const relinked = await relinkUris(renamedFolder)
-                const relinkedById = new Map(relinked.map((r) => [r.id, r]))
 
-                const newId = buildFolderId(parent.id, sanitized)
-                const updated = folders.map((r) => {
-                    if (r.id === id) return renamedFolder
-                    return relinkedById.get(r.id) || r
+                await persistFolderEntries({
+                    ...folderEntries,
+                    [activeRepository.id]: await scanFolderEntries(activeRepository.uri)
                 })
 
-                await persistFolders(reidentifyFolders(updated, id, newId))
-
-                return { ...renamedFolder, id: newId }
+                return {
+                    path: renamed.path,
+                    name: sanitized,
+                    uri: renamed.uri,
+                    parentPath: parentFolderPath(renamed.path)
+                }
             } catch (error) {
                 logError(LOG_MESSAGES.ERROR_RENAMING_REPOSITORY_FOLDER, error)
                 return REPOSITORY_RESULTS.ERROR
@@ -93,10 +88,11 @@ export function useSubfolders({
         })
     }, [
         folders,
-        persistFolders,
+        activeRepository,
+        folderEntries,
+        persistFolderEntries,
         renameFolderFiles,
-        getRootRepository,
-        relinkUris,
+        scanFolderEntries,
         busyRef
     ])
 

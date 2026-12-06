@@ -21,125 +21,129 @@ export function useRepositoryController() {
     const fileStorage = useFileStorage()
 
     const {
-        folders,
-        setFolders,
-        activeFolderId,
-        setActiveFolderId,
+        repositories,
+        setRepositories,
+        folderEntries,
+        setFolderEntries,
+        activeRepositoryId,
+        setActiveRepositoryId,
         loading,
         pendingWelcomeNoteId,
         setPendingWelcomeNoteId,
         busyRef
     } = useContext(RepositoryStateContext)
 
-    const activeFolder = useMemo(
-        () => folders.find((folder) => folder.id === activeFolderId) || null,
-        [folders, activeFolderId]
+    const activeRepository = useMemo(
+        () => repositories.find((repository) => repository.id === activeRepositoryId) || null,
+        [repositories, activeRepositoryId]
     )
 
-    const persistFolders = useCallback(async (localFolders) => {
-        setFolders(localFolders)
-        await setItem(STORAGE_KEYS.REPOSITORIES, JSON.stringify(localFolders))
-    }, [setFolders, setItem])
+    const persistRepositories = useCallback(async (list) => {
+        setRepositories(list)
+        await setItem(STORAGE_KEYS.REPOSITORIES, JSON.stringify(list))
+    }, [setRepositories, setItem])
 
-    const persistActiveFolder = useCallback(async (id) => {
-        setActiveFolderId(id)
+    const persistFolderEntries = useCallback(async (entries) => {
+        setFolderEntries(entries)
+        await setItem(STORAGE_KEYS.FOLDER_PATHS, JSON.stringify(entries))
+    }, [setFolderEntries, setItem])
+
+    const persistActiveRepository = useCallback(async (id) => {
+        setActiveRepositoryId(id)
         await setItem(STORAGE_KEYS.ACTIVE_REPOSITORY, id)
-    }, [setActiveFolderId, setItem])
+    }, [setActiveRepositoryId, setItem])
 
-    const tree = useFolderTree({ folders, activeFolder })
-    const treeOps = useFolderTreeOps({ folders, fileStorage })
+    const tree = useFolderTree({ repositories, activeRepository, folderEntries })
+    const treeOps = useFolderTreeOps({ fileStorage })
 
     const list = useRepositoryList({
-        folders,
-        activeFolder,
-        activeFolderId,
+        repositories,
+        folderEntries,
+        activeRepositoryId,
         busyRef,
         fileStorage,
         seedWelcomeNote,
         setPendingWelcomeNoteId,
-        persistFolders,
-        persistActiveFolder,
-        getRootRepository: tree.getRootRepository,
-        getDescendants: tree.getDescendants,
-        isAncestorOf: tree.isAncestorOf,
-        buildFolder: treeOps.buildFolder,
-        discoverSubfolders: treeOps.discoverSubfolders
+        persistRepositories,
+        persistFolderEntries,
+        persistActiveRepository,
+        buildRepository: treeOps.buildRepository,
+        scanFolderEntries: treeOps.scanFolderEntries
     })
 
     const subfolders = useSubfolders({
-        folders,
+        folders: tree.folders,
+        activeRepository,
+        folderEntries,
         pro,
         busyRef,
         fileStorage,
-        persistFolders,
-        getRootRepository: tree.getRootRepository,
-        buildFolder: treeOps.buildFolder,
-        relinkUris: treeOps.relinkUris
+        persistFolderEntries,
+        scanFolderEntries: treeOps.scanFolderEntries
     })
 
     const special = useSpecialFolders({
-        folders,
         busyRef,
         fileStorage,
-        persistFolders,
-        getRootRepository: tree.getRootRepository,
         seedTemplates: treeOps.seedTemplates
     })
 
     const { reconcileFolders } = useRepositorySync({
-        folders,
-        activeFolderId,
+        repositories,
+        folderEntries,
+        activeRepositoryId,
         busyRef,
         directoryExists: fileStorage.directoryExists,
-        scanSubdirectories: fileStorage.scanSubdirectories,
+        scanFolderEntries: treeOps.scanFolderEntries,
         deleteFolderIndex: fileStorage.deleteFolderIndex,
-        buildFolder: treeOps.buildFolder,
-        discoverSubfolders: treeOps.discoverSubfolders,
-        persistFolders,
-        persistActiveFolder
+        persistRepositories,
+        persistFolderEntries,
+        persistActiveRepository
     })
 
     return useMemo(() => ({
-        folders,
-        activeFolderTree: tree.activeFolderTree,
-        activeFolder,
-        activeFolderId,
+        repositories,
+        folders: tree.folders,
+        activeRepository,
+        activeRepositoryId,
         loading,
         pendingWelcomeNoteId,
         clearPendingWelcomeNote: list.clearPendingWelcomeNote,
         addRepository: list.addRepository,
         addSubfolder: subfolders.addSubfolder,
         renameFolder: subfolders.renameFolder,
+        renameRepository: list.renameRepository,
         forgetRepository: list.forgetRepository,
+        deleteRepository: list.deleteRepository,
         deleteFolder: list.deleteFolder,
-        setActiveFolder: list.setActiveFolder,
+        setActiveRepository: list.setActiveRepository,
         ensureTemplatesFolder: special.ensureTemplatesFolder,
         ensureImagesFolder: special.ensureImagesFolder,
         ensureAttachmentsFolder: special.ensureAttachmentsFolder,
-        getDescendants: tree.getDescendants,
-        getRootRepository: tree.getRootRepository,
-        buildFolder: treeOps.buildFolder,
+        getRepositoryFolders: tree.getRepositoryFolders,
+        buildRepository: treeOps.buildRepository,
         reconcileFolders
     }), [
-        folders,
-        tree.activeFolderTree,
-        activeFolder,
-        activeFolderId,
+        repositories,
+        tree.folders,
+        activeRepository,
+        activeRepositoryId,
         loading,
         pendingWelcomeNoteId,
         list.clearPendingWelcomeNote,
         list.addRepository,
         subfolders.addSubfolder,
         subfolders.renameFolder,
+        list.renameRepository,
         list.forgetRepository,
+        list.deleteRepository,
         list.deleteFolder,
-        list.setActiveFolder,
+        list.setActiveRepository,
         special.ensureTemplatesFolder,
         special.ensureImagesFolder,
         special.ensureAttachmentsFolder,
-        tree.getDescendants,
-        tree.getRootRepository,
-        treeOps.buildFolder,
+        tree.getRepositoryFolders,
+        treeOps.buildRepository,
         reconcileFolders
     ])
 }

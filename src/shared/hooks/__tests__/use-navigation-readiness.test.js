@@ -6,7 +6,7 @@ describe('navigation readiness', () => {
     test('renders nothing while folders are still loading', async () => {
         const { result } = await renderHook(() => useNavigationReadiness({
             loading: true,
-            activeFolder: null,
+            activeRepository: null,
             notesLoading: true
         }))
 
@@ -21,7 +21,7 @@ describe('navigation readiness', () => {
     test('needs the gate once settled with no active repository', async () => {
         const { result } = await renderHook(() => useNavigationReadiness({
             loading: false,
-            activeFolder: null,
+            activeRepository: null,
             notesLoading: false
         }))
 
@@ -36,7 +36,7 @@ describe('navigation readiness', () => {
     test('is ready and shows the drawer once settled with notes loaded', async () => {
         const { result } = await renderHook(() => useNavigationReadiness({
             loading: false,
-            activeFolder: { id: 'r1' },
+            activeRepository: { id: 'r1' },
             notesLoading: false
         }))
 
@@ -54,7 +54,7 @@ describe('navigation readiness', () => {
             {
                 initialProps: {
                     loading: false,
-                    activeFolder: { id: 'r1' },
+                    activeRepository: { id: 'r1' },
                     notesLoading: false
                 }
             }
@@ -64,7 +64,7 @@ describe('navigation readiness', () => {
 
         await rerender({
             loading: false,
-            activeFolder: { id: 'r1' },
+            activeRepository: { id: 'r1' },
             notesLoading: true
         })
 
@@ -82,7 +82,7 @@ describe('navigation readiness', () => {
             {
                 initialProps: {
                     loading: false,
-                    activeFolder: { id: 'r1' },
+                    activeRepository: { id: 'r1' },
                     notesLoading: false
                 }
             }
@@ -90,12 +90,12 @@ describe('navigation readiness', () => {
 
         await rerender({
             loading: false,
-            activeFolder: null,
+            activeRepository: null,
             notesLoading: false
         })
         await rerender({
             loading: false,
-            activeFolder: { id: 'r2' },
+            activeRepository: { id: 'r2' },
             notesLoading: true
         })
 
@@ -109,7 +109,7 @@ describe('navigation readiness', () => {
             {
                 initialProps: {
                     loading: false,
-                    activeFolder: { id: 'r1' },
+                    activeRepository: { id: 'r1' },
                     notesLoading: false
                 }
             }
@@ -119,7 +119,7 @@ describe('navigation readiness', () => {
 
         await rerender({
             loading: true,
-            activeFolder: { id: 'r1' },
+            activeRepository: { id: 'r1' },
             notesLoading: false
         })
 
@@ -137,7 +137,7 @@ describe('navigation readiness', () => {
             {
                 initialProps: {
                     loading: false,
-                    activeFolder: null,
+                    activeRepository: null,
                     notesLoading: false
                 }
             }
@@ -147,7 +147,7 @@ describe('navigation readiness', () => {
 
         await rerender({
             loading: false,
-            activeFolder: { id: 'r1' },
+            activeRepository: { id: 'r1' },
             notesLoading: true
         })
 

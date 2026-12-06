@@ -2,7 +2,6 @@ import { useContext } from 'react'
 import { act, renderHook, waitFor } from '@testing-library/react-native'
 
 import { RecentNotesContext, RecentNotesProvider } from '../recent-notes-context'
-import { buildNotePath } from '@/shared/utils/note-path'
 
 import { RECENT_NOTES_LIMIT } from '@/shared/constants/default-values'
 
@@ -11,7 +10,7 @@ const mockFileStorage = {
     writeState: jest.fn()
 }
 
-const mockFolders = { activeFolderTree: [] }
+const mockFolders = { activeRepository: null }
 
 jest.mock('@/shared/hooks/use-file-storage', () => ({
     useFileStorage: () => mockFileStorage
@@ -27,13 +26,10 @@ jest.mock('@/shared/utils/log-error', () => ({
 
 const ROOT_URI = 'content://repo'
 
-const tree = [
-    { id: 'root', uri: ROOT_URI, name: 'repo', parentId: null },
-    { id: 'root/Work', uri: `${ROOT_URI}/Work`, name: 'Work', parentId: 'root' }
-]
+const repository = { id: 'root', uri: ROOT_URI, name: 'repo' }
 
-const rootNote = (name) => buildNotePath('root', name)
-const workNote = (name) => buildNotePath('root/Work', name)
+const rootNote = (name) => name
+const workNote = (name) => `Work/${name}`
 
 const setup = async (stored = {}) => {
     mockFileStorage.readState.mockResolvedValue(stored)
@@ -49,7 +45,7 @@ const lastWrite = () => mockFileStorage.writeState.mock.calls.at(-1)[2]
 describe('recent notes of the active repository', () => {
     beforeEach(() => {
         jest.clearAllMocks()
-        mockFolders.activeFolderTree = tree
+        mockFolders.activeRepository = repository
         mockFileStorage.writeState.mockResolvedValue()
     })
 
@@ -68,7 +64,7 @@ describe('recent notes of the active repository', () => {
 
 
     test('starts empty when there is no active repository', async () => {
-        mockFolders.activeFolderTree = []
+        mockFolders.activeRepository = null
 
         const { result } = await renderHook(() => useContext(RecentNotesContext), {
             wrapper: RecentNotesProvider

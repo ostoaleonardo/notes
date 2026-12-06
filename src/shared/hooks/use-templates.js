@@ -37,7 +37,7 @@ const collectTemplateFolders = async (uri, dir, scanSubdirectories) => {
 }
 
 export function useTemplates() {
-    const { activeFolder, ensureTemplatesFolder } = useFolders()
+    const { activeRepository, ensureTemplatesFolder } = useFolders()
     const {
         findFile,
         findDirectory,
@@ -51,9 +51,9 @@ export function useTemplates() {
     } = useFileStorage()
 
     const getTemplatesUri = useCallback(async () => {
-        if (!activeFolder) return null
-        return ensureTemplatesFolder(activeFolder)
-    }, [activeFolder, ensureTemplatesFolder])
+        if (!activeRepository) return null
+        return ensureTemplatesFolder(activeRepository)
+    }, [activeRepository, ensureTemplatesFolder])
 
     const getFolderUri = useCallback(async (dir = '') => {
         let uri = await getTemplatesUri()

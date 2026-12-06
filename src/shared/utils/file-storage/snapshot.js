@@ -1,7 +1,6 @@
 import { Directory, File, Paths } from 'expo-file-system'
 
 import { repositoryEngine } from '@/shared/utils/repository-engine'
-import { folderPathOf, repositoryIdOf } from '@/shared/utils/folder-ids'
 import { getNoteLinkTexts, seedNoteLinkTexts } from '@/shared/utils/note-links'
 import { getNoteTags, seedNoteTags } from '@/shared/utils/note-tags'
 import { readFileText } from '@/shared/utils/read-file-text'
@@ -12,8 +11,8 @@ import { REPOSITORY_INDEX_FOLDER_NAME, REPOSITORY_INDEX_VERSION } from '@/shared
 import { LOG_MESSAGES } from '@/shared/constants/log-messages'
 import { BOOT_MARKS } from '@/shared/constants/boot-marks'
 
-const getRepositoryIndexFile = (folderId) => (
-    new File(Paths.document, REPOSITORY_INDEX_FOLDER_NAME, `${folderId}.json`)
+const getRepositoryIndexFile = (repositoryId) => (
+    new File(Paths.document, REPOSITORY_INDEX_FOLDER_NAME, `${repositoryId}.json`)
 )
 
 const restoreNotes = (notes, tags, links) => {
@@ -25,8 +24,8 @@ const restoreNotes = (notes, tags, links) => {
     return notes
 }
 
-export const readRepositoryIndex = async (folderId) => {
-    const file = getRepositoryIndexFile(folderId)
+export const readRepositoryIndex = async (repositoryId) => {
+    const file = getRepositoryIndexFile(repositoryId)
     if (!file.exists) return []
 
     try {
@@ -52,12 +51,12 @@ export const readRepositoryIndex = async (folderId) => {
     }
 }
 
-export const writeRepositoryIndex = (folderId, notes) => {
+export const writeRepositoryIndex = (repositoryId, notes) => {
     try {
         const folder = new Directory(Paths.document, REPOSITORY_INDEX_FOLDER_NAME)
         if (!folder.exists) folder.create()
 
-        const file = getRepositoryIndexFile(folderId)
+        const file = getRepositoryIndexFile(repositoryId)
         if (!file.exists) file.create()
         const stringifyStart = Date.now()
         const payload = JSON.stringify({
@@ -80,12 +79,10 @@ export const writeRepositoryIndex = (folderId, notes) => {
     }
 }
 
-export const deleteFolderIndex = (folderId) => {
-    const file = getRepositoryIndexFile(folderId)
-    if (file.exists) file.delete()
+export const deleteFolderIndex = (repositoryId, folderPath) => {
+    const file = getRepositoryIndexFile(repositoryId)
+    if (!folderPath && file.exists) file.delete()
 
-    const repositoryId = repositoryIdOf(folderId)
-    const folderPath = folderPathOf(folderId)
     const removal = folderPath
         ? repositoryEngine.deleteFolderIndex(repositoryId, folderPath)
         : repositoryEngine.removeRepositoryIndex(repositoryId)

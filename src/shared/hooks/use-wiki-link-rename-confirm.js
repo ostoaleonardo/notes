@@ -1,6 +1,7 @@
 import { useState } from 'react'
 
 import { useNotes } from './use-notes'
+import { useFolders } from './use-folders'
 import { useRepositorySettings } from './use-repository-settings'
 import { linkIndex } from '@/shared/utils/link-index'
 import { renameLinksInBodies } from '@/shared/utils/link-rewrite'
@@ -14,6 +15,7 @@ export function useWikiLinkRenameConfirm() {
         propagateWikiLinkRename
     } = useNotes()
 
+    const { activeRepository } = useFolders()
     const { settings, updateSettings } = useRepositorySettings()
     const alwaysUpdate = settings.alwaysUpdateLinks
 
@@ -38,7 +40,7 @@ export function useWikiLinkRenameConfirm() {
         if (!titleChanged) return { savedNote, path, filename, createdAt, updatedAt }
 
         const previous = notes.find((entry) => entry.path === note.path)
-        const backlinks = previous ? await linkIndex.findBacklinks(previous, notes, folderPathByNote) : []
+        const backlinks = previous ? await linkIndex.findBacklinks(previous, notes, folderPathByNote, activeRepository.id) : []
         if (!backlinks.length) return { savedNote, path, filename, createdAt, updatedAt }
 
         if (alwaysUpdate) {

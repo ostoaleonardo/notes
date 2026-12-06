@@ -91,7 +91,7 @@ const legacyNotes = hasLegacyFixtures ? JSON.parse(fs.readFileSync(LEGACY_NOTES_
 const legacyTags = hasLegacyFixtures ? JSON.parse(fs.readFileSync(LEGACY_TAGS_PATH, 'utf8')) : []
 
 const REPO_URI = 'content://fake/repo'
-const folder = { id: 'repo', uri: REPO_URI }
+const folder = { id: 'repo', uri: REPO_URI, path: '' }
 
 const seedLegacyStorage = () => createFakeStorage({
     [STORAGE_KEYS.NOTES]: JSON.stringify(legacyNotes),
@@ -417,12 +417,12 @@ describe('interrupted migration', () => {
 })
 
 describe('tree-wide loading', () => {
-    test('merges notes from every folder, each stamped with its folderId', async () => {
+    test('merges notes from every folder, each stamped with its folderPath', async () => {
         const storage = createFakeStorage()
         const fileStorage = createFakeFileStorage()
 
-        const root = { id: 'root-id', uri: 'content://fake/tree-root' }
-        const subfolder = { id: 'sub-id', uri: 'content://fake/tree-root/sub' }
+        const root = { id: 'root-id', uri: 'content://fake/tree-root', path: '' }
+        const subfolder = { id: 'root-id', uri: 'content://fake/tree-root/sub', path: 'sub' }
 
         fileStorage.writeNoteFile(root.uri, 'Root note.md', 'in root')
         fileStorage.writeNoteFile(subfolder.uri, 'Sub note.md', 'in subfolder')
@@ -434,8 +434,8 @@ describe('tree-wide loading', () => {
         const rootNote = notes.find((note) => note.title === 'Root note')
         const subNote = notes.find((note) => note.title === 'Sub note')
 
-        expect(rootNote.folderId).toBe('root-id')
-        expect(subNote.folderId).toBe('sub-id')
+        expect(rootNote.folderPath).toBe('')
+        expect(subNote.folderPath).toBe('sub')
     })
 })
 
@@ -454,7 +454,7 @@ describe('reload with previous notes', () => {
         return { fileStorage, reads }
     }
 
-    const tree = [{ id: 'repo', uri: REPO_URI }]
+    const tree = [{ id: 'repo', uri: REPO_URI, path: '' }]
 
     test('keeps the file uri on every loaded note', async () => {
         const { fileStorage } = setupFiles()
@@ -544,7 +544,7 @@ describe('reload with previous notes', () => {
 })
 
 describe('loading from the notes index', () => {
-    const tree = [{ id: 'repo-1', uri: REPO_URI }]
+    const tree = [{ id: 'repo-1', uri: REPO_URI, path: '' }]
     const buildIndexed = (listed) => ({
         sync: jest.fn(async () => {}),
         list: jest.fn(async () => listed)
@@ -561,7 +561,7 @@ describe('loading from the notes index', () => {
 
         expect(order).toEqual(['sync', 'list'])
         expect(indexed.sync).toHaveBeenCalledWith(tree)
-        expect(indexed.list).toHaveBeenCalledWith(['repo-1'])
+        expect(indexed.list).toHaveBeenCalledWith(tree[0], [''])
     })
 
     test('skips the listing when the synchronization found nothing new', async () => {

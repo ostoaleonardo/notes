@@ -69,7 +69,7 @@ export const useNoteActionsMenu = ({
             copySuffix: t('notes.copy_suffix')
         })
 
-        const { path } = await saveNote(duplicate, note.folderId)
+        const { path } = await saveNote(duplicate, note.folderPath)
         pushOnce(getEditorPath(path))
     })
 

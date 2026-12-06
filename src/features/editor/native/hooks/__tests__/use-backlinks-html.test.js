@@ -15,6 +15,12 @@ jest.mock('react-i18next', () => ({
 }))
 const mockFolderPathByNote = new Map(mockNotes.map((note) => [note.path, '']))
 
+const mockActiveRepository = { id: 'r', uri: 'content://r' }
+
+jest.mock('@/shared/hooks/use-folders', () => ({
+    useFolders: () => ({ activeRepository: mockActiveRepository })
+}))
+
 jest.mock('@/shared/hooks/use-notes', () => ({
     useNotes: () => ({
         notes: mockNotes,

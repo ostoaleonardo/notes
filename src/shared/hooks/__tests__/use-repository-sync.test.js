@@ -2,39 +2,37 @@ import { renderHook } from '@testing-library/react-native'
 
 import { useRepositorySync } from '../use-repository-sync'
 
-const repo = (id, uri, parentId = null) => ({ id, uri, name: id, parentId })
+const repo = (id, uri) => ({ id, uri, name: id, createdAt: 1 })
 
 const root = repo('root', 'file:///root')
-const kept = repo('kept', 'file:///root/kept', 'root')
-const removed = repo('removed', 'file:///root/removed', 'root')
+const other = repo('other', 'file:///other')
+
+const kept = { path: 'kept', uri: 'file:///root/kept' }
+const removed = { path: 'removed', uri: 'file:///root/removed' }
 
 const setup = async ({
-    folders,
-    activeFolderId = '',
+    repositories,
+    folderEntries = {},
+    activeRepositoryId = '',
     busy = false,
     existingUris = null,
-    diskSubdirectories = {}
+    scans = {}
 }) => {
     const props = {
-        folders,
-        activeFolderId,
+        repositories,
+        folderEntries,
+        activeRepositoryId,
         busyRef: { current: busy },
         directoryExists: jest.fn((uri) => !existingUris || existingUris.includes(uri)),
-        scanSubdirectories: jest.fn(async (uri) => {
-            const entry = diskSubdirectories[uri]
-            if (entry instanceof Error) throw entry
-            return entry || []
+        scanFolderEntries: jest.fn(async (uri) => {
+            const entries = scans[uri]
+            if (entries instanceof Error) throw entries
+            return entries ?? []
         }),
-        buildFolder: jest.fn((directory, parentId) => ({
-            id: `new-${directory.name}`,
-            uri: directory.uri,
-            name: directory.name,
-            parentId
-        })),
-        discoverSubfolders: jest.fn(() => []),
         deleteFolderIndex: jest.fn(),
-        persistFolders: jest.fn(() => Promise.resolve()),
-        persistActiveFolder: jest.fn(() => Promise.resolve())
+        persistRepositories: jest.fn(() => Promise.resolve()),
+        persistFolderEntries: jest.fn(() => Promise.resolve()),
+        persistActiveRepository: jest.fn(() => Promise.resolve())
     }
 
     const hook = await renderHook(() => useRepositorySync(props))
@@ -44,130 +42,126 @@ const setup = async ({
 
 describe('repository sync', () => {
     test('does nothing while another operation is busy', async () => {
-        const { props, result } = await setup({ folders: [root], busy: true })
+        const { props, result } = await setup({ repositories: [root], busy: true })
 
         await result.current.reconcileFolders()
 
-        expect(props.persistFolders).not.toHaveBeenCalled()
+        expect(props.persistFolderEntries).not.toHaveBeenCalled()
     })
 
     test('discards the scan when another operation started meanwhile', async () => {
-        const { props, result } = await setup({ folders: [root] })
-        props.scanSubdirectories.mockImplementation(async () => {
+        const { props, result } = await setup({ repositories: [root] })
+        props.scanFolderEntries.mockImplementation(async () => {
             props.busyRef.current = true
-            return []
+            return [kept]
         })
 
         await result.current.reconcileFolders()
 
-        expect(props.persistFolders).not.toHaveBeenCalled()
+        expect(props.persistFolderEntries).not.toHaveBeenCalled()
     })
 
     test('does not persist when every tracked folder still exists on disk', async () => {
         const { props, result } = await setup({
-            folders: [root, kept],
-            diskSubdirectories: { 'file:///root': [{ name: 'kept', uri: kept.uri }] }
+            repositories: [root],
+            folderEntries: { root: [kept] },
+            scans: { 'file:///root': [kept] }
         })
 
         await result.current.reconcileFolders()
 
-        expect(props.persistFolders).not.toHaveBeenCalled()
+        expect(props.persistFolderEntries).not.toHaveBeenCalled()
+        expect(props.persistRepositories).not.toHaveBeenCalled()
     })
 
-    test('drops tracked subfolders that disappeared from disk', async () => {
+    test('drops the folders that disappeared from disk and their index', async () => {
         const { props, result } = await setup({
-            folders: [root, kept, removed],
-            diskSubdirectories: { 'file:///root': [{ name: 'kept', uri: kept.uri }] }
+            repositories: [root],
+            folderEntries: { root: [kept, removed] },
+            scans: { 'file:///root': [kept] }
         })
 
         await result.current.reconcileFolders()
 
-        expect(props.persistFolders).toHaveBeenCalledWith([root, kept])
-    })
-
-    test('deletes the index of a root that disappeared from disk', async () => {
-        const other = repo('other', 'file:///other')
-        const { props, result } = await setup({
-            folders: [root, other],
-            existingUris: ['file:///other']
-        })
-
-        await result.current.reconcileFolders()
-
+        expect(props.persistFolderEntries).toHaveBeenCalledWith({ root: [kept] })
         expect(props.deleteFolderIndex).toHaveBeenCalledTimes(1)
-        expect(props.deleteFolderIndex).toHaveBeenCalledWith('root')
+        expect(props.deleteFolderIndex).toHaveBeenCalledWith('root', 'removed')
     })
 
-    test('adds folders created on disk and their descendants', async () => {
+    test('adds the folders created on disk', async () => {
         const { props, result } = await setup({
-            folders: [root],
-            diskSubdirectories: { 'file:///root': [{ name: 'fresh', uri: 'file:///root/fresh' }] }
-        })
-        props.discoverSubfolders.mockReturnValue([
-            repo('deep', 'file:///root/fresh/deep', 'new-fresh')
-        ])
-
-        await result.current.reconcileFolders()
-
-        const [persisted] = props.persistFolders.mock.calls[0]
-        expect(persisted.map((entry) => entry.id)).toEqual(['root', 'new-fresh', 'deep'])
-    })
-
-    test('drops a root whose directory no longer exists', async () => {
-        const { props, result } = await setup({
-            folders: [root, kept],
-            existingUris: []
+            repositories: [root],
+            folderEntries: { root: [] },
+            scans: { 'file:///root': [kept] }
         })
 
         await result.current.reconcileFolders()
 
-        expect(props.persistFolders).toHaveBeenCalledWith([])
+        expect(props.persistFolderEntries).toHaveBeenCalledWith({ root: [kept] })
+        expect(props.deleteFolderIndex).not.toHaveBeenCalled()
     })
 
-    test('treats an unreadable folder as having no subfolders', async () => {
+    test('drops a repository whose directory no longer exists with its index', async () => {
         const { props, result } = await setup({
-            folders: [root, kept],
-            diskSubdirectories: { 'file:///root': new Error('denied') }
-        })
-
-        await result.current.reconcileFolders()
-
-        expect(props.persistFolders).toHaveBeenCalledWith([root])
-    })
-
-    test('moves the active folder to the first remaining root when it vanishes', async () => {
-        const other = repo('other', 'file:///other')
-        const { props, result } = await setup({
-            folders: [root, other],
-            activeFolderId: 'root',
+            repositories: [root, other],
+            folderEntries: { root: [kept], other: [] },
             existingUris: ['file:///other']
         })
 
         await result.current.reconcileFolders()
 
-        expect(props.persistActiveFolder).toHaveBeenCalledWith('other')
+        expect(props.persistRepositories).toHaveBeenCalledWith([other])
+        expect(props.persistFolderEntries).toHaveBeenCalledWith({ other: [] })
+        expect(props.deleteFolderIndex).toHaveBeenCalledWith('root', '')
     })
 
-    test('clears the active folder when no roots remain', async () => {
+    test('treats an unreadable repository as having no folders', async () => {
         const { props, result } = await setup({
-            folders: [root],
-            activeFolderId: 'root',
+            repositories: [root],
+            folderEntries: { root: [kept] },
+            scans: { 'file:///root': new Error('denied') }
+        })
+
+        await result.current.reconcileFolders()
+
+        expect(props.persistFolderEntries).toHaveBeenCalledWith({ root: [] })
+    })
+
+    test('moves the active repository to the first remaining one when it vanishes', async () => {
+        const { props, result } = await setup({
+            repositories: [root, other],
+            folderEntries: { root: [], other: [] },
+            activeRepositoryId: 'root',
+            existingUris: ['file:///other']
+        })
+
+        await result.current.reconcileFolders()
+
+        expect(props.persistActiveRepository).toHaveBeenCalledWith('other')
+    })
+
+    test('clears the active repository when none remain', async () => {
+        const { props, result } = await setup({
+            repositories: [root],
+            folderEntries: { root: [] },
+            activeRepositoryId: 'root',
             existingUris: []
         })
 
         await result.current.reconcileFolders()
 
-        expect(props.persistActiveFolder).toHaveBeenCalledWith('')
+        expect(props.persistActiveRepository).toHaveBeenCalledWith('')
     })
 
-    test('keeps the active folder when it still exists', async () => {
+    test('keeps the active repository when it still exists', async () => {
         const { props, result } = await setup({
-            folders: [root],
-            activeFolderId: 'root'
+            repositories: [root],
+            folderEntries: { root: [] },
+            activeRepositoryId: 'root'
         })
 
         await result.current.reconcileFolders()
 
-        expect(props.persistActiveFolder).not.toHaveBeenCalled()
+        expect(props.persistActiveRepository).not.toHaveBeenCalled()
     })
 })

@@ -128,33 +128,33 @@ const describe = (label, ms, stats) => (
     + `(scan ${stats.scanMs} ms, read+parse ${stats.readParseMs} ms, write ${stats.writeMs} ms)`
 )
 
-export const checkIndex = async (folders, scanMarkdownFiles) => {
-    const scans = await Promise.all(folders.map(async (folder) => ({
-        folder,
-        files: await scanMarkdownFiles(folder.uri)
+export const checkIndex = async (repositories, scanMarkdownFiles) => {
+    const scans = await Promise.all(repositories.map(async (repository) => ({
+        repository,
+        files: await scanMarkdownFiles(repository.uri)
     })))
 
-    const { folder, files } = scans.sort((a, b) => b.files.length - a.files.length)[0]
-    log(`repository ${folder.name || folder.id}: ${files.length} notes`)
+    const { repository, files } = scans.sort((a, b) => b.files.length - a.files.length)[0]
+    log(`repository ${repository.name || repository.id}: ${files.length} notes`)
 
     let progressEvents = 0
     const subscription = repositoryEngine.addListener(INDEX_PROGRESS_EVENT, () => { progressEvents += 1 })
 
-    await repositoryEngine.removeRepositoryIndex(folder.id)
-    const cold = await timed(() => repositoryEngine.indexRepository(folder.id, folder.uri, ''))
+    await repositoryEngine.removeRepositoryIndex(repository.id)
+    const cold = await timed(() => repositoryEngine.indexRepository(repository.id, repository.uri, ''))
     log(describe('cold index', cold.ms, cold.result))
     log(`progress events during the cold index: ${progressEvents}`)
 
-    const warm = await timed(() => repositoryEngine.indexRepository(folder.id, folder.uri, ''))
+    const warm = await timed(() => repositoryEngine.indexRepository(repository.id, repository.uri, ''))
     log(describe('unchanged reconcile', warm.ms, warm.result))
 
-    await repositoryEngine.markNotesStale(folder.id, '', INDEX_CHECK_TOUCHED_NOTES)
+    await repositoryEngine.markNotesStale(repository.id, '', INDEX_CHECK_TOUCHED_NOTES)
 
-    const touched = await timed(() => repositoryEngine.indexRepository(folder.id, folder.uri, ''))
+    const touched = await timed(() => repositoryEngine.indexRepository(repository.id, repository.uri, ''))
     log(describe(`reconcile after touching ${INDEX_CHECK_TOUCHED_NOTES} notes`, touched.ms, touched.result))
 
     const texts = await repositoryEngine.readTextFiles(files.map((file) => file.uri))
-    const indexed = await readIndex(folder.id)
+    const indexed = await readIndex(repository.id)
     const parity = compareWithJs(files, texts, indexed)
 
     log(`parity with the JS parsers: ${files.length - parity.different - parity.missing}/${files.length} equal, `
@@ -162,9 +162,9 @@ export const checkIndex = async (folders, scanMarkdownFiles) => {
     parity.samples.forEach((sample) => log(`difference ${JSON.stringify(sample).slice(0, 400)}`))
 
     const term = pickSearchTerm(texts)
-    if (term) log(`full text search: ${await searchTimes(folder.id, term)}`)
+    if (term) log(`full text search: ${await searchTimes(repository.id, term)}`)
 
-    const [{ version }] = await queryIndex(folder.id, INDEX_CHECK_SQL.VERSION)
+    const [{ version }] = await queryIndex(repository.id, INDEX_CHECK_SQL.VERSION)
     log(`sqlite ${version}`)
 
     subscription.remove()

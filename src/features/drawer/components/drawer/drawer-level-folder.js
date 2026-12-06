@@ -13,11 +13,11 @@ export const DrawerLevelFolder = memo(({
 }) => {
     const menu = useMenuAction()
 
-    const onPress = useCallback(() => onEnter(folder.id), [onEnter, folder.id])
+    const onPress = useCallback(() => onEnter(folder.path), [onEnter, folder.path])
 
     const handleAction = useCallback((action) => {
-        onAction(action, folder.id)
-    }, [onAction, folder.id])
+        onAction(action, folder.path)
+    }, [onAction, folder.path])
 
     return (
         <View>

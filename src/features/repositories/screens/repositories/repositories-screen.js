@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { View } from 'react-native'
 import { router } from 'expo-router'
 import { useTranslation } from 'react-i18next'
@@ -37,15 +37,11 @@ export const RepositoriesScreen = () => {
     const { scanMarkdownFiles } = useFileStorage()
 
     const {
-        folders,
-        activeFolderId,
+        repositories,
+        activeRepositoryId,
         addRepository,
-        setActiveFolder
+        setActiveRepository
     } = useFolders()
-
-    const rootRepositories = useMemo(() => (
-        folders.filter((folder) => !folder.parentId)
-    ), [folders])
 
     const [counts, setCounts] = useState({})
     const [renameId, setRenameId] = useState('')
@@ -53,17 +49,17 @@ export const RepositoriesScreen = () => {
     const [deleteId, setDeleteId] = useState('')
 
     const refreshCounts = useCallback(() => (
-        getFolderNoteCounts(rootRepositories, scanMarkdownFiles)
+        getFolderNoteCounts(repositories, scanMarkdownFiles)
             .then(setCounts)
             .catch((error) => logError(LOG_MESSAGES.ERROR_COUNTING_FOLDER_NOTES, error))
-    ), [rootRepositories, scanMarkdownFiles])
+    ), [repositories, scanMarkdownFiles])
 
     useEffect(() => {
         refreshCounts()
     }, [refreshCounts])
     useOnForeground(refreshCounts)
 
-    const canAddRepository = pro || rootRepositories.length < FREE_REPOSITORIES_LIMIT
+    const canAddRepository = pro || repositories.length < FREE_REPOSITORIES_LIMIT
 
     const [onAddRepository] = useSingleFlight(async () => {
         if (!canAddRepository) {
@@ -80,26 +76,26 @@ export const RepositoriesScreen = () => {
     })
 
     const onOpen = useCallback((id) => {
-        setActiveFolder(id)
+        setActiveRepository(id)
         router.replace(ROUTES.HOME)
-    }, [setActiveFolder])
+    }, [setActiveRepository])
 
-    const keyExtractor = useCallback((folder) => folder.id, [])
+    const keyExtractor = useCallback((repository) => repository.id, [])
     const onDismissRename = useCallback(() => setRenameId(''), [])
     const onDismissForget = useCallback(() => setForgetId(''), [])
     const onDismissDelete = useCallback(() => setDeleteId(''), [])
 
     const renderItem = useCallback(({ item }) => (
         <RepositoryItem
-            folder={item}
+            repository={item}
             count={t('count.notes', { count: counts[item.id] || 0 })}
-            active={item.id === activeFolderId}
+            active={item.id === activeRepositoryId}
             onOpen={onOpen}
             onRename={setRenameId}
             onForget={setForgetId}
             onDelete={setDeleteId}
         />
-    ), [t, counts, activeFolderId, onOpen])
+    ), [t, counts, activeRepositoryId, onOpen])
 
     return (
         <View style={{ flex: 1 }}>
@@ -107,7 +103,7 @@ export const RepositoriesScreen = () => {
                 component={AnimatedList}
                 contentContainerStyle={{ paddingHorizontal: SPACING.lg, paddingBottom: bottom }}
                 gap={SPACING.xxxs}
-                data={rootRepositories}
+                data={repositories}
                 keyExtractor={keyExtractor}
                 emptyLabel={t('message.notes.empty')}
                 renderItem={renderItem}
@@ -122,17 +118,17 @@ export const RepositoriesScreen = () => {
 
             <RenameFolderDialog
                 visible={!!renameId}
-                folderId={renameId}
+                repositoryId={renameId}
                 onDismiss={onDismissRename}
             />
             <ForgetRepositoryDialog
                 visible={!!forgetId}
-                folderId={forgetId}
+                repositoryId={forgetId}
                 onDismiss={onDismissForget}
             />
             <DeleteFolderDialog
                 visible={!!deleteId}
-                folderId={deleteId}
+                repositoryId={deleteId}
                 onDismiss={onDismissDelete}
             />
         </View>

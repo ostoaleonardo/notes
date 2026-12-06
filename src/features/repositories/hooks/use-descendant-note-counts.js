@@ -28,8 +28,8 @@ export function useDescendantNoteCounts(descendants, scanMarkdownFiles, enabled)
                 )))
                 if (cancelled) return
 
-                batch.forEach(({ id }, position) => {
-                    cache.current[id] = batchCounts[position]
+                batch.forEach(({ path }, position) => {
+                    cache.current[path] = batchCounts[position]
                 })
                 setCounts({ ...cache.current })
             }

@@ -7,7 +7,7 @@ export const toDraft = (stored, untitled, body) => {
         note = '',
         tags = [],
         properties = {},
-        folderId = '',
+        folderPath = '',
         filename = '',
         invalidFrontmatter = null,
         rawFrontmatter = null
@@ -18,7 +18,7 @@ export const toDraft = (stored, untitled, body) => {
         note: body ?? note,
         tags,
         properties,
-        folderId,
+        folderPath,
         filename,
         invalidFrontmatter,
         rawFrontmatter
@@ -46,11 +46,11 @@ export const isDraftSaved = (draft, saved) => (
     draft.rawFrontmatter === saved.rawFrontmatter
 )
 
-export const resolveNewNoteFolderId = ({ targetFolderId, defaultFolderId, activeFolderId }) => (
-    targetFolderId || defaultFolderId || activeFolderId
+export const resolveNewNoteFolderPath = ({ targetFolderPath, defaultFolderPath }) => (
+    targetFolderPath ?? defaultFolderPath
 )
 
-export const getNewNoteTitle = (notes, folderId, untitled) => getUniqueTitle(
-    notes.filter((note) => note.folderId === folderId).map((note) => note.title),
+export const getNewNoteTitle = (notes, folderPath, untitled) => getUniqueTitle(
+    notes.filter((note) => note.folderPath === folderPath).map((note) => note.title),
     untitled
 )

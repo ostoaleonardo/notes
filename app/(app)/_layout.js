@@ -35,7 +35,7 @@ export default function AppLayout() {
 
     const {
         loading,
-        activeFolder,
+        activeRepository,
         pendingWelcomeNoteId,
         clearPendingWelcomeNote
     } = useFolders()
@@ -50,7 +50,7 @@ export default function AppLayout() {
         shouldRenderNothing
     } = useNavigationReadiness({
         loading,
-        activeFolder,
+        activeRepository,
         notesLoading
     })
 

@@ -22,7 +22,7 @@ export const ImportProvider = ({ children }) => {
 
     const [importing, setImporting] = useState(false)
 
-    const importFile = useCallback(async (url, name, folderId) => {
+    const importFile = useCallback(async (url, name, folderPath) => {
         await attempt(async () => {
             setImporting(true)
 
@@ -36,7 +36,7 @@ export const ImportProvider = ({ children }) => {
                 note: body,
                 tags: tags ?? [],
                 properties: properties ?? {}
-            }, folderId)
+            }, folderPath)
 
             pushOnce(ROUTES.HOME)
         }, { log: LOG_MESSAGES.ERROR_IMPORTING_MARKDOWN_FILE })

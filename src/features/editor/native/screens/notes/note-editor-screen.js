@@ -41,7 +41,7 @@ export const NoteEditorScreen = ({
 }) => {
     const {
         filename,
-        folderId,
+        folderPath,
         title, setTitle,
         note, setNote,
         tags, setTags,
@@ -53,8 +53,8 @@ export const NoteEditorScreen = ({
     const { t } = useTranslation()
     const { folders } = useFolders()
     const location = useMemo(
-        () => getVersionLocation(folders, folderId),
-        [folders, folderId]
+        () => getVersionLocation(folders, folderPath),
+        [folders, folderPath]
     )
 
     const [showBacklinks, setShowBacklinks] = useState(true)
@@ -195,7 +195,7 @@ export const NoteEditorScreen = ({
             actions={actions}
             onSetMode={onSetMode}
             toggleProps={toggleProps}
-            folderId={folderId}
+            folderPath={folderPath}
             initialSearch={searchSeed}
             versionHistory={versionHistory}
             sheets={(
@@ -218,7 +218,7 @@ export const NoteEditorScreen = ({
 
                     <MoveNoteSheet
                         sheet={noteMove.sheet}
-                        folderId={folderId}
+                        folderPath={folderPath}
                         onSelect={noteMove.onSelect}
                     />
 

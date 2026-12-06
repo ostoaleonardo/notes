@@ -30,7 +30,7 @@ export const DrawerNotesView = ({ closeDrawer, drawerOpen }) => {
     const {
         rows,
         hasFolders,
-        folderId,
+        folderPath,
         isRoot,
         listRef,
         entering,
@@ -45,23 +45,23 @@ export const DrawerNotesView = ({ closeDrawer, drawerOpen }) => {
         openEditor(id, currentId)
     }, [closeDrawer, currentId])
 
-    const onCreateNote = useCallback((targetId) => {
+    const onCreateNote = useCallback((targetPath) => {
         pushOnce({
             pathname: ROUTES.ADD_NOTE,
-            params: { folderId: targetId }
+            params: { folderPath: targetPath }
         })
         closeDrawer()
     }, [closeDrawer])
 
     const { onAddSubfolder, onEdit, onDelete } = dialogs
-    const onRepositoryAction = useCallback((action, targetId) => {
-        if (action === REPOSITORY_ACTIONS.CREATE_NOTE) return onCreateNote(targetId)
-        if (action === REPOSITORY_ACTIONS.ADD_SUBFOLDER) return onAddSubfolder(targetId)
-        if (action === REPOSITORY_ACTIONS.EDIT_FOLDER) return onEdit(targetId)
-        if (action === REPOSITORY_ACTIONS.DELETE) return onDelete(targetId)
+    const onRepositoryAction = useCallback((action, targetPath) => {
+        if (action === REPOSITORY_ACTIONS.CREATE_NOTE) return onCreateNote(targetPath)
+        if (action === REPOSITORY_ACTIONS.ADD_SUBFOLDER) return onAddSubfolder(targetPath)
+        if (action === REPOSITORY_ACTIONS.EDIT_FOLDER) return onEdit(targetPath)
+        if (action === REPOSITORY_ACTIONS.DELETE) return onDelete(targetPath)
     }, [onCreateNote, onAddSubfolder, onEdit, onDelete])
 
-    const toolbarItems = useDrawerToolbar({ folderId, isRoot, dialogs, onCreateNote, closeDrawer })
+    const toolbarItems = useDrawerToolbar({ folderPath, isRoot, dialogs, onCreateNote, closeDrawer })
 
     const toolbarExtra = useMemo(() => (
         <DrawerSortMenu
@@ -114,7 +114,7 @@ export const DrawerNotesView = ({ closeDrawer, drawerOpen }) => {
                 renderItem={renderItem}
                 toolbarItems={toolbarItems}
                 toolbarExtra={toolbarExtra}
-                listKey={folderId}
+                listKey={folderPath}
                 listRef={listRef}
                 listEntering={entering}
             />

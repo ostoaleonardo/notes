@@ -15,8 +15,8 @@ const mockWriteRepositoryIndex = jest.fn()
 const mockIsBodylessRepository = jest.fn()
 const mockLoadNotesFromIndex = jest.fn()
 
-let mockActiveFolder = null
-let mockActiveFolderTree = []
+let mockActiveRepository = null
+let mockFolders = []
 let mockPinned = new Set()
 let mockRecent = []
 
@@ -40,9 +40,8 @@ jest.mock('../../hooks/use-file-storage', () => ({
 }))
 jest.mock('../../hooks/use-folders', () => ({
     useFolders: () => ({
-        folders: [],
-        activeFolder: mockActiveFolder,
-        activeFolderTree: mockActiveFolderTree
+        activeRepository: mockActiveRepository,
+        folders: mockFolders
     })
 }))
 jest.mock('../../hooks/use-utils', () => ({
@@ -56,8 +55,8 @@ const renderNoteContext = () => renderHook(() => useContext(NoteContext), { wrap
 
 beforeEach(() => {
     jest.clearAllMocks()
-    mockActiveFolder = null
-    mockActiveFolderTree = []
+    mockActiveRepository = null
+    mockFolders = []
     mockPinned = new Set()
     mockRecent = []
     mockReadRepositoryIndex.mockResolvedValue([])
@@ -75,9 +74,9 @@ describe('loading notes on mount', () => {
     })
 
     test('loads notes and tags for the active folder tree', async () => {
-        const root = { id: 'repo-1', uri: 'content://repo-1' }
-        mockActiveFolder = root
-        mockActiveFolderTree = [root]
+        const root = { id: 'repo-1', uri: 'content://repo-1', path: '' }
+        mockActiveRepository = root
+        mockFolders = [root]
         mockLoadRepositoryData.mockResolvedValue({
             notes: [{ path: 'note-1.md', title: 'Hello', tags: ['work'], note: 'a #work/todo' }],
             changed: true
@@ -92,9 +91,9 @@ describe('loading notes on mount', () => {
     })
 
     test('stops loading and keeps prior state when loadRepositoryData throws', async () => {
-        const root = { id: 'repo-1', uri: 'content://repo-1' }
-        mockActiveFolder = root
-        mockActiveFolderTree = [root]
+        const root = { id: 'repo-1', uri: 'content://repo-1', path: '' }
+        mockActiveRepository = root
+        mockFolders = [root]
         mockLoadRepositoryData.mockRejectedValue(new Error('disk error'))
 
         const { result } = await renderNoteContext()
@@ -105,12 +104,12 @@ describe('loading notes on mount', () => {
 })
 
 describe('loading from the folder index', () => {
-    const root = { id: 'repo-1', uri: 'content://repo-1' }
+    const root = { id: 'repo-1', uri: 'content://repo-1', path: '' }
     const cached = [{ path: 'A.md', title: 'A' }]
 
     beforeEach(() => {
-        mockActiveFolder = root
-        mockActiveFolderTree = [root]
+        mockActiveRepository = root
+        mockFolders = [root]
     })
 
     test('shows the indexed notes before the folder is scanned', async () => {
@@ -177,11 +176,11 @@ describe('loading from the folder index', () => {
 })
 
 describe('indexing status', () => {
-    const root = { id: 'repo-1', uri: 'content://repo-1' }
+    const root = { id: 'repo-1', uri: 'content://repo-1', path: '' }
 
     const loadReporting = (total) => {
-        mockActiveFolder = root
-        mockActiveFolderTree = [root]
+        mockActiveRepository = root
+        mockFolders = [root]
         mockReadRepositoryIndex.mockResolvedValue([{ path: 'A.md' }])
 
         let finishLoading
@@ -220,8 +219,8 @@ describe('indexing status', () => {
     })
 
     test('announces indexing right away when the folder has no index yet', async () => {
-        mockActiveFolder = root
-        mockActiveFolderTree = [root]
+        mockActiveRepository = root
+        mockFolders = [root]
         mockLoadRepositoryData.mockReturnValue(new Promise(() => {}))
 
         const { result } = await renderNoteContext()
@@ -231,8 +230,8 @@ describe('indexing status', () => {
     })
 
     test('clears the status when loading fails', async () => {
-        mockActiveFolder = root
-        mockActiveFolderTree = [root]
+        mockActiveRepository = root
+        mockFolders = [root]
         mockLoadRepositoryData.mockRejectedValue(new Error('disk error'))
 
         await renderNoteContext()
@@ -243,9 +242,9 @@ describe('indexing status', () => {
 
 describe('reload on app foreground', () => {
     test('refreshes notes without toggling the loading flag', async () => {
-        const root = { id: 'repo-1', uri: 'content://repo-1' }
-        mockActiveFolder = root
-        mockActiveFolderTree = [root]
+        const root = { id: 'repo-1', uri: 'content://repo-1', path: '' }
+        mockActiveRepository = root
+        mockFolders = [root]
 
         const addEventListenerSpy = jest.spyOn(AppState, 'addEventListener')
 
@@ -270,9 +269,9 @@ describe('reload on app foreground', () => {
 
 describe('pruning stale pinned and recent entries', () => {
     test('removes pinned and recent notes that no longer resolve after loading', async () => {
-        const root = { id: 'repo-1', uri: 'content://repo-1' }
-        mockActiveFolder = root
-        mockActiveFolderTree = [root]
+        const root = { id: 'repo-1', uri: 'content://repo-1', path: '' }
+        mockActiveRepository = root
+        mockFolders = [root]
         mockPinned = new Set(['Gone.md', 'Kept.md'])
         mockRecent = ['Gone.md', 'AlsoGone.md']
         mockLoadRepositoryData.mockResolvedValue({
@@ -288,9 +287,9 @@ describe('pruning stale pinned and recent entries', () => {
     })
 
     test('never prunes pinned template entries', async () => {
-        const root = { id: 'repo-1', uri: 'content://repo-1' }
-        mockActiveFolder = root
-        mockActiveFolderTree = [root]
+        const root = { id: 'repo-1', uri: 'content://repo-1', path: '' }
+        mockActiveRepository = root
+        mockFolders = [root]
         mockPinned = new Set(['templates/Weekly.md'])
         mockLoadRepositoryData.mockResolvedValue({ notes: [] })
 
@@ -300,9 +299,9 @@ describe('pruning stale pinned and recent entries', () => {
     })
 
     test('does nothing when every pinned and recent entry still resolves', async () => {
-        const root = { id: 'repo-1', uri: 'content://repo-1' }
-        mockActiveFolder = root
-        mockActiveFolderTree = [root]
+        const root = { id: 'repo-1', uri: 'content://repo-1', path: '' }
+        mockActiveRepository = root
+        mockFolders = [root]
         mockPinned = new Set(['Kept.md'])
         mockRecent = ['Kept.md']
         mockLoadRepositoryData.mockResolvedValue({
@@ -319,9 +318,9 @@ describe('pruning stale pinned and recent entries', () => {
 
 describe('clear', () => {
     test('empties notes and the tags derived from them', async () => {
-        const root = { id: 'repo-1', uri: 'content://repo-1' }
-        mockActiveFolder = root
-        mockActiveFolderTree = [root]
+        const root = { id: 'repo-1', uri: 'content://repo-1', path: '' }
+        mockActiveRepository = root
+        mockFolders = [root]
         mockLoadRepositoryData.mockResolvedValue({
             notes: [{ path: 'note-1.md', title: 'Hello', tags: ['work'] }],
             changed: true
@@ -341,9 +340,9 @@ describe('clear', () => {
 
 describe('tags across saves', () => {
     const loadOneNote = async () => {
-        const root = { id: 'repo-1', uri: 'content://repo-1' }
-        mockActiveFolder = root
-        mockActiveFolderTree = [root]
+        const root = { id: 'repo-1', uri: 'content://repo-1', path: '' }
+        mockActiveRepository = root
+        mockFolders = [root]
         mockLoadRepositoryData.mockResolvedValue({
             notes: [{ path: 'A.md', title: 'A', note: 'one', tags: ['work'] }],
             changed: true
@@ -379,12 +378,12 @@ describe('tags across saves', () => {
 })
 
 describe('loading a large repository without note bodies', () => {
-    const root = { id: 'repo-1', uri: 'content://repo-1' }
+    const root = { id: 'repo-1', uri: 'content://repo-1', path: '' }
     const listed = [{ path: 'A.md', title: 'A' }]
 
     beforeEach(() => {
-        mockActiveFolder = root
-        mockActiveFolderTree = [root]
+        mockActiveRepository = root
+        mockFolders = [root]
         mockIsBodylessRepository.mockResolvedValue(true)
         mockLoadNotesFromIndex.mockResolvedValue(listed)
     })
@@ -394,8 +393,8 @@ describe('loading a large repository without note bodies', () => {
 
         const { result } = await renderNoteContext()
 
-        expect(mockIsBodylessRepository).toHaveBeenCalledWith(['repo-1'])
-        expect(mockLoadNotesFromIndex).toHaveBeenCalledWith(['repo-1'])
+        expect(mockIsBodylessRepository).toHaveBeenCalledWith('repo-1')
+        expect(mockLoadNotesFromIndex).toHaveBeenCalledWith(root, [''])
         expect(mockReadRepositoryIndex).not.toHaveBeenCalled()
         expect(result.current.notes).toBe(listed)
         expect(result.current.loading).toBe(false)

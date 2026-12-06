@@ -38,6 +38,7 @@ import {
     LEGACY_SEED_IMAGE_FILENAME
 } from '@/shared/constants/dev-menu'
 import { attempt } from '@/shared/utils/attempt'
+import { ROOT_FOLDER_PATH } from '@/shared/utils/folder-paths'
 
 const devData = require.context('../../dev-data', true, /\.(md|png|txt|pdf|wav|mp4)$/)
 
@@ -70,17 +71,18 @@ export function useDevMenu() {
     } = useFileStorage()
 
     const {
+        repositories,
         folders,
-        activeFolder,
-        activeFolderId,
-        buildFolder
+        activeRepository,
+        activeRepositoryId,
+        buildRepository
     } = useFolders()
 
     const resetApp = async () => {
-        if (activeFolder) {
-            await clearRepository(activeFolder.uri, getVersionLocation(folders, activeFolder.id))
-            deleteDirectory(getOrCreateTemplatesFolder(activeFolder.uri).uri)
-            deleteDirectory(getOrCreateNotesFolder(activeFolder.uri).uri)
+        if (activeRepository) {
+            await clearRepository(activeRepository.uri, getVersionLocation(folders, ROOT_FOLDER_PATH))
+            deleteDirectory(getOrCreateTemplatesFolder(activeRepository.uri).uri)
+            deleteDirectory(getOrCreateNotesFolder(activeRepository.uri).uri)
         }
 
         await setItem(STORAGE_KEYS.REPOSITORIES, JSON.stringify([]))
@@ -143,32 +145,25 @@ export function useDevMenu() {
     const generateTestData = async () => {
         await attempt(async () => {
             const plan = buildDevTestPlan(groupDevData(await loadDevData()))
-            const generated = []
+            let root = activeRepository
+            let created = null
 
-            let root = activeFolder
             if (!root) {
                 const directory = await Directory.pickDirectoryAsync()
-                if (folders.some((folder) => folder.uri === directory.uri)) return
+                if (repositories.some((repository) => repository.uri === directory.uri)) return
 
-                root = buildFolder(directory, null, true)
-                generated.push(root)
+                root = buildRepository(directory, true)
+                created = root
             }
 
             const uriByFolder = new Map([['', root.uri]])
-            const folderByPath = new Map([['', root]])
 
             plan.folders.forEach((segments) => {
-                const parentKey = segments.slice(0, -1).join('/')
-                const parentUri = uriByFolder.get(parentKey)
+                const parentUri = uriByFolder.get(segments.slice(0, -1).join('/'))
                 const name = segments.at(-1)
 
                 const directory = findDirectory(parentUri, name) || createSubdirectory(parentUri, name)
-                const existing = folders.find((folder) => folder.uri === directory.uri)
-                const folder = existing || buildFolder(directory, folderByPath.get(parentKey).id, false)
-                if (!existing) generated.push(folder)
-
-                uriByFolder.set(segments.join('/'), folder.uri)
-                folderByPath.set(segments.join('/'), folder)
+                uriByFolder.set(segments.join('/'), directory.uri)
             })
 
             writeTestNotes(plan.notes, uriByFolder)
@@ -186,10 +181,10 @@ export function useDevMenu() {
             })
             await writeState(root.uri, STATE_FILES.PINNED, pinnedItems)
 
-            if (generated.length) {
-                await setItem(STORAGE_KEYS.REPOSITORIES, JSON.stringify([...folders, ...generated]))
+            if (created) {
+                await setItem(STORAGE_KEYS.REPOSITORIES, JSON.stringify([...repositories, created]))
             }
-            if (!activeFolderId) await setItem(STORAGE_KEYS.ACTIVE_REPOSITORY, root.id)
+            if (!activeRepositoryId) await setItem(STORAGE_KEYS.ACTIVE_REPOSITORY, root.id)
 
             DevSettings.reload()
         }, { log: LOG_MESSAGES.ERROR_GENERATING_TEST_DATA })
@@ -197,9 +192,9 @@ export function useDevMenu() {
     }
 
     const createWelcomeNote = async () => {
-        if (!activeFolder) return
+        if (!activeRepository) return
 
-        const uri = activeFolder.uri
+        const uri = activeRepository.uri
         const { title, content } = getWelcomeNote()
         const filename = `${sanitizeFilename(title)}${NOTE_FILE_EXTENSION}`
 
@@ -225,7 +220,7 @@ export function useDevMenu() {
             },
             {
                 name: 'Check native index',
-                callback: () => checkIndex(folders, scanMarkdownFiles).catch((error) => console.log('[index] failed', error)),
+                callback: () => checkIndex(repositories, scanMarkdownFiles).catch((error) => console.log('[index] failed', error)),
                 shouldCollapse: true
             },
             {
@@ -280,8 +275,9 @@ export function useDevMenu() {
         registerItems()
     }, [
         pro,
+        repositories,
         folders,
-        activeFolder,
-        activeFolderId
+        activeRepository,
+        activeRepositoryId
     ])
 }

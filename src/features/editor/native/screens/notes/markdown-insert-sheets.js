@@ -11,7 +11,7 @@ export const MarkdownInsertSheets = memo(({
     linkSheet,
     tableSheet,
     imageSheet,
-    folderId,
+    folderPath,
     action
 }) => {
     const { ref: linkSheetRef } = linkSheet
@@ -49,7 +49,7 @@ export const MarkdownInsertSheets = memo(({
             >
                 <ImageMarkdown
                     onClose={imageSheet.onClose}
-                    folderId={folderId}
+                    folderPath={folderPath}
                     onInsert={(payload) => action.run(
                         payload.embed ? MARKDOWN_ACTIONS.IMAGE_EMBED : MARKDOWN_ACTIONS.IMAGE,
                         payload

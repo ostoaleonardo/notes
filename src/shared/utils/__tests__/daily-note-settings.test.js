@@ -1,5 +1,4 @@
 import {
-    dailyNoteFolderPath,
     isSameDailyNoteSettings,
     parseDailyNoteSettings,
     serializeDailyNoteSettings
@@ -45,16 +44,5 @@ describe('compare daily note settings', () => {
         expect(isSameDailyNoteSettings(base, { ...base })).toBe(true)
         expect(isSameDailyNoteSettings(base, { ...base, template: '' })).toBe(false)
         expect(isSameDailyNoteSettings(base, { ...base, format: 'DD-MM-YYYY' })).toBe(false)
-    })
-})
-
-describe('daily note folder path', () => {
-    test('maps a folder id to its path', () => {
-        expect(dailyNoteFolderPath('root/Journal', 'root')).toBe('Journal')
-    })
-
-    test('is empty for the repository root or no selection', () => {
-        expect(dailyNoteFolderPath('root', 'root')).toBe('')
-        expect(dailyNoteFolderPath('', 'root')).toBe('')
     })
 })

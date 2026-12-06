@@ -1,16 +1,16 @@
-import { findFolderIdByPath, folderPathOf } from '@/shared/utils/folder-ids'
+import { ROOT_FOLDER_PATH, findFolder } from '@/shared/utils/folder-paths'
 
 import { NEW_FILE_LOCATIONS } from '@/shared/constants/repository-settings'
 
-export const resolveDefaultNoteFolder = ({ settings, activeFolder, tree }) => {
+export const resolveDefaultNoteFolder = ({ settings, folders }) => {
     const { newFileLocation, newFileFolderPath } = settings
-    if (newFileLocation !== NEW_FILE_LOCATIONS.FOLDER) return activeFolder.id
+    if (newFileLocation !== NEW_FILE_LOCATIONS.FOLDER) return ROOT_FOLDER_PATH
 
-    return findFolderIdByPath(tree, newFileFolderPath) ?? activeFolder.id
+    return findFolder(folders, newFileFolderPath)?.path ?? ROOT_FOLDER_PATH
 }
 
-export const defaultNoteFolderSettings = (folderId, activeFolderId) => (
-    folderId && folderId !== activeFolderId
-        ? { newFileLocation: NEW_FILE_LOCATIONS.FOLDER, newFileFolderPath: folderPathOf(folderId) }
-        : { newFileLocation: NEW_FILE_LOCATIONS.ROOT, newFileFolderPath: '' }
+export const defaultNoteFolderSettings = (folderPath) => (
+    folderPath
+        ? { newFileLocation: NEW_FILE_LOCATIONS.FOLDER, newFileFolderPath: folderPath }
+        : { newFileLocation: NEW_FILE_LOCATIONS.ROOT, newFileFolderPath: ROOT_FOLDER_PATH }
 )

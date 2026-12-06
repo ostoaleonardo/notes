@@ -1,8 +1,6 @@
 import { repositoryEngine } from '@/shared/utils/repository-engine'
 
 import { indexCoverage } from '@/shared/utils/index-coverage'
-import { folderPathOf } from '@/shared/utils/folder-ids'
-import { locateFolder } from '@/shared/utils/repository-roots'
 import { joinPath } from '@/shared/utils/note-path'
 
 import { SEARCH_NODE_TYPES } from '@/shared/constants/search-query'
@@ -33,7 +31,7 @@ export const toNativeNode = (node) => {
 }
 
 const toUnindexed = (note) => ({
-    folderPath: folderPathOf(note.folderId),
+    folderPath: note.folderPath,
     filename: note.filename,
     title: note.title,
     modified: note.updatedAt,
@@ -41,7 +39,7 @@ const toUnindexed = (note) => ({
     properties: note.properties ?? {}
 })
 
-const collectFolderPaths = (notes) => [...new Set(notes.map((note) => folderPathOf(note.folderId)))]
+const collectFolderPaths = (notes) => [...new Set(notes.map((note) => note.folderPath))]
 
 export const createNativeCursor = ({ fs, id, notesByPath, size, isCancelled }) => {
     let exhausted = false
@@ -87,24 +85,16 @@ export const createNativeSearch = (fs, {
     size = SEARCH_NATIVE_STEP_SIZE,
     isIndexed = () => true
 } = {}) => ({
-    warm: async (notes) => {
-        if (typeof fs.searchWarm !== 'function') return
+    warm: async (repository, notes) => {
+        if (typeof fs.searchWarm !== 'function' || !notes.length) return
 
-        if (!notes.length) return
-
-        const { repositoryId, rootUri } = locateFolder(notes[0].folderId)
-
-        const folderPaths = [...new Set(notes.map((note) => folderPathOf(note.folderId)))]
-
-        await fs.searchWarm(repositoryId, rootUri, folderPaths)
+        await fs.searchWarm(repository.id, repository.uri, collectFolderPaths(notes))
     },
 
-    open: async ({ ast, notes, pinned, matchCase, sort, isCancelled }) => {
+    open: async ({ repository, ast, notes, pinned, matchCase, sort, isCancelled }) => {
         if (typeof fs.searchOpen !== 'function' || !notes.length) return null
 
-        const { repositoryId, rootUri } = locateFolder(notes[0].folderId)
-
-        const id = await fs.searchOpen(repositoryId, rootUri, JSON.stringify({
+        const id = await fs.searchOpen(repository.id, repository.uri, JSON.stringify({
             query: toNativeNode(ast),
             sort,
             folderPaths: collectFolderPaths(notes),

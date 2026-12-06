@@ -15,39 +15,39 @@ const createNode = (folder, notes, sort, subfolders) => {
     }
 }
 
-export const buildFolderTree = (flatList, notesByFolder, sort, parentId = null) => (
+export const buildFolderTree = (flatList, notesByFolder, sort, parentPath = null) => (
     flatList
-        .filter((folder) => (folder.parentId || null) === parentId)
+        .filter((folder) => folder.parentPath === parentPath)
         .map((folder) => createNode(
             folder,
-            notesByFolder.get(folder.id) || [],
+            notesByFolder.get(folder.path) || [],
             sort,
-            buildFolderTree(flatList, notesByFolder, sort, folder.id)
+            buildFolderTree(flatList, notesByFolder, sort, folder.path)
         ))
 )
 
-export const findFolderNode = (tree, folderId) => {
+export const findFolderNode = (tree, folderPath) => {
     for (const node of tree) {
-        if (node.folder.id === folderId) return node
+        if (node.folder.path === folderPath) return node
 
-        const found = findFolderNode(node.subfolders, folderId)
+        const found = findFolderNode(node.subfolders, folderPath)
         if (found) return found
     }
 
     return null
 }
 
-export const resolveLevel = (tree, folderId) => findFolderNode(tree, folderId) || tree[0] || null
+export const resolveLevel = (tree, folderPath) => findFolderNode(tree, folderPath) || tree[0] || null
 
 export const buildLevelRows = ({ folder, notes, subfolders }) => [
-    ...(folder.parentId ? [{
+    ...(folder.parentPath === null ? [] : [{
         type: DRAWER_ITEM_TYPES.LEVEL,
-        id: 'level:' + folder.id,
+        id: 'level:' + folder.path,
         folder
-    }] : []),
+    }]),
     ...subfolders.map((node) => ({
         type: DRAWER_ITEM_TYPES.REPOSITORY,
-        id: 'folder:' + node.folder.id,
+        id: 'folder:' + node.folder.path,
         folder: node.folder
     })),
     ...notes.map((note) => ({

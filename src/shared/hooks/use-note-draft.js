@@ -7,7 +7,7 @@ const EMPTY_DRAFT = {
     note: '',
     tags: [],
     properties: {},
-    folderId: '',
+    folderPath: '',
     filename: '',
     invalidFrontmatter: null,
     rawFrontmatter: null
@@ -44,7 +44,7 @@ export function useNoteDraft(pathRef, initial = {}) {
         note,
         tags,
         properties,
-        folderId,
+        folderPath,
         filename,
         invalidFrontmatter,
         rawFrontmatter
@@ -56,7 +56,7 @@ export function useNoteDraft(pathRef, initial = {}) {
         note: payloadNote,
         tags,
         properties,
-        folderId,
+        folderPath,
         invalidFrontmatter,
         rawFrontmatter
     }), [
@@ -64,7 +64,7 @@ export function useNoteDraft(pathRef, initial = {}) {
         note,
         tags,
         properties,
-        folderId,
+        folderPath,
         invalidFrontmatter,
         rawFrontmatter
     ])
@@ -74,7 +74,7 @@ export function useNoteDraft(pathRef, initial = {}) {
         note, setNote: setters.note,
         tags, setTags: setters.tags,
         properties, setProperties: setters.properties,
-        folderId,
+        folderPath,
         filename,
         invalidFrontmatter,
         rawFrontmatter,
@@ -88,7 +88,7 @@ export function useNoteDraft(pathRef, initial = {}) {
         note, setNote: setters.note,
         tags, setTags: setters.tags,
         properties, setProperties: setters.properties,
-        folderId, setFolderId: setters.folderId,
+        folderPath, setFolderPath: setters.folderPath,
         filename, setFilename: setters.filename,
         invalidFrontmatter, setInvalidFrontmatter: setters.invalidFrontmatter,
         rawFrontmatter, setRawFrontmatter: setters.rawFrontmatter,

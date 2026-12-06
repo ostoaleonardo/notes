@@ -1,13 +1,16 @@
 import { createNativeCursor, createNativeSearch, toNativeNode } from '../native-search'
-import { buildNotePath } from '../note-path'
-import { registerRepositoryRoot } from '../repository-roots'
+import { joinPath } from '../note-path'
 import { parseSearchQuery } from '../search-parser'
 
-const note = (folderId, filename) => ({ folderId, filename, path: buildNotePath(folderId, filename) })
+const REPOSITORY = { id: 'r', uri: 'file:///r' }
 
-registerRepositoryRoot({ id: 'r', uri: 'file:///r' })
+const note = (folderPath, filename) => ({
+    folderPath,
+    filename,
+    path: joinPath(folderPath, filename)
+})
 
-const NOTES = [note('r/a', 'one.md'), note('r/a', 'two.md'), note('r', 'three.md')]
+const NOTES = [note('a', 'one.md'), note('a', 'two.md'), note('', 'three.md')]
 
 const createFs = (steps, id = 7) => ({
     searchOpen: jest.fn().mockResolvedValue(id),
@@ -67,6 +70,7 @@ describe('native search without the native functions', () => {
         const search = createNativeSearch({})
 
         expect(await search.open({
+            repository: REPOSITORY,
             ast: parseSearchQuery('milk'),
             notes: NOTES,
             pinned: new Set(),
@@ -74,7 +78,7 @@ describe('native search without the native functions', () => {
             sort: 'name-asc',
             isCancelled: () => false
         })).toBeNull()
-        await expect(search.warm(NOTES)).resolves.toBeUndefined()
+        await expect(search.warm(REPOSITORY, NOTES)).resolves.toBeUndefined()
     })
 })
 
@@ -82,7 +86,7 @@ describe('warm native search', () => {
     test('asks the core to read the notes of every folder once', async () => {
         const fs = { searchOpen: jest.fn(), searchWarm: jest.fn().mockResolvedValue(undefined) }
 
-        await createNativeSearch(fs).warm(NOTES)
+        await createNativeSearch(fs).warm(REPOSITORY, NOTES)
 
         expect(fs.searchWarm).toHaveBeenCalledWith('r', 'file:///r', ['a', ''])
     })
@@ -90,6 +94,7 @@ describe('warm native search', () => {
 
 describe('open native search', () => {
     const open = (fs, overrides = {}) => createNativeSearch(fs, { size: 2 }).open({
+        repository: REPOSITORY,
         ast: parseSearchQuery('milk'),
         notes: NOTES,
         pinned: new Set(['a/one.md']),
@@ -122,7 +127,7 @@ describe('open native search', () => {
     test('sends the notes the index does not know yet with what the app knows of them', async () => {
         const fs = createFs([])
         const fresh = {
-            ...note('r/a', 'fresh.md'),
+            ...note('a', 'fresh.md'),
             fileUri: 'file:///repo/fresh.md',
             title: 'Fresh',
             updatedAt: 42,
@@ -132,6 +137,7 @@ describe('open native search', () => {
         const isIndexed = (candidate) => candidate !== fresh
 
         await createNativeSearch(fs, { size: 2, isIndexed }).open({
+            repository: REPOSITORY,
             ast: parseSearchQuery('milk'),
             notes: [...NOTES, fresh],
             pinned: new Set(),

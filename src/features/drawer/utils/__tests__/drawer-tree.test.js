@@ -13,9 +13,9 @@ describe('build folder tree', () => {
         const tree = buildFolderTree(MOCK_REPOSITORY_LIST, MOCK_NOTES_BY_REPOSITORY)
 
         expect(tree).toHaveLength(1)
-        expect(tree[0].folder.id).toBe('root')
-        expect(tree[0].subfolders.map((node) => node.folder.id)).toEqual(['child-b', 'child-a'])
-        expect(tree[0].subfolders[1].subfolders[0].folder.id).toBe('grandchild')
+        expect(tree[0].folder.path).toBe('')
+        expect(tree[0].subfolders.map((node) => node.folder.path)).toEqual(['child-b', 'child-a'])
+        expect(tree[0].subfolders[1].subfolders[0].folder.path).toBe('child-a/grandchild')
     })
 
     test('sorts notes within a folder by title', () => {
@@ -45,11 +45,11 @@ describe('find a folder node', () => {
     const tree = buildFolderTree(MOCK_REPOSITORY_LIST, MOCK_NOTES_BY_REPOSITORY)
 
     test('finds the root folder', () => {
-        expect(findFolderNode(tree, 'root').folder.id).toBe('root')
+        expect(findFolderNode(tree, '').folder.path).toBe('')
     })
 
     test('finds a deeply nested folder', () => {
-        expect(findFolderNode(tree, 'grandchild').folder.id).toBe('grandchild')
+        expect(findFolderNode(tree, 'child-a/grandchild').folder.path).toBe('child-a/grandchild')
     })
 
     test('returns nothing for an unknown folder', () => {
@@ -61,19 +61,19 @@ describe('resolve the level to show', () => {
     const tree = buildFolderTree(MOCK_REPOSITORY_LIST, MOCK_NOTES_BY_REPOSITORY)
 
     test('returns the requested folder', () => {
-        expect(resolveLevel(tree, 'child-a').folder.id).toBe('child-a')
+        expect(resolveLevel(tree, 'child-a').folder.path).toBe('child-a')
     })
 
     test('falls back to the root when the folder no longer exists', () => {
-        expect(resolveLevel(tree, 'deleted').folder.id).toBe('root')
+        expect(resolveLevel(tree, 'deleted').folder.path).toBe('')
     })
 
     test('falls back to the root when no folder is selected', () => {
-        expect(resolveLevel(tree, null).folder.id).toBe('root')
+        expect(resolveLevel(tree, null).folder.path).toBe('')
     })
 
     test('returns nothing when there are no repositories', () => {
-        expect(resolveLevel([], 'root')).toBeNull()
+        expect(resolveLevel([], '')).toBeNull()
     })
 })
 
@@ -81,7 +81,7 @@ describe('build the rows of one level', () => {
     const tree = buildFolderTree(MOCK_REPOSITORY_LIST, MOCK_NOTES_BY_REPOSITORY)
 
     test('lists the subfolders first and then the notes at the root, without a header', () => {
-        const rows = buildLevelRows(findFolderNode(tree, 'root'))
+        const rows = buildLevelRows(findFolderNode(tree, ''))
 
         expect(rows.map((row) => row.id)).toEqual([
             'folder:child-b',
@@ -100,7 +100,7 @@ describe('build the rows of one level', () => {
     test('only includes the direct children of the folder', () => {
         const rows = buildLevelRows(findFolderNode(tree, 'child-a'))
 
-        expect(rows.map((row) => row.id)).toEqual(['level:child-a', 'folder:grandchild'])
+        expect(rows.map((row) => row.id)).toEqual(['level:child-a', 'folder:child-a/grandchild'])
     })
 
     test('shows only the header for an empty nested folder', () => {
@@ -110,7 +110,7 @@ describe('build the rows of one level', () => {
     })
 
     test('shows nothing for an empty root', () => {
-        const rows = buildLevelRows({ folder: { id: 'empty' }, notes: [], subfolders: [] })
+        const rows = buildLevelRows({ folder: { path: '', parentPath: null }, notes: [], subfolders: [] })
 
         expect(rows).toEqual([])
     })

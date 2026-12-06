@@ -2,90 +2,55 @@ import { renderHook } from '@testing-library/react-native'
 
 import { useFolderTree } from '../use-folder-tree'
 
-const root = { id: 'root', parentId: null }
-const child = { id: 'child', parentId: 'root' }
-const grandchild = { id: 'grand', parentId: 'child' }
-const sibling = { id: 'sibling', parentId: 'root' }
-const other = { id: 'other', parentId: null }
+const root = { id: 'root', uri: 'file:///root', name: 'Root' }
+const other = { id: 'other', uri: 'file:///other', name: 'Other' }
 
-const folders = [root, child, grandchild, sibling, other]
+const folderEntries = {
+    root: [
+        { path: 'Work', uri: 'file:///root/Work' },
+        { path: 'Work/Deep', uri: 'file:///root/Work/Deep' },
+        { path: 'Home', uri: 'file:///root/Home' }
+    ],
+    other: [{ path: 'Misc', uri: 'file:///other/Misc' }]
+}
 
-const setup = (activeFolder = null) => renderHook(() => (
-    useFolderTree({ folders, activeFolder })
+const setup = (activeRepository = null) => renderHook(() => (
+    useFolderTree({ repositories: [root, other], activeRepository, folderEntries })
 ))
 
-describe('repository tree', () => {
-    test('finds the root of a nested repository', async () => {
+describe('repository folders', () => {
+    test('has no folders without an active repository', async () => {
         const { result } = await setup()
 
-        expect(result.current.getRootRepository(grandchild)).toBe(root)
+        expect(result.current.folders).toEqual([])
     })
 
-    test('returns a root folder as its own root', async () => {
-        const { result } = await setup()
+    test('derives the folders of the active repository with the root first', async () => {
+        const { result } = await setup(root)
 
-        expect(result.current.getRootRepository(other)).toBe(other)
-    })
-
-    test('stops at the topmost known parent when an ancestor is missing', async () => {
-        const orphan = { id: 'orphan', parentId: 'missing' }
-        const { result } = await setup()
-
-        expect(result.current.getRootRepository(orphan)).toBe(orphan)
-    })
-
-    test('lists descendants depth first with their depth', async () => {
-        const { result } = await setup()
-
-        const descendants = result.current.getDescendants('root')
-
-        expect(descendants.map(({ id, depth }) => [id, depth])).toEqual([
-            ['child', 0],
-            ['grand', 1],
-            ['sibling', 0]
+        expect(result.current.folders.map(({ path, name, depth }) => [path, name, depth])).toEqual([
+            ['', 'Root', 0],
+            ['Work', 'Work', 1],
+            ['Work/Deep', 'Deep', 2],
+            ['Home', 'Home', 1]
         ])
     })
 
-    test('lists no descendants for a leaf', async () => {
-        const { result } = await setup()
+    test('lists the folders of any repository below its root', async () => {
+        const { result } = await setup(root)
 
-        expect(result.current.getDescendants('sibling')).toEqual([])
-    })
+        const folders = result.current.getRepositoryFolders('root')
 
-    test('detects an ancestor of a repository', async () => {
-        const { result } = await setup()
-
-        expect(result.current.isAncestorOf('root', grandchild)).toBe(true)
-    })
-
-    test('treats a folder as its own ancestor', async () => {
-        const { result } = await setup()
-
-        expect(result.current.isAncestorOf('child', child)).toBe(true)
-    })
-
-    test('rejects an unrelated folder as ancestor', async () => {
-        const { result } = await setup()
-
-        expect(result.current.isAncestorOf('sibling', grandchild)).toBe(false)
-    })
-
-    test('has an empty active tree without an active repository', async () => {
-        const { result } = await setup()
-
-        expect(result.current.activeFolderTree).toEqual([])
-    })
-
-    test('builds the active tree from the root of the active repository', async () => {
-        const { result } = await setup(grandchild)
-
-        const tree = result.current.activeFolderTree
-
-        expect(tree.map(({ id, depth }) => [id, depth])).toEqual([
-            ['root', 0],
-            ['child', 1],
-            ['grand', 2],
-            ['sibling', 1]
+        expect(folders.map(({ path, depth }) => [path, depth])).toEqual([
+            ['Work', 0],
+            ['Work/Deep', 1],
+            ['Home', 0]
         ])
+    })
+
+    test('lists no folders for an unknown repository', async () => {
+        const { result } = await setup(root)
+
+        expect(result.current.getRepositoryFolders('missing')).toEqual([])
     })
 })

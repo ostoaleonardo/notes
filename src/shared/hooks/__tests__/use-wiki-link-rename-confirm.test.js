@@ -16,6 +16,10 @@ jest.mock('../use-notes', () => ({
     })
 }))
 
+jest.mock('../use-folders', () => ({
+    useFolders: () => ({ activeRepository: { id: 'repo-1', uri: 'content://repo' } })
+}))
+
 jest.mock('../use-repository-settings', () => {
     const { useState } = require('react')
 

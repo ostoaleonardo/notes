@@ -12,7 +12,7 @@ const NO_FILES = []
 
 export function useConnectionModel() {
     const { notes, folderPathByNote } = useNotes()
-    const { activeFolder, getRootRepository } = useFolders()
+    const { activeRepository } = useFolders()
     const listFiles = useAttachmentFiles()
     const [files, setFiles] = useState(NO_FILES)
 
@@ -28,7 +28,7 @@ export function useConnectionModel() {
         return () => { cancelled = true }
     }, [listFiles, notes])
 
-    const rootName = activeFolder ? getRootRepository(activeFolder).name : ''
+    const rootName = activeRepository?.name ?? ''
 
     return useMemo(() => (
         getConnectionModel({ notes, folderPathByNote, files, rootName })

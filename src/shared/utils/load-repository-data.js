@@ -2,8 +2,7 @@ import { randomUUID } from 'expo-crypto'
 
 import { getNoteKey } from '@/shared/utils/note-key'
 import { getUniqueFilename, stripNoteExtension } from '@/shared/utils/note-filename'
-import { folderPathOf } from '@/shared/utils/folder-ids'
-import { buildNotePath } from '@/shared/utils/note-path'
+import { joinPath } from '@/shared/utils/note-path'
 import {
     extractProperties,
     readFrontmatterTags,
@@ -106,17 +105,17 @@ const scanFolder = async (folder, fileStorage) => {
 
     return files.map((file) => ({
         file,
-        folderId: folder.id,
-        path: buildNotePath(folder.id, file.name)
+        folderPath: folder.path,
+        path: joinPath(folder.path, file.name)
     }))
 }
 
-const buildNote = ({ file, folderId, path }, content) => {
+const buildNote = ({ file, folderPath, path }, content) => {
     const { frontmatter, body, error, rawFrontmatter } = parseFrontmatter(content)
 
     const note = {
         filename: file.name,
-        folderId,
+        folderPath,
         path,
         fileUri: file.uri,
         title: getTitle(file.name),
@@ -176,7 +175,7 @@ const loadIndexedNotes = async (tree, previousNotes, indexed) => {
     if ((await indexed.sync(tree)) === false) return { notes: previousNotes, changed: false }
 
     const previousByPath = new Map(previousNotes.map((note) => [note.path, note]))
-    const listed = await indexed.list(tree.map((folder) => folder.id))
+    const listed = await indexed.list(tree[0], tree.map((folder) => folder.path))
 
     const notes = listed.map((note) => {
         const previous = previousByPath.get(note.path)
@@ -195,7 +194,7 @@ const migrateLegacyVersionFiles = async (tree, rootUri, storage, fileStorage) =>
     if (await storage.getItem(migratedKey)) return
 
     for (const folder of tree) {
-        await fileStorage.migrateLegacyVersions(folder.uri, rootUri, folderPathOf(folder.id))
+        await fileStorage.migrateLegacyVersions(folder.uri, rootUri, folder.path)
     }
 
     const templates = fileStorage.findDirectory(rootUri, TEMPLATES_FOLDER_NAME)

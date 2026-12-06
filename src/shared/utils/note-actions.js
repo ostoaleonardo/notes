@@ -1,3 +1,4 @@
+import { ROOT_FOLDER_PATH } from '@/shared/utils/folder-paths'
 import { deleteNoteFiles } from '@/shared/utils/delete-note-files'
 import { getVersionLocation } from '@/shared/utils/note-version-location'
 import {
@@ -10,9 +11,9 @@ import {
 } from '@/shared/utils/note-operations'
 
 export const createNoteActions = ({ latest, setNotes, fileStorage, saveQueue, links }) => {
-    const saveNote = async (note, folderId = latest().activeFolder?.id) => {
-        const uri = getFolderUri(latest().folders, folderId)
-        const { record, result } = await createNote({ note, folderId, uri }, fileStorage)
+    const saveNote = async (note, folderPath = ROOT_FOLDER_PATH) => {
+        const location = getVersionLocation(latest().folders, folderPath)
+        const { record, result } = await createNote({ note, folderPath, location }, fileStorage)
 
         setNotes((prev) => [record, ...prev])
 
@@ -22,9 +23,9 @@ export const createNoteActions = ({ latest, setNotes, fileStorage, saveQueue, li
     const runUpdateNote = async (note) => {
         const { folders } = latest()
         const previous = saveQueue.withLatestStamp(latest().notesByPath.get(note.path))
-        if (!previous) return saveNote(note, note.folderId)
+        if (!previous) return saveNote(note, note.folderPath)
 
-        const uri = getFolderUri(folders, note.folderId)
+        const uri = getFolderUri(folders, note.folderPath)
         const unchanged = {
             path: previous.path,
             filename: previous.filename,
@@ -80,7 +81,7 @@ export const createNoteActions = ({ latest, setNotes, fileStorage, saveQueue, li
         const note = notesByPath.get(path)
         if (!note) return
 
-        const uri = getFolderUri(folders, note.folderId)
+        const uri = getFolderUri(folders, note.folderPath)
 
         await withOptimisticUpdate(
             setNotes,
@@ -92,27 +93,27 @@ export const createNoteActions = ({ latest, setNotes, fileStorage, saveQueue, li
                 if (!uri || !fileStorage.findFile(uri, note.filename)) return
 
                 const behavior = latest().deleteBehavior
-                const { rootUri, folderPath } = getVersionLocation(folders, note.folderId)
+                const { repositoryId, rootUri } = getVersionLocation(folders, note.folderPath)
 
                 await deleteNoteFiles(behavior, {
                     uri,
+                    repositoryId,
                     rootUri,
-                    folderId: note.folderId,
-                    folderPath,
+                    folderPath: note.folderPath,
                     filename: note.filename
                 }, fileStorage)
             }
         )
     }
 
-    const moveNote = async (path, destinationId) => {
+    const moveNote = async (path, destinationPath) => {
         const { notesByPath, folders } = latest()
         const note = notesByPath.get(path)
-        if (!note || note.folderId === destinationId) return null
+        if (!note || note.folderPath === destinationPath) return null
 
-        const moved = await persistNoteMove({ note, destinationId, folders }, fileStorage)
+        const moved = await persistNoteMove({ note, destinationPath, folders }, fileStorage)
 
-        await links.propagateNoteMove(note, destinationId)
+        await links.propagateNoteMove(note, destinationPath)
         setNotes((prev) => prev.map((n) => (n.path === path ? { ...n, ...moved } : n)))
 
         return moved
@@ -123,10 +124,11 @@ export const createNoteActions = ({ latest, setNotes, fileStorage, saveQueue, li
     const deleteAll = async () => {
         setNotes([])
 
-        const { activeFolder, folders } = latest()
-        if (!activeFolder) return
+        const { folders } = latest()
+        const location = getVersionLocation(folders, ROOT_FOLDER_PATH)
+        if (!location) return
 
-        await fileStorage.clearRepository(activeFolder.uri, getVersionLocation(folders, activeFolder.id))
+        await fileStorage.clearRepository(location.folderUri, location)
     }
 
     return { getNote, saveNote, deleteNote, moveNote, deleteAll, updateNote }

@@ -24,7 +24,7 @@ jest.mock('../use-file-storage', () => ({
 }))
 jest.mock('../use-folders', () => ({
     useFolders: () => ({
-        activeFolder: { id: 'repo-1', uri: MOCK_REPO_URI },
+        activeRepository: { id: 'repo-1', uri: MOCK_REPO_URI },
         ensureTemplatesFolder: async () => MOCK_TEMPLATES_URI
     })
 }))

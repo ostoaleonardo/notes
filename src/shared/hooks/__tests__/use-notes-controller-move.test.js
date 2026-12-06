@@ -5,9 +5,9 @@ import { useNotesController } from '../use-notes-controller'
 import { NoteContext } from '@/shared/context/note-context'
 import { parseFrontmatter } from '@/shared/utils/frontmatter'
 
-const REPOSITORIES = [
-    { id: 'root', uri: 'file:///root', name: 'Root' },
-    { id: 'root/Child', uri: 'file:///root/Child', name: 'Child', parentId: 'root' }
+const FOLDERS = [
+    { repositoryId: 'root', path: '', uri: 'file:///root' },
+    { repositoryId: 'root', path: 'Child', uri: 'file:///root/Child' }
 ]
 
 const mockFileStorage = {
@@ -32,9 +32,8 @@ jest.mock('../use-repository-data', () => ({
 }))
 jest.mock('../use-folders', () => ({
     useFolders: () => ({
-        activeFolder: REPOSITORIES[0],
-        folders: REPOSITORIES,
-        getRootRepository: (folder) => folder
+        activeRepository: { id: 'root', uri: 'file:///root' },
+        folders: FOLDERS
     })
 }))
 
@@ -44,18 +43,18 @@ const IDEA = {
     title: 'Idea',
     note: 'body',
     tags: [],
-    folderId: 'root',
+    folderPath: '',
     createdAt: 1,
     updatedAt: 2
 }
-const TWIN = { ...IDEA, path: 'Child/Idea.md', folderId: 'root/Child', note: '' }
+const TWIN = { ...IDEA, path: 'Child/Idea.md', folderPath: 'Child', note: '' }
 const INDEX = {
     path: 'Index.md',
     filename: 'Index.md',
     title: 'Index',
     note: 'See [[Idea]]',
     tags: [],
-    folderId: 'root',
+    folderPath: '',
     fileUri: 'file:///root/Index.md',
     updatedAt: 5
 }
@@ -113,13 +112,13 @@ describe('move note', () => {
         const { result } = await renderNotesHook([IDEA], new Map([[IDEA.path, '']]))
 
         await act(async () => {
-            await result.current.moveNote(IDEA.path, 'root/Child')
+            await result.current.moveNote(IDEA.path, 'Child')
         })
 
         expect(result.current.notes).toEqual([
             expect.objectContaining({
                 path: 'Child/Idea.md',
-                folderId: 'root/Child',
+                folderPath: 'Child',
                 note: 'body',
                 createdAt: 1,
                 updatedAt: 99,
@@ -133,10 +132,10 @@ describe('move note', () => {
 
         let moved
         await act(async () => {
-            moved = await result.current.moveNote(IDEA.path, 'root/Child')
+            moved = await result.current.moveNote(IDEA.path, 'Child')
         })
 
-        expect(moved).toMatchObject({ path: 'Child/Idea.md', folderId: 'root/Child' })
+        expect(moved).toMatchObject({ path: 'Child/Idea.md', folderPath: 'Child' })
     })
 
     test('does nothing when the destination is the current folder', async () => {
@@ -144,7 +143,7 @@ describe('move note', () => {
 
         let moved
         await act(async () => {
-            moved = await result.current.moveNote(IDEA.path, 'root')
+            moved = await result.current.moveNote(IDEA.path, '')
         })
 
         expect(moved).toBeNull()
@@ -155,7 +154,7 @@ describe('move note', () => {
         const { result } = await renderNotesHook([], new Map())
 
         await act(async () => {
-            await result.current.moveNote('ghost.md', 'root/Child')
+            await result.current.moveNote('ghost.md', 'Child')
         })
 
         expect(mockFileStorage.moveNote).not.toHaveBeenCalled()
@@ -166,7 +165,7 @@ describe('move note', () => {
         const { result } = await renderNotesHook([IDEA], new Map([[IDEA.path, '']]))
 
         await act(async () => {
-            await expect(result.current.moveNote(IDEA.path, 'root/Child')).rejects.toThrow('move failed')
+            await expect(result.current.moveNote(IDEA.path, 'Child')).rejects.toThrow('move failed')
         })
 
         expect(result.current.notes).toEqual([IDEA])
@@ -177,7 +176,7 @@ describe('move note', () => {
         const { result } = await renderNotesHook([IDEA, TWIN, INDEX], folderPathByNote)
 
         await act(async () => {
-            await result.current.moveNote(IDEA.path, 'root/Child')
+            await result.current.moveNote(IDEA.path, 'Child')
         })
 
         expect(parseFrontmatter(written.get('Index.md')).body).toBe('See [[Child/Idea|Idea]]')
@@ -188,7 +187,7 @@ describe('move note', () => {
         const { result } = await renderNotesHook([IDEA, INDEX], folderPathByNote)
 
         await act(async () => {
-            await result.current.moveNote(IDEA.path, 'root/Child')
+            await result.current.moveNote(IDEA.path, 'Child')
         })
 
         expect(mockFileStorage.saveNoteFile).not.toHaveBeenCalled()

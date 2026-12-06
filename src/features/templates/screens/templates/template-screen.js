@@ -38,7 +38,7 @@ export const TemplateScreen = () => {
     const { getTemplate, getFolderUri, updateTemplate, deleteTemplate } = useTemplates()
     const { pinned, updatePinned } = useUtils()
     const { removeRecent } = useRecentNotes()
-    const { activeFolder, getRootRepository } = useFolders()
+    const { activeRepository } = useFolders()
 
     useRegisterCurrent(toTemplatePath(filename))
 
@@ -59,14 +59,14 @@ export const TemplateScreen = () => {
     const { recentsSheet, searchSheet } = chrome
 
     const location = useMemo(() => (
-        folderUri && activeFolder
+        folderUri && activeRepository
             ? {
-                rootUri: getRootRepository(activeFolder).uri,
+                rootUri: activeRepository.uri,
                 folderUri,
                 folderPath: templateFolderPath(filename)
             }
             : null
-    ), [folderUri, activeFolder, getRootRepository, filename])
+    ), [folderUri, activeRepository, filename])
 
     const latestContent = useLatestRef({ filename: versionFilename, title: name, content })
 
@@ -156,12 +156,12 @@ export const TemplateScreen = () => {
     }, [name, content], { skip: loading || !name.trim() })
 
     useEffect(() => {
-        if (!activeFolder) return
+        if (!activeRepository) return
 
         getFolderUri(splitTemplatePath(filename).dir)
             .then((uri) => setFolderUri(uri || ''))
             .catch((error) => logError(LOG_MESSAGES.ERROR_RESOLVING_FOLDER_URI, error))
-    }, [activeFolder, filename, getFolderUri])
+    }, [activeRepository, filename, getFolderUri])
 
     if (loading) return <LoadingOverlay />
 

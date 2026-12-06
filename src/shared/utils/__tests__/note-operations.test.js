@@ -14,7 +14,7 @@ import { noteBodies } from '../note-body'
 import * as noteVersions from '../note-versions'
 
 const REPO_URI = 'file:///repo'
-const REPOSITORIES = [{ id: 'repo-1', uri: REPO_URI }]
+const FOLDERS = [{ repositoryId: 'repo-1', path: '', uri: REPO_URI }]
 
 const HANDLE = { name: 'Groceries.md', uri: 'file:///repo/Groceries.md' }
 
@@ -63,17 +63,17 @@ const createNoteDraft = (overrides = {}) => ({
     title: 'Groceries',
     note: 'milk',
     tags: [],
-    folderId: 'repo-1',
+    folderPath: '',
     ...overrides
 })
 
 describe('get folder uri', () => {
     test('returns the uri of the matching repository', () => {
-        expect(getFolderUri(REPOSITORIES, 'repo-1')).toBe(REPO_URI)
+        expect(getFolderUri(FOLDERS, '')).toBe(REPO_URI)
     })
 
     test('returns undefined when the folder is unknown', () => {
-        expect(getFolderUri(REPOSITORIES, 'missing')).toBeUndefined()
+        expect(getFolderUri(FOLDERS, 'missing')).toBeUndefined()
     })
 })
 
@@ -82,7 +82,11 @@ describe('create note', () => {
         const storage = createFakeStorage()
 
         const { record, result } = await createNote(
-            { note: createNoteDraft(), folderId: 'repo-1', uri: REPO_URI },
+            {
+                note: createNoteDraft(),
+                folderPath: '',
+                location: { repositoryId: 'repo-1', rootUri: REPO_URI, folderUri: REPO_URI }
+            },
             storage
         )
 
@@ -101,7 +105,7 @@ describe('create note', () => {
         const storage = createFakeStorage()
 
         const { record, result } = await createNote(
-            { note: createNoteDraft(), folderId: 'repo-1', uri: undefined },
+            { note: createNoteDraft(), folderPath: '', location: null },
             storage
         )
 
@@ -196,7 +200,7 @@ describe('persist note update', () => {
         const plan = await planNoteUpdate({ note, previous, uri: REPO_URI }, storage)
 
         const times = await persistNoteUpdate(
-            { note, previous, uri: REPO_URI, plan, folders: REPOSITORIES },
+            { note, previous, uri: REPO_URI, plan, folders: FOLDERS },
             storage
         )
 
@@ -216,7 +220,7 @@ describe('persist note update', () => {
         const plan = await planNoteUpdate({ note, previous, uri: REPO_URI }, storage)
 
         await persistNoteUpdate(
-            { note, previous, uri: REPO_URI, plan, folders: REPOSITORIES },
+            { note, previous, uri: REPO_URI, plan, folders: FOLDERS },
             storage
         )
 
@@ -246,7 +250,7 @@ describe('persist note update with external edits', () => {
         return {
             storage,
             run: () => persistNoteUpdate(
-                { note, previous, uri: REPO_URI, plan, folders: REPOSITORIES },
+                { note, previous, uri: REPO_URI, plan, folders: FOLDERS },
                 storage
             )
         }
@@ -291,7 +295,7 @@ describe('persist note update with external edits', () => {
         const plan = { filename: 'Groceries.md', renamed: false, existing: disk }
 
         const { merged } = await persistNoteUpdate(
-            { note: { ...opened, note: `${base} typed` }, previous: opened, uri: REPO_URI, plan, folders: REPOSITORIES },
+            { note: { ...opened, note: `${base} typed` }, previous: opened, uri: REPO_URI, plan, folders: FOLDERS },
             storage
         )
 
@@ -307,7 +311,7 @@ describe('persist note update with external edits', () => {
         const plan = { filename: 'Groceries.md', renamed: false, existing: disk }
 
         const { merged } = await persistNoteUpdate(
-            { note: { ...opened, note: `${base} typed` }, previous: opened, uri: REPO_URI, plan, folders: REPOSITORIES },
+            { note: { ...opened, note: `${base} typed` }, previous: opened, uri: REPO_URI, plan, folders: FOLDERS },
             storage
         )
 
@@ -334,7 +338,7 @@ describe('plan wiki link rename', () => {
         note,
         filename: `${title}.md`,
         path: `${title}.md`,
-        folderId: 'repo-1'
+        folderPath: ''
     })
 
     const target = buildNote('Old', 'self [[Old]]')
@@ -455,21 +459,21 @@ describe('write changed notes', () => {
     test('writes each note into its own folder and skips unknown ones', async () => {
         const storage = createFakeStorage()
         const calls = []
-        storage.saveNoteFiles = async ({ folderId, files }) => {
-            calls.push([folderId, files.map((file) => file.filename)])
+        storage.saveNoteFiles = async ({ folderPath, files }) => {
+            calls.push([folderPath, files.map((file) => file.filename)])
             return stampsFor(files)
         }
 
         await writeChangedNotes(
             [
-                { folderId: 'repo-1', filename: 'A.md', note: 'a', tags: [] },
-                { folderId: 'missing', filename: 'B.md', note: 'b', tags: [] }
+                { folderPath: '', filename: 'A.md', note: 'a', tags: [] },
+                { folderPath: 'missing', filename: 'B.md', note: 'b', tags: [] }
             ],
-            REPOSITORIES,
+            FOLDERS,
             storage
         )
 
-        expect(calls).toEqual([['repo-1', ['A.md']]])
+        expect(calls).toEqual([['', ['A.md']]])
     })
 
     test('saves every note of a folder with one call', async () => {
@@ -482,10 +486,10 @@ describe('write changed notes', () => {
 
         await writeChangedNotes(
             [
-                { folderId: 'repo-1', filename: 'A.md', note: 'a', tags: [] },
-                { folderId: 'repo-1', filename: 'B.md', note: 'b', tags: [] }
+                { folderPath: '', filename: 'A.md', note: 'a', tags: [] },
+                { folderPath: '', filename: 'B.md', note: 'b', tags: [] }
             ],
-            REPOSITORIES,
+            FOLDERS,
             storage
         )
 
@@ -501,8 +505,8 @@ describe('write changed notes', () => {
         }
 
         await writeChangedNotes(
-            [{ folderId: 'repo-1', filename: 'A.md', updatedAt: 7, note: 'a', tags: [] }],
-            REPOSITORIES,
+            [{ folderPath: '', filename: 'A.md', updatedAt: 7, note: 'a', tags: [] }],
+            FOLDERS,
             storage
         )
 
@@ -514,8 +518,8 @@ describe('write changed notes', () => {
         storage.saveNoteFiles = async ({ files }) => stampsFor(files)
 
         const { failed, saved } = await writeChangedNotes(
-            [{ path: 'p/A', folderId: 'repo-1', filename: 'A.md', note: 'a', tags: [] }],
-            REPOSITORIES,
+            [{ path: 'p/A', folderPath: '', filename: 'A.md', note: 'a', tags: [] }],
+            FOLDERS,
             storage
         )
 
@@ -531,10 +535,10 @@ describe('write changed notes', () => {
 
         const { failed, saved } = await writeChangedNotes(
             [
-                { path: 'p/A', folderId: 'repo-1', filename: 'A.md', note: 'a', tags: [] },
-                { path: 'p/B', folderId: 'repo-1', filename: 'B.md', note: 'b', tags: [] }
+                { path: 'p/A', folderPath: '', filename: 'A.md', note: 'a', tags: [] },
+                { path: 'p/B', folderPath: '', filename: 'B.md', note: 'b', tags: [] }
             ],
-            REPOSITORIES,
+            FOLDERS,
             storage
         )
 
@@ -548,10 +552,10 @@ describe('write changed notes', () => {
 
         const { failed, saved } = await writeChangedNotes(
             [
-                { path: 'p/A', folderId: 'repo-1', filename: 'A.md', note: 'a', tags: [] },
-                { path: 'p/B', folderId: 'repo-1', filename: 'B.md', note: 'b', tags: [] }
+                { path: 'p/A', folderPath: '', filename: 'A.md', note: 'a', tags: [] },
+                { path: 'p/B', folderPath: '', filename: 'B.md', note: 'b', tags: [] }
             ],
-            REPOSITORIES,
+            FOLDERS,
             storage
         )
 
@@ -595,9 +599,8 @@ describe('with optimistic update', () => {
 
 describe('persist note move', () => {
     const MOVE_FOLDERS = [
-        { id: 'root', uri: 'file:///root', name: 'Root' },
-        { id: 'root/Child', uri: 'file:///root/Child', name: 'Child', parentId: 'root' },
-        { id: 'other', uri: 'file:///other', name: 'Other' }
+        { repositoryId: 'root', path: '', uri: 'file:///root' },
+        { repositoryId: 'root', path: 'Child', uri: 'file:///root/Child' }
     ]
 
     const createMoveStorage = (status = 'moved') => ({
@@ -608,29 +611,30 @@ describe('persist note move', () => {
         }))
     })
 
-    const NOTE = { path: 'Idea.md', filename: 'Idea.md', title: 'Idea', folderId: 'root' }
+    const NOTE = { path: 'Idea.md', filename: 'Idea.md', title: 'Idea', folderPath: '' }
+
+    const move = (storage, destinationPath = 'Child') => persistNoteMove(
+        { note: NOTE, destinationPath, folders: MOVE_FOLDERS },
+        storage
+    )
 
     test('moves the file and its version history to the destination folder natively', async () => {
         const storage = createMoveStorage()
 
-        await persistNoteMove({ note: NOTE, destinationId: 'root/Child', folders: MOVE_FOLDERS }, storage)
+        await move(storage)
 
         expect(storage.moveNote).toHaveBeenCalledWith({
+            repositoryId: 'root',
             rootUri: 'file:///root',
             filename: 'Idea.md',
-            from: { folderId: 'root', path: '' },
-            to: { folderId: 'root/Child', path: 'Child' }
+            fromPath: '',
+            toPath: 'Child'
         })
     })
 
     test('returns the new location of the note', async () => {
-        const result = await persistNoteMove(
-            { note: NOTE, destinationId: 'root/Child', folders: MOVE_FOLDERS },
-            createMoveStorage()
-        )
-
-        expect(result).toEqual({
-            folderId: 'root/Child',
+        expect(await move(createMoveStorage())).toEqual({
+            folderPath: 'Child',
             filename: 'Idea.md',
             path: 'Child/Idea.md',
             fileUri: 'file:///root/Child/Idea.md',
@@ -639,50 +643,41 @@ describe('persist note move', () => {
     })
 
     test('throws a duplicate-title error when the destination has the same filename', async () => {
-        const storage = createMoveStorage('targetExists')
-
-        await expect(
-            persistNoteMove({ note: NOTE, destinationId: 'root/Child', folders: MOVE_FOLDERS }, storage)
-        ).rejects.toMatchObject({ code: 'DUPLICATE_TITLE' })
+        await expect(move(createMoveStorage('targetExists')))
+            .rejects.toMatchObject({ code: 'DUPLICATE_TITLE' })
     })
 
     test('throws when the note no longer exists', async () => {
-        const storage = createMoveStorage('sourceMissing')
-
-        await expect(
-            persistNoteMove({ note: NOTE, destinationId: 'root/Child', folders: MOVE_FOLDERS }, storage)
-        ).rejects.toThrow()
+        await expect(move(createMoveStorage('sourceMissing'))).rejects.toThrow()
     })
 
-    test('refuses to move a note to a different folder tree', async () => {
+    test('refuses to move a note to an unknown folder', async () => {
         const storage = createMoveStorage()
 
-        await expect(
-            persistNoteMove({ note: NOTE, destinationId: 'other', folders: MOVE_FOLDERS }, storage)
-        ).rejects.toThrow()
+        await expect(move(storage, 'Missing')).rejects.toThrow()
         expect(storage.moveNote).not.toHaveBeenCalled()
     })
 })
 
 describe('plan moved note links', () => {
-    const REPOSITORIES_WITH_FOLDER = [
+    const FOLDERS_WITH_FOLDER = [
         { id: 'root', uri: 'file:///root', name: 'Root' },
         { id: 'root/Child', uri: 'file:///root/Child', name: 'Child', parentId: 'root' }
     ]
 
-    const moved = { path: 'Idea.md', title: 'Idea', folderId: 'root', note: '' }
-    const twin = { path: 'Child/Idea.md', title: 'Idea', folderId: 'root/Child', note: '' }
-    const linker = { path: 'Index.md', title: 'Index', folderId: 'root', note: 'See [[Idea]]' }
+    const moved = { path: 'Idea.md', title: 'Idea', folderPath: '', note: '' }
+    const twin = { path: 'Child/Idea.md', title: 'Idea', folderPath: 'Child', note: '' }
+    const linker = { path: 'Index.md', title: 'Index', folderPath: '', note: 'See [[Idea]]' }
     const NOTES = [moved, twin, linker]
     const FOLDER_PATH_BY_NOTE = new Map([['Idea.md', ''], ['Child/Idea.md', 'Child'], ['Index.md', '']])
 
     test('qualifies links with the new folder when the title exists elsewhere', async () => {
         const plan = await planMovedNoteLinks({
             note: moved,
-            destinationId: 'root/Child',
+            destinationPath: 'Child',
             notes: NOTES,
             folderPathByNote: FOLDER_PATH_BY_NOTE,
-            folders: REPOSITORIES_WITH_FOLDER,
+            folders: FOLDERS_WITH_FOLDER,
             currentNotes: NOTES
         })
 
@@ -695,10 +690,10 @@ describe('plan moved note links', () => {
 
         const plan = await planMovedNoteLinks({
             note: moved,
-            destinationId: 'root/Child',
+            destinationPath: 'Child',
             notes: unique,
             folderPathByNote: new Map([['Idea.md', ''], ['Index.md', '']]),
-            folders: REPOSITORIES_WITH_FOLDER,
+            folders: FOLDERS_WITH_FOLDER,
             currentNotes: unique
         })
 

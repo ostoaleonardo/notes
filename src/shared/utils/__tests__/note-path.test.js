@@ -1,14 +1,4 @@
-import { buildNotePath, getFolderPathByNote, joinPath, splitPath } from '../note-path'
-
-describe('build note path', () => {
-    test('is the bare filename for a note in the repository root', () => {
-        expect(buildNotePath('repo', 'Note.md')).toBe('Note.md')
-    })
-
-    test('prefixes the folder path for a note in a subfolder', () => {
-        expect(buildNotePath('repo/Work/Q1', 'Note.md')).toBe('Work/Q1/Note.md')
-    })
-})
+import { getFolderPathByNote, joinPath, splitPath } from '../note-path'
 
 describe('join and split path', () => {
     test('joins a folder path and a filename', () => {

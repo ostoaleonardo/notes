@@ -8,6 +8,7 @@ export const STORAGE_KEYS = {
     PINNED: 'pinned',
     REPOSITORIES: 'folders',
     ACTIVE_REPOSITORY: 'active-folder',
+    FOLDER_PATHS: 'folder-paths',
     WELCOME_NOTE_CREATED: 'welcome-note-created',
     LEGACY_VERSIONS_MIGRATED_PREFIX: 'legacy-versions-migrated:'
 }

@@ -11,20 +11,20 @@ import { TEST_IDS } from '@/shared/constants/test-ids'
 
 export const MoveNoteSheet = memo(({
     sheet,
-    folderId,
+    folderPath,
     onSelect
 }) => {
     const { t } = useTranslation()
-    const { activeFolderTree } = useFolders()
+    const { folders } = useFolders()
 
-    const items = useMemo(() => markChildren(activeFolderTree).map((folder) => ({
-        key: folder.id,
+    const items = useMemo(() => markChildren(folders).map((folder) => ({
+        key: folder.path,
         title: folder.name,
         depth: folder.depth,
         hasChildren: folder.hasChildren,
-        disabled: folder.id === folderId,
-        emphasized: folder.id === folderId
-    })), [activeFolderTree, folderId])
+        disabled: folder.path === folderPath,
+        emphasized: folder.path === folderPath
+    })), [folders, folderPath])
 
     return (
         <CollapsibleTreeSheet

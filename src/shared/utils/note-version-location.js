@@ -1,23 +1,12 @@
-import { folderPathOf } from '@/shared/utils/folder-ids'
-
-export const buildVersionPath = (folderPath, filename) => (
-    folderPath ? `${folderPath}/${filename}` : filename
-)
-
-export const getVersionLocation = (folders, folderId) => {
-    const folder = folders.find((r) => r.id === folderId)
+import { ROOT_FOLDER_PATH, findFolder } from '@/shared/utils/folder-paths'
+export const getVersionLocation = (folders, folderPath) => {
+    const folder = findFolder(folders, folderPath)
     if (!folder) return null
 
-    let root = folder
-    while (root.parentId) {
-        const parent = folders.find((r) => r.id === root.parentId)
-        if (!parent) break
-        root = parent
-    }
-
     return {
-        rootUri: root.uri,
+        repositoryId: folder.repositoryId,
+        rootUri: findFolder(folders, ROOT_FOLDER_PATH)?.uri ?? folder.uri,
         folderUri: folder.uri,
-        folderPath: folderPathOf(folderId)
+        folderPath
     }
 }

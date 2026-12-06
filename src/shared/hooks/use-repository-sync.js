@@ -2,101 +2,85 @@ import { useCallback } from 'react'
 
 import { useLatestRef } from '@/ui/hooks/use-latest-ref'
 
-const reconcileFolderTree = async (folder, deps) => {
-    const {
-        folders,
-        buildFolder,
-        directoryExists,
-        scanSubdirectories,
-        discoverSubfolders
-    } = deps
-
-    if (!directoryExists(folder.uri)) return []
-
-    let diskSubdirectories
+const scanRepository = async (repository, { directoryExists, scanFolderEntries }) => {
+    if (!directoryExists(repository.uri)) return null
 
     try {
-        diskSubdirectories = await scanSubdirectories(folder.uri)
+        return await scanFolderEntries(repository.uri)
     } catch {
-        diskSubdirectories = []
+        return []
     }
-
-    const trackedChildren = folders.filter((r) => r.parentId === folder.id)
-    const diskUris = new Set(diskSubdirectories.map((d) => d.uri))
-    const trackedUris = new Set(trackedChildren.map((r) => r.uri))
-
-    const survivingDescendants = await Promise.all(
-        trackedChildren
-            .filter((child) => diskUris.has(child.uri))
-            .map((child) => reconcileFolderTree(child, deps))
-    )
-
-    const newDescendants = await Promise.all(
-        diskSubdirectories
-            .filter((d) => !trackedUris.has(d.uri))
-            .map(async (d) => {
-                const entry = buildFolder(d, folder.id, false)
-                return [entry, ...await discoverSubfolders(d, entry.id)]
-            })
-    )
-
-    return [
-        folder,
-        ...survivingDescendants.flat(),
-        ...newDescendants.flat()
-    ]
 }
 
 export function useRepositorySync({
-    folders,
-    activeFolderId,
+    repositories,
+    folderEntries,
+    activeRepositoryId,
     busyRef,
     directoryExists,
-    scanSubdirectories,
-    buildFolder,
-    discoverSubfolders,
+    scanFolderEntries,
     deleteFolderIndex,
-    persistFolders,
-    persistActiveFolder
+    persistRepositories,
+    persistFolderEntries,
+    persistActiveRepository
 }) {
-    const foldersRef = useLatestRef(folders)
-
-    const reconcileTree = useCallback((folder) => reconcileFolderTree(folder, {
-        folders,
-        buildFolder,
-        directoryExists,
-        scanSubdirectories,
-        discoverSubfolders
-    }), [
-        folders,
-        buildFolder,
-        directoryExists,
-        scanSubdirectories,
-        discoverSubfolders
-    ])
+    const stateRef = useLatestRef({ repositories, folderEntries })
 
     const reconcileFolders = useCallback(async () => {
         if (busyRef.current) return
 
-        const roots = folders.filter((r) => !r.parentId)
-        const reconciled = (await Promise.all(roots.map(reconcileTree))).flat()
-        if (busyRef.current || foldersRef.current !== folders) return
+        const scans = await Promise.all(repositories.map(async (repository) => ({
+            repository,
+            entries: await scanRepository(repository, { directoryExists, scanFolderEntries })
+        })))
 
-        if (JSON.stringify(reconciled) !== JSON.stringify(folders)) {
-            const keptIds = new Set(reconciled.map((folder) => folder.id))
-
-            folders
-                .filter((folder) => !keptIds.has(folder.id))
-                .forEach((folder) => deleteFolderIndex(folder.id))
-
-            await persistFolders(reconciled)
+        const current = stateRef.current
+        if (busyRef.current || current.repositories !== repositories || current.folderEntries !== folderEntries) {
+            return
         }
 
-        if (activeFolderId && !reconciled.some((r) => r.id === activeFolderId)) {
-            const remainingRoots = reconciled.filter((r) => !r.parentId)
-            await persistActiveFolder(remainingRoots[0]?.id || '')
+        const surviving = scans.filter(({ entries }) => entries !== null)
+        const nextRepositories = surviving.map(({ repository }) => repository)
+        const nextEntries = Object.fromEntries(surviving.map(({ repository, entries }) => [repository.id, entries]))
+
+        scans.forEach(({ repository, entries }) => {
+            if (entries === null) deleteFolderIndex(repository.id, '')
+        })
+
+        if (JSON.stringify(nextEntries) !== JSON.stringify(folderEntries)) {
+            scans.forEach(({ repository, entries }) => {
+                if (entries === null) return
+
+                const keptPaths = new Set(entries.map((entry) => entry.path))
+
+                const previous = folderEntries[repository.id] ?? []
+
+                previous
+                    .filter((entry) => !keptPaths.has(entry.path))
+                    .forEach((entry) => deleteFolderIndex(repository.id, entry.path))
+            })
+
+            await persistFolderEntries(nextEntries)
         }
-    }, [busyRef, folders, reconcileTree, foldersRef, activeFolderId, persistFolders, deleteFolderIndex, persistActiveFolder])
+
+        if (nextRepositories.length !== repositories.length) await persistRepositories(nextRepositories)
+
+        if (activeRepositoryId && !nextRepositories.some((repository) => repository.id === activeRepositoryId)) {
+            await persistActiveRepository(nextRepositories[0]?.id || '')
+        }
+    }, [
+        busyRef,
+        repositories,
+        folderEntries,
+        stateRef,
+        activeRepositoryId,
+        directoryExists,
+        scanFolderEntries,
+        deleteFolderIndex,
+        persistRepositories,
+        persistFolderEntries,
+        persistActiveRepository
+    ])
 
     return { reconcileFolders }
 }

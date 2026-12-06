@@ -15,11 +15,11 @@ import { SETTING_KEYS } from '@/shared/constants/setting-keys'
 export default function App() {
     const loading = useNotesLoading()
     const { currentId } = useCurrentNote()
-    const { activeFolder } = useFolders()
+    const { activeRepository } = useFolders()
     const { loaded } = useSettings()
     const [startupBehavior] = useSetting(SETTING_KEYS.STARTUP_BEHAVIOR)
 
-    const isReady = !!activeFolder && !loading && loaded
+    const isReady = !!activeRepository && !loading && loaded
 
     useEffect(() => {
         if (!isReady) return

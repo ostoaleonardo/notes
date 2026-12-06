@@ -10,14 +10,14 @@ import { FEEDBACK_TYPES } from '@/shared/constants/feedback-types'
 export const ForgetRepositoryDialog = ({
     visible,
     onDismiss,
-    folderId
+    repositoryId
 }) => {
     const { t } = useTranslation()
     const { vibrate } = useHaptics()
     const { forgetRepository } = useFolders()
 
     const onForget = () => {
-        forgetRepository(folderId)
+        forgetRepository(repositoryId)
         vibrate(FEEDBACK_TYPES.SUCCESS)
     }
 

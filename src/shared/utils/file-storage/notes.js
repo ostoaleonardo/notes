@@ -1,8 +1,6 @@
 import { Directory, FileMode } from 'expo-file-system'
 
 import { repositoryEngine } from '@/shared/utils/repository-engine'
-import { locateFolder } from '@/shared/utils/repository-roots'
-import { repositoryIdOf } from '@/shared/utils/folder-ids'
 import { findFile } from './entries'
 
 import { REPOSITORY_TRASH_FOLDER_NAME, WRITE_ATTEMPTS } from '@/shared/constants/file-storage'
@@ -49,17 +47,21 @@ const toSavedFile = (result, filename) => {
     throw error
 }
 
-export const saveNoteFile = async ({ folderId, filename, content, expectedModified }) => {
-    const { repositoryId, rootUri, folderPath } = locateFolder(folderId)
-
+export const saveNoteFile = async ({
+    repositoryId,
+    rootUri,
+    folderPath,
+    filename,
+    content,
+    expectedModified
+}) => {
     return toSavedFile(
         await repositoryEngine.saveNote(repositoryId, rootUri, folderPath, filename, content, expectedModified),
         filename
     )
 }
 
-export const saveNoteFiles = async ({ folderId, files }) => {
-    const { repositoryId, rootUri, folderPath } = locateFolder(folderId)
+export const saveNoteFiles = async ({ repositoryId, rootUri, folderPath, files }) => {
     const results = await repositoryEngine.saveNotes(
         repositoryId,
         rootUri,
@@ -74,9 +76,7 @@ export const saveNoteFiles = async ({ folderId, files }) => {
     ))
 }
 
-export const saveRenamedNoteFile = async ({ folderId, from, to, content }) => {
-    const { repositoryId, rootUri, folderPath } = locateFolder(folderId)
-
+export const saveRenamedNoteFile = async ({ repositoryId, rootUri, folderPath, from, to, content }) => {
     return toSavedFile(
         await repositoryEngine.renameNote(repositoryId, rootUri, folderPath, from, to, content),
         to
@@ -97,9 +97,9 @@ export const deleteNoteFile = (directoryUri, filename) => {
     if (file) file.delete()
 }
 
-export const trashNote = ({ rootUri, folderId, folderPath, filename }) => (
+export const trashNote = ({ repositoryId, rootUri, folderPath, filename }) => (
     repositoryEngine.trashNote(
-        repositoryIdOf(folderId),
+        repositoryId,
         rootUri,
         folderPath,
         filename,
@@ -107,14 +107,8 @@ export const trashNote = ({ rootUri, folderId, folderPath, filename }) => (
     )
 )
 
-export const moveNote = async ({ rootUri, filename, from, to }) => {
-    const moved = await repositoryEngine.moveNote(
-        repositoryIdOf(from.folderId),
-        rootUri,
-        filename,
-        from.path,
-        to.path
-    )
+export const moveNote = async ({ repositoryId, rootUri, filename, fromPath, toPath }) => {
+    const moved = await repositoryEngine.moveNote(repositoryId, rootUri, filename, fromPath, toPath)
 
     return { status: moved.status, fileUri: moved.uri, updatedAt: moved.modified }
 }

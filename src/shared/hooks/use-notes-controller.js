@@ -31,7 +31,7 @@ const buildActions = ({ latestRef, setNotes, fileStorage, saveQueue }) => {
 export function useNotesController() {
     const fileStorage = useFileStorage()
     const [deleteBehavior] = useSetting(SETTING_KEYS.DELETE_BEHAVIOR)
-    const { activeFolder, folders } = useFolders()
+    const { folders } = useFolders()
 
     const {
         notes,
@@ -48,7 +48,6 @@ export function useNotesController() {
         notesByPath,
         folderPathByNote,
         folders,
-        activeFolder,
         deleteBehavior
     })
 

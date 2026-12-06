@@ -4,14 +4,7 @@ import { resolveAttachmentTarget } from '@/shared/utils/attachments'
 import { withBusy } from '@/shared/utils/with-busy'
 import { TEMPLATES_FOLDER_NAME } from '@/shared/constants/file-storage'
 
-export function useSpecialFolders({
-    folders,
-    busyRef,
-    fileStorage,
-    persistFolders,
-    getRootRepository,
-    seedTemplates
-}) {
+export function useSpecialFolders({ busyRef, fileStorage, seedTemplates }) {
     const {
         createSubdirectory,
         findDirectory,
@@ -19,55 +12,32 @@ export function useSpecialFolders({
         getOrCreateImagesFolder
     } = fileStorage
 
-    const ensureTemplatesFolder = useCallback(async (folder) => {
-        const root = getRootRepository(folder)
-        const existing = findDirectory(root.uri, TEMPLATES_FOLDER_NAME)
-
-        if (existing) {
-            if (root.templatesUri !== existing.uri) {
-                await persistFolders(folders.map((r) => (
-                    r.id === root.id ? { ...r, templatesUri: existing.uri } : r
-                )))
-            }
-
-            return existing.uri
-        }
+    const ensureTemplatesFolder = useCallback(async (repository) => {
+        const existing = findDirectory(repository.uri, TEMPLATES_FOLDER_NAME)
+        if (existing) return existing.uri
 
         return withBusy(busyRef, async () => {
-            const templatesDirectory = getOrCreateTemplatesFolder(root.uri)
+            const templatesDirectory = getOrCreateTemplatesFolder(repository.uri)
             seedTemplates(templatesDirectory.uri)
-
-            await persistFolders(folders.map((r) => (
-                r.id === root.id ? { ...r, templatesUri: templatesDirectory.uri } : r
-            )))
 
             return templatesDirectory.uri
         })
-    }, [
-        getRootRepository,
-        findDirectory,
-        getOrCreateTemplatesFolder,
-        seedTemplates,
-        persistFolders,
-        folders,
-        busyRef
-    ])
+    }, [findDirectory, getOrCreateTemplatesFolder, seedTemplates, busyRef])
 
-    const ensureImagesFolder = useCallback((folder) => {
-        const root = getRootRepository(folder)
-        return getOrCreateImagesFolder(root.uri).uri
-    }, [getRootRepository, getOrCreateImagesFolder])
+    const ensureImagesFolder = useCallback((repository) => (
+        getOrCreateImagesFolder(repository.uri).uri
+    ), [getOrCreateImagesFolder])
 
-    const ensureAttachmentsFolder = useCallback((folder, settings) => {
+    const ensureAttachmentsFolder = useCallback((repository, folder, settings) => {
         const { parentUri, folderName } = resolveAttachmentTarget(settings, {
-            rootUri: getRootRepository(folder).uri,
+            rootUri: repository.uri,
             noteFolderUri: folder.uri
         })
 
         if (!folderName) return parentUri
 
         return (findDirectory(parentUri, folderName) || createSubdirectory(parentUri, folderName)).uri
-    }, [getRootRepository, findDirectory, createSubdirectory])
+    }, [findDirectory, createSubdirectory])
 
     return { ensureTemplatesFolder, ensureImagesFolder, ensureAttachmentsFolder }
 }

@@ -15,17 +15,17 @@ import { UploadFile } from '@/icons/upload-file'
 import { TEST_IDS } from '@/shared/constants/test-ids'
 import { DRAWER_TOOLBAR_KEYS } from '@/shared/constants/drawer-views'
 
-export const useDrawerToolbar = ({ folderId, isRoot, dialogs, onCreateNote, closeDrawer }) => {
+export const useDrawerToolbar = ({ folderPath, isRoot, dialogs, onCreateNote, closeDrawer }) => {
     const { t } = useTranslation()
     const { currentId } = useCurrentNote()
     const [onOpenDailyNote] = useOpenDailyNote({ currentId, onOpened: closeDrawer })
-    const [onImportNote] = usePickMarkdownImport(folderId)
+    const [onImportNote] = usePickMarkdownImport(folderPath)
 
     const { onAddSubfolder, onEdit, onDelete } = dialogs
-    const onCreateFolderNote = useCallback(() => onCreateNote(folderId), [onCreateNote, folderId])
-    const onAddFolderSubfolder = useCallback(() => onAddSubfolder(folderId), [onAddSubfolder, folderId])
-    const onEditFolder = useCallback(() => onEdit(folderId), [onEdit, folderId])
-    const onDeleteFolder = useCallback(() => onDelete(folderId), [onDelete, folderId])
+    const onCreateFolderNote = useCallback(() => onCreateNote(folderPath), [onCreateNote, folderPath])
+    const onAddFolderSubfolder = useCallback(() => onAddSubfolder(folderPath), [onAddSubfolder, folderPath])
+    const onEditFolder = useCallback(() => onEdit(folderPath), [onEdit, folderPath])
+    const onDeleteFolder = useCallback(() => onDelete(folderPath), [onDelete, folderPath])
 
     return useMemo(() => [
         {

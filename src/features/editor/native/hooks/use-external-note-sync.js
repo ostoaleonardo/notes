@@ -19,7 +19,7 @@ export const useExternalNoteSync = ({
     savedTitleRef,
     content,
     update,
-    folderId,
+    folderPath,
     filename
 }) => {
     const { notes } = useNotes()
@@ -47,7 +47,7 @@ export const useExternalNoteSync = ({
 
         if (synced.lostExternalText) {
             commitVersion(
-                getVersionLocation(folders, folderId),
+                getVersionLocation(folders, folderPath),
                 filename,
                 savedTitleRef.current,
                 synced.original.note

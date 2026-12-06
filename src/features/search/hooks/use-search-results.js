@@ -39,6 +39,7 @@ const snapshot = (session, scanning, progress) => ({
 
 export function useSearchResults({
     enabled,
+    repository,
     ast,
     notes,
     pinned,
@@ -129,6 +130,7 @@ export function useSearchResults({
 
         const begin = async () => {
             const { value: cursor, error } = await attempt(() => nativeSearch.open({
+                repository,
                 ast,
                 notes,
                 pinned,
@@ -166,7 +168,7 @@ export function useSearchResults({
             session.cancelled = true
             session.cursor?.close()
         }
-    }, [enabled, ast, notes, pinned, matchCase, sort, scan, finish])
+    }, [enabled, repository, ast, notes, pinned, matchCase, sort, scan, finish])
 
     const current = enabled ? state : IDLE
     const loading = enabled && current.settledAst !== ast

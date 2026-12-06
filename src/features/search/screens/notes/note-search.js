@@ -51,7 +51,7 @@ export const NoteSearch = ({ onClose, initialQuery = '' }) => {
         registerRecent,
         removeRecent
     } = useSearches()
-    const { folders } = useFolders()
+    const { folders, activeRepository } = useFolders()
 
     const [query, setQuery] = useState(initialQuery)
     const [panelOpen, setPanelOpen] = useState(false)
@@ -60,8 +60,8 @@ export const NoteSearch = ({ onClose, initialQuery = '' }) => {
 
     const trimmedQuery = query.trim()
 
-    const aliasById = useMemo(() => (
-        new Map(folders.map((folder) => [folder.id, folder.name]))
+    const nameByPath = useMemo(() => (
+        new Map(folders.map((folder) => [folder.path, folder.name]))
     ), [folders])
 
     const ast = useMemo(() => parseSearchQuery(query), [query])
@@ -74,6 +74,7 @@ export const NoteSearch = ({ onClose, initialQuery = '' }) => {
 
     const { results, count, scanning, progress, loading, loadMore } = useSearchResults({
         enabled: hasResultsQuery,
+        repository: activeRepository,
         ast: deferredAst,
         notes,
         pinned,
@@ -175,7 +176,7 @@ export const NoteSearch = ({ onClose, initialQuery = '' }) => {
                         />
                         <SearchResults
                             results={visibleResults}
-                            aliasById={aliasById}
+                            nameByPath={nameByPath}
                             highlights={highlights}
                             snippetLimit={moreContext ? SNIPPET_EXTENDED_LIMIT : SNIPPET_LIMIT}
                             onOpenResult={onOpenResult}

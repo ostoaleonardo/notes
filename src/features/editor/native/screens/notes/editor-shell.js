@@ -16,7 +16,7 @@ export const EditorShell = ({
     actions,
     versionHistory,
     toggleProps,
-    folderId,
+    folderPath,
     initialSearch,
     sheets,
     children
@@ -63,7 +63,7 @@ export const EditorShell = ({
                 linkSheet={chrome.linkSheet}
                 tableSheet={chrome.tableSheet}
                 imageSheet={chrome.imageSheet}
-                folderId={folderId}
+                folderPath={folderPath}
             />
 
             <NoteToolbarSheets

@@ -10,38 +10,42 @@ import { useHaptics } from '@/shared/hooks/use-haptics'
 import { useSingleFlight } from '@/shared/hooks/use-single-flight'
 import { useFolders } from '@/shared/hooks/use-folders'
 import { useRenamePaths } from '@/shared/hooks/use-rename-paths'
-import { folderPathOf } from '@/shared/utils/folder-ids'
 
 import { FEEDBACK_TYPES } from '@/shared/constants/feedback-types'
-import { PATH_SEPARATOR } from '@/shared/constants/file-storage'
 import { REPOSITORY_RESULTS } from '@/shared/constants/repository-results'
 
 export const RenameFolderDialog = ({
     visible,
     onDismiss,
-    folderId
+    repositoryId,
+    folderPath
 }) => {
     const { t } = useTranslation()
     const { vibrate } = useHaptics()
-    const { folders, renameFolder } = useFolders()
+    const { repositories, folders, renameFolder, renameRepository } = useFolders()
     const { renamePaths } = useRenamePaths()
 
-    const isFolder = !!folders.find((folder) => folder.id === folderId)?.parentId
+    const isFolder = folderPath !== undefined && folderPath !== null
+    const targetKey = isFolder ? folderPath : repositoryId
 
-    const getInitialName = (id) => folders.find((folder) => folder.id === id)?.name || ''
-    const [name, setName, placeholder, disabled] = useEditDialogInput(folderId, getInitialName)
+    const getInitialName = (key) => {
+        const target = isFolder
+            ? folders.find((folder) => folder.path === key)
+            : repositories.find((repository) => repository.id === key)
+
+        return target?.name || ''
+    }
+    const [name, setName, placeholder, disabled] = useEditDialogInput(targetKey, getInitialName)
 
     const [onUpdate, updating] = useSingleFlight(async () => {
         if (disabled) return
 
-        const oldPath = folderPathOf(folderId)
-        const result = await renameFolder(folderId, name.trim())
+        const result = isFolder
+            ? await renameFolder(folderPath, name.trim())
+            : await renameRepository(repositoryId, name.trim())
         onDismiss()
 
-        if (isFolder && result?.name) {
-            const parentPath = oldPath.slice(0, oldPath.lastIndexOf(PATH_SEPARATOR) + 1)
-            renamePaths(oldPath, parentPath + result.name)
-        }
+        if (isFolder && result?.path) renamePaths(folderPath, result.path)
 
         if (result === REPOSITORY_RESULTS.ERROR) {
             ToastAndroid.show(t('repositories.rename.failed'), ToastAndroid.SHORT)

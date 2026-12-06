@@ -1,12 +1,12 @@
 import { DELETE_BEHAVIORS } from '@/shared/constants/delete-behavior'
-import { buildVersionPath } from '@/shared/utils/note-version-location'
+import { joinPath } from '@/shared/utils/note-path'
 
 export const deleteNoteFiles = async (behavior, location, fileStorage) => {
-    const { uri, rootUri, folderId, folderPath, filename } = location
-    const notePath = buildVersionPath(folderPath, filename)
+    const { uri, repositoryId, rootUri, folderPath, filename } = location
+    const notePath = joinPath(folderPath, filename)
 
     if (behavior === DELETE_BEHAVIORS.REPOSITORY_TRASH) {
-        return fileStorage.trashNote({ rootUri, folderId, folderPath, filename })
+        return fileStorage.trashNote({ repositoryId, rootUri, folderPath, filename })
     }
 
     fileStorage.deleteNoteFile(uri, filename)

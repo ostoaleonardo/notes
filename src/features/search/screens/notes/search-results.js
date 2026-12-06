@@ -12,7 +12,7 @@ const getNotePath = (note) => note.path
 
 export const SearchResults = memo(({
     results,
-    aliasById,
+    nameByPath,
     highlights,
     snippetLimit,
     onOpenResult,
@@ -27,12 +27,12 @@ export const SearchResults = memo(({
         <SearchResultRow
             note={item}
             title={item.title || t('notes.untitled')}
-            caption={aliasById.get(item.folderId)}
+            caption={nameByPath.get(item.folderPath)}
             highlights={highlights}
             snippetLimit={snippetLimit}
             onPress={onPress}
         />
-    ), [t, aliasById, highlights, snippetLimit, onPress])
+    ), [t, nameByPath, highlights, snippetLimit, onPress])
 
     return (
         <View

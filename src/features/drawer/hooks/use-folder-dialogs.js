@@ -1,23 +1,23 @@
 import { useCallback, useMemo, useState } from 'react'
 
 export const useFolderDialogs = () => {
-    const [editFolderId, setEditFolderId] = useState('')
-    const [subfolderParentId, setSubfolderParentId] = useState('')
-    const [deleteId, setDeleteId] = useState('')
+    const [editFolderPath, setEditFolderPath] = useState(null)
+    const [subfolderParentPath, setSubfolderParentPath] = useState(null)
+    const [deletePath, setDeletePath] = useState(null)
 
-    const onDismissEdit = useCallback(() => setEditFolderId(''), [])
-    const onDismissSubfolder = useCallback(() => setSubfolderParentId(''), [])
-    const onDismissDelete = useCallback(() => setDeleteId(''), [])
+    const onDismissEdit = useCallback(() => setEditFolderPath(null), [])
+    const onDismissSubfolder = useCallback(() => setSubfolderParentPath(null), [])
+    const onDismissDelete = useCallback(() => setDeletePath(null), [])
 
     return useMemo(() => ({
-        editFolderId,
-        subfolderParentId,
-        deleteId,
-        onEdit: setEditFolderId,
-        onAddSubfolder: setSubfolderParentId,
-        onDelete: setDeleteId,
+        editFolderPath,
+        subfolderParentPath,
+        deletePath,
+        onEdit: setEditFolderPath,
+        onAddSubfolder: setSubfolderParentPath,
+        onDelete: setDeletePath,
         onDismissEdit,
         onDismissSubfolder,
         onDismissDelete
-    }), [editFolderId, subfolderParentId, deleteId, onDismissEdit, onDismissSubfolder, onDismissDelete])
+    }), [editFolderPath, subfolderParentPath, deletePath, onDismissEdit, onDismissSubfolder, onDismissDelete])
 }

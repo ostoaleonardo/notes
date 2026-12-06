@@ -10,7 +10,7 @@ const mockFileStorage = {
     writeState: jest.fn()
 }
 
-const mockFolders = { activeFolderTree: [] }
+const mockFolders = { activeRepository: null }
 
 jest.mock('@/shared/hooks/use-file-storage', () => ({
     useFileStorage: () => mockFileStorage
@@ -40,7 +40,7 @@ const writesTo = (file) => mockFileStorage.writeState.mock.calls
 describe('settings of the active repository', () => {
     beforeEach(() => {
         jest.clearAllMocks()
-        mockFolders.activeFolderTree = [{ id: 'root', uri: ROOT_URI, parentId: null }]
+        mockFolders.activeRepository = { id: 'root', uri: ROOT_URI }
         mockFileStorage.writeState.mockResolvedValue()
     })
 
@@ -83,7 +83,7 @@ describe('settings of the active repository', () => {
     })
 
     test('is loaded without reading anything when there is no repository', async () => {
-        mockFolders.activeFolderTree = []
+        mockFolders.activeRepository = null
 
         const { result } = await setup()
 

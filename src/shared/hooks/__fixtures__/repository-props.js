@@ -1,28 +1,36 @@
-const repo = (id, parentId = null, extra = {}) => ({
-    id,
-    uri: `file:///${id}`,
-    name: id.split('/').pop(),
-    parentId,
-    ...extra
-})
+export const repository = {
+    id: 'root',
+    uri: 'file:///root',
+    name: 'root',
+    createdAt: 1
+}
 
-export const root = repo('root')
-export const child = repo('root/child', 'root')
-export const grand = repo('root/child/grand', 'root/child')
-const other = repo('other')
+const otherRepository = {
+    id: 'other',
+    uri: 'file:///other',
+    name: 'other',
+    createdAt: 2
+}
 
 export const makeProps = (overrides = {}) => {
-    const folders = overrides.folders || [root, child, grand, other]
-    const getRootRepository = jest.fn((folder) => (
-        folder.parentId
-            ? folders.find((candidate) => candidate.id === 'root')
-            : folder
-    ))
+    const repositories = overrides.repositories ?? [repository, otherRepository]
 
     return {
-        folders,
-        activeFolder: null,
-        activeFolderId: '',
+        repositories,
+        folders: [
+            { repositoryId: 'root', path: '', name: 'root', uri: 'file:///root', parentPath: null },
+            { repositoryId: 'root', path: 'child', name: 'child', uri: 'file:///root/child', parentPath: '' },
+            { repositoryId: 'root', path: 'child/grand', name: 'grand', uri: 'file:///root/child/grand', parentPath: 'child' }
+        ],
+        activeRepository: repository,
+        activeRepositoryId: 'root',
+        folderEntries: {
+            root: [
+                { path: 'child', uri: 'file:///root/child' },
+                { path: 'child/grand', uri: 'file:///root/child/grand' }
+            ],
+            other: []
+        },
         pro: false,
         busyRef: { current: false },
         fileStorage: {
@@ -40,27 +48,17 @@ export const makeProps = (overrides = {}) => {
         },
         seedWelcomeNote: jest.fn(async () => null),
         setPendingWelcomeNoteId: jest.fn(),
-        persistFolders: jest.fn(async () => {}),
-        persistActiveFolder: jest.fn(async () => {}),
-        getRootRepository,
-        getDescendants: jest.fn((id) => ({
-            root: [{ id: 'root/child' }, { id: 'root/child/grand' }],
-            'root/child': [{ id: 'root/child/grand' }]
-        })[id] || []),
-        isAncestorOf: jest.fn(() => false),
+        persistRepositories: jest.fn(async () => {}),
+        persistFolderEntries: jest.fn(async () => {}),
+        persistActiveRepository: jest.fn(async () => {}),
         seedTemplates: jest.fn(),
-        buildFolder: jest.fn((directory, parentId) => ({
+        buildRepository: jest.fn((directory) => ({
             id: 'built',
             uri: directory.uri,
             name: directory.name,
-            parentId
+            createdAt: 3
         })),
-        discoverSubfolders: jest.fn(() => []),
-        relinkUris: jest.fn(() => []),
+        scanFolderEntries: jest.fn(async () => []),
         ...overrides
     }
 }
-
-export const persistedIds = (props) => (
-    props.persistFolders.mock.calls[0][0].map((folder) => folder.id)
-)

@@ -64,7 +64,7 @@ export const NoteScreen = () => {
         note, setNote,
         tags,
         properties,
-        folderId, setFolderId,
+        folderPath, setFolderPath,
         filename, setFilename,
         invalidFrontmatter,
         rawFrontmatter,
@@ -128,7 +128,7 @@ export const NoteScreen = () => {
         savedTitleRef,
         content: { note, tags, properties, invalidFrontmatter, rawFrontmatter },
         update,
-        folderId,
+        folderPath,
         filename
     })
 
@@ -149,7 +149,7 @@ export const NoteScreen = () => {
         pathRef.current = path
         setCurrentPath(path)
         setFilename(moved.filename)
-        setFolderId(moved.folderId)
+        setFolderPath(moved.folderPath)
         registerCurrent(path)
         movedPathRef.current = path
         router.setParams({ slug: path })
@@ -197,7 +197,7 @@ export const NoteScreen = () => {
         note,
         tags,
         properties,
-        folderId,
+        folderPath,
         invalidFrontmatter,
         rawFrontmatter
     ], {

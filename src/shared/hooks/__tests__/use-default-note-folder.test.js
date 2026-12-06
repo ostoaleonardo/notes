@@ -13,8 +13,8 @@ jest.mock('../use-folders', () => ({
     useFolders: () => mockFolders
 }))
 
-const ROOT = { id: 'root', uri: 'content://repo', name: 'repo', parentId: null }
-const CHILD = { id: 'root/Work', uri: 'content://repo/Work', name: 'Work', parentId: 'root' }
+const ROOT = { path: '', uri: 'content://repo', name: 'repo', parentPath: null }
+const CHILD = { path: 'Work', uri: 'content://repo/Work', name: 'Work', parentPath: '' }
 
 const setup = (settings) => {
     mockSettings = settings
@@ -24,29 +24,29 @@ const setup = (settings) => {
 
 describe('default note folder', () => {
     beforeEach(() => {
-        mockFolders = { activeFolder: ROOT, activeFolderTree: [ROOT, CHILD] }
+        mockFolders = { folders: [ROOT, CHILD] }
     })
 
     test('is the repository root with the root location', async () => {
         const { result } = await setup({ newFileLocation: 'root', newFileFolderPath: '' })
 
-        expect(result.current).toBe('root')
+        expect(result.current).toBe('')
     })
 
     test('is the folder at the configured path', async () => {
         const { result } = await setup({ newFileLocation: 'folder', newFileFolderPath: 'Work' })
 
-        expect(result.current).toBe('root/Work')
+        expect(result.current).toBe('Work')
     })
 
     test('ignores a configured path that is not in the tree', async () => {
         const { result } = await setup({ newFileLocation: 'folder', newFileFolderPath: 'Gone' })
 
-        expect(result.current).toBe('root')
+        expect(result.current).toBe('')
     })
 
-    test('is empty while there is no active repository', async () => {
-        mockFolders = { activeFolder: null, activeFolderTree: [] }
+    test('is the repository root while there are no folders', async () => {
+        mockFolders = { folders: [] }
 
         const { result } = await setup({ newFileLocation: 'root', newFileFolderPath: '' })
 

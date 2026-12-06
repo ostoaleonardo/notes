@@ -24,7 +24,6 @@ import { mergeLoadedNotes } from '@/shared/utils/merge-loaded-notes'
 import { getIndexingStatus, setIndexingStatus } from '@/shared/utils/indexing-status'
 import { isBodylessRepository } from '@/shared/utils/body-mode'
 import { loadNotesFromIndex } from '@/shared/utils/index-notes'
-import { registerRepositoryRoot } from '@/shared/utils/repository-roots'
 import { syncRepositoryIndex } from '@/shared/utils/repository-index'
 import { nativeSearch } from '@/shared/utils/native-search'
 import { indexCoverage } from '@/shared/utils/index-coverage'
@@ -40,22 +39,22 @@ export const NoteContext = createContext()
 
 export const NoteProvider = ({ children }) => {
     const [notes, setNotes] = useState([])
-    const [loadedFolderId, setLoadedFolderId] = useState(null)
+    const [loadedRepositoryId, setLoadedRepositoryId] = useState(null)
     const [indexSyncRequest, setIndexSyncRequest] = useState(0)
 
     const loadRepositoryData = useRepositoryData()
     const { readRepositoryIndex, writeRepositoryIndex } = useFileStorage()
 
     const {
-        activeFolder,
-        activeFolderTree
+        activeRepository,
+        folders
     } = useFolders()
 
     const { pinned, updatePinned } = useUtils()
     const { recent, removeRecent } = useRecentNotes()
 
-    const treeKey = activeFolderTree.map((folder) => folder.uri).join('|')
-    const previousFolderIdRef = useRef(null)
+    const treeKey = folders.map((folder) => folder.uri).join('|')
+    const previousRepositoryIdRef = useRef(null)
 
     const pruneStaleFavoritesRef = useLatestRef((loadedNotes) => {
         const folderPathByNote = new Set(loadedNotes.map((note) => note.path))
@@ -79,25 +78,23 @@ export const NoteProvider = ({ children }) => {
         list: loadNotesFromIndex
     }), [])
 
-    const readStartSnapshot = async (rootId) => {
-        const ids = activeFolderTree.map((folder) => folder.id)
-
-        bodylessRef.current = await isBodylessRepository(ids)
+    const readStartSnapshot = async (repository) => {
+        bodylessRef.current = await isBodylessRepository(repository.id)
 
         if (bodylessRef.current) {
             try {
-                return await loadNotesFromIndex(ids)
+                return await loadNotesFromIndex(repository, folders.map((folder) => folder.path))
             } catch (error) {
                 logError(LOG_MESSAGES.ERROR_LISTING_INDEXED_NOTES, error)
                 bodylessRef.current = false
             }
         }
 
-        return readRepositoryIndex(rootId)
+        return readRepositoryIndex(repository.id)
     }
 
     const getNotesRef = useLatestRef(async (isRepositorySwitch) => {
-        if (!activeFolder) return
+        if (!activeRepository) return
 
         const run = loadRunRef.current
         const id = ++run.id
@@ -105,8 +102,6 @@ export const NoteProvider = ({ children }) => {
         run.running = true
         bootMark(BOOT_MARKS.LOAD_START, { isRepositorySwitch })
 
-        const rootRepository = activeFolderTree[0] || activeFolder
-        registerRepositoryRoot(rootRepository)
         const reportProgress = (done, total) => {
             if (!isCurrent()) return
 
@@ -119,19 +114,19 @@ export const NoteProvider = ({ children }) => {
             let snapshot = notes
 
             if (isRepositorySwitch) {
-                setLoadedFolderId(null)
-                snapshot = await readStartSnapshot(rootRepository.id)
+                setLoadedRepositoryId(null)
+                snapshot = await readStartSnapshot(activeRepository)
                 if (!isCurrent()) return
 
                 setNotes(snapshot)
                 bootMark(BOOT_MARKS.SNAPSHOT_SET, { notes: snapshot.length })
-                if (snapshot.length) setLoadedFolderId(activeFolder.id)
+                if (snapshot.length) setLoadedRepositoryId(activeRepository.id)
                 else setIndexingStatus(INDEXING_STARTED)
             }
 
             const { notes: loaded, changed } = await loadRepositoryData(
-                activeFolderTree,
-                rootRepository,
+                folders,
+                activeRepository,
                 snapshot,
                 reportProgress,
                 bodylessRef.current ? indexedSource : undefined
@@ -143,7 +138,7 @@ export const NoteProvider = ({ children }) => {
             if (!changed) return
 
             setNotes((current) => mergeLoadedNotes(loaded, snapshot, current))
-            if (!bodylessRef.current) writeRepositoryIndex(rootRepository.id, loaded)
+            if (!bodylessRef.current) writeRepositoryIndex(activeRepository.id, loaded)
         }, { log: LOG_MESSAGES.ERROR_LOADING_NOTES })
 
         if (error) {
@@ -152,7 +147,7 @@ export const NoteProvider = ({ children }) => {
 
         if (isCurrent()) {
             run.running = false
-            setLoadedFolderId(activeFolder.id)
+            setLoadedRepositoryId(activeRepository.id)
             bootMark(BOOT_MARKS.LOAD_END)
             if (getIndexingStatus()) setIndexingStatus(INDEXING_COMPLETE)
             setIndexSyncRequest((request) => request + 1)
@@ -160,10 +155,10 @@ export const NoteProvider = ({ children }) => {
     })
 
     const reloadForTree = useEffectEvent(() => {
-        if (!activeFolder) return
+        if (!activeRepository) return
 
-        const isRepositorySwitch = previousFolderIdRef.current !== activeFolder.id
-        previousFolderIdRef.current = activeFolder.id
+        const isRepositorySwitch = previousRepositoryIdRef.current !== activeRepository.id
+        previousRepositoryIdRef.current = activeRepository.id
 
         getNotesRef.current(isRepositorySwitch)
     })
@@ -179,16 +174,16 @@ export const NoteProvider = ({ children }) => {
     const syncIndex = useEffectEvent(async () => {
         const startNotes = notes
 
-        await syncRepositoryIndex(activeFolderTree)
+        await syncRepositoryIndex(folders)
 
         try {
-            await indexCoverage.refresh(startNotes, activeFolderTree[0].id)
+            await indexCoverage.refresh(startNotes, activeRepository.id)
         } catch (error) {
             logError(LOG_MESSAGES.ERROR_REFRESHING_SEARCH_INDEX, error)
         }
 
         try {
-            await nativeSearch.warm(startNotes)
+            await nativeSearch.warm(activeRepository, startNotes)
         } catch (error) {
             logError(LOG_MESSAGES.ERROR_WARMING_SEARCH, error)
         }
@@ -198,7 +193,7 @@ export const NoteProvider = ({ children }) => {
         if (indexSyncRequest > 0) syncIndex()
     }, [indexSyncRequest])
 
-    const loading = loadedFolderId !== activeFolder?.id
+    const loading = loadedRepositoryId !== activeRepository?.id
 
     const clear = useCallback(() => {
         setNotes([])

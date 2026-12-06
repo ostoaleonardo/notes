@@ -13,7 +13,7 @@ import { STORAGE_KEYS } from '@/shared/constants/storage-keys'
 jest.mock('expo-crypto', () => ({ randomUUID: () => 'id' }))
 jest.mock('repository-engine', () => ({ __esModule: true, default: {} }))
 
-const REPOSITORY = { id: 'repo', uri: 'file:///repo', parentId: null }
+const REPOSITORY = { path: '', uri: 'file:///repo', parentPath: null }
 
 const timeBest = (prepare, run) => {
     const samples = Array.from({ length: PERF_SAMPLES }, () => {
@@ -117,7 +117,7 @@ describe('startup budgets', () => {
 
     test('builds the drawer tree', () => {
         const elapsed = timeBest(
-            () => new Map([[REPOSITORY.id, buildNotes(PERF_NOTE_COUNT)]]),
+            () => new Map([[REPOSITORY.path, buildNotes(PERF_NOTE_COUNT)]]),
             (byFolder) => buildFolderTree([REPOSITORY], byFolder)
         )
 

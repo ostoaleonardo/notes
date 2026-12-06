@@ -30,28 +30,32 @@ describe('repository state context', () => {
         console.warn.mockRestore()
     })
 
-    test('finishes loading with no folders when storage is empty', async () => {
+    test('finishes loading with no repositories when storage is empty', async () => {
         stubStorage({})
 
         const { result } = await setup()
 
         await waitFor(() => expect(result.current.loading).toBe(false))
-        expect(result.current.folders).toEqual([])
-        expect(result.current.activeFolderId).toBe('')
+        expect(result.current.repositories).toEqual([])
+        expect(result.current.folderEntries).toEqual({})
+        expect(result.current.activeRepositoryId).toBe('')
     })
 
-    test('loads stored folders and the active repository', async () => {
-        const folders = [{ id: 'a', name: 'A' }]
+    test('loads stored repositories, folder paths and the active repository', async () => {
+        const repositories = [{ id: 'a', uri: 'file:///a', name: 'A', createdAt: 1 }]
+        const entries = { a: [{ path: 'Work', uri: 'file:///a/Work' }] }
         stubStorage({
-            [STORAGE_KEYS.REPOSITORIES]: JSON.stringify(folders),
+            [STORAGE_KEYS.REPOSITORIES]: JSON.stringify(repositories),
+            [STORAGE_KEYS.FOLDER_PATHS]: JSON.stringify(entries),
             [STORAGE_KEYS.ACTIVE_REPOSITORY]: 'a'
         })
 
         const { result } = await setup()
 
         await waitFor(() => expect(result.current.loading).toBe(false))
-        expect(result.current.folders).toEqual(folders)
-        expect(result.current.activeFolderId).toBe('a')
+        expect(result.current.repositories).toEqual(repositories)
+        expect(result.current.folderEntries).toEqual(entries)
+        expect(result.current.activeRepositoryId).toBe('a')
     })
 
     test('stops loading and logs when stored data is corrupt', async () => {
@@ -60,7 +64,7 @@ describe('repository state context', () => {
         const { result } = await setup()
 
         await waitFor(() => expect(result.current.loading).toBe(false))
-        expect(result.current.folders).toEqual([])
+        expect(result.current.repositories).toEqual([])
         expect(console.warn).toHaveBeenCalled()
     })
 

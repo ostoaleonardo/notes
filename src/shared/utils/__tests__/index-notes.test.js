@@ -1,10 +1,8 @@
 import { buildNoteFromMetadata, createIndexedNotesCounter, createIndexedNotesLoader } from '../index-notes'
 import { getNoteLinkTexts } from '../note-links'
 import { getNoteTags } from '../note-tags'
-import { buildNotePath } from '../note-path'
 
 const metadata = (overrides = {}) => ({
-    folderId: 'repo',
     folderPath: '',
     filename: 'Daily.md',
     fileUri: 'file:///Daily.md',
@@ -27,8 +25,8 @@ describe('build a note from index metadata', () => {
 
         expect(note).toEqual({
             filename: 'Daily.md',
-            folderId: 'repo',
-            path: buildNotePath('repo', 'Daily.md'),
+            folderPath: '',
+            path: 'Daily.md',
             fileUri: 'file:///Daily.md',
             title: 'Daily',
             tags: ['work'],
@@ -64,7 +62,7 @@ describe('build a note from index metadata', () => {
 })
 
 describe('load notes from the index', () => {
-    const locate = (folderId) => ({ repositoryId: folderId.split('/')[0], rootUri: 'file:///repo' })
+    const repository = { id: 'repo', uri: 'file:///repo' }
 
     const buildFs = (items) => ({
         listNoteMetadata: jest.fn(async () => JSON.stringify(items)),
@@ -77,27 +75,27 @@ describe('load notes from the index', () => {
             metadata({ folderPath: '', filename: 'A.md', title: 'A' })
         ])
 
-        const notes = await createIndexedNotesLoader(fs, locate)(['repo', 'repo/child'])
+        const notes = await createIndexedNotesLoader(fs)(repository, ['', 'child'])
 
         expect(fs.listNoteMetadata).toHaveBeenCalledWith('repo', ['', 'child'])
         expect(notes.map((note) => note.title)).toEqual(['B', 'A'])
-        expect(notes.map((note) => note.folderId)).toEqual(['repo/child', 'repo'])
+        expect(notes.map((note) => note.folderPath)).toEqual(['child', ''])
         expect(notes.map((note) => note.path)).toEqual(['child/B.md', 'A.md'])
     })
 
     test('resolves the uri of every note from its path', async () => {
         const fs = buildFs([metadata({ folderPath: 'child', filename: 'B.md' })])
 
-        const [note] = await createIndexedNotesLoader(fs, locate)(['repo/child'])
+        const [note] = await createIndexedNotesLoader(fs)(repository, ['child'])
 
         expect(fs.noteUris).toHaveBeenCalledWith('file:///repo', ['child/B.md'])
         expect(note.fileUri).toBe('file:///repo/child/B.md')
     })
 
     test('returns no notes for an empty index', async () => {
-        const load = createIndexedNotesLoader(buildFs([]), locate)
+        const load = createIndexedNotesLoader(buildFs([]))
 
-        expect(await load(['repo'])).toEqual([])
+        expect(await load(repository, [''])).toEqual([])
     })
 })
 
@@ -105,13 +103,13 @@ describe('count the indexed notes', () => {
     test('asks the index of the repository for its notes', async () => {
         const query = jest.fn(async () => [{ count: 42 }])
 
-        const count = await createIndexedNotesCounter(query)(['repo'])
+        const count = await createIndexedNotesCounter(query)('repo')
 
         expect(count).toBe(42)
         expect(query).toHaveBeenCalledWith('repo', 'SELECT COUNT(*) AS count FROM notes')
     })
 
     test('counts zero when the index returns no row', async () => {
-        expect(await createIndexedNotesCounter(async () => [])(['repo'])).toBe(0)
+        expect(await createIndexedNotesCounter(async () => [])('repo')).toBe(0)
     })
 })

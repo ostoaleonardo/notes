@@ -280,8 +280,8 @@ describe('native note moves', () => {
         native.trashNote.mockResolvedValueOnce('note (2).md')
 
         const target = await result.current.trashNote({
+            repositoryId: 'repo',
             rootUri: 'content://root',
-            folderId: 'repo',
             folderPath: '',
             filename: 'note.md'
         })
@@ -416,8 +416,9 @@ describe('delete directory', () => {
 describe('rename folder', () => {
     const native = jest.requireMock('repository-engine').default
     const request = {
+        repositoryId: 'repo',
         rootUri: 'content://root',
-        folderId: 'repo/Old',
+        folderPath: 'Old',
         newName: 'New'
     }
 

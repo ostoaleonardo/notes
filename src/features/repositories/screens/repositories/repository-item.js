@@ -23,7 +23,7 @@ import { SPACING, OPACITY } from '@/shared/constants/theme'
 import { PENDING_COUNT } from '@/features/repositories/constants/repository-counts'
 
 export const RepositoryItem = memo(({
-    folder,
+    repository,
     count,
     active,
     onOpen,
@@ -33,20 +33,20 @@ export const RepositoryItem = memo(({
 }) => {
     const { t } = useTranslation()
     const { colors } = useTheme()
-    const { getDescendants } = useFolders()
+    const { getRepositoryFolders } = useFolders()
     const { scanMarkdownFiles } = useFileStorage()
     const position = useGroupPosition()
 
     const [expanded, setExpanded] = useState(false)
     const onToggleExpanded = useCallback(() => setExpanded((prev) => !prev), [])
-    const folderId = folder.id
-    const onPressOpen = useCallback(() => onOpen(folderId), [onOpen, folderId])
-    const onPressRename = useCallback(() => onRename(folderId), [onRename, folderId])
-    const onPressForget = useCallback(() => onForget(folderId), [onForget, folderId])
-    const onPressDelete = useCallback(() => onDelete(folderId), [onDelete, folderId])
+    const repositoryId = repository.id
+    const onPressOpen = useCallback(() => onOpen(repositoryId), [onOpen, repositoryId])
+    const onPressRename = useCallback(() => onRename(repositoryId), [onRename, repositoryId])
+    const onPressForget = useCallback(() => onForget(repositoryId), [onForget, repositoryId])
+    const onPressDelete = useCallback(() => onDelete(repositoryId), [onDelete, repositoryId])
     const descendants = useMemo(
-        () => getDescendants(folder.id),
-        [getDescendants, folder.id]
+        () => getRepositoryFolders(repositoryId),
+        [getRepositoryFolders, repositoryId]
     )
     const folderCount = useMemo(
         () => descendants.filter((descendant) => descendant.depth === 0).length,
@@ -82,13 +82,13 @@ export const RepositoryItem = memo(({
                         bold={active}
                         uppercase
                     >
-                        {folder.name}
+                        {repository.name}
                     </Typography>
                     <Typography
                         variant='bodySmall'
                         opacity={OPACITY.disabled}
                     >
-                        {getFolderPath(folder.uri)}
+                        {getFolderPath(repository.uri)}
                     </Typography>
 
                     <Typography
@@ -126,7 +126,7 @@ export const RepositoryItem = memo(({
                     ) : (
                         descendants.map((descendant) => (
                             <View
-                                key={descendant.id}
+                                key={descendant.path}
                                 style={{ paddingLeft: descendant.depth * SPACING.lg }}
                             >
                                 <Typography variant='bodySmall'>
@@ -136,11 +136,11 @@ export const RepositoryItem = memo(({
                                     variant='bodySmall'
                                     opacity={OPACITY.disabled}
                                 >
-                                    {noteCounts[descendant.id] === undefined
+                                    {noteCounts[descendant.path] === undefined
                                         ? PENDING_COUNT
-                                        : t('count.notes', { count: noteCounts[descendant.id] })}
+                                        : t('count.notes', { count: noteCounts[descendant.path] })}
                                     {', '}
-                                    {t('count.folders', { count: childFolderCounts[descendant.id] || 0 })}
+                                    {t('count.folders', { count: childFolderCounts[descendant.path] || 0 })}
                                 </Typography>
                             </View>
                         ))

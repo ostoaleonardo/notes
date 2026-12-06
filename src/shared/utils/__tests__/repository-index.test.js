@@ -14,8 +14,8 @@ const buildFs = () => ({
     indexRepository: jest.fn(async () => ({}))
 })
 
-const root = { id: 'root', uri: 'file:///root' }
-const child = { id: 'root/child', uri: 'file:///root/child' }
+const root = { repositoryId: 'root', path: '', uri: 'file:///root' }
+const child = { repositoryId: 'root', path: 'child', uri: 'file:///root/child' }
 
 describe('repository index sync', () => {
     beforeEach(() => {

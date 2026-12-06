@@ -6,12 +6,12 @@ import { buildMediaUris } from '@/shared/utils/attachments'
 import { getAttachmentEntries } from '@/shared/utils/media-index'
 
 export const useMediaUris = () => {
-    const { activeFolder, getRootRepository } = useFolders()
+    const { activeRepository } = useFolders()
     const { scanAttachments } = useFileStorage()
 
     return useCallback(async () => {
-        const entries = await getAttachmentEntries(getRootRepository(activeFolder).uri, scanAttachments)
+        const entries = await getAttachmentEntries(activeRepository.uri, scanAttachments)
 
         return buildMediaUris(entries)
-    }, [activeFolder, getRootRepository, scanAttachments])
+    }, [activeRepository, scanAttachments])
 }

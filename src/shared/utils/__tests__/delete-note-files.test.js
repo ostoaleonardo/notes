@@ -3,7 +3,7 @@ import { deleteNoteFiles } from '../delete-note-files'
 const location = {
     uri: 'file:///repository/sub',
     rootUri: 'file:///repository',
-    folderId: 'sub-id',
+    repositoryId: 'repo',
     folderPath: 'sub',
     filename: 'Groceries.md'
 }
@@ -23,7 +23,7 @@ describe('delete note files', () => {
         expect(target).toBe('Groceries.md')
         expect(fileStorage.trashNote).toHaveBeenCalledWith({
             rootUri: 'file:///repository',
-            folderId: 'sub-id',
+            repositoryId: 'repo',
             folderPath: 'sub',
             filename: 'Groceries.md'
         })

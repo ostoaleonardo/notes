@@ -14,63 +14,62 @@ test('pads single-digit months and days', () => {
 })
 
 describe('plan daily note', () => {
-    const root = { id: 'root', uri: 'uri-root' }
-    const child = { id: 'child', uri: 'uri-child' }
+    const root = { path: '', uri: 'uri-root' }
+    const child = { path: 'child', uri: 'uri-child' }
     const title = '2026-01-05'
     const allExist = () => true
 
     const plan = (overrides, directoryExists = allExist) => planDailyNote({
         title,
         notes: [],
-        folderId: '',
-        activeFolder: root,
-        descendants: [child],
+        folderPath: '',
+        folders: [root, child],
         ...overrides
     }, directoryExists)
 
-    test('targets the active folder when no folder is selected', () => {
+    test('targets the repository root when no folder is selected', () => {
         expect(plan().folder).toBe(root)
     })
 
     test('targets the selected subfolder', () => {
-        expect(plan({ folderId: 'child' }).folder).toBe(child)
+        expect(plan({ folderPath: 'child' }).folder).toBe(child)
     })
 
-    test('falls back to the active folder when the selected folder is unknown', () => {
-        expect(plan({ folderId: 'gone' }).folder).toBe(root)
+    test('falls back to the repository root when the selected folder is unknown', () => {
+        expect(plan({ folderPath: 'gone' }).folder).toBe(root)
     })
 
-    test('falls back to the active folder when the selected folder is missing on disk', () => {
+    test('falls back to the repository root when the selected folder is missing on disk', () => {
         const directoryExists = (uri) => uri !== child.uri
 
-        expect(plan({ folderId: 'child' }, directoryExists).folder).toBe(root)
+        expect(plan({ folderPath: 'child' }, directoryExists).folder).toBe(root)
     })
 
     test('returns null when no target folder exists on disk', () => {
-        expect(plan({ folderId: 'child' }, () => false)).toBeNull()
+        expect(plan({ folderPath: 'child' }, () => false)).toBeNull()
     })
 
     test('finds the existing note in the target folder', () => {
-        const note = { folderId: 'child', title, path: 'child/2026-01-05.md' }
+        const note = { folderPath: 'child', title, path: 'child/2026-01-05.md' }
 
-        expect(plan({ folderId: 'child', notes: [note] }).existing).toBe(note)
+        expect(plan({ folderPath: 'child', notes: [note] }).existing).toBe(note)
     })
 
     test('ignores a note with the same title in another folder', () => {
-        const note = { folderId: 'root', title, path: 'root/2026-01-05.md' }
+        const note = { folderPath: '', title, path: '2026-01-05.md' }
 
-        expect(plan({ folderId: 'child', notes: [note] }).existing).toBeUndefined()
+        expect(plan({ folderPath: 'child', notes: [note] }).existing).toBeUndefined()
     })
 })
 
 describe('adjacent daily notes', () => {
-    const daily = (title, folderId = 'root') => ({ title, folderId, path: title })
+    const daily = (title, folderPath = '') => ({ title, folderPath, path: title })
     const notes = [
         daily('2026-01-01'),
         daily('2026-01-05'),
         daily('2026-01-09'),
         daily('2026-01-07', 'other'),
-        { title: 'Meeting', folderId: 'root', path: 'Meeting' }
+        { title: 'Meeting', folderPath: '', path: 'Meeting' }
     ]
 
     test('finds the closest earlier daily note skipping gaps', () => {

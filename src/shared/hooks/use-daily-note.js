@@ -12,7 +12,6 @@ import { getDailyNoteTitle, planDailyNote } from '@/shared/utils/daily-note'
 import { noteBodies } from '@/shared/utils/note-body'
 import { appendSharedContent } from '@/shared/utils/shared-note'
 import { renderTemplate } from '@/shared/utils/render-template'
-import { findFolderIdByPath } from '@/shared/utils/folder-ids'
 
 export function useDailyNote() {
     const { getTemplate } = useTemplates()
@@ -20,25 +19,23 @@ export function useDailyNote() {
     const { currentLanguage } = useLanguage()
     const { directoryExists } = useFileStorage()
     const { notes, saveNote, updateNote } = useNotes()
-    const { activeFolder, activeFolderTree, getDescendants } = useFolders()
+    const { activeRepository, folders } = useFolders()
     const busy = useRef(false)
 
     const open = async ({ append } = {}) => {
-        if (busy.current || !activeFolder) return null
+        if (busy.current || !activeRepository) return null
 
         busy.current = true
 
         const run = async () => {
-            const folderId = findFolderIdByPath(activeFolderTree, settings.folderPath)
             const templateFilename = settings.template
 
             const title = getDailyNoteTitle()
             const plan = planDailyNote({
                 title,
                 notes,
-                folderId,
-                activeFolder,
-                descendants: getDescendants(activeFolder.id)
+                folderPath: settings.folderPath,
+                folders
             }, directoryExists)
 
             if (!plan) return null
@@ -52,20 +49,20 @@ export function useDailyNote() {
                 }
 
                 return plan.existing.path
-        }
+            }
 
-        const template = templateFilename ? await getTemplate(templateFilename) : null
-        if (templateFilename && !template) updateSettings({ template: '' })
+            const template = templateFilename ? await getTemplate(templateFilename) : null
+            if (templateFilename && !template) updateSettings({ template: '' })
 
-        const rendered = template ? renderTemplate(template.content, { title, language: currentLanguage }) : ''
-        const note = append ? appendSharedContent(rendered, append) : rendered
+            const rendered = template ? renderTemplate(template.content, { title, language: currentLanguage }) : ''
+            const note = append ? appendSharedContent(rendered, append) : rendered
 
-        const { path } = await saveNote(
-            { title, note, tags: [], createdAt: getDate() },
-            plan.folder.id
-        )
+            const { path } = await saveNote(
+                { title, note, tags: [], createdAt: getDate() },
+                plan.folder.path
+            )
 
-        return path
+            return path
         }
 
         return run().finally(() => {

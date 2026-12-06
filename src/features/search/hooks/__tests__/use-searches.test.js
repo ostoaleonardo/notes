@@ -9,7 +9,7 @@ const mockFileStorage = {
     writeState: jest.fn()
 }
 
-const mockFolders = { activeFolderTree: [] }
+const mockFolders = { activeRepository: null }
 
 jest.mock('@/shared/hooks/use-file-storage', () => ({
     useFileStorage: () => mockFileStorage
@@ -37,7 +37,7 @@ const lastWrite = () => mockFileStorage.writeState.mock.calls.at(-1)[2]
 describe('searches of the active repository', () => {
     beforeEach(() => {
         jest.clearAllMocks()
-        mockFolders.activeFolderTree = [{ id: 'root', uri: ROOT_URI, parentId: null }]
+        mockFolders.activeRepository = { id: 'root', uri: ROOT_URI }
         mockFileStorage.writeState.mockResolvedValue()
     })
 

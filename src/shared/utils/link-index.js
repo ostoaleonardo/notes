@@ -5,7 +5,6 @@ import { indexCoverage } from '@/shared/utils/index-coverage'
 import { noteBodies } from '@/shared/utils/note-body'
 import { joinPath } from '@/shared/utils/note-path'
 import { bodyOf } from '@/shared/utils/note-body-of'
-import { repositoryIdOf } from '@/shared/utils/folder-ids'
 import { getAliases } from '@/shared/utils/wiki-links'
 
 import { BOOT_MARKS } from '@/shared/constants/boot-marks'
@@ -46,11 +45,11 @@ export const createLinkIndex = ({
         return pool
     }
 
-    const findBacklinks = async (target, notes, folderPathByNote) => {
+    const findBacklinks = async (target, notes, folderPathByNote, repositoryId) => {
         const startedAt = Date.now()
         const names = getNames(target)
         const pool = names.length
-            ? await selectPool(notes, () => backlinkCandidates(repositoryIdOf(target.folderId), names, target.path))
+            ? await selectPool(notes, () => backlinkCandidates(repositoryId, names, target.path))
             : null
         const candidates = pool ? notes.filter((note) => pool.has(note.path)) : notes
 

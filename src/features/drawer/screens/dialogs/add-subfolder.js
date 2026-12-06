@@ -10,13 +10,13 @@ import { REPOSITORY_RESULTS } from '@/shared/constants/repository-results'
 export const AddSubfolder = ({
     visible,
     onDismiss,
-    parentId
+    parentPath
 }) => {
     const { t } = useTranslation()
     const { addSubfolder } = useFolders()
 
     const onSubmit = async (name) => {
-        const result = await addSubfolder(parentId, name)
+        const result = await addSubfolder(parentPath, name)
 
         if (result === REPOSITORY_RESULTS.PRO_REQUIRED) {
             ToastAndroid.show(t('repositories.pro_required'), ToastAndroid.SHORT)

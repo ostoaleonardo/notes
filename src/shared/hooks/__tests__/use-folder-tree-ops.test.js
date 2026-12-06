@@ -34,9 +34,9 @@ const makeFileStorage = ({ existing = [], subdirectories = {} } = {}) => ({
     getOrCreateTemplatesFolder: jest.fn((uri) => ({ uri: `${uri}/templates` }))
 })
 
-const setup = async ({ folders = [], ...storageOptions } = {}) => {
+const setup = async (storageOptions = {}) => {
     const fileStorage = makeFileStorage(storageOptions)
-    const hook = await renderHook(() => useFolderTreeOps({ folders, fileStorage }))
+    const hook = await renderHook(() => useFolderTreeOps({ fileStorage }))
     return { fileStorage, ...hook }
 }
 
@@ -69,34 +69,31 @@ describe('repository tree ops', () => {
     })
 
     describe('build repository', () => {
-        test('creates a folder entry with a seeded templates folder', async () => {
+        test('creates a repository with a generated id and a seeded templates folder', async () => {
             const { result, fileStorage } = await setup()
 
-            const folder = result.current.buildFolder(dir('notes'))
+            const repository = result.current.buildRepository(dir('notes'))
 
-            expect(folder).toMatchObject({
+            expect(repository).toMatchObject({
                 id: 'uuid-1',
                 uri: 'file:///notes',
-                name: 'notes',
-                templatesUri: 'file:///notes/templates',
-                parentId: null
+                name: 'notes'
             })
+            expect(typeof repository.createdAt).toBe('number')
             expect(fileStorage.writeNoteFile).toHaveBeenCalled()
         })
 
         test('skips the templates folder when seeding is disabled', async () => {
             const { result, fileStorage } = await setup()
 
-            const folder = result.current.buildFolder(dir('sub'), 'parent', false)
+            result.current.buildRepository(dir('sub'), false)
 
-            expect(folder.templatesUri).toBeNull()
-            expect(folder.parentId).toBe('parent')
             expect(fileStorage.getOrCreateTemplatesFolder).not.toHaveBeenCalled()
         })
     })
 
-    describe('discover subfolders', () => {
-        test('flattens nested subdirectories with their parent ids', async () => {
+    describe('scan folder entries', () => {
+        test('flattens nested subdirectories into paths with their uris', async () => {
             const { result } = await setup({
                 subdirectories: {
                     'file:///root': [dir('a')],
@@ -104,59 +101,18 @@ describe('repository tree ops', () => {
                 }
             })
 
-            const entries = await result.current.discoverSubfolders(dir('root'), 'root-id')
+            const entries = await result.current.scanFolderEntries('file:///root')
 
-            expect(entries.map(({ name, parentId }) => [name, parentId])).toEqual([
-                ['a', 'root-id'],
-                ['b', 'root-id/a']
+            expect(entries).toEqual([
+                { path: 'a', uri: 'file:///a' },
+                { path: 'a/b', uri: 'file:///b' }
             ])
         })
 
-        test('returns nothing for a folder without subdirectories', async () => {
+        test('returns nothing for a repository without subdirectories', async () => {
             const { result } = await setup()
 
-            expect(await result.current.discoverSubfolders(dir('root'), 'root-id')).toEqual([])
-        })
-    })
-
-    describe('relink uris', () => {
-        const root = { id: 'root', uri: 'file:///root', name: 'root', parentId: null }
-        const child = { id: 'child', uri: 'file:///old/a', name: 'a', parentId: 'root' }
-        const grand = { id: 'grand', uri: 'file:///old/b', name: 'b', parentId: 'child' }
-
-        test('updates tracked children uris from the matching folders on disk', async () => {
-            const { result } = await setup({
-                folders: [root, child, grand],
-                subdirectories: {
-                    'file:///root': [dir('a', 'file:///root/a')],
-                    'file:///root/a': [dir('b', 'file:///root/a/b')]
-                }
-            })
-
-            const relinked = await result.current.relinkUris(root)
-
-            expect(relinked.map(({ id, uri }) => [id, uri])).toEqual([
-                ['child', 'file:///root/a'],
-                ['grand', 'file:///root/a/b']
-            ])
-        })
-
-        test('drops tracked children that no longer exist on disk', async () => {
-            const { result } = await setup({
-                folders: [root, child],
-                subdirectories: { 'file:///root': [] }
-            })
-
-            expect(await result.current.relinkUris(root)).toEqual([])
-        })
-
-        test('treats an unreadable folder as having no children', async () => {
-            const { result } = await setup({
-                folders: [root, child],
-                subdirectories: { 'file:///root': new Error('denied') }
-            })
-
-            expect(await result.current.relinkUris(root)).toEqual([])
+            expect(await result.current.scanFolderEntries('file:///root')).toEqual([])
         })
     })
 })

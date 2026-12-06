@@ -4,7 +4,7 @@ export const buildNotePayload = ({
     note,
     tags,
     properties,
-    folderId,
+    folderPath,
     invalidFrontmatter = null,
     rawFrontmatter = null
 }) => ({
@@ -13,7 +13,7 @@ export const buildNotePayload = ({
     note,
     tags,
     properties,
-    folderId,
+    folderPath,
     invalidFrontmatter,
     rawFrontmatter
 })

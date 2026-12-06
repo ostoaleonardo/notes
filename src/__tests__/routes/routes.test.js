@@ -9,7 +9,7 @@ import { NOT_FOUND_REDIRECT_DELAY } from '@/shared/constants/default-values'
 
 const mockState = {
     loading: false,
-    activeFolder: { id: 'repo' },
+    activeRepository: { id: 'repo' },
     dailyPath: null
 }
 
@@ -24,7 +24,7 @@ jest.mock('@/shared/hooks/use-current-note', () => ({
 }))
 
 jest.mock('@/shared/hooks/use-folders', () => ({
-    useFolders: () => ({ activeFolder: mockState.activeFolder })
+    useFolders: () => ({ activeRepository: mockState.activeRepository })
 }))
 
 jest.mock('@/shared/hooks/use-settings', () => ({
@@ -49,13 +49,13 @@ afterEach(() => jest.useRealTimers())
 
 beforeEach(() => {
     mockState.loading = false
-    mockState.activeFolder = { id: 'repo' }
+    mockState.activeRepository = { id: 'repo' }
     mockState.dailyPath = null
 })
 
 describe('startup route', () => {
     test('shows the folder gate while there is no active repository', async () => {
-        mockState.activeFolder = null
+        mockState.activeRepository = null
 
         const app = await renderRouter({ index: App, ...screens })
 

@@ -2,7 +2,7 @@ import { renderHook } from '@testing-library/react-native'
 import { Directory } from 'expo-file-system'
 
 import { useRepositoryList } from '../use-repository-list'
-import { makeProps, persistedIds, root, grand } from '../__fixtures__/repository-props'
+import { makeProps, repository } from '../__fixtures__/repository-props'
 import { REPOSITORY_RESULTS } from '@/shared/constants/repository-results'
 import { PICKER_ERROR_CODES } from '@/shared/constants/picker-errors'
 
@@ -29,48 +29,55 @@ describe('repository list', () => {
     describe('add repository', () => {
         const picked = { uri: 'file:///picked', name: 'picked' }
 
-        test('persists the folder with its discovered subfolders', async () => {
+        test('persists the repository with its scanned folder paths', async () => {
             Directory.pickDirectoryAsync.mockResolvedValue(picked)
-            const { props, api } = await setup({ folders: [] })
-            props.discoverSubfolders.mockReturnValue([{ id: 'sub' }])
+            const { props, api } = await setup({ repositories: [], folderEntries: {} })
+            props.scanFolderEntries.mockResolvedValue([{ path: 'sub', uri: 'file:///picked/sub' }])
 
             const result = await api.addRepository()
 
-            expect(persistedIds(props)).toEqual(['built', 'sub'])
+            expect(props.persistRepositories.mock.calls[0][0].map((item) => item.id)).toEqual(['built'])
+            expect(props.persistFolderEntries).toHaveBeenCalledWith({
+                built: [{ path: 'sub', uri: 'file:///picked/sub' }]
+            })
             expect(result.id).toBe('built')
         })
 
-        test('activates the folder when none is active', async () => {
+        test('activates the repository when none is active', async () => {
             Directory.pickDirectoryAsync.mockResolvedValue(picked)
-            const { props, api } = await setup({ folders: [] })
+            const { props, api } = await setup({
+                repositories: [],
+                folderEntries: {},
+                activeRepositoryId: ''
+            })
 
             await api.addRepository()
 
-            expect(props.persistActiveFolder).toHaveBeenCalledWith('built')
+            expect(props.persistActiveRepository).toHaveBeenCalledWith('built')
         })
 
         test('keeps the current active repository', async () => {
             Directory.pickDirectoryAsync.mockResolvedValue(picked)
-            const { props, api } = await setup({ activeFolderId: 'root' })
+            const { props, api } = await setup()
 
             await api.addRepository()
 
-            expect(props.persistActiveFolder).not.toHaveBeenCalled()
+            expect(props.persistActiveRepository).not.toHaveBeenCalled()
         })
 
-        test('returns duplicate when the folder is already tracked', async () => {
-            Directory.pickDirectoryAsync.mockResolvedValue({ uri: root.uri, name: 'root' })
+        test('returns duplicate when the repository is already tracked', async () => {
+            Directory.pickDirectoryAsync.mockResolvedValue({ uri: repository.uri, name: 'root' })
             const { props, api } = await setup()
 
             const result = await api.addRepository()
 
             expect(result).toBe(REPOSITORY_RESULTS.DUPLICATE)
-            expect(props.persistFolders).not.toHaveBeenCalled()
+            expect(props.persistRepositories).not.toHaveBeenCalled()
         })
 
         test('tells the caller once a folder was picked', async () => {
             Directory.pickDirectoryAsync.mockResolvedValue(picked)
-            const { api } = await setup({ folders: [] })
+            const { api } = await setup()
             const onPicked = jest.fn()
 
             await api.addRepository(onPicked)
@@ -104,18 +111,18 @@ describe('repository list', () => {
 
         test('marks the welcome note as pending when one is seeded', async () => {
             Directory.pickDirectoryAsync.mockResolvedValue(picked)
-            const { props, api } = await setup({ folders: [] })
-            props.seedWelcomeNote.mockResolvedValue('built/Welcome.md')
+            const { props, api } = await setup()
+            props.seedWelcomeNote.mockResolvedValue('Welcome.md')
 
             const result = await api.addRepository()
 
-            expect(props.setPendingWelcomeNoteId).toHaveBeenCalledWith('built/Welcome.md')
-            expect(result.welcomeNotePath).toBe('built/Welcome.md')
+            expect(props.setPendingWelcomeNoteId).toHaveBeenCalledWith('Welcome.md')
+            expect(result.welcomeNotePath).toBe('Welcome.md')
         })
 
         test('releases the busy flag when it finishes', async () => {
             Directory.pickDirectoryAsync.mockResolvedValue(picked)
-            const { props, api } = await setup({ folders: [] })
+            const { props, api } = await setup()
 
             await api.addRepository()
 
@@ -133,22 +140,50 @@ describe('repository list', () => {
         })
     })
 
+    describe('rename repository', () => {
+        test('changes only the name of the repository', async () => {
+            const { props, api } = await setup()
+
+            const renamed = await api.renameRepository('root', 'Renamed')
+
+            expect(renamed.name).toBe('Renamed')
+            expect(props.persistRepositories.mock.calls[0][0].map((item) => item.name))
+                .toEqual(['Renamed', 'other'])
+        })
+
+        test('returns null for an unknown repository', async () => {
+            const { props, api } = await setup()
+
+            expect(await api.renameRepository('missing', 'Name')).toBeNull()
+            expect(props.persistRepositories).not.toHaveBeenCalled()
+        })
+    })
+
     describe('forget repository', () => {
-        test('removes the folder and its descendants from the list only', async () => {
+        test('removes the repository and its folder paths without touching the device', async () => {
             const { props, api } = await setup()
 
             await api.forgetRepository('root')
 
-            expect(persistedIds(props)).toEqual(['other'])
+            expect(props.persistRepositories.mock.calls[0][0].map((item) => item.id)).toEqual(['other'])
+            expect(props.persistFolderEntries).toHaveBeenCalledWith({ other: [] })
             expect(props.fileStorage.deleteDirectory).not.toHaveBeenCalled()
         })
 
-        test('moves the active folder to the first remaining one', async () => {
-            const { props, api } = await setup({ activeFolderId: 'root' })
+        test('drops the index of the repository', async () => {
+            const { props, api } = await setup()
 
             await api.forgetRepository('root')
 
-            expect(props.persistActiveFolder).toHaveBeenCalledWith('other')
+            expect(props.fileStorage.deleteFolderIndex).toHaveBeenCalledWith('root', '')
+        })
+
+        test('moves the active repository to the first remaining one', async () => {
+            const { props, api } = await setup()
+
+            await api.forgetRepository('root')
+
+            expect(props.persistActiveRepository).toHaveBeenCalledWith('other')
         })
 
         test('ignores an unknown repository', async () => {
@@ -156,48 +191,66 @@ describe('repository list', () => {
 
             await api.forgetRepository('missing')
 
-            expect(props.persistFolders).not.toHaveBeenCalled()
+            expect(props.persistRepositories).not.toHaveBeenCalled()
         })
     })
 
-    describe('delete folder', () => {
-        test('refuses to remove an ancestor of the active repository', async () => {
-            const { props, api } = await setup({
-                activeFolder: grand,
-                isAncestorOf: jest.fn(() => true)
-            })
+    describe('delete repository', () => {
+        test('refuses to delete the active repository', async () => {
+            const { props, api } = await setup()
 
-            const result = await api.deleteFolder('root')
+            const result = await api.deleteRepository('root')
 
             expect(result).toBe(REPOSITORY_RESULTS.ACTIVE)
             expect(props.fileStorage.deleteDirectory).not.toHaveBeenCalled()
         })
 
-        test('deletes a root folder from the device', async () => {
+        test('deletes the directory of another repository and forgets it', async () => {
             const { props, api } = await setup()
 
-            const result = await api.deleteFolder('other')
+            const result = await api.deleteRepository('other')
 
             expect(props.fileStorage.deleteDirectory).toHaveBeenCalledWith('file:///other')
-            expect(props.fileStorage.removeFolder).not.toHaveBeenCalled()
+            expect(props.persistRepositories.mock.calls[0][0].map((item) => item.id)).toEqual(['root'])
             expect(result.id).toBe('other')
         })
 
-        test('deletes a subfolder together with its versions', async () => {
+        test('returns null for an unknown repository', async () => {
+            const { api } = await setup()
+
+            expect(await api.deleteRepository('missing')).toBeNull()
+        })
+    })
+
+    describe('delete folder', () => {
+        test('deletes a folder together with its versions and drops its index', async () => {
             const { props, api } = await setup()
 
-            await api.deleteFolder('root/child')
+            const result = await api.deleteFolder('child')
 
-            expect(persistedIds(props)).toEqual(['root', 'other'])
             expect(props.fileStorage.removeFolder).toHaveBeenCalledWith({
+                repositoryId: 'root',
                 rootUri: 'file:///root',
-                folderId: 'root/child',
+                folderPath: 'child',
                 dropVersions: true
             })
-            expect(props.fileStorage.deleteDirectory).not.toHaveBeenCalled()
+            expect(props.persistFolderEntries).toHaveBeenCalledWith({ root: [], other: [] })
+            expect(props.fileStorage.deleteFolderIndex).toHaveBeenCalledWith('root', 'child')
+            expect(props.fileStorage.deleteFolderIndex).toHaveBeenCalledWith('root', 'child/grand')
+            expect(result.path).toBe('child')
         })
 
-        test('returns null for an unknown repository', async () => {
+        test('keeps the folders when the removal fails', async () => {
+            const { props, api } = await setup()
+            props.fileStorage.removeFolder.mockRejectedValue(new Error('denied'))
+
+            const result = await api.deleteFolder('child')
+
+            expect(result).toBe(REPOSITORY_RESULTS.ERROR)
+            expect(props.persistFolderEntries).not.toHaveBeenCalled()
+        })
+
+        test('returns null for an unknown folder', async () => {
             const { api } = await setup()
 
             expect(await api.deleteFolder('missing')).toBeNull()
@@ -205,12 +258,12 @@ describe('repository list', () => {
     })
 
     describe('set active repository', () => {
-        test('persists the chosen folder id', async () => {
+        test('persists the chosen repository id', async () => {
             const { props, api } = await setup()
 
-            api.setActiveFolder('other')
+            api.setActiveRepository('other')
 
-            expect(props.persistActiveFolder).toHaveBeenCalledWith('other')
+            expect(props.persistActiveRepository).toHaveBeenCalledWith('other')
         })
     })
 })

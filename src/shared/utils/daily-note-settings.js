@@ -1,5 +1,3 @@
-import { folderPathOf } from '@/shared/utils/folder-ids'
-
 import { DEFAULT_DAILY_NOTE_SETTINGS } from '@/shared/constants/daily-note-settings'
 
 const isPlainObject = (value) => (
@@ -30,8 +28,4 @@ export const isSameDailyNoteSettings = (first, second) => (
     first.folderPath === second.folderPath
     && first.format === second.format
     && first.template === second.template
-)
-
-export const dailyNoteFolderPath = (folderId, activeFolderId) => (
-    folderId && folderId !== activeFolderId ? folderPathOf(folderId) : ''
 )

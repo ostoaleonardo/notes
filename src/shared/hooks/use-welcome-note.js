@@ -5,7 +5,6 @@ import { useFileStorage } from './use-file-storage'
 
 import { getWelcomeNote } from '@/shared/utils/welcome-note'
 import { getUniqueFilename } from '@/shared/utils/note-filename'
-import { buildNotePath } from '@/shared/utils/note-path'
 import { composeNoteFile } from '@/shared/utils/note-file-content'
 
 import { STORAGE_KEYS } from '@/shared/constants/storage-keys'
@@ -15,7 +14,7 @@ export function useWelcomeNote() {
     const { getItem, setItem } = useStorage()
     const { scanMarkdownFiles, writeNoteFile } = useFileStorage()
 
-    const seedWelcomeNote = useCallback(async (uri, folderId) => {
+    const seedWelcomeNote = useCallback(async (uri) => {
         const alreadyCreated = await getItem(STORAGE_KEYS.WELCOME_NOTE_CREATED)
         if (alreadyCreated) return null
 
@@ -27,7 +26,7 @@ export function useWelcomeNote() {
 
         writeNoteFile(uri, filename, composeNoteFile({ tags: [] }, content))
 
-        return buildNotePath(folderId, filename)
+        return filename
     }, [
         getItem,
         setItem,

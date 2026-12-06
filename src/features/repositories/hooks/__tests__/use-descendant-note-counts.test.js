@@ -7,7 +7,7 @@ import { REPOSITORY_COUNT_BATCH } from '@/features/repositories/constants/reposi
 
 jest.mock('@/shared/utils/log-error', () => ({ logError: jest.fn() }))
 
-const folder = (index) => ({ id: `folder-${index}`, uri: `content://folder-${index}` })
+const folder = (index) => ({ path: `folder-${index}`, uri: `content://folder-${index}` })
 
 const scanWithCounts = (counts) => jest.fn(async (uri) => (
     Array.from({ length: counts[uri] ?? 0 }, (_, index) => ({ name: `${index}.md` }))

@@ -34,8 +34,8 @@ export const DrawerTemplatesView = ({ closeDrawer }) => {
     const { t } = useTranslation()
     const { currentId } = useCurrentNote()
     const { collapsedFolders, setFoldersCollapsed } = useUtils()
-    const { activeFolder } = useFolders()
-    const { templates, folders, loading, refresh } = useTemplatesList([activeFolder?.id])
+    const { activeRepository } = useFolders()
+    const { templates, folders, loading, refresh } = useTemplatesList([activeRepository?.id])
     const [addTemplateFolderPath, setAddTemplateFolderPath] = useState(null)
     const [addSubfolderParent, setAddSubfolderParent] = useState(null)
 

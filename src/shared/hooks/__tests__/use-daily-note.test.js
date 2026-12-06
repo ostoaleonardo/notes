@@ -6,12 +6,11 @@ const mockSaveNote = jest.fn()
 const mockGetTemplate = jest.fn()
 const mockUpdateSettings = jest.fn()
 const mockDirectoryExists = jest.fn()
-const mockGetDescendants = jest.fn()
 
-const mockActiveFolder = { id: 'repo', uri: 'content://repo', parentId: null }
-const mockActiveFolderTree = [
-    mockActiveFolder,
-    { id: 'repo/Work', uri: 'content://repo/Work', parentId: 'repo', name: 'Work' }
+const mockActiveRepository = { id: 'repo', uri: 'content://repo' }
+const mockFolders = [
+    { repositoryId: 'repo', path: '', uri: 'content://repo' },
+    { repositoryId: 'repo', path: 'Work', uri: 'content://repo/Work' }
 ]
 let mockNotes = []
 let mockSettings = { folderPath: '', template: '' }
@@ -22,9 +21,8 @@ jest.mock('../use-notes', () => ({
 
 jest.mock('../use-folders', () => ({
     useFolders: () => ({
-        activeFolder: mockActiveFolder,
-        activeFolderTree: mockActiveFolderTree,
-        getDescendants: mockGetDescendants
+        activeRepository: mockActiveRepository,
+        folders: mockFolders
     })
 }))
 
@@ -59,7 +57,6 @@ describe('daily note', () => {
         jest.clearAllMocks()
         mockNotes = []
         mockSettings = { folderPath: '', template: '' }
-        mockGetDescendants.mockReturnValue([])
         mockDirectoryExists.mockReturnValue(true)
         mockSaveNote.mockResolvedValue({ path: 'repo::2024-01-05.md' })
     })
@@ -72,22 +69,21 @@ describe('daily note', () => {
         expect(path).toBe('repo::2024-01-05.md')
         expect(mockSaveNote).toHaveBeenCalledWith(
             { title: '2024-01-05', note: '', tags: [], createdAt: 123 },
-            'repo'
+            ''
         )
     })
 
     test('creates the note in the folder at the configured path', async () => {
         mockSettings = { folderPath: 'Work', template: '' }
-        mockGetDescendants.mockReturnValue([mockActiveFolderTree[1]])
         const { result } = await renderHook(() => useDailyNote())
 
         await result.current()
 
-        expect(mockSaveNote.mock.calls[0][1]).toBe('repo/Work')
+        expect(mockSaveNote.mock.calls[0][1]).toBe('Work')
     })
 
     test('returns the existing note without creating another', async () => {
-        mockNotes = [{ folderId: 'repo', title: '2024-01-05', path: 'existing' }]
+        mockNotes = [{ folderPath: '', title: '2024-01-05', path: 'existing' }]
         const { result } = await renderHook(() => useDailyNote())
 
         const path = await result.current()

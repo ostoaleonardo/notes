@@ -9,14 +9,14 @@ describe('utils context', () => {
     test('starts without a drawer folder', async () => {
         const { result } = await setup()
 
-        expect(result.current.drawerFolderId).toBeNull()
+        expect(result.current.drawerFolderPath).toBeNull()
     })
 
     test('exposes a setter that updates the drawer folder', async () => {
         const { result } = await setup()
 
-        await act(async () => result.current.setDrawerFolderId('f'))
+        await act(async () => result.current.setDrawerFolderPath('f'))
 
-        expect(result.current.drawerFolderId).toBe('f')
+        expect(result.current.drawerFolderPath).toBe('f')
     })
 })

@@ -4,12 +4,11 @@ import { useNoteActions } from './use-note-actions'
 import { useFolders } from './use-folders'
 import { getEditorPath } from '@/shared/utils/editor-path'
 import { getDate } from '@/shared/utils/date'
-import { folderPathOf } from '@/shared/utils/folder-ids'
 import { pushOnce } from '@/shared/utils/navigation'
 
 export function useMissingNote() {
     const { saveNote } = useNoteActions()
-    const { activeFolderTree } = useFolders()
+    const { folders } = useFolders()
 
     const [missing, setMissing] = useState(null)
 
@@ -17,9 +16,7 @@ export function useMissingNote() {
 
     const create = useCallback(async () => {
         const now = getDate()
-        const targetFolder = activeFolderTree.find((folder) => (
-            folderPathOf(folder.id) === missing.path
-        ))
+        const targetFolder = folders.find((folder) => folder.path === missing.path)
 
         const { path } = await saveNote({
             title: missing.title,
@@ -27,12 +24,12 @@ export function useMissingNote() {
             tags: [],
             createdAt: now,
             updatedAt: now
-        }, targetFolder?.id)
+        }, targetFolder?.path)
 
         pushOnce(getEditorPath(path))
     }, [
         missing,
-        activeFolderTree,
+        folders,
         saveNote
     ])
 
