@@ -67,7 +67,7 @@ impl Engine {
 		let stamp = self.store(folder_id, sink, to, text)?;
 
 		if let Some(history) = history
-			&& let Err(error) = history.versions.replace(history.from_key, history.to_key)
+			&& let Err(error) = history.versions.replace(history.from_path, history.to_path)
 		{
 			let _ = sink.delete(to);
 			let _ = self.remove(folder_id, &[to.to_string()]);

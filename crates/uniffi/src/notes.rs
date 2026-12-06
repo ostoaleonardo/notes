@@ -50,8 +50,8 @@ impl Engine {
 		let sink = ForeignSink::new(sink);
 		let history = versions.as_ref().map(|handle| HistoryMove {
 			versions: handle.core(),
-			from_key: &request.from_key,
-			to_key: &request.to_key,
+			from_path: &request.from_path,
+			to_path: &request.to_path,
 		});
 
 		Ok(self

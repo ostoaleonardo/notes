@@ -2,7 +2,7 @@ import { File } from 'expo-file-system'
 
 import { repositoryEngine } from '@/shared/utils/repository-engine'
 import { invalidateMediaIndex } from '@/shared/utils/media-index'
-import { buildVersionKey } from '@/shared/utils/note-version-location'
+import { buildVersionPath } from '@/shared/utils/note-version-location'
 import { scanMarkdownFiles } from './entries'
 import { deleteVersions } from './versions'
 
@@ -21,6 +21,6 @@ export const removeFolder = async ({ rootUri, path, folderIds, dropVersions }) =
 export const clearRepository = async (directoryUri, { rootUri, folderPath }) => {
     for (const file of await scanMarkdownFiles(directoryUri)) {
         new File(file.uri).delete()
-        await deleteVersions(rootUri, buildVersionKey(folderPath, file.name))
+        await deleteVersions(rootUri, buildVersionPath(folderPath, file.name))
     }
 }

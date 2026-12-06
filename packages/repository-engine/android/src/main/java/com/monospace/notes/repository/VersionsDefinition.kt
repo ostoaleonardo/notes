@@ -7,22 +7,22 @@ import kotlinx.coroutines.withContext
 import uniffi.engine.VersionRequest
 
 internal fun ModuleDefinitionBuilder.defineVersions(runtime: RepositoryRuntime) = with(runtime) {
-    AsyncFunction("versionsRead") Coroutine { rootUri: String, key: String ->
-        withContext(Dispatchers.IO) { versionsFor(rootUri).read(key) }
+    AsyncFunction("versionsRead") Coroutine { rootUri: String, notePath: String ->
+        withContext(Dispatchers.IO) { versionsFor(rootUri).read(notePath) }
     }
 
-    AsyncFunction("versionsWrite") Coroutine { rootUri: String, key: String, json: String ->
-        withContext(Dispatchers.IO) { versionsFor(rootUri).write(key, json) }
+    AsyncFunction("versionsWrite") Coroutine { rootUri: String, notePath: String, json: String ->
+        withContext(Dispatchers.IO) { versionsFor(rootUri).write(notePath, json) }
     }
 
-    AsyncFunction("versionsDelete") Coroutine { rootUri: String, key: String ->
-        withContext(Dispatchers.IO) { versionsFor(rootUri).delete(key) }
+    AsyncFunction("versionsDelete") Coroutine { rootUri: String, notePath: String ->
+        withContext(Dispatchers.IO) { versionsFor(rootUri).delete(notePath) }
     }
 
     AsyncFunction("versionsCommit") Coroutine
         {
                 rootUri: String,
-                key: String,
+                notePath: String,
                 title: String,
                 content: String,
                 id: String,
@@ -34,7 +34,7 @@ internal fun ModuleDefinitionBuilder.defineVersions(runtime: RepositoryRuntime) 
                 versionsFor(
                     rootUri
                 ).commit(
-                    key,
+                    notePath,
                     VersionRequest(id, title, content, createdAt.toLong(), maxVersions.toUInt(), maxAgeMs.toLong())
                 )
             }

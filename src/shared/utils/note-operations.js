@@ -8,7 +8,7 @@ import { planExternalSync, toSyncShape } from '@/shared/utils/external-note-sync
 import { renameLinksInBodies } from '@/shared/utils/link-rewrite'
 import { noteBodies } from '@/shared/utils/note-body'
 import { bodyOf } from '@/shared/utils/note-body-of'
-import { buildVersionKey, getVersionLocation } from '@/shared/utils/note-version-location'
+import { buildVersionPath, getVersionLocation } from '@/shared/utils/note-version-location'
 
 import { DUPLICATE_TITLE_ERROR, MOVE_STATUS } from '@/shared/constants/note-errors'
 import { LOG_MESSAGES } from '@/shared/constants/log-messages'
@@ -142,8 +142,8 @@ const getHistoryMove = (folders, folderId, from, to) => {
 
     return {
         rootUri,
-        fromKey: buildVersionKey(folderPath, from),
-        toKey: buildVersionKey(folderPath, to)
+        fromPath: buildVersionPath(folderPath, from),
+        toPath: buildVersionPath(folderPath, to)
     }
 }
 

@@ -412,8 +412,8 @@ fn rename_with_history(
 		"body",
 		Some(&HistoryMove {
 			versions,
-			from_key: from,
-			to_key: to,
+			from_path: from,
+			to_path: to,
 		}),
 	)
 }

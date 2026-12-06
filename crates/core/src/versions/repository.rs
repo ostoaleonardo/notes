@@ -11,8 +11,8 @@ use std::sync::{Arc, Mutex};
 
 pub struct HistoryMove<'a> {
 	pub versions: &'a RepositoryVersions,
-	pub from_key: &'a str,
-	pub to_key: &'a str,
+	pub from_path: &'a str,
+	pub to_path: &'a str,
 }
 
 pub struct RepositoryVersions {
@@ -20,8 +20,8 @@ pub struct RepositoryVersions {
 	guard: Mutex<()>,
 }
 
-fn filename_of(key: &str) -> String {
-	format!("{}{VERSIONS_SUFFIX}", encode(key))
+fn filename_of(note_path: &str) -> String {
+	format!("{}{VERSIONS_SUFFIX}", encode(note_path))
 }
 
 fn notes_path(filename: &str) -> String {
@@ -65,28 +65,29 @@ impl RepositoryVersions {
 		Ok(None)
 	}
 
-	pub fn read(&self, key: &str) -> Result<Option<String>> {
+	pub fn read(&self, note_path: &str) -> Result<Option<String>> {
 		let _lock = self.lock()?;
 
-		self.read_valid(NOTES_FOLDER, &filename_of(key))
+		self.read_valid(NOTES_FOLDER, &filename_of(note_path))
 	}
 
-	pub fn write(&self, key: &str, json: &str) -> Result<()> {
+	pub fn write(&self, note_path: &str, json: &str) -> Result<()> {
 		let _lock = self.lock()?;
 
 		self.repository
-			.write_text(&notes_path(&filename_of(key)), json)
+			.write_text(&notes_path(&filename_of(note_path)), json)
 	}
 
-	pub fn delete(&self, key: &str) -> Result<()> {
+	pub fn delete(&self, note_path: &str) -> Result<()> {
 		let _lock = self.lock()?;
 
-		self.repository.delete_file(&notes_path(&filename_of(key)))
+		self.repository
+			.delete_file(&notes_path(&filename_of(note_path)))
 	}
 
-	pub fn commit(&self, key: &str, version: &NewVersion<'_>) -> Result<bool> {
+	pub fn commit(&self, note_path: &str, version: &NewVersion<'_>) -> Result<bool> {
 		let _lock = self.lock()?;
-		let filename = filename_of(key);
+		let filename = filename_of(note_path);
 		let raw = self.read_valid(NOTES_FOLDER, &filename)?;
 
 		let written = commit_version(raw.as_deref(), version)
@@ -102,28 +103,28 @@ impl RepositoryVersions {
 		}
 	}
 
-	pub fn rename(&self, old_key: &str, new_key: &str) -> Result<()> {
+	pub fn rename(&self, old_path: &str, new_path: &str) -> Result<()> {
 		let _lock = self.lock()?;
 
-		self.move_store(old_key, new_key)
+		self.move_store(old_path, new_path)
 	}
 
-	pub fn replace(&self, old_key: &str, new_key: &str) -> Result<()> {
+	pub fn replace(&self, old_path: &str, new_path: &str) -> Result<()> {
 		let _lock = self.lock()?;
-		let moving = self.read_valid(NOTES_FOLDER, &filename_of(old_key))?;
+		let moving = self.read_valid(NOTES_FOLDER, &filename_of(old_path))?;
 		let has_history = moving
 			.is_some_and(|raw| !is_empty_store(&serde_json::from_str(&raw).unwrap_or(Value::Null)));
 
 		if has_history {
-			return self.move_store(old_key, new_key);
+			return self.move_store(old_path, new_path);
 		}
 
 		self.repository
-			.delete_file(&notes_path(&filename_of(new_key)))
+			.delete_file(&notes_path(&filename_of(new_path)))
 	}
 
-	fn move_store(&self, old_key: &str, new_key: &str) -> Result<()> {
-		let Some(raw) = self.read_valid(NOTES_FOLDER, &filename_of(old_key))? else {
+	fn move_store(&self, old_path: &str, new_path: &str) -> Result<()> {
+		let Some(raw) = self.read_valid(NOTES_FOLDER, &filename_of(old_path))? else {
 			return Ok(());
 		};
 
@@ -134,12 +135,12 @@ impl RepositoryVersions {
 		}
 
 		self.repository
-			.write_text(&notes_path(&filename_of(new_key)), &raw)?;
+			.write_text(&notes_path(&filename_of(new_path)), &raw)?;
 		self.repository
-			.delete_file(&notes_path(&filename_of(old_key)))
+			.delete_file(&notes_path(&filename_of(old_path)))
 	}
 
-	fn keys_under(&self, prefix: &str) -> Result<Vec<String>> {
+	fn paths_under(&self, prefix: &str) -> Result<Vec<String>> {
 		let wanted = encode(&format!("{prefix}{PATH_SEPARATOR}"));
 
 		Ok(self
@@ -154,10 +155,10 @@ impl RepositoryVersions {
 	pub fn rename_under(&self, old_prefix: &str, new_prefix: &str) -> Result<()> {
 		let _lock = self.lock()?;
 
-		for key in self.keys_under(old_prefix)? {
-			let renamed = format!("{new_prefix}{}", &key[old_prefix.len()..]);
+		for note_path in self.paths_under(old_prefix)? {
+			let renamed = format!("{new_prefix}{}", &note_path[old_prefix.len()..]);
 
-			self.move_store(&key, &renamed)?;
+			self.move_store(&note_path, &renamed)?;
 		}
 
 		Ok(())
@@ -166,9 +167,9 @@ impl RepositoryVersions {
 	pub fn delete_under(&self, prefix: &str) -> Result<()> {
 		let _lock = self.lock()?;
 
-		for key in self.keys_under(prefix)? {
+		for note_path in self.paths_under(prefix)? {
 			self.repository
-				.delete_file(&notes_path(&filename_of(&key)))?;
+				.delete_file(&notes_path(&filename_of(&note_path)))?;
 		}
 
 		Ok(())
@@ -183,14 +184,14 @@ impl RepositoryVersions {
 			};
 
 			if let Some(raw) = self.read_valid(folder, &name)? {
-				let key = if folder_path.is_empty() {
+				let note_path = if folder_path.is_empty() {
 					filename.to_string()
 				} else {
 					format!("{folder_path}{PATH_SEPARATOR}{filename}")
 				};
 
 				self.repository
-					.write_text(&notes_path(&filename_of(&key)), &raw)?;
+					.write_text(&notes_path(&filename_of(&note_path)), &raw)?;
 			}
 
 			self.repository

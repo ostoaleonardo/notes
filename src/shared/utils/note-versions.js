@@ -1,5 +1,5 @@
 import { applyLineDelta } from './line-delta'
-import { buildVersionKey } from './note-version-location'
+import { buildVersionPath } from './note-version-location'
 
 export const unpackVersions = (raw, limit = Infinity) => {
     if (Array.isArray(raw)) return raw.slice(-limit)
@@ -20,8 +20,8 @@ export const unpackVersions = (raw, limit = Infinity) => {
 }
 
 export const loadNoteVersions = async (fileStorage, location, filename, limit) => {
-    const key = buildVersionKey(location.folderPath, filename)
-    return unpackVersions(await fileStorage.readVersions(location.rootUri, key), limit)
+    const notePath = buildVersionPath(location.folderPath, filename)
+    return unpackVersions(await fileStorage.readVersions(location.rootUri, notePath), limit)
 }
 
 export const commitNoteVersion = async (fileStorage, location, filename, title, content, limits) => {
@@ -29,7 +29,7 @@ export const commitNoteVersion = async (fileStorage, location, filename, title, 
 
     return fileStorage.commitVersion(
         location.rootUri,
-        buildVersionKey(location.folderPath, filename),
+        buildVersionPath(location.folderPath, filename),
         title,
         content,
         limits

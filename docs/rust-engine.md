@@ -138,7 +138,7 @@ The entry point; owns the connection pool and the sort keys.
 |---|---|
 | `save_note(folder_id, sink, filename, text, expected_modified)` | Writes one note. `expected_modified` is the modified time the caller last saw: `None` means "create, must not exist" and a mismatch means someone else changed the file. Returns `Saved(stamp)`, `Conflict { disk_modified }`, `Missing` or `Failed`. Updates the index row. |
 | `save_notes(folder_id, sink, requests)` | The same for a batch, indexing the saved ones in one transaction. Each request gets its own outcome. |
-| `rename_note(folder_id, sink, from, to, text, history)` | Writes the new file, moves the history, deletes the old file and swaps the index rows. `history` is an optional `HistoryMove { versions, from_key, to_key }`: the history of `from_key` replaces whatever was stored under `to_key` (even when the note has none, so a note never inherits a stale one). If the history cannot be moved, the new file is removed and the original note stays untouched. Returns `Conflict` if `to` already exists. |
+| `rename_note(folder_id, sink, from, to, text, history)` | Writes the new file, moves the history, deletes the old file and swaps the index rows. `history` is an optional `HistoryMove { versions, from_path, to_path }`: the history of `from_path` replaces whatever was stored under `to_path` (even when the note has none, so a note never inherits a stale one). If the history cannot be moved, the new file is removed and the original note stays untouched. Returns `Conflict` if `to` already exists. |
 | `delete_note(folder_id, sink, filename)` | Deletes the file and its index row. A missing file is not an error. |
 
 ### `ops` — compound repository operations
@@ -210,7 +210,7 @@ Existing files are never renamed. The rules apply to new names and to comparison
 
 ### `versions` — history
 
-Each note has one JSON file in `.notes/`, named with the percent-encoded key `folder/path/filename.md`. It stores the latest full text (`head`) and a list of entries; every older entry keeps a line delta against the next one, so history costs the size of the changes.
+Each note has one JSON file in `.notes/`, named with the percent-encoded note path `folder/path/filename.md`. It stores the latest full text (`head`) and a list of entries; every older entry keeps a line delta against the next one, so history costs the size of the changes.
 
 | Function | What it does |
 |---|---|
@@ -218,10 +218,10 @@ Each note has one JSON file in `.notes/`, named with the percent-encoded key `fo
 | `apply_line_delta(text, delta)` | Applies a delta. `apply(from, build(from, to)) == to`. |
 | `commit_version(raw, new_version)` | Pure function: adds a version unless the head and title did not change, converts the legacy array format, and keeps at most `max_versions` entries and, when `max_age_ms` is above zero, none older than that (only the oldest entries are dropped, so the delta chain stays valid and the newest version is always kept). |
 | `RepositoryVersions::new(repository)` | Version store over a `RepositoryFiles`, serialized by a lock. |
-| `read`, `write`, `delete`, `commit` | By key. A corrupt file is moved aside with a `.corrupt` suffix and treated as missing. |
+| `read`, `write`, `delete`, `commit` | By note path. A corrupt file is moved aside with a `.corrupt` suffix and treated as missing. |
 | `rename(old, new)` | Moves one note's history (empty stores are not moved). |
 | `replace(old, new)` | Like `rename`, but the target is always overwritten: when the note has no history, the one stored under the new key is deleted. Used by `rename_note`. |
-| `rename_under(old_prefix, new_prefix)`, `delete_under(prefix)` | The same for every key of a folder. |
+| `rename_under(old_prefix, new_prefix)`, `delete_under(prefix)` | The same for every note path of a folder. |
 | `migrate_legacy(folder, folder_path)` | Moves the old per-folder version files into the repository-level `.notes/` store. |
 
 ### `search` — query evaluation
@@ -235,7 +235,7 @@ The search query is parsed in JS (the interface needs its positions for chips an
 | `requirement_of(query, folders)` | The prefilter: what every matching note must contain, as a `Requirement` tree of trigram terms (`Fts`), tags (`Tag`), `And` and `Or`. Only stable terms count (3 characters or more, no `.` or `/`, same length when lowercased, already NFC), and a term that could match a folder name is skipped for `path:`. `None` means the query cannot be narrowed (regex, properties, negations). |
 | `compile_match_ids(tree)` | The SQL (`INTERSECT`/`UNION` of FTS and tag lookups) and its parameters that give the candidate ids. |
 | `candidates_sql(tree, folder_ids, sort)` | The ordered candidate query: `id, folder_id, filename, location` of the notes in the folders, narrowed by the prefilter, in one of the six sort orders. |
-| `Engine::search(request, source)` | Opens a `SearchSession`: compiles the query, runs `candidates_sql` for the folders, and loads the tags and properties of the candidates (in chunks of 500). `SearchRequest` (deserialized from one camelCase JSON) carries the query, the sort, the folder ids, the folder paths (for `path:`), the pinned note paths (`folderId::filename`), `match_case` and `unindexed`: the notes the app already lists but the index does not cover yet, with their title, modified time, tags and properties. They are evaluated like the others, replace an indexed note with the same folder and filename, and take their place in the requested order (negative synthetic ids). Fails with `InvalidQuery` when the query cannot be evaluated. |
+| `Engine::search(request, source)` | Opens a `SearchSession`: compiles the query, runs `candidates_sql` for the folders, and loads the tags and properties of the candidates (in chunks of 500). `SearchRequest` (deserialized from one camelCase JSON) carries the query, the sort, the folder ids, the folder paths (for `path:`), the pinned note paths (repository-relative, `Folder/Note.md`), `match_case` and `unindexed`: the notes the app already lists but the index does not cover yet, with their title, modified time, tags and properties. They are evaluated like the others, replace an indexed note with the same folder and filename, and take their place in the requested order (negative synthetic ids). Fails with `InvalidQuery` when the query cannot be evaluated. |
 | `SearchSession::step(size)` | Takes the next `size` candidates, reads the files that are not cached through the `NoteReader` in one call, evaluates them in parallel and returns the matches (`folder_id`, `filename`) in the requested order, plus `done`. |
 | `Engine::warm(folder_ids, source)` | Opens a `Warmup` that reads every note of the folders into the `BodyCache` in steps (`step(size)` returns `true` when done, `cancel()` stops it). The app runs it after each index sync so the first search does not read files. |
 | `BodyCache` | Owned by the `Engine` and shared by its searches: the searchable text of each note, keyed by location and checked against `modified` and `size`, capped at 64 MB and evicted least recently used down to 75%. |

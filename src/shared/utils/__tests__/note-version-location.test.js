@@ -1,4 +1,4 @@
-import { buildVersionKey, getVersionLocation } from '../note-version-location'
+import { buildVersionPath, getVersionLocation } from '../note-version-location'
 
 const folders = [
     { id: 'root', uri: 'file:///repository' },
@@ -8,11 +8,11 @@ const folders = [
 
 describe('version key', () => {
     test('is the bare filename at the repository root', () => {
-        expect(buildVersionKey('', 'note.md')).toBe('note.md')
+        expect(buildVersionPath('', 'note.md')).toBe('note.md')
     })
 
     test('prefixes the folder path inside subfolders', () => {
-        expect(buildVersionKey('Work/Q1', 'note.md')).toBe('Work/Q1/note.md')
+        expect(buildVersionPath('Work/Q1', 'note.md')).toBe('Work/Q1/note.md')
     })
 })
 

@@ -77,8 +77,8 @@ export const saveRenamedNoteFile = async ({ folderId, directoryUri, from, to, co
             to,
             content,
             history.rootUri,
-            history.fromKey,
-            history.toKey
+            history.fromPath,
+            history.toPath
         ),
         to
     )

@@ -305,6 +305,6 @@ pub struct RenameRequest {
 	pub from: String,
 	pub to: String,
 	pub text: String,
-	pub from_key: String,
-	pub to_key: String,
+	pub from_path: String,
+	pub to_path: String,
 }

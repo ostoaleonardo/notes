@@ -53,8 +53,8 @@ internal fun ModuleDefinitionBuilder.defineNotes(runtime: RepositoryRuntime) = w
                 to: String,
                 text: String,
                 rootUri: String,
-                fromKey: String,
-                toKey: String
+                fromPath: String,
+                toPath: String
             ->
             withContext(Dispatchers.IO) {
                 engine().let { engine ->
@@ -64,7 +64,7 @@ internal fun ModuleDefinitionBuilder.defineNotes(runtime: RepositoryRuntime) = w
                         engine.renameNote(
                             folderId,
                             sink,
-                            RenameRequest(from, to, text, fromKey, toKey),
+                            RenameRequest(from, to, text, fromPath, toPath),
                             versionsFor(rootUri)
                         )
                     )

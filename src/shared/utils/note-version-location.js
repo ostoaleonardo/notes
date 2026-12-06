@@ -1,6 +1,6 @@
 import { folderPathOf } from '@/shared/utils/folder-ids'
 
-export const buildVersionKey = (folderPath, filename) => (
+export const buildVersionPath = (folderPath, filename) => (
     folderPath ? `${folderPath}/${filename}` : filename
 )
 

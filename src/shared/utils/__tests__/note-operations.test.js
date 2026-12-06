@@ -53,7 +53,7 @@ const createFakeStorage = (initialFiles = {}) => {
         saveRenamedNoteFile: async ({ from, to, content, history }) => {
             files.delete(from)
             files.set(to, content)
-            calls.versions.push([history.fromKey, history.toKey])
+            calls.versions.push([history.fromPath, history.toPath])
             return { fileUri: `${REPO_URI}/${to}`, updatedAt: 20 }
         }
     }

@@ -288,8 +288,8 @@ describe('update note', () => {
             expect.objectContaining({
                 history: {
                     rootUri: MOCK_REPO_URI,
-                    fromKey: 'Old title.md',
-                    toKey: 'New title.md'
+                    fromPath: 'Old title.md',
+                    toPath: 'New title.md'
                 }
             })
         )

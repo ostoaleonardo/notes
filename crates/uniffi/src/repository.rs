@@ -160,21 +160,21 @@ impl VersionsHandle {
 		})
 	}
 
-	pub fn read(&self, key: String) -> Result<Option<String>, EngineError> {
-		Ok(self.inner.read(&key)?)
+	pub fn read(&self, note_path: String) -> Result<Option<String>, EngineError> {
+		Ok(self.inner.read(&note_path)?)
 	}
 
-	pub fn write(&self, key: String, json: String) -> Result<(), EngineError> {
-		Ok(self.inner.write(&key, &json)?)
+	pub fn write(&self, note_path: String, json: String) -> Result<(), EngineError> {
+		Ok(self.inner.write(&note_path, &json)?)
 	}
 
-	pub fn delete(&self, key: String) -> Result<(), EngineError> {
-		Ok(self.inner.delete(&key)?)
+	pub fn delete(&self, note_path: String) -> Result<(), EngineError> {
+		Ok(self.inner.delete(&note_path)?)
 	}
 
-	pub fn commit(&self, key: String, version: VersionRequest) -> Result<bool, EngineError> {
+	pub fn commit(&self, note_path: String, version: VersionRequest) -> Result<bool, EngineError> {
 		Ok(self.inner.commit(
-			&key,
+			&note_path,
 			&NewVersion {
 				id: &version.id,
 				title: &version.title,
@@ -186,8 +186,8 @@ impl VersionsHandle {
 		)?)
 	}
 
-	pub fn rename(&self, old_key: String, new_key: String) -> Result<(), EngineError> {
-		Ok(self.inner.rename(&old_key, &new_key)?)
+	pub fn rename(&self, old_path: String, new_path: String) -> Result<(), EngineError> {
+		Ok(self.inner.rename(&old_path, &new_path)?)
 	}
 
 	pub fn rename_under(&self, old_prefix: String, new_prefix: String) -> Result<(), EngineError> {
