@@ -10,14 +10,13 @@ export function useRepositoryData() {
     const { t } = useTranslation()
     const fileStorage = useFileStorage()
 
-    return useCallback(async (tree, rootRepository, previousNotes, onProgress, indexed) => {
+    return useCallback(async (tree, rootRepository, previousNotes, indexed) => {
         const { migration, ...data } = await loadRepositoryData(
             tree,
             rootRepository,
             storage,
             fileStorage,
             previousNotes,
-            onProgress,
             indexed
         )
 

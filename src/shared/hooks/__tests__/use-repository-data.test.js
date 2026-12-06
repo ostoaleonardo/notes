@@ -48,7 +48,6 @@ describe('load folder data', () => {
             { id: 'storage' },
             mockFileStorage,
             undefined,
-            undefined,
             undefined
         )
     })

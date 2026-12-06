@@ -3,7 +3,7 @@ import * as notes from './notes'
 import * as folders from './folders'
 import * as versions from './versions'
 import * as state from './state'
-import * as snapshot from './snapshot'
+import * as nativeIndex from './native-index'
 
 export const fileStorage = {
     ...entries,
@@ -11,5 +11,5 @@ export const fileStorage = {
     ...folders,
     ...versions,
     ...state,
-    ...snapshot
+    ...nativeIndex
 }

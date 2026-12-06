@@ -1,15 +1,11 @@
 import RepositoryEngine from 'repository-engine'
 import { fileStorage } from '../file-storage'
-import { logError } from '../log-error'
-import { getNoteLinkTexts } from '../note-links'
-import { getNoteTags } from '../note-tags'
 import {
     IMAGES_FOLDER_NAME,
     NOTES_FOLDER_NAME,
     RESERVED_FOLDER_NAMES,
     TEMPLATES_FOLDER_NAME,
-    REPOSITORY_INDEX_FOLDER_NAME,
-    REPOSITORY_INDEX_VERSION
+    LEGACY_SNAPSHOT_FOLDER_NAME
 } from '@/shared/constants/file-storage'
 import { MIME_TYPES } from '@/shared/constants/mime-types'
 
@@ -524,70 +520,27 @@ describe('scanning a folder', () => {
     })
 })
 
-describe('repository index', () => {
-    const INDEX = `documents/${REPOSITORY_INDEX_FOLDER_NAME}/repo.json`
-    const notes = [{ path: 'repo/a.md', note: 'body' }]
+describe('native index files', () => {
+    test('removes the native index of a whole repository', () => {
+        fileStorage.deleteFolderIndex('repo', '')
 
-    test('returns no notes when the folder was never indexed', async () => {
-        expect(await fileStorage.readRepositoryIndex('repo')).toEqual([])
+        expect(RepositoryEngine.removeRepositoryIndex).toHaveBeenCalledWith('repo')
     })
 
-    test('reads back the notes it stored', async () => {
-        fileStorage.writeRepositoryIndex('repo', notes)
+    test('removes the native index of one folder', () => {
+        fileStorage.deleteFolderIndex('repo', 'Work')
 
-        expect(await fileStorage.readRepositoryIndex('repo')).toEqual(notes)
+        expect(RepositoryEngine.deleteFolderIndex).toHaveBeenCalledWith('repo', 'Work')
     })
 
-    test('stores the computed tags and restores them without rescanning the body', async () => {
-        const note = { path: 'repo/a.md', note: 'body #inline', tags: ['front'] }
+    test('removes the legacy snapshot files', () => {
+        const folder = `documents/${LEGACY_SNAPSHOT_FOLDER_NAME}`
+        const snapshot = `${folder}/repo.json`
+        mockFs.set(folder, { dir: true })
+        seedFile(snapshot, '{}')
 
-        fileStorage.writeRepositoryIndex('repo', [note])
-        expect(JSON.parse(readText(INDEX)).tags).toEqual([['front', 'inline']])
-        expect(JSON.parse(readText(INDEX)).links).toEqual([[]])
+        fileStorage.removeLegacySnapshots()
 
-        seedFile(INDEX, JSON.stringify({
-            version: REPOSITORY_INDEX_VERSION,
-            notes: [note],
-            tags: [['seeded']]
-        }))
-        const [restored] = await fileStorage.readRepositoryIndex('repo')
-
-        expect(getNoteTags(restored)).toEqual(['seeded'])
-        expect(restored).toEqual(note)
-    })
-
-    test('restores the link texts without rescanning the body', async () => {
-        const note = { path: 'repo/a.md', note: 'body [[Real]]' }
-
-        seedFile(INDEX, JSON.stringify({
-            version: REPOSITORY_INDEX_VERSION,
-            notes: [note],
-            tags: [[]],
-            links: [['Seeded']]
-        }))
-        const [restored] = await fileStorage.readRepositoryIndex('repo')
-
-        expect(getNoteLinkTexts(restored)).toEqual(['Seeded'])
-    })
-
-    test('ignores an index written by another version', async () => {
-        seedFile(INDEX, JSON.stringify({ version: REPOSITORY_INDEX_VERSION + 1, notes }))
-
-        expect(await fileStorage.readRepositoryIndex('repo')).toEqual([])
-    })
-
-    test('ignores a corrupt index and logs it', async () => {
-        seedFile(INDEX, '{broken')
-
-        expect(await fileStorage.readRepositoryIndex('repo')).toEqual([])
-        expect(logError).toHaveBeenCalled()
-    })
-
-    test('deletes the index of a repository', async () => {
-        fileStorage.writeRepositoryIndex('repo', notes)
-
-        fileStorage.deleteFolderIndex('repo')
-
-        expect(mockFs.has(INDEX)).toBe(false)
+        expect(mockFs.has(snapshot)).toBe(false)
     })
 })

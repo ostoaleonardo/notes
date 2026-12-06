@@ -1,1 +1,0 @@
-export const BODYLESS_MIN_NOTES = 10000

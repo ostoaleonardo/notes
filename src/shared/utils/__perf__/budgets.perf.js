@@ -33,28 +33,15 @@ const timeWarm = (input, run) => {
     return timeBest(() => input, run)
 }
 
-const buildFileStorage = (notes) => {
-    const contentByPath = new Map(notes.map((note) => [
-        note.filename,
-        `---\ntags:\n  - ${note.tags[0]}\n---\n\n${note.note}`
-    ]))
-
-    return {
-        scanMarkdownFiles: async () => notes.map((note) => ({
-            name: note.filename,
-            uri: `file:///repo/${note.filename}`,
-            lastModified: note.updatedAt
-        })),
-        readNotes: async (rootUri, paths) => paths.map((path) => contentByPath.get(path)),
-        findDirectory: () => null,
-        migrateLegacyVersions: async () => {}
-    }
-}
-
 const storage = {
     getItem: async (key) => (key.startsWith(STORAGE_KEYS.LEGACY_VERSIONS_MIGRATED_PREFIX) ? 'true' : null),
     setItem: async () => {},
     getAllKeys: async () => []
+}
+
+const fileStorage = {
+    findDirectory: () => null,
+    migrateLegacyVersions: async () => {}
 }
 
 describe('startup budgets', () => {
@@ -155,8 +142,16 @@ describe('startup budgets', () => {
             return Math.min(...samples)
         }
 
-        const fileStorage = buildFileStorage(buildNotes(PERF_NOTE_COUNT))
-        const load = (known) => loadRepositoryData([REPOSITORY], REPOSITORY, storage, fileStorage, known)
+        const listed = buildNotes(PERF_NOTE_COUNT)
+        const indexed = { sync: async () => true, list: async () => listed.map((note) => ({ ...note })) }
+        const load = (known) => loadRepositoryData(
+            [REPOSITORY],
+            REPOSITORY,
+            storage,
+            fileStorage,
+            known,
+            indexed
+        )
         const { notes: loaded } = await load([])
 
         within('load cold', await timeBestAsync(() => load([])), PERF_BUDGETS_MS.loadCold)

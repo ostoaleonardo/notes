@@ -1,4 +1,4 @@
-import { buildNoteFromMetadata, createIndexedNotesCounter, createIndexedNotesLoader } from '../index-notes'
+import { buildNoteFromMetadata, createIndexedNotesLoader } from '../index-notes'
 import { getNoteLinkTexts } from '../note-links'
 import { getNoteTags } from '../note-tags'
 
@@ -84,20 +84,5 @@ describe('load notes from the index', () => {
         const load = createIndexedNotesLoader(buildFs([]))
 
         expect(await load(repository, [''])).toEqual([])
-    })
-})
-
-describe('count the indexed notes', () => {
-    test('asks the index of the repository for its notes', async () => {
-        const query = jest.fn(async () => [{ count: 42 }])
-
-        const count = await createIndexedNotesCounter(query)('repo')
-
-        expect(count).toBe(42)
-        expect(query).toHaveBeenCalledWith('repo', 'SELECT COUNT(*) AS count FROM notes')
-    })
-
-    test('counts zero when the index returns no row', async () => {
-        expect(await createIndexedNotesCounter(async () => [])('repo')).toBe(0)
     })
 })

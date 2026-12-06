@@ -1,14 +1,12 @@
 import { repositoryEngine } from '@/shared/utils/repository-engine'
 
 import { bootMark } from '@/shared/utils/boot-mark'
-import { queryIndex } from '@/shared/utils/index-query'
 import { joinPath } from '@/shared/utils/note-path'
 import { seedNoteLinkTexts } from '@/shared/utils/note-links'
 import { seedNoteTags } from '@/shared/utils/note-tags'
 import { dedupeTags } from '@/shared/utils/tag-names'
 
 import { BOOT_MARKS } from '@/shared/constants/boot-marks'
-import { COUNT_INDEXED_NOTES } from '@/shared/constants/index-notes'
 
 export const buildNoteFromMetadata = (metadata) => {
     const note = {
@@ -51,11 +49,3 @@ export const createIndexedNotesLoader = (fs) => async (repository, folderPaths) 
 }
 
 export const loadNotesFromIndex = createIndexedNotesLoader(repositoryEngine)
-
-export const createIndexedNotesCounter = (query) => async (repositoryId) => {
-    const [row] = await query(repositoryId, COUNT_INDEXED_NOTES)
-
-    return row?.count ?? 0
-}
-
-export const countIndexedNotes = createIndexedNotesCounter(queryIndex)

@@ -5,14 +5,11 @@ import { act, renderHook, waitFor } from '@testing-library/react-native'
 import { NoteContext, NoteProvider } from '../note-context'
 import { getIndexingStatus, setIndexingStatus } from '@/shared/utils/indexing-status'
 
-import { INDEXING_COMPLETE, INDEXING_NOTICE_MIN_FILES, INDEXING_STARTED } from '@/shared/constants/indexing'
+import { INDEXING_COMPLETE, INDEXING_STARTED } from '@/shared/constants/indexing'
 
 const mockLoadRepositoryData = jest.fn()
 const mockUpdatePinned = jest.fn()
 const mockRemoveRecent = jest.fn()
-const mockReadRepositoryIndex = jest.fn()
-const mockWriteRepositoryIndex = jest.fn()
-const mockIsBodylessRepository = jest.fn()
 const mockLoadNotesFromIndex = jest.fn()
 
 let mockActiveRepository = null
@@ -23,20 +20,11 @@ let mockRecent = []
 jest.mock('@react-native-async-storage/async-storage', () => ({
     default: {}
 }))
-jest.mock('@/shared/utils/body-mode', () => ({
-    isBodylessRepository: (...args) => mockIsBodylessRepository(...args)
-}))
 jest.mock('@/shared/utils/index-notes', () => ({
     loadNotesFromIndex: (...args) => mockLoadNotesFromIndex(...args)
 }))
 jest.mock('../../hooks/use-repository-data', () => ({
     useRepositoryData: () => mockLoadRepositoryData
-}))
-jest.mock('../../hooks/use-file-storage', () => ({
-    useFileStorage: () => ({
-        readRepositoryIndex: mockReadRepositoryIndex,
-        writeRepositoryIndex: mockWriteRepositoryIndex
-    })
 }))
 jest.mock('../../hooks/use-folders', () => ({
     useFolders: () => ({
@@ -59,8 +47,6 @@ beforeEach(() => {
     mockFolders = []
     mockPinned = new Set()
     mockRecent = []
-    mockReadRepositoryIndex.mockResolvedValue([])
-    mockIsBodylessRepository.mockResolvedValue(false)
     mockLoadNotesFromIndex.mockResolvedValue([])
     setIndexingStatus(null)
 })
@@ -84,7 +70,12 @@ describe('loading notes on mount', () => {
 
         const { result } = await renderNoteContext()
 
-        expect(mockLoadRepositoryData).toHaveBeenCalledWith([root], root, [], expect.any(Function), undefined)
+        expect(mockLoadRepositoryData).toHaveBeenCalledWith(
+            [root],
+            root,
+            [],
+            { sync: expect.any(Function), list: expect.any(Function) }
+        )
         expect(result.current.notes).toHaveLength(1)
         expect(result.current.tags).toEqual(['work', 'work/todo'])
         expect(result.current.loading).toBe(false)
@@ -110,22 +101,35 @@ describe('loading from the folder index', () => {
     beforeEach(() => {
         mockActiveRepository = root
         mockFolders = [root]
+        mockLoadNotesFromIndex.mockResolvedValue(cached)
     })
 
-    test('shows the indexed notes before the folder is scanned', async () => {
-        mockReadRepositoryIndex.mockResolvedValue(cached)
+    test('shows the indexed notes before the folder is synchronized', async () => {
         mockLoadRepositoryData.mockReturnValue(new Promise(() => {}))
 
         const { result } = await renderNoteContext()
 
-        expect(mockReadRepositoryIndex).toHaveBeenCalledWith('repo-1')
+        expect(mockLoadNotesFromIndex).toHaveBeenCalledWith(root, [''])
         expect(result.current.notes).toBe(cached)
         expect(result.current.loading).toBe(false)
-        expect(mockLoadRepositoryData).toHaveBeenCalledWith([root], root, cached, expect.any(Function), undefined)
     })
 
-    test('keeps the indexed notes and the index when nothing changed on disk', async () => {
-        mockReadRepositoryIndex.mockResolvedValue(cached)
+    test('hands the loader the index source to synchronize and list from', async () => {
+        mockLoadRepositoryData.mockReturnValue(new Promise(() => {}))
+
+        await renderNoteContext()
+
+        const [tree, repository, previous, indexed] = mockLoadRepositoryData.mock.calls[0]
+
+        expect([tree, repository, previous]).toEqual([[root], root, cached])
+        expect(indexed).toEqual({ sync: expect.any(Function), list: expect.any(Function) })
+
+        await indexed.list(['repo-1'])
+
+        expect(mockLoadNotesFromIndex).toHaveBeenLastCalledWith(['repo-1'])
+    })
+
+    test('keeps the indexed notes when nothing changed', async () => {
         mockLoadRepositoryData.mockResolvedValue({
             notes: [...cached],
             changed: false
@@ -134,12 +138,10 @@ describe('loading from the folder index', () => {
         const { result } = await renderNoteContext()
 
         expect(result.current.notes).toBe(cached)
-        expect(mockWriteRepositoryIndex).not.toHaveBeenCalled()
     })
 
-    test('stores the index again when the folder changed', async () => {
+    test('shows the notes found by the synchronization when the folder changed', async () => {
         const loaded = [{ path: 'B.md', title: 'B' }]
-        mockReadRepositoryIndex.mockResolvedValue(cached)
         mockLoadRepositoryData.mockResolvedValue({
             notes: loaded,
             changed: true
@@ -148,12 +150,19 @@ describe('loading from the folder index', () => {
         const { result } = await renderNoteContext()
 
         expect(result.current.notes).toBe(loaded)
-        expect(mockWriteRepositoryIndex).toHaveBeenCalledWith('repo-1', loaded)
     })
 
-    test('keeps a note edited while the folder was being scanned', async () => {
+    test('starts with no notes when the index cannot be listed', async () => {
+        mockLoadNotesFromIndex.mockRejectedValue(new Error('index unavailable'))
+        mockLoadRepositoryData.mockReturnValue(new Promise(() => {}))
+
+        const { result } = await renderNoteContext()
+
+        expect(result.current.notes).toEqual([])
+    })
+
+    test('keeps a note edited while the folder was being synchronized', async () => {
         let finishLoading
-        mockReadRepositoryIndex.mockResolvedValue(cached)
         mockLoadRepositoryData.mockReturnValue(new Promise((resolve) => {
             finishLoading = resolve
         }))
@@ -178,46 +187,6 @@ describe('loading from the folder index', () => {
 describe('indexing status', () => {
     const root = { id: 'repo-1', uri: 'content://repo-1', path: '' }
 
-    const loadReporting = (total) => {
-        mockActiveRepository = root
-        mockFolders = [root]
-        mockReadRepositoryIndex.mockResolvedValue([{ path: 'A.md' }])
-
-        let finishLoading
-        mockLoadRepositoryData.mockImplementation((_tree, _root, _previous, onProgress) => {
-            onProgress(total / 2, total)
-            return new Promise((resolve) => {
-                finishLoading = resolve
-            })
-        })
-
-        return () => act(async () => {
-            finishLoading({
-                notes: [],
-                changed: true
-            })
-        })
-    }
-
-    test('reports progress while many files are read and completes afterwards', async () => {
-        const finish = loadReporting(INDEXING_NOTICE_MIN_FILES)
-
-        await renderNoteContext()
-        expect(getIndexingStatus()).toEqual({ progress: 0.5 })
-
-        await finish()
-        expect(getIndexingStatus()).toBe(INDEXING_COMPLETE)
-    })
-
-    test('stays silent when only a few files changed', async () => {
-        const finish = loadReporting(INDEXING_NOTICE_MIN_FILES - 2)
-
-        await renderNoteContext()
-        await finish()
-
-        expect(getIndexingStatus()).toBeNull()
-    })
-
     test('announces indexing right away when the folder has no index yet', async () => {
         mockActiveRepository = root
         mockFolders = [root]
@@ -227,6 +196,16 @@ describe('indexing status', () => {
 
         expect(getIndexingStatus()).toBe(INDEXING_STARTED)
         expect(result.current.loading).toBe(true)
+    })
+
+    test('completes the notice once the first indexing finishes', async () => {
+        mockActiveRepository = root
+        mockFolders = [root]
+        mockLoadRepositoryData.mockResolvedValue({ notes: [{ path: 'A.md' }], changed: true })
+
+        await renderNoteContext()
+
+        expect(getIndexingStatus()).toBe(INDEXING_COMPLETE)
     })
 
     test('clears the status when loading fails', async () => {
@@ -374,62 +353,5 @@ describe('tags across saves', () => {
         })
 
         expect(result.current.tags).toEqual(['home', 'work'])
-    })
-})
-
-describe('loading a large repository without note bodies', () => {
-    const root = { id: 'repo-1', uri: 'content://repo-1', path: '' }
-    const listed = [{ path: 'A.md', title: 'A' }]
-
-    beforeEach(() => {
-        mockActiveRepository = root
-        mockFolders = [root]
-        mockIsBodylessRepository.mockResolvedValue(true)
-        mockLoadNotesFromIndex.mockResolvedValue(listed)
-    })
-
-    test('shows the notes listed from the index instead of the stored snapshot', async () => {
-        mockLoadRepositoryData.mockReturnValue(new Promise(() => {}))
-
-        const { result } = await renderNoteContext()
-
-        expect(mockIsBodylessRepository).toHaveBeenCalledWith('repo-1')
-        expect(mockLoadNotesFromIndex).toHaveBeenCalledWith(root, [''])
-        expect(mockReadRepositoryIndex).not.toHaveBeenCalled()
-        expect(result.current.notes).toBe(listed)
-        expect(result.current.loading).toBe(false)
-    })
-
-    test('hands the loader the index source to synchronize and list from', async () => {
-        mockLoadRepositoryData.mockReturnValue(new Promise(() => {}))
-
-        await renderNoteContext()
-
-        const indexed = mockLoadRepositoryData.mock.calls[0][4]
-
-        await indexed.list(['repo-1'])
-
-        expect(indexed).toEqual({ sync: expect.any(Function), list: expect.any(Function) })
-        expect(mockLoadNotesFromIndex).toHaveBeenLastCalledWith(['repo-1'])
-    })
-
-    test('does not store the snapshot when notes changed', async () => {
-        mockLoadRepositoryData.mockResolvedValue({ notes: [{ path: 'B.md' }], changed: true })
-
-        await renderNoteContext()
-
-        expect(mockWriteRepositoryIndex).not.toHaveBeenCalled()
-    })
-
-    test('falls back to the stored snapshot when the index cannot be listed', async () => {
-        mockLoadNotesFromIndex.mockRejectedValue(new Error('index unavailable'))
-        mockReadRepositoryIndex.mockResolvedValue([{ path: 'C.md' }])
-        mockLoadRepositoryData.mockReturnValue(new Promise(() => {}))
-
-        const { result } = await renderNoteContext()
-
-        expect(mockReadRepositoryIndex).toHaveBeenCalledWith('repo-1')
-        expect(result.current.notes).toEqual([{ path: 'C.md' }])
-        expect(mockLoadRepositoryData.mock.calls[0][4]).toBeUndefined()
     })
 })

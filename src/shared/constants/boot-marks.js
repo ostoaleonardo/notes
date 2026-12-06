@@ -3,11 +3,9 @@ export const BOOT_MARK_PREFIX = '[boot]'
 
 export const BOOT_MARKS = {
     LOAD_START: 'load-start',
-    SNAPSHOT: 'snapshot',
     SNAPSHOT_SET: 'snapshot-set',
     SPLASH_HIDE: 'splash-hide',
     SCAN_DONE: 'scan-done',
-    SNAPSHOT_WRITE: 'snapshot-write',
     INDEX_LIST: 'index-list',
     INDEX_SYNC: 'index-sync',
     LOAD_END: 'load-end',

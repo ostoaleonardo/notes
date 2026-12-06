@@ -10,7 +10,6 @@ import {
 
 import { useLatestRef } from '@/ui/hooks/use-latest-ref'
 import { useOnForeground } from '@/shared/hooks/use-on-foreground'
-import { useFileStorage } from '@/shared/hooks/use-file-storage'
 import { useRepositoryData } from '@/shared/hooks/use-repository-data'
 import { useFolders } from '@/shared/hooks/use-folders'
 import { useStableMap } from '@/shared/hooks/use-stable-map'
@@ -23,14 +22,14 @@ import { getFolderPathByNote } from '@/shared/utils/note-path'
 import { isTemplatePath } from '@/shared/utils/template-path'
 import { mergeLoadedNotes } from '@/shared/utils/merge-loaded-notes'
 import { getIndexingStatus, setIndexingStatus } from '@/shared/utils/indexing-status'
-import { isBodylessRepository } from '@/shared/utils/body-mode'
 import { loadNotesFromIndex } from '@/shared/utils/index-notes'
+import { removeLegacySnapshots } from '@/shared/utils/file-storage/native-index'
 import { syncRepositoryIndex } from '@/shared/utils/repository-index'
 import { nativeSearch } from '@/shared/utils/native-search'
 import { indexCoverage } from '@/shared/utils/index-coverage'
 
 import { BOOT_MARKS } from '@/shared/constants/boot-marks'
-import { INDEXING_COMPLETE, INDEXING_NOTICE_MIN_FILES, INDEXING_STARTED } from '@/shared/constants/indexing'
+import { INDEXING_COMPLETE, INDEXING_STARTED } from '@/shared/constants/indexing'
 import { LOG_MESSAGES } from '@/shared/constants/log-messages'
 import { logError } from '@/shared/utils/log-error'
 import { bootMark } from '@/shared/utils/boot-mark'
@@ -44,7 +43,6 @@ export const NoteProvider = ({ children }) => {
     const [indexSyncRequest, setIndexSyncRequest] = useState(0)
 
     const loadRepositoryData = useRepositoryData()
-    const { readRepositoryIndex, writeRepositoryIndex } = useFileStorage()
 
     const {
         activeRepository,
@@ -72,26 +70,18 @@ export const NoteProvider = ({ children }) => {
     })
 
     const loadRunRef = useRef({ id: 0, running: false })
-    const bodylessRef = useRef(false)
-
     const indexedSource = useMemo(() => ({
         sync: syncRepositoryIndex,
         list: loadNotesFromIndex
     }), [])
 
     const readStartSnapshot = async (repository) => {
-        bodylessRef.current = await isBodylessRepository(repository.id)
-
-        if (bodylessRef.current) {
-            try {
-                return await loadNotesFromIndex(repository, folders.map((folder) => folder.path))
-            } catch (error) {
-                logError(LOG_MESSAGES.ERROR_LISTING_INDEXED_NOTES, error)
-                bodylessRef.current = false
-            }
+        try {
+            return await loadNotesFromIndex(repository, folders.map((folder) => folder.path))
+        } catch (error) {
+            logError(LOG_MESSAGES.ERROR_LISTING_INDEXED_NOTES, error)
+            return []
         }
-
-        return readRepositoryIndex(repository.id)
     }
 
     const getNotesRef = useLatestRef(async (isRepositorySwitch) => {
@@ -102,14 +92,6 @@ export const NoteProvider = ({ children }) => {
         const isCurrent = () => run.id === id
         run.running = true
         bootMark(BOOT_MARKS.LOAD_START, { isRepositorySwitch })
-
-        const reportProgress = (done, total) => {
-            if (!isCurrent()) return
-
-            if (getIndexingStatus() || total >= INDEXING_NOTICE_MIN_FILES) {
-                setIndexingStatus({ progress: done / total })
-            }
-        }
 
         const { error } = await attempt(async () => {
             let snapshot = notes
@@ -129,8 +111,7 @@ export const NoteProvider = ({ children }) => {
                 folders,
                 activeRepository,
                 snapshot,
-                reportProgress,
-                bodylessRef.current ? indexedSource : undefined
+                indexedSource
             )
             if (!isCurrent()) return
             bootMark(BOOT_MARKS.SCAN_DONE, { changed, notes: loaded.length })
@@ -139,7 +120,6 @@ export const NoteProvider = ({ children }) => {
             if (!changed) return
 
             setNotes((current) => mergeLoadedNotes(loaded, snapshot, current))
-            if (!bodylessRef.current) writeRepositoryIndex(activeRepository.id, loaded)
         }, { log: LOG_MESSAGES.ERROR_LOADING_NOTES })
 
         if (error) {
@@ -164,6 +144,10 @@ export const NoteProvider = ({ children }) => {
 
         getNotesRef.current(isRepositorySwitch)
     })
+
+    useEffect(() => {
+        removeLegacySnapshots()
+    }, [])
 
     useEffect(() => {
         reloadForTree()

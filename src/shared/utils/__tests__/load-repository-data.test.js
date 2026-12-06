@@ -2,17 +2,51 @@ import fs from 'fs'
 import path from 'path'
 import { randomUUID } from 'expo-crypto'
 
-import { loadRepositoryData } from '../load-repository-data'
+import { loadRepositoryData as loadWithIndex } from '../load-repository-data'
 import { parseFrontmatter } from '../frontmatter'
 
 import { getNoteKey } from '../note-key'
 
 import { STORAGE_KEYS } from '@/shared/constants/storage-keys'
 import { NOTE_KEY_PREFIX } from '@/shared/constants/note-key'
-import {
-    NOTE_FILE_EXTENSION,
-    NOTE_READ_BATCH_SIZE
-} from '@/shared/constants/file-storage'
+import { NOTE_FILE_EXTENSION } from '@/shared/constants/file-storage'
+
+const listFromFiles = (fileStorage) => async (root, folderPaths) => {
+    const notes = []
+
+    for (const folderPath of folderPaths) {
+        const files = await fileStorage.scanMarkdownFiles(root.uri, folderPath)
+        const paths = files.map((file) => (folderPath ? `${folderPath}/${file.name}` : file.name))
+        const contents = await fileStorage.readNotes(root.uri, paths)
+
+        files.forEach((file, index) => {
+            const { body, frontmatter } = parseFrontmatter(contents[index])
+
+            notes.push({
+                filename: file.name,
+                folderPath,
+                path: paths[index],
+                title: file.name.replace(/\.md$/i, ''),
+                note: body,
+                tags: frontmatter?.tags ?? [],
+                updatedAt: file.lastModified
+            })
+        })
+    }
+
+    return notes
+}
+
+const loadRepositoryData = (tree, root, storage, fileStorage, previousNotes = [], indexed) => (
+    loadWithIndex(
+        tree,
+        root,
+        storage,
+        fileStorage,
+        previousNotes,
+        indexed ?? { sync: async () => true, list: listFromFiles(fileStorage) }
+    )
+)
 
 jest.mock('expo-crypto', () => ({ randomUUID: jest.fn() }))
 
@@ -341,37 +375,6 @@ describe('steady state (no legacy data)', () => {
         expect(notes[0].title).toBe('External note')
         expect(notes[0].tags).toEqual([])
     })
-
-    test('preserves a note with invalid frontmatter as-is instead of rewriting it', async () => {
-        const storage = createFakeStorage()
-        const fileStorage = createFakeFileStorage()
-        const rawContent = '---\ntags: [unterminated\n---\n\ncontent'
-        fileStorage.writeNoteFile(REPO_URI, '', 'Note.md', rawContent)
-
-        const { notes } = await loadRepositoryData([folder], folder, storage, fileStorage)
-
-        expect(notes[0].tags).toEqual([])
-        expect(notes[0].invalidFrontmatter).toBe('tags: [unterminated')
-        expect(notes[0].note).toBe('content')
-
-        const noteFile = (await fileStorage.scanMarkdownFiles(REPO_URI)).find(
-            (file) => file.name === 'Note.md'
-        )
-        expect(await noteFile.text()).toBe(rawContent)
-    })
-
-    test('keeps foreign properties and reads comma separated tags', async () => {
-        const storage = createFakeStorage()
-        const fileStorage = createFakeFileStorage()
-        const rawContent = '---\naliases:\n  - Alias\ntags: one, two\n---\n\ncontent'
-        fileStorage.writeNoteFile(REPO_URI, '', 'Note.md', rawContent)
-
-        const { notes } = await loadRepositoryData([folder], folder, storage, fileStorage)
-
-        expect(notes[0].tags).toEqual(['one', 'two'])
-        expect(notes[0].properties).toEqual({ aliases: ['Alias'] })
-        expect(notes[0].note).toBe('content')
-    })
 })
 
 describe('legacy versions migration', () => {
@@ -445,104 +448,9 @@ describe('tree-wide loading', () => {
     })
 })
 
-describe('reload with previous notes', () => {
-    const setupFiles = () => {
-        const fileStorage = createFakeFileStorage()
-        const reads = []
-        const readNotes = fileStorage.readNotes
-
-        fileStorage.readNotes = (rootUri, paths) => {
-            reads.push(...paths.map((notePath) => notePath.split('/').pop()))
-            return readNotes(rootUri, paths)
-        }
-        fileStorage.writeNoteFile(REPO_URI, '', 'A.md', 'body')
-
-        return { fileStorage, reads }
-    }
-
-    const tree = [{ id: 'repo', uri: REPO_URI, path: '' }]
-
-    test('reuses notes whose file did not change', async () => {
-        const { fileStorage, reads } = setupFiles()
-        const storage = createFakeStorage()
-
-        const first = await loadRepositoryData(tree, tree[0], storage, fileStorage)
-        const second = await loadRepositoryData(tree, tree[0], storage, fileStorage, first.notes)
-
-        expect(reads).toEqual(['A.md'])
-        expect(second.notes[0]).toBe(first.notes[0])
-    })
-
-    test('reports nothing changed when every file matches the previous notes', async () => {
-        const { fileStorage } = setupFiles()
-        const storage = createFakeStorage()
-        const onProgress = jest.fn()
-
-        const first = await loadRepositoryData(tree, tree[0], storage, fileStorage)
-        const second = await loadRepositoryData(tree, tree[0], storage, fileStorage, first.notes, onProgress)
-
-        expect(first.changed).toBe(true)
-        expect(second.changed).toBe(false)
-        expect(onProgress).not.toHaveBeenCalled()
-    })
-
-    test('reports a change when a previous note is gone from disk', async () => {
-        const { fileStorage } = setupFiles()
-        const storage = createFakeStorage()
-
-        const first = await loadRepositoryData(tree, tree[0], storage, fileStorage)
-        fileStorage.deleteNoteFile(REPO_URI, '', 'A.md')
-        const second = await loadRepositoryData(tree, tree[0], storage, fileStorage, first.notes)
-
-        expect(second.notes).toEqual([])
-        expect(second.changed).toBe(true)
-    })
-
-    test('reads changed files in batches and reports progress after each one', async () => {
-        const { fileStorage, reads } = setupFiles()
-        const total = NOTE_READ_BATCH_SIZE + 1
-        for (let index = 1; index < total; index++) {
-            fileStorage.writeNoteFile(REPO_URI, '', `Note ${index}.md`, 'body')
-        }
-        const onProgress = jest.fn()
-
-        const { notes } = await loadRepositoryData(tree, tree[0], createFakeStorage(), fileStorage, [], onProgress)
-
-        expect(notes).toHaveLength(total)
-        expect(reads).toHaveLength(total)
-        expect(onProgress.mock.calls).toEqual([
-            [0, total],
-            [NOTE_READ_BATCH_SIZE, total],
-            [total, total]
-        ])
-    })
-
-    test('keeps the previous note when a changed file cannot be read', async () => {
-        const { fileStorage } = setupFiles()
-        const storage = createFakeStorage()
-
-        const first = await loadRepositoryData(tree, tree[0], storage, fileStorage)
-        const stale = first.notes.map((note) => ({ ...note, updatedAt: 1 }))
-        fileStorage.readNotes = async (rootUri, paths) => paths.map(() => null)
-        const second = await loadRepositoryData(tree, tree[0], storage, fileStorage, stale)
-
-        expect(second.notes).toEqual(stale)
-    })
-
-    test('rereads notes whose file changed', async () => {
-        const { fileStorage, reads } = setupFiles()
-        const storage = createFakeStorage()
-
-        const first = await loadRepositoryData(tree, tree[0], storage, fileStorage)
-        const stale = first.notes.map((note) => ({ ...note, updatedAt: 1 }))
-        await loadRepositoryData(tree, tree[0], storage, fileStorage, stale)
-
-        expect(reads).toEqual(['A.md', 'A.md'])
-    })
-})
-
 describe('loading from the notes index', () => {
-    const tree = [{ id: 'repo-1', uri: REPO_URI, path: '' }]
+    const tree = [{ repositoryId: 'repo-1', rootUri: REPO_URI, path: '' }]
+    const rootRepository = { id: 'repo-1', uri: REPO_URI }
     const buildIndexed = (listed) => ({
         sync: jest.fn(async () => {}),
         list: jest.fn(async () => listed)
@@ -555,11 +463,11 @@ describe('loading from the notes index', () => {
         indexed.sync.mockImplementation(async () => { order.push('sync') })
         indexed.list.mockImplementation(async () => { order.push('list'); return [] })
 
-        await loadRepositoryData(tree, tree[0], createFakeStorage(), createFakeFileStorage(), [], undefined, indexed)
+        await loadRepositoryData(tree, rootRepository, createFakeStorage(), createFakeFileStorage(), [], indexed)
 
         expect(order).toEqual(['sync', 'list'])
         expect(indexed.sync).toHaveBeenCalledWith(tree)
-        expect(indexed.list).toHaveBeenCalledWith(tree[0], [''])
+        expect(indexed.list).toHaveBeenCalledWith(rootRepository, [''])
     })
 
     test('skips the listing when the synchronization found nothing new', async () => {
@@ -568,7 +476,7 @@ describe('loading from the notes index', () => {
         indexed.sync.mockResolvedValue(false)
 
         const { notes, changed } = await loadRepositoryData(
-            tree, tree[0], createFakeStorage(), createFakeFileStorage(), previous, undefined, indexed
+            tree, rootRepository, createFakeStorage(), createFakeFileStorage(), previous, indexed
         )
 
         expect(indexed.list).not.toHaveBeenCalled()
@@ -581,7 +489,7 @@ describe('loading from the notes index', () => {
         const indexed = buildIndexed([note('a', 1), note('b', 2)])
 
         const { notes, changed } = await loadRepositoryData(
-            tree, tree[0], createFakeStorage(), createFakeFileStorage(), previous, undefined, indexed
+            tree, rootRepository, createFakeStorage(), createFakeFileStorage(), previous, indexed
         )
 
         expect(notes[0]).toBe(previous[0])
@@ -594,7 +502,7 @@ describe('loading from the notes index', () => {
         const indexed = buildIndexed([note('b', 1), note('a', 1)])
 
         const { changed } = await loadRepositoryData(
-            tree, tree[0], createFakeStorage(), createFakeFileStorage(), previous, undefined, indexed
+            tree, rootRepository, createFakeStorage(), createFakeFileStorage(), previous, indexed
         )
 
         expect(changed).toBe(false)
@@ -604,11 +512,11 @@ describe('loading from the notes index', () => {
         const previous = [note('a', 1)]
 
         const added = await loadRepositoryData(
-            tree, tree[0], createFakeStorage(), createFakeFileStorage(), previous, undefined,
+            tree, rootRepository, createFakeStorage(), createFakeFileStorage(), previous,
             buildIndexed([note('a', 1), note('c', 1)])
         )
         const removed = await loadRepositoryData(
-            tree, tree[0], createFakeStorage(), createFakeFileStorage(), previous, undefined,
+            tree, rootRepository, createFakeStorage(), createFakeFileStorage(), previous,
             buildIndexed([])
         )
 

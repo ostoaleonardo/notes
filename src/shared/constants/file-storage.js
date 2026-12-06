@@ -7,8 +7,7 @@ export const PENDING_SCAN_KEY_SEPARATOR = '|'
 
 export const NOTE_READ_BATCH_SIZE = 100
 
-export const REPOSITORY_INDEX_FOLDER_NAME = 'repository-index'
-export const REPOSITORY_INDEX_VERSION = 4
+export const LEGACY_SNAPSHOT_FOLDER_NAME = 'repository-index'
 
 export const TEMPLATES_FOLDER_NAME = 'templates'
 export const IMAGES_FOLDER_NAME = 'images'
