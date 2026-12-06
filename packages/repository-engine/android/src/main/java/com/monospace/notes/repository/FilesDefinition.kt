@@ -40,7 +40,7 @@ private fun entryInfo(context: Context, rootUri: String, path: String): Map<Stri
     val segments = path.split(PATH_SEPARATOR).filter { it.isNotEmpty() }
     if (segments.isEmpty()) {
         return if (rootExists(context, rootUri)) {
-            mapOf(EntryKeys.URI to rootUri, EntryKeys.IS_DIRECTORY to true)
+            mapOf(EntryKeys.IS_DIRECTORY to true)
         } else {
             null
         }
@@ -50,7 +50,6 @@ private fun entryInfo(context: Context, rootUri: String, path: String): Map<Stri
     val entry = findChild(context, parent, segments.last()) ?: return null
 
     return mapOf(
-        EntryKeys.URI to entry[EntryKeys.URI],
         EntryKeys.IS_DIRECTORY to entry[EntryKeys.IS_DIRECTORY],
         EntryKeys.LAST_MODIFIED to entry[EntryKeys.LAST_MODIFIED],
         EntryKeys.SIZE to entry[EntryKeys.SIZE]

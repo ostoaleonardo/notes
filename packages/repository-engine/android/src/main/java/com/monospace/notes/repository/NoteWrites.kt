@@ -53,10 +53,9 @@ internal fun noteSinkFor(context: Context, rootUri: String, folderPath: String):
     return directNotesTarget(context, uri)?.let { FsNoteSink(it.path) } ?: ProviderNoteSink(context, uri)
 }
 
-internal fun saveReportToMap(report: SaveReport, uri: String): Map<String, Any> = when (report) {
+internal fun saveReportToMap(report: SaveReport): Map<String, Any> = when (report) {
     is SaveReport.Saved -> mapOf(
         SaveKeys.STATUS to SaveKeys.SAVED,
-        SaveKeys.URI to uri,
         SaveKeys.MODIFIED to report.stamp.modified,
         SaveKeys.SIZE to report.stamp.size
     )
@@ -76,10 +75,9 @@ internal fun decomposeNoteToMap(parts: DecomposeReport): Map<String, Any?> = map
     DecomposedKeys.RAW_FRONTMATTER to parts.rawFrontmatter
 )
 
-internal fun moveReportToMap(report: MoveReport, uri: String): Map<String, Any> = when (report) {
+internal fun moveReportToMap(report: MoveReport): Map<String, Any> = when (report) {
     is MoveReport.Moved -> mapOf(
         MoveKeys.STATUS to MoveKeys.MOVED,
-        MoveKeys.URI to uri,
         MoveKeys.MODIFIED to report.stamp.modified,
         MoveKeys.SIZE to report.stamp.size
     )

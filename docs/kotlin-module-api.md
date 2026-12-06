@@ -146,7 +146,7 @@ Writes one note. `text` is the complete file content. Returns one of:
 
 | `status` | Extra fields | Meaning |
 |---|---|---|
-| `'saved'` | `uri`, `modified`, `size` | Written. Remember `modified` for the next save. |
+| `'saved'` | `modified`, `size` | Written. Remember `modified` for the next save. |
 | `'conflict'` | `diskModified` | The file changed since `expectedModified`. Nothing was written. |
 | `'missing'` | | Expected an existing file, none found. |
 | `'failed'` | | Could not write. |
@@ -191,7 +191,7 @@ const finalName = await RepositoryEngine.trashNote(id, rootUri, 'Work', 'Plan.md
 
 ### `moveNote(repositoryId, rootUri, filename, fromPath, toPath)` · async
 
-Moves a note to another folder of the same repository. `fromPath` and `toPath` are folder paths. Returns `{ status, uri, modified, size }` with `status` `'moved'`, `'targetExists'` (a note with that name is already there; nothing moved) or `'sourceMissing'`.
+Moves a note to another folder of the same repository. `fromPath` and `toPath` are folder paths. Returns `{ status, modified, size }` with `status` `'moved'`, `'targetExists'` (a note with that name is already there; nothing moved) or `'sourceMissing'`.
 
 ```js
 const r = await RepositoryEngine.moveNote(id, rootUri, 'Plan.md', 'Work', 'Archive')
@@ -199,7 +199,7 @@ const r = await RepositoryEngine.moveNote(id, rootUri, 'Plan.md', 'Work', 'Archi
 
 ### `renameFolder(repositoryId, rootUri, path, newName)` · async
 
-Renames a folder. `path` is its current path and `newName` only the new last segment (`'Projects'`, not `'Work/Projects'`). Returns `{ path, uri }`: the new path and location.
+Renames a folder. `path` is its current path and `newName` only the new last segment (`'Projects'`, not `'Work/Projects'`). Returns `{ path }`: the new path.
 
 ```js
 const { path } = await RepositoryEngine.renameFolder(id, rootUri, 'Work', 'Projects')

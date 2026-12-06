@@ -40,7 +40,6 @@ internal object IndexedKeys {
 
 internal object SaveKeys {
     const val STATUS = "status"
-    const val URI = "uri"
     const val MODIFIED = "modified"
     const val SIZE = "size"
     const val DISK_MODIFIED = "diskModified"
@@ -67,7 +66,6 @@ internal const val REPOSITORY_JSON_MIME = "application/json"
 
 internal object MoveKeys {
     const val STATUS = "status"
-    const val URI = "uri"
     const val MODIFIED = "modified"
     const val SIZE = "size"
     const val MOVED = "moved"
@@ -77,5 +75,4 @@ internal object MoveKeys {
 
 internal object RenamedKeys {
     const val PATH = "path"
-    const val URI = "uri"
 }

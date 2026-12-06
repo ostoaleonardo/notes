@@ -28,7 +28,7 @@ internal fun ModuleDefinitionBuilder.defineNotes(runtime: RepositoryRuntime) = w
                     expectedModified?.toLong()
                 )
 
-                saveReportToMap(report, documentUriOf(context, rootUri, joinPath(folderPath, filename)))
+                saveReportToMap(report)
             }
         }
 
@@ -55,12 +55,7 @@ internal fun ModuleDefinitionBuilder.defineNotes(runtime: RepositoryRuntime) = w
 
                 engine(repositoryId)
                     .saveNotes(folderPath, noteSinkFor(context, rootUri, folderPath), requests)
-                    .mapIndexed { index, report ->
-                        saveReportToMap(
-                            report,
-                            documentUriOf(context, rootUri, joinPath(folderPath, filenames[index]))
-                        )
-                    }
+                    .map(::saveReportToMap)
             }
         }
 
@@ -81,7 +76,7 @@ internal fun ModuleDefinitionBuilder.defineNotes(runtime: RepositoryRuntime) = w
                     versionsFor(rootUri)
                 )
 
-                saveReportToMap(report, documentUriOf(context, rootUri, joinPath(folderPath, to)))
+                saveReportToMap(report)
             }
         }
 
@@ -103,10 +98,7 @@ internal fun ModuleDefinitionBuilder.defineNotes(runtime: RepositoryRuntime) = w
                         newName
                     )
 
-                    mapOf(
-                        RenamedKeys.PATH to newPath,
-                        RenamedKeys.URI to documentUriOf(context, rootUri, newPath) + PATH_SEPARATOR
-                    )
+                    mapOf(RenamedKeys.PATH to newPath)
                 }
             }
         }
@@ -163,7 +155,7 @@ internal fun ModuleDefinitionBuilder.defineNotes(runtime: RepositoryRuntime) = w
                         noteSinkFor(context, rootUri, toPath)
                     )
 
-                    moveReportToMap(report, documentUriOf(context, rootUri, joinPath(toPath, filename)))
+                    moveReportToMap(report)
                 }
             }
         }
