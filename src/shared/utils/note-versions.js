@@ -25,7 +25,7 @@ export const loadNoteVersions = async (fileStorage, location, filename, limit) =
 }
 
 export const commitNoteVersion = async (fileStorage, location, filename, title, content, limits) => {
-    if (!fileStorage.findFile(location.folderUri, filename)) return false
+    if (!location || !fileStorage.findFile(location.folderUri, filename)) return false
 
     return fileStorage.commitVersion(
         location.rootUri,
