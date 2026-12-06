@@ -45,4 +45,22 @@ describe('memo by deps', () => {
 
         expect(factory).toHaveBeenCalledTimes(2)
     })
+
+    test('returns a new value on every change with a stable factory', async () => {
+        const newToken = () => ({})
+
+        const { result, rerender } = await renderHook(
+            ({ deps }) => useMemoByDeps(newToken, deps),
+            { initialProps: { deps: ['a'] } }
+        )
+        const first = result.current
+
+        await rerender({ deps: ['b'] })
+        const second = result.current
+
+        await rerender({ deps: ['c'] })
+
+        expect(second).not.toBe(first)
+        expect(result.current).not.toBe(second)
+    })
 })
