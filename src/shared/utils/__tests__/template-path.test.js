@@ -4,10 +4,16 @@ import {
     joinTemplatePath,
     splitTemplatePath,
     templateFilenameOf,
+    templateFolderPath,
     toTemplatePath
 } from '../template-path'
 
 describe('template path', () => {
+    test('builds the version folder path without a trailing slash', () => {
+        expect(templateFolderPath('goals.md')).toBe('templates')
+        expect(templateFolderPath('work/goals.md')).toBe('templates/work')
+    })
+
     test('joins a folder and a name', () => {
         expect(joinTemplatePath('a/b', 'x.md')).toBe('a/b/x.md')
         expect(joinTemplatePath('', 'x.md')).toBe('x.md')

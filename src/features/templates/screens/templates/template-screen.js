@@ -19,7 +19,7 @@ import { useTemplates } from '@/shared/hooks/use-templates'
 import { useUtils } from '@/shared/hooks/use-utils'
 import {
     splitTemplatePath,
-    joinTemplatePath,
+    templateFolderPath,
     toTemplatePath
 } from '@/shared/utils/template-path'
 import { toggleInSet } from '@/shared/utils/toggle-in-set'
@@ -27,7 +27,6 @@ import { stripNoteExtension } from '@/shared/utils/note-filename'
 import { useVersionHistory } from '@/shared/hooks/use-version-history'
 
 import { EDITOR_MODES } from '@/shared/constants/editor-modes'
-import { TEMPLATES_FOLDER_NAME } from '@/shared/constants/file-storage'
 import { ROUTES } from '@/shared/constants/routes'
 import { TEMPLATE_SCOPE } from '@/shared/constants/toolbar'
 import { LOG_MESSAGES } from '@/shared/constants/log-messages'
@@ -64,10 +63,7 @@ export const TemplateScreen = () => {
             ? {
                 rootUri: getRootRepository(activeFolder).uri,
                 folderUri,
-                folderPath: joinTemplatePath(
-                    TEMPLATES_FOLDER_NAME,
-                    splitTemplatePath(filename).dir
-                )
+                folderPath: templateFolderPath(filename)
             }
             : null
     ), [folderUri, activeFolder, getRootRepository, filename])
