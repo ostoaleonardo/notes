@@ -633,5 +633,11 @@
 		},
 		"preview_note_title": "Idées de projet",
 		"preview_note_extract": "Relire la proposition et planifier la réunion de jeudi avec l’équipe."
+	},
+	"folder_picker": {
+		"internal_storage": "Stockage interne",
+		"empty": "Ce dossier est vide",
+		"new_folder": "Nouveau dossier",
+		"select": "Sélectionner ce dossier"
 	}
 }

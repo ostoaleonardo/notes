@@ -633,5 +633,11 @@
 		},
 		"preview_note_title": "Projectideeën",
 		"preview_note_extract": "Het voorstel doornemen en de donderdagmeeting met het team plannen."
+	},
+	"folder_picker": {
+		"internal_storage": "Interne opslag",
+		"empty": "Deze map is leeg",
+		"new_folder": "Nieuwe map",
+		"select": "Deze map selecteren"
 	}
 }

@@ -633,5 +633,11 @@
 		},
 		"preview_note_title": "Idee di progetto",
 		"preview_note_extract": "Rivedere la proposta e fissare la riunione di giovedì con il team."
+	},
+	"folder_picker": {
+		"internal_storage": "Memoria interna",
+		"empty": "Questa cartella è vuota",
+		"new_folder": "Nuova cartella",
+		"select": "Seleziona questa cartella"
 	}
 }

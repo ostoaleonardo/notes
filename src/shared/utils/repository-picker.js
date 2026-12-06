@@ -1,12 +1,12 @@
-import { Directory } from 'expo-file-system'
+import { requestFolder } from '@/shared/utils/folder-picker'
+import { pathName } from '@/shared/utils/folder-picker-path'
 
-import { repositoryEngine } from '@/shared/utils/repository-engine'
+import { PICKER_ERROR_CODES } from '@/shared/constants/picker-errors'
 
 export const pickRepositoryDirectory = async () => {
-    const directory = await Directory.pickDirectoryAsync()
-    const rootPath = repositoryEngine.pathFromTreeUri(directory.uri)
+    const rootPath = await requestFolder()
 
-    if (!rootPath) throw new Error(`unsupported location: ${directory.uri}`)
+    if (!rootPath) throw Object.assign(new Error('cancelled'), { code: PICKER_ERROR_CODES.CANCELLED })
 
-    return { rootPath, name: directory.name }
+    return { rootPath, name: pathName(rootPath) }
 }

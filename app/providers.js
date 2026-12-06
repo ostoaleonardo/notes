@@ -18,6 +18,7 @@ import { UtilsProvider } from '@/shared/context/utils-context'
 import { WidgetsProvider } from '@/shared/context/widgets-provider'
 import { ShareIntentHandler } from '@/features/share/screens/share/share-intent-handler'
 import { GlobalSnackbarHost } from '@/ui/snackbar/snackbar-host'
+import { FolderPickerHost } from '@/shared/components/folder-picker-host'
 
 export default function Providers({ children }) {
     return (
@@ -52,6 +53,7 @@ export default function Providers({ children }) {
                                     </DrawerStateProvider>
                                 </PinnedProvider>
                                 <GlobalSnackbarHost />
+                                <FolderPickerHost />
                             </ThemeProvider>
                         </HeadingFontProvider>
                     </SettingsProvider>

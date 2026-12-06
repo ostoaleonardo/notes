@@ -649,5 +649,11 @@
 		},
 		"preview_note_title": "Nápady na projekt",
 		"preview_note_extract": "Projít návrh a naplánovat čtvrteční schůzku s týmem."
+	},
+	"folder_picker": {
+		"internal_storage": "Interní úložiště",
+		"empty": "Tato složka je prázdná",
+		"new_folder": "Nová složka",
+		"select": "Vybrat tuto složku"
 	}
 }
