@@ -91,7 +91,14 @@ fn finds_the_same_notes_as_the_reference_evaluator_through_the_index() {
 	let pinned: HashSet<String> = path_of
 		.iter()
 		.filter(|(_, path)| pinned_paths.contains(*path))
-		.map(|((folder_id, filename), _)| format!("{folder_id}::{filename}"))
+		.map(|((folder_id, filename), _)| {
+			let folder = &folder_path_by_id[folder_id];
+			if folder.is_empty() {
+				filename.clone()
+			} else {
+				format!("{folder}/{filename}")
+			}
+		})
 		.collect();
 	let source: Arc<dyn NoteReader> = Arc::new(MapSource { texts });
 	let mut checked = 0;

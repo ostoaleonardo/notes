@@ -79,7 +79,7 @@ pub const PRINTABLE_ASCII: std::ops::RangeInclusive<char> = ' '..='~';
 pub const COLUMN_TITLE: &str = "title";
 pub const COLUMN_CONTENT: &str = "content";
 
-pub const NOTE_PATH_SEPARATOR: &str = "::";
+pub const NOTE_PATH_SEPARATOR: &str = "/";
 
 pub const CACHE_MAX_BYTES: usize = 64 * 1024 * 1024;
 pub const CACHE_EVICT_TO_PERCENT: usize = 75;

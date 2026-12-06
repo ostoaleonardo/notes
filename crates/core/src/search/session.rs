@@ -159,18 +159,21 @@ impl SearchSession {
 			.tags
 			.get(&candidate.id)
 			.map_or(&[], Vec::as_slice);
-		let path = format!(
-			"{}{NOTE_PATH_SEPARATOR}{}",
-			candidate.folder_id, candidate.filename
-		);
+		let folder = self
+			.folder_path_by_id
+			.get(&candidate.folder_id)
+			.map(String::as_str);
+		let path = match folder {
+			Some(folder) if !folder.is_empty() => {
+				format!("{folder}{NOTE_PATH_SEPARATOR}{}", candidate.filename)
+			}
+			_ => candidate.filename.clone(),
+		};
 		self.query.matches(
 			&NoteView {
 				title: &candidate.title,
 				filename: &candidate.filename,
-				folder: self
-					.folder_path_by_id
-					.get(&candidate.folder_id)
-					.map(String::as_str),
+				folder,
 				content,
 				tags,
 				properties: self
