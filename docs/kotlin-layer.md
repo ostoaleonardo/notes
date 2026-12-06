@@ -27,7 +27,7 @@ flowchart LR
 | File | What it does |
 |---|---|
 | `RepositoryEngineModule.kt` | Declares the Expo module `RepositoryEngine` and plugs in the areas below. |
-| `*Definition.kt` | One file per area, each declaring its functions: `StorageDefinition` (Android files), `IndexDefinition`, `NotesDefinition` (save, rename, move, trash), `LinksDefinition`, `VersionsDefinition`, `StateDefinition` (`.notes/` files), `NamesDefinition`, `SearchDefinition`. |
+| `*Definition.kt` | One file per area, each declaring its functions: `StorageDefinition` (listing and reading), `FilesDefinition` (write, delete and create files and folders by path), `IndexDefinition`, `NotesDefinition` (save, rename, move, trash), `LinksDefinition`, `VersionsDefinition`, `StateDefinition` (`.notes/` files), `NamesDefinition`, `SearchDefinition`. |
 | `RepositoryRuntime.kt` | Shared state of all areas: the Android context, one engine per repository, the version and state stores, the open searches, the index lock and the read thread pool. |
 | `EngineBridge.kt` | Opens an engine for a repository and converts values between Expo and the engine (SQL parameters, query results, note lists). |
 | `RepositoryIndexer.kt` | Runs a sync, choosing direct files or Android's document API. |

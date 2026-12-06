@@ -312,12 +312,19 @@ const pinned = JSON.parse((await RepositoryEngine.stateRead(rootUri, 'pinned.jso
 
 ## Android storage
 
+Everything is addressed by `rootUri` plus a path inside the repository. JavaScript never builds or stores document locations.
+
 | Function | Parameters | What it does |
 |---|---|---|
-| `listDirectory` | `uri` | Direct children of a folder: `{ uri, name, isDirectory, lastModified, size }` each. |
-| `readTextFiles` | `uris` | Text of each file, in order. |
-| `findChild` | `uri`, `name` | Location of a child by name, or `null`. |
-| `listAttachments` | `uri` | Attachment files of a folder. |
+| `listFolder` · async | `rootUri`, `folderPath` | Direct children of a folder, as columns: names, directory flags, modified times and sizes. |
+| `readNotes` · async | `rootUri`, `paths` | Text of each note, in order. |
+| `entryInfo` · sync | `rootUri`, `path` | `{ isDirectory, lastModified, size }` of a file or folder, or `null` if it does not exist. The root path is `''`. |
+| `writeNoteFile` · sync | `rootUri`, `folderPath`, `filename`, `text` | Writes a text file, creating or replacing it. |
+| `deleteNoteFile` · sync | `rootUri`, `folderPath`, `filename` | Deletes a file; a missing file is not an error. |
+| `createFolder` · sync | `rootUri`, `path` | Creates a folder and its parents; an existing folder is not an error. Returns its entry. |
+| `deleteFolder` · sync | `rootUri`, `path` | Deletes a folder and everything in it; a missing folder is not an error. |
+| `copyFileIntoFolder` · async | `sourceUri`, `rootUri`, `folderPath`, `filename` | Copies a picked file (the only Android location JavaScript still holds, from the system picker) into a repository folder. |
+| `listAttachments` · async | `uri` | Attachment files of a folder. |
 | `hasDirectAccess` | none (sync) | Whether the app has all-files access. |
 | `requestDirectAccess` | none (sync) | Opens the system screen to grant it. |
 | `revokePermissions` | none (sync) | Releases the folder permissions the app holds. |

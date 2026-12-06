@@ -14,7 +14,7 @@
 - [Tests](#tests)
 <!-- /toc -->
 
-Everything the user sees and touches. React Native with Expo Router, in `app/` (screens and routes) and `src/` (the code behind them). It never touches files directly: it calls the [Kotlin module API](kotlin-module-api.md).
+Everything the user sees and touches. React Native with Expo Router, in `app/` (screens and routes) and `src/` (the code behind them). It never touches files directly and holds no Android document locations: it calls the [Kotlin module API](kotlin-module-api.md) with the repository root and a path.
 
 ```mermaid
 flowchart LR

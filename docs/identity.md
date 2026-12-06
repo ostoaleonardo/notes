@@ -14,7 +14,7 @@
 
 | Thing | What it is | Example |
 |---|---|---|
-| Repository | The folder you pick. It has a random id and a location (`uri`). | `Documents/notes` |
+| Repository | The folder you pick. It has a random id and the location of its root (`uri`). Every folder and note inside is identified by its path. | `Documents/notes` |
 | Folder | Any folder inside it. Named by its path. The repository root is `''` (empty). | `Work/2026` |
 | Note | A markdown file. Named by its path from the repository root. | `Work/2026/Plan.md` |
 
