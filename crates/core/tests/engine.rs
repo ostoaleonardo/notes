@@ -1,12 +1,10 @@
 use engine::engine::Engine;
 use engine::model::{NoteInput, ScannedFile, Value};
-use std::collections::HashSet;
 use tempfile::TempDir;
 
 fn input(filename: &str, text: &str) -> NoteInput {
 	NoteInput {
 		filename: filename.to_string(),
-		location: format!("file:///{filename}"),
 		modified: 1,
 		size: text.len() as i64,
 		text: text.to_string(),
@@ -34,6 +32,19 @@ fn count(engine: &Engine, table: &str) -> i64 {
 		Value::Integer(count) => count,
 		ref other => panic!("unexpected {other:?}"),
 	}
+}
+
+fn note_ids(engine: &Engine) -> Vec<i64> {
+	engine
+		.query("SELECT note_id FROM notes ORDER BY note_id", &[])
+		.expect("note ids")
+		.rows
+		.into_iter()
+		.map(|row| match row[0] {
+			Value::Integer(note_id) => note_id,
+			ref other => panic!("unexpected {other:?}"),
+		})
+		.collect()
 }
 
 fn titles_in_order(engine: &Engine) -> Vec<String> {
@@ -158,18 +169,52 @@ fn deletes_a_folder_with_all_its_rows() {
 }
 
 #[test]
-fn prunes_folders_that_are_not_kept() {
+fn renames_a_folder_without_touching_its_notes() {
 	let directory = TempDir::new().unwrap();
 	let engine = engine(&directory, "en");
 
-	engine.write("keep", vec![input("A.md", "x")]).unwrap();
-	engine.write("drop", vec![input("B.md", "y")]).unwrap();
-	engine.prune(&HashSet::from(["keep".to_string()])).unwrap();
+	engine
+		.write("a/b", vec![input("A.md", "#t [[x]]")])
+		.unwrap();
+	engine.write("a", vec![input("B.md", "y")]).unwrap();
+
+	let before = note_ids(&engine);
+
+	engine.rename_folder_index("a", "z").unwrap();
 
 	let notes = engine.indexed_notes().unwrap();
 
-	assert_eq!(notes.folder_ids, ["keep"]);
-	assert_eq!(notes.filenames, ["A.md"]);
+	assert_eq!(note_ids(&engine), before);
+	assert_eq!(notes.folder_paths, ["z/b", "z"]);
+	assert_eq!(count(&engine, "links"), 1);
+}
+
+#[test]
+fn deletes_a_folder_with_its_subfolders_and_full_text_entries() {
+	let directory = TempDir::new().unwrap();
+	let engine = engine(&directory, "en");
+
+	engine.write("a/b", vec![input("A.md", "x [[y]]")]).unwrap();
+	engine.write("a", vec![input("B.md", "y")]).unwrap();
+	engine.write("keep", vec![input("C.md", "z")]).unwrap();
+	engine.delete_folder("a").unwrap();
+
+	let notes = engine.indexed_notes().unwrap();
+
+	assert_eq!(notes.folder_paths, ["keep"]);
+	assert_eq!(count(&engine, "note_fts_docsize"), 1);
+	assert_eq!(count(&engine, "links"), 0);
+}
+
+#[test]
+fn rejects_two_folders_with_the_same_name_under_one_parent() {
+	let directory = TempDir::new().unwrap();
+	let engine = engine(&directory, "en");
+
+	engine.write("a", vec![input("A.md", "x")]).unwrap();
+	engine.write("b", vec![input("B.md", "y")]).unwrap();
+
+	assert!(engine.rename_folder_index("b", "a").is_err());
 }
 
 #[test]

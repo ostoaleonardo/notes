@@ -12,7 +12,6 @@ const MODIFIED: i64 = 7;
 fn input(name: &str, text: &str) -> NoteInput {
 	NoteInput {
 		filename: format!("{name}.md"),
-		location: format!("file:///{name}.md"),
 		modified: MODIFIED,
 		size: text.len() as i64,
 		text: text.to_string(),
@@ -58,13 +57,10 @@ fn lists_every_indexed_note_with_its_file_fields() {
 	let first = &notes[0];
 
 	assert_eq!(notes.len(), corpus().len());
-	assert_eq!(first["folderId"], REPOSITORY);
+	assert_eq!(first["folderPath"], REPOSITORY);
 	assert_eq!(first["updatedAt"], MODIFIED);
 	assert_eq!(first["createdAt"], MODIFIED);
-	assert_eq!(
-		first["fileUri"],
-		format!("file:///{}", first["filename"].as_str().unwrap())
-	);
+	assert!(first.get("fileUri").is_none());
 }
 
 #[test]

@@ -8,7 +8,7 @@ use std::sync::Arc;
 
 #[derive(uniffi::Record)]
 pub struct SearchStepReport {
-	pub folder_ids: Vec<String>,
+	pub folder_paths: Vec<String>,
 	pub filenames: Vec<String>,
 	pub done: bool,
 	pub scanned: u64,
@@ -24,14 +24,14 @@ pub struct SearchHandle {
 impl SearchHandle {
 	pub fn step(&self, size: u32) -> Result<SearchStepReport, EngineError> {
 		let step = self.inner.step(size as usize)?;
-		let (folder_ids, filenames) = step
+		let (folder_paths, filenames) = step
 			.matches
 			.into_iter()
-			.map(|note| (note.folder_id, note.filename))
+			.map(|note| (note.folder_path, note.filename))
 			.unzip();
 
 		Ok(SearchStepReport {
-			folder_ids,
+			folder_paths,
 			filenames,
 			done: step.done,
 			scanned: step.scanned as u64,
@@ -78,10 +78,10 @@ impl WarmHandle {
 
 pub fn warm(
 	engine: &CoreEngine,
-	folder_ids: Vec<String>,
+	folder_paths: Vec<String>,
 	reader: Arc<dyn NoteReader>,
 ) -> Result<Arc<WarmHandle>, EngineError> {
-	let inner = engine.warm(&folder_ids, Arc::new(ForeignReader::new(reader)))?;
+	let inner = engine.warm(&folder_paths, Arc::new(ForeignReader::new(reader)))?;
 
 	Ok(Arc::new(WarmHandle { inner }))
 }
@@ -98,9 +98,9 @@ impl Engine {
 
 	pub fn warm(
 		&self,
-		folder_ids: Vec<String>,
+		folder_paths: Vec<String>,
 		reader: Arc<dyn NoteReader>,
 	) -> Result<Arc<WarmHandle>, EngineError> {
-		warm(&self.inner, folder_ids, reader)
+		warm(&self.inner, folder_paths, reader)
 	}
 }

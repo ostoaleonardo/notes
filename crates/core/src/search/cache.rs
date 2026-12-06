@@ -1,6 +1,6 @@
 use super::constants::{CACHE_EVICT_TO_PERCENT, CACHE_MAX_BYTES};
 use crate::error::Result;
-use crate::model::SourceFile;
+use crate::model::NoteFile;
 use crate::source::NoteReader;
 use crate::syntax::search_text;
 use rayon::prelude::*;
@@ -27,12 +27,12 @@ pub struct BodyCache {
 }
 
 impl BodyCache {
-	pub fn get(&self, file: &SourceFile) -> Option<Arc<str>> {
+	pub fn get(&self, file: &NoteFile) -> Option<Arc<str>> {
 		let mut state = self.lock();
 
 		state.clock += 1;
 		let clock = state.clock;
-		let entry = state.entries.get_mut(&file.location)?;
+		let entry = state.entries.get_mut(&file.path())?;
 
 		if entry.modified != file.modified || entry.size != file.size {
 			return None;
@@ -42,7 +42,7 @@ impl BodyCache {
 		Some(entry.content.clone())
 	}
 
-	pub fn put(&self, file: &SourceFile, content: Arc<str>) {
+	pub fn put(&self, file: &NoteFile, content: Arc<str>) {
 		let mut state = self.lock();
 
 		state.clock += 1;
@@ -55,7 +55,7 @@ impl BodyCache {
 
 		state.bytes += entry.content.len();
 
-		if let Some(previous) = state.entries.insert(file.location.clone(), entry) {
+		if let Some(previous) = state.entries.insert(file.path(), entry) {
 			state.bytes -= previous.content.len();
 		}
 
@@ -67,7 +67,7 @@ impl BodyCache {
 	pub fn load(
 		&self,
 		source: &dyn NoteReader,
-		files: &[SourceFile],
+		files: &[NoteFile],
 	) -> Result<Vec<Option<Arc<str>>>> {
 		let mut contents: Vec<Option<Arc<str>>> = files.iter().map(|file| self.get(file)).collect();
 		let missing: Vec<usize> = (0..files.len())
@@ -78,7 +78,7 @@ impl BodyCache {
 			return Ok(contents);
 		}
 
-		let references: Vec<&SourceFile> = missing.iter().map(|index| &files[*index]).collect();
+		let references: Vec<&NoteFile> = missing.iter().map(|index| &files[*index]).collect();
 		let texts = source.read(&references)?;
 		let loaded: Vec<Option<Arc<str>>> = texts
 			.par_iter()
@@ -108,17 +108,17 @@ fn evict(state: &mut State) {
 	let mut order: Vec<(u64, String)> = state
 		.entries
 		.iter()
-		.map(|(location, entry)| (entry.used, location.clone()))
+		.map(|(path, entry)| (entry.used, path.clone()))
 		.collect();
 
 	order.sort_unstable();
 
-	for (_, location) in order {
+	for (_, path) in order {
 		if state.bytes <= target {
 			break;
 		}
 
-		if let Some(removed) = state.entries.remove(&location) {
+		if let Some(removed) = state.entries.remove(&path) {
 			state.bytes -= removed.content.len();
 		}
 	}

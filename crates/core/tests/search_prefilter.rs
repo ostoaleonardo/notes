@@ -1,6 +1,8 @@
 use engine::engine::Engine;
 use engine::model::{NoteInput, Value as Cell};
-use engine::search::{Node, Requirement, Sort, candidates_sql, compile_match_ids, requirement_of};
+use engine::search::{
+	Node, Requirement, Sort, candidates_sql, compile_note_id_match, requirement_of,
+};
 use serde_json::{Value, json};
 use std::collections::HashSet;
 use std::fs;
@@ -58,7 +60,7 @@ fn builds_the_same_requirements_and_sql_as_the_reference_prefilter() {
 		match (&found, &case["prefilter"]) {
 			(None, Value::Null) => {}
 			(Some(tree), reference) => {
-				let ids = compile_match_ids(tree);
+				let ids = compile_note_id_match(tree);
 
 				assert_eq!(tree_json(tree), reference["tree"], "tree of {query}");
 				assert_eq!(ids.sql, text(&reference["sql"]), "sql of {query}");
@@ -84,7 +86,6 @@ fn never_drops_a_note_the_evaluator_selects() {
 		.iter()
 		.map(|note| NoteInput {
 			filename: text(&note["filename"]),
-			location: format!("file:///{}", text(&note["filename"])),
 			modified: 1,
 			size: text(&note["file"]).len() as i64,
 			text: text(&note["file"]),
@@ -139,10 +140,13 @@ fn orders_candidates_like_the_reference_sorts() {
 	let scope = vec![REPOSITORY.to_string()];
 	let tail = |sort| candidates_sql(None, &scope, sort).sql;
 
-	assert!(tail(Sort::NameAsc).ends_with("ORDER BY n.sort_key ASC, n.id ASC"));
-	assert!(tail(Sort::NameDesc).ends_with("ORDER BY n.sort_key DESC, n.id DESC"));
+	assert!(tail(Sort::NameAsc).ends_with("ORDER BY n.sort_key ASC, n.note_id ASC"));
+	assert!(tail(Sort::NameDesc).ends_with("ORDER BY n.sort_key DESC, n.note_id DESC"));
 	assert!(
-		tail(Sort::ModifiedDesc).ends_with("ORDER BY n.modified DESC, n.sort_key ASC, n.id ASC")
+		tail(Sort::ModifiedDesc)
+			.ends_with("ORDER BY n.modified DESC, n.sort_key ASC, n.note_id ASC")
 	);
-	assert!(tail(Sort::CreatedAsc).ends_with("ORDER BY n.modified ASC, n.sort_key ASC, n.id ASC"));
+	assert!(
+		tail(Sort::CreatedAsc).ends_with("ORDER BY n.modified ASC, n.sort_key ASC, n.note_id ASC")
+	);
 }

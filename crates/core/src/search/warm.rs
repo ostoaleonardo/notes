@@ -2,7 +2,7 @@ use super::cache::BodyCache;
 use super::prefilter::{Sort, candidates_sql};
 use crate::error::Result;
 use crate::index::Candidate;
-use crate::model::SourceFile;
+use crate::model::NoteFile;
 use crate::source::NoteReader;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
@@ -10,13 +10,13 @@ use std::sync::{Arc, Mutex};
 pub struct Warmup {
 	source: Arc<dyn NoteReader>,
 	cache: Arc<BodyCache>,
-	files: Vec<SourceFile>,
+	files: Vec<NoteFile>,
 	position: Mutex<usize>,
 	cancelled: AtomicBool,
 }
 
-pub fn statement(folder_ids: &[String]) -> (String, Vec<String>) {
-	let statement = candidates_sql(None, folder_ids, Sort::NameAsc);
+pub fn statement(folder_paths: &[String]) -> (String, Vec<String>) {
+	let statement = candidates_sql(None, folder_paths, Sort::NameAsc);
 
 	(statement.sql, statement.params)
 }
@@ -29,8 +29,8 @@ impl Warmup {
 	) -> Self {
 		let files = candidates
 			.into_iter()
-			.map(|candidate| SourceFile {
-				location: candidate.location,
+			.map(|candidate| NoteFile {
+				folder_path: candidate.folder_path,
 				filename: candidate.filename,
 				modified: candidate.modified,
 				size: candidate.size,

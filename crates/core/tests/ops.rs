@@ -1,9 +1,9 @@
 use engine::engine::Engine;
 use engine::error::{Error, Result};
-use engine::model::Value;
-use engine::ops::{FolderRef, MoveOutcome, MoveRequest, Repository};
+use engine::model::note_path;
+use engine::ops::{MoveOutcome, MoveRequest, Repository};
 use engine::repository::{FsRepository, RepositoryFiles};
-use engine::source::{FsSink, FsSource, LocationScheme};
+use engine::source::{FsSink, FsSource};
 use engine::versions::{NewVersion, RepositoryVersions};
 use std::fs;
 use std::io;
@@ -11,7 +11,6 @@ use std::sync::Arc;
 use std::time::{Duration, UNIX_EPOCH};
 use tempfile::TempDir;
 
-const PREFIX: &str = "content://tree/document/root%2F";
 const LOCALE: &str = "en";
 const MAX_VERSIONS: usize = 200;
 const TRASH: &str = ".trash";
@@ -82,20 +81,14 @@ impl Fixture {
 			.unwrap();
 	}
 
-	fn sync(&self, folder_id: &str, path: &str) {
-		let source = FsSource::new(
-			self.directory.path().join(path),
-			LocationScheme::android(PREFIX),
-		);
+	fn sync(&self, path: &str) {
+		let source = FsSource::new(self.directory.path().join(path));
 
-		self.engine.sync(folder_id, &source, &|_, _| {}).unwrap();
+		self.engine.sync(path, &source, &|_, _| {}).unwrap();
 	}
 
 	fn sink(&self, path: &str) -> FsSink {
-		FsSink::new(
-			self.directory.path().join(path),
-			LocationScheme::android(PREFIX),
-		)
+		FsSink::new(self.directory.path().join(path))
 	}
 
 	fn commit_version(&self, key: &str) {
@@ -119,19 +112,17 @@ impl Fixture {
 	}
 
 	fn indexed(&self) -> Vec<String> {
-		self.engine
-			.query(
-				"SELECT folder_id || '/' || filename FROM notes ORDER BY 1",
-				&[],
-			)
-			.unwrap()
-			.rows
-			.into_iter()
-			.map(|row| match &row[0] {
-				Value::Text(text) => text.clone(),
-				other => panic!("unexpected {other:?}"),
-			})
-			.collect()
+		let notes = self.engine.indexed_notes().unwrap();
+		let mut paths: Vec<String> = notes
+			.folder_paths
+			.iter()
+			.zip(&notes.filenames)
+			.map(|(folder, filename)| note_path(folder, filename))
+			.collect();
+
+		paths.sort();
+
+		paths
 	}
 
 	fn exists(&self, path: &str) -> bool {
@@ -150,19 +141,15 @@ impl Fixture {
 	}
 }
 
-fn ids(ids: &[&str]) -> Vec<String> {
-	ids.iter().map(ToString::to_string).collect()
-}
-
 fn populated() -> Fixture {
 	let fixture = Fixture::new();
 
 	fixture.write("Folder/a.md", "# A\n");
 	fixture.write("Folder/Sub/b.md", "# B\n");
 	fixture.write("Other/c.md", "# C\n");
-	fixture.sync("f", "Folder");
-	fixture.sync("s", "Folder/Sub");
-	fixture.sync("o", "Other");
+	fixture.sync("Folder");
+	fixture.sync("Folder/Sub");
+	fixture.sync("Other");
 	fixture.commit_version("Folder/a.md");
 	fixture.commit_version("Folder/Sub/b.md");
 
@@ -170,24 +157,22 @@ fn populated() -> Fixture {
 }
 
 #[test]
-fn renaming_a_folder_moves_it_clears_its_index_rows_and_renames_its_versions() {
+fn renaming_a_folder_moves_it_and_renames_its_index_rows_and_versions() {
 	let fixture = populated();
 
 	let new_path = fixture
 		.engine
-		.rename_folder(
-			&fixture.repository(),
-			"Folder",
-			"Renamed",
-			&ids(&["f", "s"]),
-		)
+		.rename_folder(&fixture.repository(), "Folder", "Renamed")
 		.unwrap();
 
 	assert_eq!(new_path, "Renamed");
 	assert!(fixture.exists("Renamed/a.md"));
 	assert!(fixture.exists("Renamed/Sub/b.md"));
 	assert!(!fixture.exists("Folder"));
-	assert_eq!(fixture.indexed(), ["o/c.md"]);
+	assert_eq!(
+		fixture.indexed(),
+		["Other/c.md", "Renamed/Sub/b.md", "Renamed/a.md"]
+	);
 	assert!(fixture.has_versions("Renamed/a.md"));
 	assert!(fixture.has_versions("Renamed/Sub/b.md"));
 	assert!(!fixture.has_versions("Folder/a.md"));
@@ -200,27 +185,32 @@ fn renaming_a_nested_folder_keeps_the_parent_in_the_new_path() {
 
 	let new_path = fixture
 		.engine
-		.rename_folder(&fixture.repository(), "Folder/Sub", "Inner", &ids(&["s"]))
+		.rename_folder(&fixture.repository(), "Folder/Sub", "Inner")
 		.unwrap();
 
 	assert_eq!(new_path, "Folder/Inner");
 	assert!(fixture.has_versions("Folder/Inner/b.md"));
 	assert!(fixture.has_versions("Folder/a.md"));
-	assert_eq!(fixture.indexed(), ["f/a.md", "o/c.md"]);
+	assert_eq!(
+		fixture.indexed(),
+		["Folder/Inner/b.md", "Folder/a.md", "Other/c.md"]
+	);
 }
 
 #[test]
 fn renaming_onto_an_existing_folder_changes_nothing() {
 	let fixture = populated();
 
-	let result =
-		fixture
-			.engine
-			.rename_folder(&fixture.repository(), "Folder", "Other", &ids(&["f", "s"]));
+	let result = fixture
+		.engine
+		.rename_folder(&fixture.repository(), "Folder", "Other");
 
 	assert!(matches!(result, Err(Error::AlreadyExists(_))));
 	assert!(fixture.exists("Folder/a.md"));
-	assert_eq!(fixture.indexed(), ["f/a.md", "o/c.md", "s/b.md"]);
+	assert_eq!(
+		fixture.indexed(),
+		["Folder/Sub/b.md", "Folder/a.md", "Other/c.md"]
+	);
 	assert!(fixture.has_versions("Folder/a.md"));
 }
 
@@ -230,7 +220,7 @@ fn renaming_with_a_path_like_name_is_rejected_before_touching_anything() {
 
 	let result = fixture
 		.engine
-		.rename_folder(&fixture.repository(), "Folder", "a/b", &ids(&["f"]));
+		.rename_folder(&fixture.repository(), "Folder", "a/b");
 
 	assert!(matches!(result, Err(Error::InvalidName(_))));
 	assert!(fixture.exists("Folder/a.md"));
@@ -249,7 +239,7 @@ fn a_failing_versions_store_rolls_the_folder_rename_back() {
 
 	let result = fixture
 		.engine
-		.rename_folder(&repository, "Folder", "Renamed", &ids(&["f", "s"]));
+		.rename_folder(&repository, "Folder", "Renamed");
 
 	assert!(result.is_err());
 	assert!(fixture.exists("Folder/a.md"));
@@ -262,11 +252,11 @@ fn removing_a_folder_clears_rows_directory_and_versions() {
 
 	fixture
 		.engine
-		.remove_folder(&fixture.repository(), "Folder", &ids(&["f", "s"]), true)
+		.remove_folder(&fixture.repository(), "Folder", true)
 		.unwrap();
 
 	assert!(!fixture.exists("Folder"));
-	assert_eq!(fixture.indexed(), ["o/c.md"]);
+	assert_eq!(fixture.indexed(), ["Other/c.md"]);
 	assert!(!fixture.has_versions("Folder/a.md"));
 	assert!(!fixture.has_versions("Folder/Sub/b.md"));
 }
@@ -277,7 +267,7 @@ fn removing_a_folder_can_keep_its_versions() {
 
 	fixture
 		.engine
-		.remove_folder(&fixture.repository(), "Folder/Sub", &ids(&["s"]), false)
+		.remove_folder(&fixture.repository(), "Folder/Sub", false)
 		.unwrap();
 
 	assert!(!fixture.exists("Folder/Sub"));
@@ -291,14 +281,14 @@ fn trashing_a_note_moves_it_keeping_its_time_and_versions_and_drops_its_index_ro
 
 	let name = fixture
 		.engine
-		.trash_note(&fixture.repository(), "f", "Folder", "a.md", TRASH)
+		.trash_note(&fixture.repository(), "Folder", "a.md", TRASH)
 		.unwrap();
 
 	assert_eq!(name, "a.md");
 	assert!(!fixture.exists("Folder/a.md"));
 	assert_eq!(fixture.read(".trash/a.md"), "# A\n");
 	assert_eq!(fixture.modified(".trash/a.md"), before);
-	assert_eq!(fixture.indexed(), ["o/c.md", "s/b.md"]);
+	assert_eq!(fixture.indexed(), ["Folder/Sub/b.md", "Other/c.md"]);
 	assert!(fixture.has_versions("Folder/a.md"));
 }
 
@@ -309,12 +299,12 @@ fn trashing_a_second_note_with_the_same_name_picks_a_free_name() {
 	fixture.write("Other/a.md", "# other\n");
 	fixture
 		.engine
-		.trash_note(&fixture.repository(), "f", "Folder", "a.md", TRASH)
+		.trash_note(&fixture.repository(), "Folder", "a.md", TRASH)
 		.unwrap();
 
 	let name = fixture
 		.engine
-		.trash_note(&fixture.repository(), "o", "Other", "a.md", TRASH)
+		.trash_note(&fixture.repository(), "Other", "a.md", TRASH)
 		.unwrap();
 
 	assert_eq!(name, "a (2).md");
@@ -328,7 +318,7 @@ fn trashing_a_missing_note_fails_without_side_effects() {
 
 	let result = fixture
 		.engine
-		.trash_note(&fixture.repository(), "f", "Folder", "ghost.md", TRASH);
+		.trash_note(&fixture.repository(), "Folder", "ghost.md", TRASH);
 
 	assert!(matches!(result, Err(Error::Io(_))));
 	assert_eq!(fixture.indexed().len(), 3);
@@ -346,28 +336,24 @@ fn moving_a_note_updates_files_versions_and_both_index_folders() {
 			&fixture.repository(),
 			&MoveRequest {
 				filename: "a.md",
-				from: FolderRef {
-					id: "f",
-					path: "Folder",
-				},
-				to: FolderRef {
-					id: "o",
-					path: "Other",
-				},
+				from_path: "Folder",
+				to_path: "Other",
 			},
 			&fixture.sink("Other"),
 		)
 		.unwrap();
 
-	let MoveOutcome::Moved(stamp) = outcome else {
+	let MoveOutcome::Moved(_) = outcome else {
 		panic!("the note must move");
 	};
 
-	assert_eq!(stamp.location, format!("{PREFIX}a.md"));
 	assert!(!fixture.exists("Folder/a.md"));
 	assert_eq!(fixture.read("Other/a.md"), "# A\n");
 	assert_eq!(fixture.modified("Other/a.md"), before);
-	assert_eq!(fixture.indexed(), ["o/a.md", "o/c.md", "s/b.md"]);
+	assert_eq!(
+		fixture.indexed(),
+		["Folder/Sub/b.md", "Other/a.md", "Other/c.md"]
+	);
 	assert!(fixture.has_versions("Other/a.md"));
 	assert!(!fixture.has_versions("Folder/a.md"));
 }
@@ -384,14 +370,8 @@ fn moving_onto_an_existing_note_changes_nothing() {
 			&fixture.repository(),
 			&MoveRequest {
 				filename: "a.md",
-				from: FolderRef {
-					id: "f",
-					path: "Folder",
-				},
-				to: FolderRef {
-					id: "o",
-					path: "Other",
-				},
+				from_path: "Folder",
+				to_path: "Other",
 			},
 			&fixture.sink("Other"),
 		)
@@ -413,14 +393,8 @@ fn moving_a_missing_note_reports_it() {
 			&fixture.repository(),
 			&MoveRequest {
 				filename: "ghost.md",
-				from: FolderRef {
-					id: "f",
-					path: "Folder",
-				},
-				to: FolderRef {
-					id: "o",
-					path: "Other",
-				},
+				from_path: "Folder",
+				to_path: "Other",
 			},
 			&fixture.sink("Other"),
 		)
@@ -443,14 +417,8 @@ fn a_failing_versions_store_puts_the_moved_note_back() {
 		&repository,
 		&MoveRequest {
 			filename: "a.md",
-			from: FolderRef {
-				id: "f",
-				path: "Folder",
-			},
-			to: FolderRef {
-				id: "o",
-				path: "Other",
-			},
+			from_path: "Folder",
+			to_path: "Other",
 		},
 		&fixture.sink("Other"),
 	);
@@ -458,21 +426,26 @@ fn a_failing_versions_store_puts_the_moved_note_back() {
 	assert!(result.is_err());
 	assert!(fixture.exists("Folder/a.md"));
 	assert!(!fixture.exists("Other/a.md"));
-	assert_eq!(fixture.indexed(), ["f/a.md", "o/c.md", "s/b.md"]);
+	assert_eq!(
+		fixture.indexed(),
+		["Folder/Sub/b.md", "Folder/a.md", "Other/c.md"]
+	);
 }
 
 #[test]
 fn renaming_to_a_name_that_differs_only_in_case_from_a_sibling_is_refused() {
 	let fixture = populated();
 
-	let result =
-		fixture
-			.engine
-			.rename_folder(&fixture.repository(), "Folder", "other", &ids(&["f", "s"]));
+	let result = fixture
+		.engine
+		.rename_folder(&fixture.repository(), "Folder", "other");
 
 	assert!(matches!(result, Err(Error::AlreadyExists(_))));
 	assert!(fixture.exists("Folder/a.md"));
-	assert_eq!(fixture.indexed(), ["f/a.md", "o/c.md", "s/b.md"]);
+	assert_eq!(
+		fixture.indexed(),
+		["Folder/Sub/b.md", "Folder/a.md", "Other/c.md"]
+	);
 }
 
 #[test]
@@ -481,7 +454,7 @@ fn renaming_to_a_different_case_of_the_same_folder_is_allowed() {
 
 	let new_path = fixture
 		.engine
-		.rename_folder(&fixture.repository(), "Folder", "FOLDER", &ids(&["f", "s"]))
+		.rename_folder(&fixture.repository(), "Folder", "FOLDER")
 		.unwrap();
 
 	assert_eq!(new_path, "FOLDER");
@@ -500,14 +473,8 @@ fn moving_onto_a_note_that_differs_only_in_case_is_refused() {
 			&fixture.repository(),
 			&MoveRequest {
 				filename: "a.md",
-				from: FolderRef {
-					id: "f",
-					path: "Folder",
-				},
-				to: FolderRef {
-					id: "o",
-					path: "Other",
-				},
+				from_path: "Folder",
+				to_path: "Other",
 			},
 			&fixture.sink("Other"),
 		)
@@ -524,12 +491,12 @@ fn trashing_picks_a_free_name_even_when_the_trash_has_the_same_name_in_another_c
 	fixture.write("Other/A.md", "# upper\n");
 	fixture
 		.engine
-		.trash_note(&fixture.repository(), "o", "Other", "A.md", TRASH)
+		.trash_note(&fixture.repository(), "Other", "A.md", TRASH)
 		.unwrap();
 
 	let name = fixture
 		.engine
-		.trash_note(&fixture.repository(), "f", "Folder", "a.md", TRASH)
+		.trash_note(&fixture.repository(), "Folder", "a.md", TRASH)
 		.unwrap();
 
 	assert_eq!(name, "a (2).md");

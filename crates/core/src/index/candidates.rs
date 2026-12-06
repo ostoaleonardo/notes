@@ -15,6 +15,7 @@ pub fn backlinks(
 
 	if !normalized.is_empty() {
 		let statement = [
+			sql::FOLDER_PATHS_CTE,
 			sql::BACKLINK_BY_NAME_HEAD,
 			&sql::placeholders(normalized.len(), 0),
 			sql::BACKLINK_BY_NAME_MIDDLE,
@@ -34,7 +35,7 @@ pub fn backlinks(
 
 	collect(
 		connection,
-		sql::BACKLINK_BY_MARKDOWN,
+		&sql::with_folder_paths(sql::BACKLINK_BY_MARKDOWN),
 		[markdown_target],
 		&mut found,
 	)?;
@@ -61,7 +62,12 @@ pub fn mentions(connection: &Connection, terms: &[String]) -> Result<Option<Vec<
 		.join(sql::FTS_OR);
 	let mut found = Vec::new();
 
-	collect(connection, sql::MENTION_CANDIDATES, [query], &mut found)?;
+	collect(
+		connection,
+		&sql::with_folder_paths(sql::MENTION_CANDIDATES),
+		[query],
+		&mut found,
+	)?;
 
 	Ok(Some(unique(found)))
 }
@@ -77,7 +83,7 @@ fn collect<P: rusqlite::Params>(
 
 	while let Some(row) = rows.next()? {
 		found.push(NoteRef {
-			folder_id: row.get(sql::ref_column::FOLDER_ID)?,
+			folder_path: row.get(sql::ref_column::FOLDER_PATH)?,
 			filename: row.get(sql::ref_column::FILENAME)?,
 		});
 	}

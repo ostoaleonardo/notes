@@ -1,7 +1,6 @@
 pub mod key {
-	pub const FOLDER_ID: &str = "folderId";
+	pub const FOLDER_PATH: &str = "folderPath";
 	pub const FILENAME: &str = "filename";
-	pub const FILE_URI: &str = "fileUri";
 	pub const TITLE: &str = "title";
 	pub const CREATED_AT: &str = "createdAt";
 	pub const UPDATED_AT: &str = "updatedAt";

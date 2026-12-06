@@ -1,6 +1,6 @@
+use super::NoteSink;
 use super::constants::{ERROR_WRITE_VERIFICATION, TEMP_PREFIX, TEMP_SUFFIX, WRITE_ATTEMPTS};
 use super::fs::stamp_of;
-use super::{LocationScheme, NoteSink};
 use crate::convert::count_i64;
 use crate::error::Result;
 use crate::model::FileStamp;
@@ -10,15 +10,11 @@ use std::path::PathBuf;
 
 pub struct FsSink {
 	root: PathBuf,
-	scheme: LocationScheme,
 }
 
 impl FsSink {
-	pub fn new(root: impl Into<PathBuf>, scheme: LocationScheme) -> Self {
-		Self {
-			root: root.into(),
-			scheme,
-		}
+	pub fn new(root: impl Into<PathBuf>) -> Self {
+		Self { root: root.into() }
 	}
 
 	fn write_once(&self, filename: &str, bytes: &[u8]) -> io::Result<()> {
@@ -37,14 +33,14 @@ impl FsSink {
 
 impl NoteSink for FsSink {
 	fn stat(&self, filename: &str) -> Result<Option<FileStamp>> {
-		Ok(stamp_of(&self.root, &self.scheme, filename))
+		Ok(stamp_of(&self.root, filename))
 	}
 
 	fn write(&self, filename: &str, text: &str) -> Result<FileStamp> {
 		for _ in 0..WRITE_ATTEMPTS {
 			self.write_once(filename, text.as_bytes())?;
 
-			if let Some(stamp) = stamp_of(&self.root, &self.scheme, filename)
+			if let Some(stamp) = stamp_of(&self.root, filename)
 				&& stamp.size == count_i64(text.len())
 			{
 				return Ok(stamp);

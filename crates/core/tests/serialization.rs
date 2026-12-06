@@ -19,7 +19,6 @@ fn shape<T: Serialize + DeserializeOwned + PartialEq + std::fmt::Debug>(value: &
 
 fn stamp() -> FileStamp {
 	FileStamp {
-		location: "content://note".to_string(),
 		modified: 10,
 		size: 4,
 	}
@@ -27,18 +26,14 @@ fn stamp() -> FileStamp {
 
 #[test]
 fn serializes_file_records_with_snake_case_fields() {
-	assert_eq!(
-		shape(&stamp()),
-		json!({ "location": "content://note", "modified": 10, "size": 4 })
-	);
+	assert_eq!(shape(&stamp()), json!({ "modified": 10, "size": 4 }));
 	assert_eq!(
 		shape(&SourceFile {
-			location: "a".to_string(),
 			filename: "a.md".to_string(),
 			modified: 1,
 			size: 2,
 		}),
-		json!({ "location": "a", "filename": "a.md", "modified": 1, "size": 2 })
+		json!({ "filename": "a.md", "modified": 1, "size": 2 })
 	);
 	assert_eq!(
 		shape(&SaveRequest {
@@ -61,7 +56,7 @@ fn serializes_file_records_with_snake_case_fields() {
 fn serializes_outcomes_as_externally_tagged_variants() {
 	assert_eq!(
 		shape(&SaveOutcome::Saved(stamp())),
-		json!({ "Saved": { "location": "content://note", "modified": 10, "size": 4 } })
+		json!({ "Saved": { "modified": 10, "size": 4 } })
 	);
 	assert_eq!(
 		shape(&SaveOutcome::Conflict { disk_modified: 7 }),
@@ -91,7 +86,7 @@ fn serializes_reports_and_query_results() {
 		write_ms: 4,
 	};
 	let indexed = IndexedNotes {
-		folder_ids: vec!["f".to_string()],
+		folder_paths: vec!["f".to_string()],
 		filenames: vec!["a.md".to_string()],
 		modified: vec![5],
 	};
@@ -103,7 +98,7 @@ fn serializes_reports_and_query_results() {
 	assert_eq!(shape(&stats)["write_ms"], json!(4));
 	assert_eq!(
 		shape(&indexed),
-		json!({ "folder_ids": ["f"], "filenames": ["a.md"], "modified": [5] })
+		json!({ "folder_paths": ["f"], "filenames": ["a.md"], "modified": [5] })
 	);
 	assert_eq!(
 		shape(&rows),

@@ -2,7 +2,7 @@ use crate::Engine;
 use crate::records::{EngineError, MoveReport, MoveRequest};
 use crate::repository::{ForeignRepository, RepositoryFiles, VersionsHandle};
 use crate::source::{ForeignSink, NoteSink};
-use engine::ops::{FolderRef, MoveRequest as CoreMoveRequest};
+use engine::ops::MoveRequest as CoreMoveRequest;
 use std::sync::Arc;
 
 #[uniffi::export]
@@ -13,7 +13,6 @@ impl Engine {
 		versions: Arc<VersionsHandle>,
 		path: String,
 		new_name: String,
-		affected_folder_ids: Vec<String>,
 	) -> Result<String, EngineError> {
 		let ops = ForeignRepository::new(repository);
 		let repository = engine::ops::Repository {
@@ -21,9 +20,7 @@ impl Engine {
 			versions: versions.core(),
 		};
 
-		Ok(self
-			.inner
-			.rename_folder(&repository, &path, &new_name, &affected_folder_ids)?)
+		Ok(self.inner.rename_folder(&repository, &path, &new_name)?)
 	}
 
 	pub fn remove_folder(
@@ -31,7 +28,6 @@ impl Engine {
 		repository: Arc<dyn RepositoryFiles>,
 		versions: Arc<VersionsHandle>,
 		path: String,
-		folder_ids: Vec<String>,
 		drop_versions: bool,
 	) -> Result<(), EngineError> {
 		let ops = ForeignRepository::new(repository);
@@ -42,14 +38,13 @@ impl Engine {
 
 		Ok(self
 			.inner
-			.remove_folder(&repository, &path, &folder_ids, drop_versions)?)
+			.remove_folder(&repository, &path, drop_versions)?)
 	}
 
 	pub fn trash_note(
 		&self,
 		repository: Arc<dyn RepositoryFiles>,
 		versions: Arc<VersionsHandle>,
-		folder_id: String,
 		folder_path: String,
 		filename: String,
 		trash_path: String,
@@ -60,13 +55,9 @@ impl Engine {
 			versions: versions.core(),
 		};
 
-		Ok(self.inner.trash_note(
-			&repository,
-			&folder_id,
-			&folder_path,
-			&filename,
-			&trash_path,
-		)?)
+		Ok(self
+			.inner
+			.trash_note(&repository, &folder_path, &filename, &trash_path)?)
 	}
 
 	pub fn move_note(
@@ -89,14 +80,8 @@ impl Engine {
 				&repository,
 				&CoreMoveRequest {
 					filename: &request.filename,
-					from: FolderRef {
-						id: &request.from_folder_id,
-						path: &request.from_path,
-					},
-					to: FolderRef {
-						id: &request.to_folder_id,
-						path: &request.to_path,
-					},
+					from_path: &request.from_path,
+					to_path: &request.to_path,
 				},
 				&sink,
 			)?

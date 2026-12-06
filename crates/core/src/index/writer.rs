@@ -1,4 +1,4 @@
-use super::sql;
+use super::{folders, sql};
 use crate::collation::SortKeys;
 use crate::convert::count_i64;
 use crate::error::Result;
@@ -7,11 +7,21 @@ use rusqlite::{Transaction, params};
 
 pub fn write_batch(
 	transaction: &Transaction<'_>,
-	folder_id: &str,
+	folder_path: &str,
 	notes: &[IndexedNote],
 	removed: &[String],
 	keys: &SortKeys,
 ) -> Result<()> {
+	let folder_id = if notes.is_empty() {
+		folders::find(transaction, folder_path)?
+	} else {
+		Some(folders::ensure(transaction, folder_path)?)
+	};
+
+	let Some(folder_id) = folder_id else {
+		return Ok(());
+	};
+
 	for filename in removed {
 		delete_existing(transaction, folder_id, filename)?;
 	}
@@ -24,30 +34,41 @@ pub fn write_batch(
 	Ok(())
 }
 
-pub fn delete_folder(transaction: &Transaction<'_>, folder_id: &str) -> Result<()> {
-	transaction.execute(sql::DELETE_FTS_BY_FOLDER, [folder_id])?;
-	transaction.execute(sql::DELETE_NOTES_BY_FOLDER, [folder_id])?;
-
-	Ok(())
+pub fn delete_folder(transaction: &Transaction<'_>, folder_path: &str) -> Result<()> {
+	folders::delete(transaction, folder_path)
 }
 
-pub fn mark_stale(transaction: &Transaction<'_>, folder_id: &str, limit: u32) -> Result<usize> {
+pub fn rename_folder(
+	transaction: &Transaction<'_>,
+	folder_path: &str,
+	new_name: &str,
+) -> Result<()> {
+	folders::rename(transaction, folder_path, new_name)
+}
+
+pub fn mark_stale(transaction: &Transaction<'_>, folder_path: &str, limit: u32) -> Result<usize> {
+	let Some(folder_id) = folders::find(transaction, folder_path)? else {
+		return Ok(0);
+	};
+
 	Ok(transaction.execute(sql::MARK_NOTES_STALE, params![folder_id, limit])?)
 }
 
-fn delete_existing(transaction: &Transaction<'_>, folder_id: &str, filename: &str) -> Result<()> {
-	let id: Option<i64> = transaction
+fn delete_existing(transaction: &Transaction<'_>, folder_id: i64, filename: &str) -> Result<()> {
+	let note_id: Option<i64> = transaction
 		.prepare_cached(sql::SELECT_NOTE_ID)?
 		.query_row(params![folder_id, filename], |row| {
 			row.get(sql::FIRST_COLUMN)
 		})
 		.ok();
 
-	if let Some(id) = id {
-		transaction.prepare_cached(sql::DELETE_FTS)?.execute([id])?;
+	if let Some(note_id) = note_id {
+		transaction
+			.prepare_cached(sql::DELETE_FTS)?
+			.execute([note_id])?;
 		transaction
 			.prepare_cached(sql::DELETE_NOTE)?
-			.execute([id])?;
+			.execute([note_id])?;
 	}
 
 	Ok(())
@@ -55,7 +76,7 @@ fn delete_existing(transaction: &Transaction<'_>, folder_id: &str, filename: &st
 
 fn insert(
 	transaction: &Transaction<'_>,
-	folder_id: &str,
+	folder_id: i64,
 	note: &IndexedNote,
 	keys: &SortKeys,
 ) -> Result<()> {
@@ -68,7 +89,6 @@ fn insert(
 		.execute(params![
 			folder_id,
 			input.filename,
-			input.location,
 			title,
 			keys.key(title),
 			input.modified,
@@ -77,21 +97,21 @@ fn insert(
 			parsed.frontmatter,
 		])?;
 
-	let id = transaction.last_insert_rowid();
+	let note_id = transaction.last_insert_rowid();
 
-	insert_tags(transaction, id, &parsed.tags)?;
-	insert_links(transaction, id, &parsed.links)?;
+	insert_tags(transaction, note_id, &parsed.tags)?;
+	insert_links(transaction, note_id, &parsed.links)?;
 	insert_all(
 		transaction,
 		sql::INSERT_MARKDOWN_LINK,
-		id,
+		note_id,
 		&parsed.markdown_links,
 	)?;
-	insert_properties(transaction, id, &parsed.properties)?;
+	insert_properties(transaction, note_id, &parsed.properties)?;
 
 	transaction
 		.prepare_cached(sql::INSERT_FTS)?
-		.execute(params![id, title, parsed.content])?;
+		.execute(params![note_id, title, parsed.content])?;
 
 	Ok(())
 }

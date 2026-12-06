@@ -1,3 +1,4 @@
+use crate::constants::NOTE_PATH_SEPARATOR;
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -21,7 +22,7 @@ pub struct Link {
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub struct NoteRef {
-	pub folder_id: String,
+	pub folder_path: String,
 	pub filename: String,
 }
 
@@ -39,7 +40,6 @@ pub struct ParsedNote {
 #[derive(Debug, Clone)]
 pub struct NoteInput {
 	pub filename: String,
-	pub location: String,
 	pub modified: i64,
 	pub size: i64,
 	pub text: String,
@@ -60,10 +60,40 @@ pub struct ScannedFile {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct SourceFile {
-	pub location: String,
 	pub filename: String,
 	pub modified: i64,
 	pub size: i64,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct NoteFile {
+	pub folder_path: String,
+	pub filename: String,
+	pub modified: i64,
+	pub size: i64,
+}
+
+impl NoteFile {
+	pub fn new(folder_path: &str, file: &SourceFile) -> Self {
+		Self {
+			folder_path: folder_path.to_string(),
+			filename: file.filename.clone(),
+			modified: file.modified,
+			size: file.size,
+		}
+	}
+
+	pub fn path(&self) -> String {
+		note_path(&self.folder_path, &self.filename)
+	}
+}
+
+pub fn note_path(folder_path: &str, filename: &str) -> String {
+	if folder_path.is_empty() {
+		filename.to_string()
+	} else {
+		format!("{folder_path}{NOTE_PATH_SEPARATOR}{filename}")
+	}
 }
 
 impl From<&SourceFile> for ScannedFile {
@@ -80,7 +110,6 @@ impl NoteInput {
 	pub fn from_file(file: &SourceFile, text: String) -> Self {
 		Self {
 			filename: file.filename.clone(),
-			location: file.location.clone(),
 			modified: file.modified,
 			size: file.size,
 			text,
@@ -126,7 +155,7 @@ pub struct BatchStats {
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct IndexedNotes {
-	pub folder_ids: Vec<String>,
+	pub folder_paths: Vec<String>,
 	pub filenames: Vec<String>,
 	pub modified: Vec<i64>,
 }
@@ -147,7 +176,6 @@ pub struct QueryResult {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct FileStamp {
-	pub location: String,
 	pub modified: i64,
 	pub size: i64,
 }

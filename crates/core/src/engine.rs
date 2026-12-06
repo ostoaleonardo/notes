@@ -13,7 +13,6 @@ use crate::search::{self, BodyCache, Combined, SearchRequest, SearchSession, War
 use crate::source::NoteReader;
 use crate::syntax::parse_note;
 use rayon::prelude::*;
-use std::collections::HashSet;
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::Instant;
@@ -33,17 +32,17 @@ impl Engine {
 		})
 	}
 
-	pub fn plan(&self, folder_id: &str, scanned: &[ScannedFile]) -> Result<ReconcilePlan> {
-		let existing = self.open()?.metas(folder_id)?;
+	pub fn plan(&self, folder_path: &str, scanned: &[ScannedFile]) -> Result<ReconcilePlan> {
+		let existing = self.open()?.metas(folder_path)?;
 		Ok(reconcile::plan(&existing, scanned))
 	}
 
-	pub fn remove(&self, folder_id: &str, filenames: &[String]) -> Result<()> {
+	pub fn remove(&self, folder_path: &str, filenames: &[String]) -> Result<()> {
 		self.open()?
-			.write(folder_id, &[], filenames, &self.sort_keys)
+			.write(folder_path, &[], filenames, &self.sort_keys)
 	}
 
-	pub fn write(&self, folder_id: &str, inputs: Vec<NoteInput>) -> Result<BatchStats> {
+	pub fn write(&self, folder_path: &str, inputs: Vec<NoteInput>) -> Result<BatchStats> {
 		let parse_start = Instant::now();
 
 		let notes: Vec<IndexedNote> = inputs
@@ -58,7 +57,7 @@ impl Engine {
 		let write_start = Instant::now();
 
 		self.open()?
-			.write(folder_id, &notes, &[], &self.sort_keys)?;
+			.write(folder_path, &notes, &[], &self.sort_keys)?;
 
 		Ok(BatchStats {
 			notes: count_u32(notes.len()),
@@ -102,15 +101,15 @@ impl Engine {
 		))
 	}
 
-	pub fn warm(&self, folder_ids: &[String], source: Arc<dyn NoteReader>) -> Result<Warmup> {
-		let (statement, params) = search::warm_statement(folder_ids);
+	pub fn warm(&self, folder_paths: &[String], source: Arc<dyn NoteReader>) -> Result<Warmup> {
+		let (statement, params) = search::warm_statement(folder_paths);
 		let candidates = self.open()?.search_candidates(&statement, &params)?;
 
 		Ok(Warmup::new(candidates, source, self.bodies.clone()))
 	}
 
-	pub fn list_notes(&self, folder_ids: &[String]) -> Result<String> {
-		self.open()?.list_notes(folder_ids)
+	pub fn list_notes(&self, folder_paths: &[String]) -> Result<String> {
+		self.open()?.list_notes(folder_paths)
 	}
 
 	pub fn backlink_candidates(
@@ -125,16 +124,16 @@ impl Engine {
 		self.open()?.mention_candidates(terms)
 	}
 
-	pub fn delete_folder(&self, folder_id: &str) -> Result<()> {
-		self.open()?.delete_folder(folder_id)
+	pub fn delete_folder(&self, folder_path: &str) -> Result<()> {
+		self.open()?.delete_folder(folder_path)
 	}
 
-	pub fn mark_stale(&self, folder_id: &str, limit: u32) -> Result<usize> {
-		self.open()?.mark_stale(folder_id, limit)
+	pub fn mark_stale(&self, folder_path: &str, limit: u32) -> Result<usize> {
+		self.open()?.mark_stale(folder_path, limit)
 	}
 
-	pub fn prune(&self, keep: &HashSet<String>) -> Result<()> {
-		self.open()?.prune(keep)
+	pub fn rename_folder_index(&self, folder_path: &str, new_name: &str) -> Result<()> {
+		self.open()?.rename_folder(folder_path, new_name)
 	}
 
 	fn open(&self) -> Result<Lease<'_>> {
@@ -147,13 +146,13 @@ fn elapsed_ms(start: Instant) -> u64 {
 }
 
 fn load_indexed_facets(index: &Index, candidates: &[Candidate], facets: &mut Facets) -> Result<()> {
-	let ids: Vec<i64> = candidates
+	let note_ids: Vec<i64> = candidates
 		.iter()
-		.map(|candidate| candidate.id)
-		.filter(|id| *id > 0)
+		.map(|candidate| candidate.note_id)
+		.filter(|note_id| *note_id > 0)
 		.collect();
 
-	for chunk in ids.chunks(FACET_CHUNK) {
+	for chunk in note_ids.chunks(FACET_CHUNK) {
 		let part = index.facets(chunk)?;
 
 		facets.tags.extend(part.tags);

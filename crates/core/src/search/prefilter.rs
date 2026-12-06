@@ -6,6 +6,7 @@ use super::constants::{
 };
 use super::query::Node;
 use super::sql;
+use crate::index::FOLDER_PATHS_CTE;
 use crate::names::nfc;
 use serde::{Deserialize, Serialize};
 
@@ -211,12 +212,12 @@ fn to_match(node: &Requirement) -> Option<String> {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct MatchIds {
+pub struct NoteIdMatch {
 	pub sql: String,
 	pub params: Vec<String>,
 }
 
-fn build_ids(node: &Requirement, params: &mut Vec<String>) -> String {
+fn build_note_ids(node: &Requirement, params: &mut Vec<String>) -> String {
 	if let Some(found) = to_match(node) {
 		params.push(found);
 
@@ -238,25 +239,25 @@ fn build_ids(node: &Requirement, params: &mut Vec<String>) -> String {
 			};
 			let parts: Vec<String> = children
 				.iter()
-				.map(|child| build_ids(child, params))
+				.map(|child| build_note_ids(child, params))
 				.collect();
 
 			format!(
 				"{}{}{}",
-				sql::SELECT_IDS_HEAD,
+				sql::SELECT_NOTE_IDS_HEAD,
 				parts.join(joiner),
-				sql::SELECT_IDS_TAIL
+				sql::SELECT_NOTE_IDS_TAIL
 			)
 		}
 		Requirement::Fts { .. } => unreachable!("an FTS requirement always has a match"),
 	}
 }
 
-pub fn compile_match_ids(tree: &Requirement) -> MatchIds {
+pub fn compile_note_id_match(tree: &Requirement) -> NoteIdMatch {
 	let mut params = Vec::new();
-	let body = build_ids(tree, &mut params);
+	let body = build_note_ids(tree, &mut params);
 
-	MatchIds {
+	NoteIdMatch {
 		sql: format!("({body})"),
 		params,
 	}
@@ -277,40 +278,45 @@ fn order_of(sort: Sort) -> Vec<(&'static str, &'static str)> {
 	match sort {
 		Sort::NameAsc => vec![
 			(sql::BY_SORT_KEY, sql::ASCENDING),
-			(sql::BY_ID, sql::ASCENDING),
+			(sql::BY_NOTE_ID, sql::ASCENDING),
 		],
 		Sort::NameDesc => vec![
 			(sql::BY_SORT_KEY, sql::DESCENDING),
-			(sql::BY_ID, sql::DESCENDING),
+			(sql::BY_NOTE_ID, sql::DESCENDING),
 		],
 		Sort::ModifiedDesc | Sort::CreatedDesc => vec![
 			(sql::BY_MODIFIED, sql::DESCENDING),
 			(sql::BY_SORT_KEY, sql::ASCENDING),
-			(sql::BY_ID, sql::ASCENDING),
+			(sql::BY_NOTE_ID, sql::ASCENDING),
 		],
 		Sort::ModifiedAsc | Sort::CreatedAsc => vec![
 			(sql::BY_MODIFIED, sql::ASCENDING),
 			(sql::BY_SORT_KEY, sql::ASCENDING),
-			(sql::BY_ID, sql::ASCENDING),
+			(sql::BY_NOTE_ID, sql::ASCENDING),
 		],
 	}
 }
 
-pub fn candidates_sql(tree: Option<&Requirement>, folder_ids: &[String], sort: Sort) -> MatchIds {
-	let placeholders = vec![sql::PLACEHOLDER; folder_ids.len()].join(sql::PLACEHOLDER_SEPARATOR);
+pub fn candidates_sql(
+	tree: Option<&Requirement>,
+	folder_paths: &[String],
+	sort: Sort,
+) -> NoteIdMatch {
+	let placeholders = vec![sql::PLACEHOLDER; folder_paths.len()].join(sql::PLACEHOLDER_SEPARATOR);
 	let mut statement = format!(
-		"{}{placeholders}{}",
+		"{}{}{placeholders}{}",
+		FOLDER_PATHS_CTE,
 		sql::CANDIDATES_HEAD,
 		sql::CANDIDATES_FOLDERS_TAIL
 	);
-	let mut params: Vec<String> = folder_ids.to_vec();
+	let mut params: Vec<String> = folder_paths.to_vec();
 
 	if let Some(tree) = tree {
-		let ids = compile_match_ids(tree);
+		let matched = compile_note_id_match(tree);
 
-		statement.push_str(sql::CANDIDATES_IDS_HEAD);
-		statement.push_str(&ids.sql);
-		params.extend(ids.params);
+		statement.push_str(sql::CANDIDATES_NOTE_IDS_HEAD);
+		statement.push_str(&matched.sql);
+		params.extend(matched.params);
 	}
 
 	let order: Vec<String> = order_of(sort)
@@ -321,7 +327,7 @@ pub fn candidates_sql(tree: Option<&Requirement>, folder_ids: &[String], sort: S
 	statement.push_str(sql::CANDIDATES_ORDER);
 	statement.push_str(&order.join(sql::ORDER_SEPARATOR));
 
-	MatchIds {
+	NoteIdMatch {
 		sql: statement,
 		params,
 	}

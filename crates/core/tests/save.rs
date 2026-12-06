@@ -2,13 +2,11 @@ use engine::engine::Engine;
 use engine::error::{Error, Result as EngineResult};
 use engine::model::{FileStamp, SaveOutcome, SaveRequest, Value};
 use engine::repository::{FsRepository, RepositoryFiles};
-use engine::source::{FsSink, FsSource, LocationScheme, NoteSink};
+use engine::source::{FsSink, FsSource, NoteSink};
 use engine::versions::{HistoryMove, NewVersion, RepositoryVersions};
 use std::fs;
 use std::sync::Arc;
 use tempfile::TempDir;
-
-const URI_PREFIX: &str = "content://tree/document/root%2F";
 
 struct Repository {
 	directory: TempDir,
@@ -24,7 +22,7 @@ impl Repository {
 
 		Self {
 			engine: Engine::new(directory.path().join("index.db"), "en").unwrap(),
-			sink: FsSink::new(&notes, LocationScheme::android(URI_PREFIX)),
+			sink: FsSink::new(&notes),
 			directory,
 		}
 	}
@@ -70,7 +68,6 @@ fn creates_the_file_and_indexes_the_note() {
 		fs::read_to_string(repository.notes().join("a.md")).unwrap(),
 		"#tag a"
 	);
-	assert_eq!(stamp.location, format!("{URI_PREFIX}a.md"));
 	assert_eq!(stamp.size, 6);
 	assert_eq!(repository.indexed(), ["a.md"]);
 }
@@ -216,7 +213,7 @@ fn keeps_the_index_consistent_with_a_later_scan() {
 	saved(repository.save("a.md", "a", None));
 	saved(repository.save("b.md", "b", None));
 
-	let source = FsSource::new(repository.notes(), LocationScheme::android(URI_PREFIX));
+	let source = FsSource::new(repository.notes());
 	let stats = repository.engine.sync("repo", &source, &|_, _| {}).unwrap();
 
 	assert_eq!((stats.added, stats.updated, stats.unchanged), (0, 0, 2));
@@ -297,7 +294,7 @@ fn reports_a_conflict_without_blocking_the_other_notes_of_the_batch() {
 fn reports_a_failed_write_and_still_indexes_the_rest() {
 	let repository = Repository::new();
 	let sink = FailingSink {
-		inner: FsSink::new(repository.notes(), LocationScheme::android(URI_PREFIX)),
+		inner: FsSink::new(repository.notes()),
 		failing: "bad.md",
 	};
 
@@ -347,7 +344,7 @@ impl NoteSink for CoarseClockSink {
 fn saving_with_the_returned_stamp_never_conflicts_on_a_coarse_clock() {
 	let repository = Repository::new();
 	let sink = CoarseClockSink {
-		inner: FsSink::new(repository.notes(), LocationScheme::android(URI_PREFIX)),
+		inner: FsSink::new(repository.notes()),
 	};
 
 	let first = repository

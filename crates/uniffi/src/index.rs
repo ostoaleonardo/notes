@@ -1,7 +1,6 @@
 use crate::Engine;
 use crate::records::{EngineError, NoteRefsReport, QueryReport, Value};
 use engine::model::IndexedNotes;
-use std::collections::HashSet;
 
 #[uniffi::export]
 impl Engine {
@@ -14,8 +13,8 @@ impl Engine {
 		Ok(self.inner.query(&sql, &bound)?.into())
 	}
 
-	pub fn list_notes(&self, folder_ids: Vec<String>) -> Result<String, EngineError> {
-		Ok(self.inner.list_notes(&folder_ids)?)
+	pub fn list_notes(&self, folder_paths: Vec<String>) -> Result<String, EngineError> {
+		Ok(self.inner.list_notes(&folder_paths)?)
 	}
 
 	pub fn backlink_candidates(
@@ -36,17 +35,11 @@ impl Engine {
 		Ok(self.inner.mention_candidates(&terms)?.map(Into::into))
 	}
 
-	pub fn delete_folder(&self, folder_id: String) -> Result<(), EngineError> {
-		Ok(self.inner.delete_folder(&folder_id)?)
+	pub fn delete_folder(&self, folder_path: String) -> Result<(), EngineError> {
+		Ok(self.inner.delete_folder(&folder_path)?)
 	}
 
-	pub fn mark_stale(&self, folder_id: String, limit: u32) -> Result<u32, EngineError> {
-		Ok(self.inner.mark_stale(&folder_id, limit)? as u32)
-	}
-
-	pub fn prune(&self, keep: Vec<String>) -> Result<(), EngineError> {
-		Ok(self
-			.inner
-			.prune(&keep.into_iter().collect::<HashSet<_>>())?)
+	pub fn mark_stale(&self, folder_path: String, limit: u32) -> Result<u32, EngineError> {
+		Ok(self.inner.mark_stale(&folder_path, limit)? as u32)
 	}
 }

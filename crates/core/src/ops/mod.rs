@@ -18,15 +18,10 @@ pub enum MoveOutcome {
 	SourceMissing,
 }
 
-pub struct FolderRef<'a> {
-	pub id: &'a str,
-	pub path: &'a str,
-}
-
 pub struct MoveRequest<'a> {
 	pub filename: &'a str,
-	pub from: FolderRef<'a>,
-	pub to: FolderRef<'a>,
+	pub from_path: &'a str,
+	pub to_path: &'a str,
 }
 
 pub struct Repository<'a> {
@@ -93,7 +88,6 @@ impl Engine {
 		repository: &Repository<'_>,
 		path: &str,
 		new_name: &str,
-		affected_folder_ids: &[String],
 	) -> Result<String> {
 		validate_name(new_name)?;
 
@@ -109,12 +103,12 @@ impl Engine {
 
 		repository.ops.rename_dir(path, new_name)?;
 
-		let rest = affected_folder_ids
-			.iter()
-			.try_for_each(|id| self.delete_folder(id))
-			.and_then(|()| repository.versions.rename_under(path, &new_path));
+		self.rename_folder_index(path, new_name).inspect_err(|_| {
+			let _ = repository.ops.rename_dir(&new_path, old_name);
+		})?;
 
-		if let Err(error) = rest {
+		if let Err(error) = repository.versions.rename_under(path, &new_path) {
+			let _ = self.rename_folder_index(&new_path, old_name);
 			let _ = repository.ops.rename_dir(&new_path, old_name);
 
 			return Err(error);
@@ -127,13 +121,9 @@ impl Engine {
 		&self,
 		repository: &Repository<'_>,
 		path: &str,
-		folder_ids: &[String],
 		drop_versions: bool,
 	) -> Result<()> {
-		for id in folder_ids {
-			self.delete_folder(id)?;
-		}
-
+		self.delete_folder(path)?;
 		repository.ops.remove_dir(path)?;
 
 		if drop_versions {
@@ -146,7 +136,6 @@ impl Engine {
 	pub fn trash_note(
 		&self,
 		repository: &Repository<'_>,
-		folder_id: &str,
 		folder_path: &str,
 		filename: &str,
 		trash_path: &str,
@@ -172,7 +161,7 @@ impl Engine {
 			}
 		}
 
-		self.remove(folder_id, &[filename.to_string()])?;
+		self.remove(folder_path, &[filename.to_string()])?;
 
 		Ok(target_name)
 	}
@@ -183,14 +172,18 @@ impl Engine {
 		request: &MoveRequest<'_>,
 		to_sink: &dyn NoteSink,
 	) -> Result<MoveOutcome> {
-		let MoveRequest { filename, from, to } = request;
+		let MoveRequest {
+			filename,
+			from_path,
+			to_path,
+		} = request;
 
 		validate_name(filename)?;
 
-		let source = join(from.path, filename);
-		let target = join(to.path, filename);
+		let source = join(from_path, filename);
+		let target = join(to_path, filename);
 
-		if colliding_sibling(repository.ops, to.path, filename, None)? {
+		if colliding_sibling(repository.ops, to_path, filename, None)? {
 			return Ok(MoveOutcome::TargetExists);
 		}
 
@@ -212,14 +205,13 @@ impl Engine {
 			.stat(filename)?
 			.ok_or_else(|| Error::Io(io::Error::new(ErrorKind::NotFound, target.clone())))?;
 
-		let _ = self.remove(from.id, &[filename.to_string()]);
+		let _ = self.remove(from_path, &[filename.to_string()]);
 
 		if let Some(text) = repository.ops.read_text(&target)? {
 			let _ = self.write(
-				to.id,
+				to_path,
 				vec![NoteInput {
 					filename: filename.to_string(),
-					location: stamp.location.clone(),
 					modified: stamp.modified,
 					size: stamp.size,
 					text,

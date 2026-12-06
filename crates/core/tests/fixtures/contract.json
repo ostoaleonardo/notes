@@ -35,9 +35,8 @@
   },
   "listing": [
     {
-      "folderId": "root",
+      "folderPath": "",
       "filename": "Alpha.md",
-      "fileUri": "content://tree/document/root%2FAlpha.md",
       "title": "Alpha",
       "createdAt": 1700000000000,
       "updatedAt": 1700000000000,
@@ -65,9 +64,8 @@
       "rawFrontmatter": "tags:\n  - project\n  - area/work\naliases:\n  - A\nstatus: draft\npriority: 2"
     },
     {
-      "folderId": "root",
+      "folderPath": "",
       "filename": "Beta.md",
-      "fileUri": "content://tree/document/root%2FBeta.md",
       "title": "Beta",
       "createdAt": 1700000001000,
       "updatedAt": 1700000001000,
@@ -81,9 +79,8 @@
       "rawFrontmatter": null
     },
     {
-      "folderId": "root",
+      "folderPath": "",
       "filename": "Empty.md",
-      "fileUri": "content://tree/document/root%2FEmpty.md",
       "title": "Empty",
       "createdAt": 1700000005000,
       "updatedAt": 1700000005000,
@@ -95,9 +92,8 @@
       "rawFrontmatter": null
     },
     {
-      "folderId": "root",
+      "folderPath": "",
       "filename": "Gamma.md",
-      "fileUri": "content://tree/document/root%2FGamma.md",
       "title": "Gamma",
       "createdAt": 1700000002000,
       "updatedAt": 1700000002000,
@@ -109,9 +105,8 @@
       "rawFrontmatter": null
     },
     {
-      "folderId": "root",
+      "folderPath": "",
       "filename": "Invalid fm.md",
-      "fileUri": "content://tree/document/root%2FInvalid%20fm.md",
       "title": "Invalid fm",
       "createdAt": 1700000004000,
       "updatedAt": 1700000004000,
@@ -123,9 +118,8 @@
       "rawFrontmatter": null
     },
     {
-      "folderId": "root",
+      "folderPath": "",
       "filename": "Ünïcode título.md",
-      "fileUri": "content://tree/document/root%2F%C3%9Cn%C3%AFcode%20t%C3%ADtulo.md",
       "title": "Ünïcode título",
       "createdAt": 1700000003000,
       "updatedAt": 1700000003000,
@@ -142,9 +136,8 @@
       "rawFrontmatter": "tags: [é, 日本]"
     },
     {
-      "folderId": "sub",
+      "folderPath": "sub",
       "filename": "Alpha.md",
-      "fileUri": "content://tree/document/root%2FAlpha.md",
       "title": "Alpha",
       "createdAt": 1700000000000,
       "updatedAt": 1700000000000,
@@ -158,9 +151,8 @@
       "rawFrontmatter": null
     },
     {
-      "folderId": "sub",
+      "folderPath": "sub",
       "filename": "Delta.md",
-      "fileUri": "content://tree/document/root%2FDelta.md",
       "title": "Delta",
       "createdAt": 1700000001000,
       "updatedAt": 1700000001000,
@@ -176,18 +168,18 @@
     }
   ],
   "indexed": [
-    "root/Alpha.md",
-    "root/Beta.md",
-    "root/Empty.md",
-    "root/Gamma.md",
-    "root/Invalid fm.md",
-    "root/Ünïcode título.md",
+    "Alpha.md",
+    "Beta.md",
+    "Empty.md",
+    "Gamma.md",
+    "Invalid fm.md",
     "sub/Alpha.md",
-    "sub/Delta.md"
+    "sub/Delta.md",
+    "Ünïcode título.md"
   ],
   "tags": {
     "columns": [
-      "folder_id",
+      "path",
       "filename",
       "position",
       "name",
@@ -195,35 +187,35 @@
     ],
     "rows": [
       [
-        "root",
+        "",
         "Alpha.md",
         0,
         "project",
         0
       ],
       [
-        "root",
+        "",
         "Alpha.md",
         1,
         "area/work",
         0
       ],
       [
-        "root",
+        "",
         "Alpha.md",
         2,
         "inline",
         1
       ],
       [
-        "root",
+        "",
         "Ünïcode título.md",
         0,
         "é",
         0
       ],
       [
-        "root",
+        "",
         "Ünïcode título.md",
         1,
         "日本",
@@ -233,7 +225,7 @@
   },
   "links": {
     "columns": [
-      "folder_id",
+      "path",
       "filename",
       "position",
       "text",
@@ -242,7 +234,7 @@
     ],
     "rows": [
       [
-        "root",
+        "",
         "Alpha.md",
         0,
         "Beta",
@@ -250,7 +242,7 @@
         null
       ],
       [
-        "root",
+        "",
         "Alpha.md",
         1,
         "Beta",
@@ -258,7 +250,7 @@
         null
       ],
       [
-        "root",
+        "",
         "Alpha.md",
         2,
         "Gamma#Heading",
@@ -266,7 +258,7 @@
         "gamma"
       ],
       [
-        "root",
+        "",
         "Alpha.md",
         3,
         "Beta",
@@ -274,7 +266,7 @@
         null
       ],
       [
-        "root",
+        "",
         "Beta.md",
         0,
         "Alpha",
@@ -282,7 +274,7 @@
         null
       ],
       [
-        "root",
+        "",
         "Ünïcode título.md",
         0,
         "Beta",
@@ -317,7 +309,7 @@
   },
   "markdown_links": {
     "columns": [
-      "folder_id",
+      "path",
       "filename",
       "position",
       "target"
@@ -326,7 +318,7 @@
   },
   "properties": {
     "columns": [
-      "folder_id",
+      "path",
       "filename",
       "position",
       "key",
@@ -334,21 +326,21 @@
     ],
     "rows": [
       [
-        "root",
+        "",
         "Alpha.md",
         0,
         "aliases",
         "[\"A\"]"
       ],
       [
-        "root",
+        "",
         "Alpha.md",
         1,
         "status",
         "\"draft\""
       ],
       [
-        "root",
+        "",
         "Alpha.md",
         2,
         "priority",
@@ -358,12 +350,12 @@
   },
   "order": {
     "columns": [
-      "folder_id",
+      "path",
       "filename"
     ],
     "rows": [
       [
-        "root",
+        "",
         "Alpha.md"
       ],
       [
@@ -371,7 +363,7 @@
         "Alpha.md"
       ],
       [
-        "root",
+        "",
         "Beta.md"
       ],
       [
@@ -379,32 +371,32 @@
         "Delta.md"
       ],
       [
-        "root",
+        "",
         "Empty.md"
       ],
       [
-        "root",
+        "",
         "Gamma.md"
       ],
       [
-        "root",
+        "",
         "Invalid fm.md"
       ],
       [
-        "root",
+        "",
         "Ünïcode título.md"
       ]
     ]
   },
   "candidates": {
     "backlinks": [
-      "root/Beta.md",
+      "Beta.md",
       "sub/Delta.md"
     ],
     "mentions": [
-      "root/Alpha.md",
-      "root/Beta.md",
-      "root/Gamma.md",
+      "Alpha.md",
+      "Beta.md",
+      "Gamma.md",
       "sub/Alpha.md",
       "sub/Delta.md"
     ]
@@ -437,33 +429,33 @@
       }
     },
     "after_rename": [
-      "root/Alpha.md",
-      "root/Beta.md",
-      "root/Empty.md",
-      "root/Gamma.md",
-      "root/Invalid fm.md",
-      "root/Renamed.md",
-      "root/Ünïcode título.md",
+      "Alpha.md",
+      "Beta.md",
+      "Empty.md",
+      "Gamma.md",
+      "Invalid fm.md",
+      "Renamed.md",
       "sub/Alpha.md",
-      "sub/Delta.md"
+      "sub/Delta.md",
+      "Ünïcode título.md"
     ],
     "after_delete": [
-      "root/Alpha.md",
-      "root/Beta.md",
-      "root/Empty.md",
-      "root/Gamma.md",
-      "root/Invalid fm.md",
-      "root/Ünïcode título.md",
+      "Alpha.md",
+      "Beta.md",
+      "Empty.md",
+      "Gamma.md",
+      "Invalid fm.md",
       "sub/Alpha.md",
-      "sub/Delta.md"
+      "sub/Delta.md",
+      "Ünïcode título.md"
     ]
   },
   "after_folder_delete": [
-    "root/Alpha.md",
-    "root/Beta.md",
-    "root/Empty.md",
-    "root/Invalid fm.md",
-    "root/Ünïcode título.md"
+    "Alpha.md",
+    "Beta.md",
+    "Empty.md",
+    "Invalid fm.md",
+    "Ünïcode título.md"
   ],
   "parsing": {
     "alpha": {

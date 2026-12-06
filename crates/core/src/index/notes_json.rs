@@ -70,12 +70,12 @@ fn read_link(row: &rusqlite::Row<'_>) -> rusqlite::Result<(i64, String)> {
 	))
 }
 
-pub fn list(connection: &Connection, folder_ids: &[String]) -> Result<String> {
+pub fn list(connection: &Connection, folder_paths: &[String]) -> Result<String> {
 	let mut out = String::new();
 	out.push(token::ARRAY_OPEN);
 
-	if !folder_ids.is_empty() {
-		write_notes(connection, folder_ids, &mut out)?;
+	if !folder_paths.is_empty() {
+		write_notes(connection, folder_paths, &mut out)?;
 	}
 
 	out.push(token::ARRAY_CLOSE);
@@ -83,9 +83,9 @@ pub fn list(connection: &Connection, folder_ids: &[String]) -> Result<String> {
 	Ok(out)
 }
 
-fn write_notes(connection: &Connection, folder_ids: &[String], out: &mut String) -> Result<()> {
-	let wanted: HashSet<&str> = folder_ids.iter().map(String::as_str).collect();
-	let mut notes = connection.prepare(sql::LIST_NOTES)?;
+fn write_notes(connection: &Connection, folder_paths: &[String], out: &mut String) -> Result<()> {
+	let wanted: HashSet<&str> = folder_paths.iter().map(String::as_str).collect();
+	let mut notes = connection.prepare(&sql::with_folder_paths(sql::LIST_NOTES))?;
 	let mut tags = connection.prepare(sql::LIST_TAGS)?;
 	let mut properties = connection.prepare(sql::LIST_PROPERTIES)?;
 	let mut links = connection.prepare(sql::LIST_LINKS)?;
@@ -97,12 +97,12 @@ fn write_notes(connection: &Connection, folder_ids: &[String], out: &mut String)
 	let mut first = true;
 
 	while let Some(row) = rows.next()? {
-		let folder: String = row.get(sql::list_note_column::FOLDER_ID)?;
+		let folder: String = row.get(sql::list_note_column::FOLDER_PATH)?;
 		if !wanted.contains(folder.as_str()) {
 			continue;
 		}
 
-		let id: i64 = row.get(sql::list_note_column::ID)?;
+		let note_id: i64 = row.get(sql::list_note_column::NOTE_ID)?;
 		let modified: i64 = row.get(sql::list_note_column::MODIFIED)?;
 		let invalid: i64 = row.get(sql::list_note_column::INVALID_FRONTMATTER)?;
 		let raw: Option<String> = row.get(sql::list_note_column::FRONTMATTER)?;
@@ -112,7 +112,7 @@ fn write_notes(connection: &Connection, folder_ids: &[String], out: &mut String)
 			(raw, None)
 		};
 		let (inline, frontmatter): (Vec<_>, Vec<_>) = tag_cursor
-			.take(id)?
+			.take(note_id)?
 			.into_iter()
 			.partition(|(_, inline)| *inline);
 
@@ -124,22 +124,12 @@ fn write_notes(connection: &Connection, folder_ids: &[String], out: &mut String)
 		out.reserve(token::ESTIMATED_NOTE_BYTES);
 		out.push(token::OBJECT_OPEN);
 
-		string_field(
-			out,
-			key::FOLDER_ID,
-			&row.get::<_, String>(sql::list_note_column::FOLDER_ID)?,
-		);
+		string_field(out, key::FOLDER_PATH, &folder);
 		out.push(token::SEPARATOR);
 		string_field(
 			out,
 			key::FILENAME,
 			&row.get::<_, String>(sql::list_note_column::FILENAME)?,
-		);
-		out.push(token::SEPARATOR);
-		string_field(
-			out,
-			key::FILE_URI,
-			&row.get::<_, String>(sql::list_note_column::LOCATION)?,
 		);
 		out.push(token::SEPARATOR);
 		string_field(
@@ -164,12 +154,12 @@ fn write_notes(connection: &Connection, folder_ids: &[String], out: &mut String)
 			inline.iter().map(|(name, _)| name.as_str()),
 		);
 		out.push(token::SEPARATOR);
-		properties_field(out, &property_cursor.take(id)?);
+		properties_field(out, &property_cursor.take(note_id)?);
 		out.push(token::SEPARATOR);
 		list_field(
 			out,
 			key::LINK_TEXTS,
-			link_cursor.take(id)?.iter().map(String::as_str),
+			link_cursor.take(note_id)?.iter().map(String::as_str),
 		);
 		out.push(token::SEPARATOR);
 		optional_field(out, key::INVALID_FRONTMATTER, invalid_raw.as_deref());

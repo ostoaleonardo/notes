@@ -7,7 +7,7 @@ use crate::versions::HistoryMove;
 impl Engine {
 	pub fn save_note(
 		&self,
-		folder_id: &str,
+		folder_path: &str,
 		sink: &dyn NoteSink,
 		filename: &str,
 		text: &str,
@@ -19,14 +19,14 @@ impl Engine {
 			expected_modified,
 		};
 
-		let mut outcomes = self.save_notes(folder_id, sink, &[request])?;
+		let mut outcomes = self.save_notes(folder_path, sink, &[request])?;
 
 		Ok(outcomes.remove(0))
 	}
 
 	pub fn save_notes(
 		&self,
-		folder_id: &str,
+		folder_path: &str,
 		sink: &dyn NoteSink,
 		requests: &[SaveRequest],
 	) -> Result<Vec<SaveOutcome>> {
@@ -45,7 +45,7 @@ impl Engine {
 		}
 
 		if !inputs.is_empty() {
-			self.write(folder_id, inputs)?;
+			self.write(folder_path, inputs)?;
 		}
 
 		Ok(outcomes)
@@ -53,7 +53,7 @@ impl Engine {
 
 	pub fn rename_note(
 		&self,
-		folder_id: &str,
+		folder_path: &str,
 		sink: &dyn NoteSink,
 		from: &str,
 		to: &str,
@@ -64,38 +64,43 @@ impl Engine {
 			return Ok(SaveOutcome::Conflict { disk_modified: 0 });
 		}
 
-		let stamp = self.store(folder_id, sink, to, text)?;
+		let stamp = self.store(folder_path, sink, to, text)?;
 
 		if let Some(history) = history
 			&& let Err(error) = history.versions.replace(history.from_path, history.to_path)
 		{
 			let _ = sink.delete(to);
-			let _ = self.remove(folder_id, &[to.to_string()]);
+			let _ = self.remove(folder_path, &[to.to_string()]);
 
 			return Err(error);
 		}
 
 		sink.delete(from)?;
-		self.remove(folder_id, &[from.to_string()])?;
+		self.remove(folder_path, &[from.to_string()])?;
 
 		Ok(SaveOutcome::Saved(stamp))
 	}
 
-	pub fn delete_note(&self, folder_id: &str, sink: &dyn NoteSink, filename: &str) -> Result<()> {
+	pub fn delete_note(
+		&self,
+		folder_path: &str,
+		sink: &dyn NoteSink,
+		filename: &str,
+	) -> Result<()> {
 		sink.delete(filename)?;
-		self.remove(folder_id, &[filename.to_string()])
+		self.remove(folder_path, &[filename.to_string()])
 	}
 
 	fn store(
 		&self,
-		folder_id: &str,
+		folder_path: &str,
 		sink: &dyn NoteSink,
 		filename: &str,
 		text: &str,
 	) -> Result<FileStamp> {
 		let stamp = sink.write(filename, text)?;
 
-		self.write(folder_id, vec![note_input(filename, text, &stamp)])?;
+		self.write(folder_path, vec![note_input(filename, text, &stamp)])?;
 
 		Ok(stamp)
 	}
@@ -135,7 +140,6 @@ fn check(sink: &dyn NoteSink, request: &SaveRequest) -> Result<Option<SaveOutcom
 fn note_input(filename: &str, text: &str, stamp: &FileStamp) -> NoteInput {
 	NoteInput {
 		filename: filename.to_string(),
-		location: stamp.location.clone(),
 		modified: stamp.modified,
 		size: stamp.size,
 		text: text.to_string(),

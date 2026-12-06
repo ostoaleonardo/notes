@@ -1,18 +1,17 @@
 use super::Query;
 use super::cache::BodyCache;
-use super::constants::NOTE_PATH_SEPARATOR;
 use super::evaluate::NoteView;
 use super::prefilter::{Sort, candidates_sql, requirement_of};
 use super::query::Node;
 use super::unindexed::UnindexedNote;
 use crate::error::Result;
 use crate::index::{Candidate, Facets};
-use crate::model::{NoteRef, SourceFile};
+use crate::model::{NoteFile, NoteRef, note_path};
 use crate::source::NoteReader;
 use rayon::prelude::*;
 use serde::Deserialize;
 use serde_json::Map;
-use std::collections::{HashMap, HashSet};
+use std::collections::HashSet;
 use std::sync::Arc;
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -22,8 +21,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 pub struct SearchRequest {
 	pub query: Node,
 	pub sort: Sort,
-	pub folder_ids: Vec<String>,
-	pub folder_path_by_id: HashMap<String, String>,
+	pub folder_paths: Vec<String>,
 	pub pinned: HashSet<String>,
 	pub match_case: bool,
 	#[serde(default)]
@@ -43,7 +41,6 @@ pub struct SearchSession {
 	query: Query,
 	candidates: Vec<Candidate>,
 	facets: Facets,
-	folder_path_by_id: HashMap<String, String>,
 	pinned: HashSet<String>,
 	match_case: bool,
 	position: Mutex<usize>,
@@ -58,9 +55,8 @@ pub struct Plan {
 
 pub fn plan(request: &SearchRequest) -> Result<Plan> {
 	let query = Query::compile(&request.query)?;
-	let folders: Vec<String> = request.folder_path_by_id.values().cloned().collect();
-	let tree = requirement_of(&request.query, &folders);
-	let statement = candidates_sql(tree.as_ref(), &request.folder_ids, request.sort);
+	let tree = requirement_of(&request.query, &request.folder_paths);
+	let statement = candidates_sql(tree.as_ref(), &request.folder_paths, request.sort);
 
 	Ok(Plan {
 		statement: statement.sql,
@@ -84,7 +80,6 @@ impl SearchSession {
 			query,
 			candidates,
 			facets,
-			folder_path_by_id: request.folder_path_by_id,
 			pinned: request.pinned,
 			match_case: request.match_case,
 			position: Mutex::new(0),
@@ -118,10 +113,10 @@ impl SearchSession {
 		}
 
 		let batch = &self.candidates[start..end];
-		let files: Vec<SourceFile> = batch
+		let files: Vec<NoteFile> = batch
 			.iter()
-			.map(|candidate| SourceFile {
-				location: candidate.location.clone(),
+			.map(|candidate| NoteFile {
+				folder_path: candidate.folder_path.clone(),
 				filename: candidate.filename.clone(),
 				modified: candidate.modified,
 				size: candidate.size,
@@ -138,7 +133,7 @@ impl SearchSession {
 				let content = content.as_deref()?;
 
 				self.matches(candidate, content).then(|| NoteRef {
-					folder_id: candidate.folder_id.clone(),
+					folder_path: candidate.folder_path.clone(),
 					filename: candidate.filename.clone(),
 				})
 			})
@@ -157,18 +152,10 @@ impl SearchSession {
 		let tags: &[String] = self
 			.facets
 			.tags
-			.get(&candidate.id)
+			.get(&candidate.note_id)
 			.map_or(&[], Vec::as_slice);
-		let folder = self
-			.folder_path_by_id
-			.get(&candidate.folder_id)
-			.map(String::as_str);
-		let path = match folder {
-			Some(folder) if !folder.is_empty() => {
-				format!("{folder}{NOTE_PATH_SEPARATOR}{}", candidate.filename)
-			}
-			_ => candidate.filename.clone(),
-		};
+		let folder = Some(candidate.folder_path.as_str());
+		let path = note_path(&candidate.folder_path, &candidate.filename);
 		self.query.matches(
 			&NoteView {
 				title: &candidate.title,
@@ -179,7 +166,7 @@ impl SearchSession {
 				properties: self
 					.facets
 					.properties
-					.get(&candidate.id)
+					.get(&candidate.note_id)
 					.unwrap_or(&empty_properties),
 				pinned: self.pinned.contains(&path),
 			},

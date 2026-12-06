@@ -32,7 +32,7 @@ pub struct DecomposeReport {
 
 #[derive(uniffi::Record)]
 pub struct NoteRefsReport {
-	pub folder_ids: Vec<String>,
+	pub folder_paths: Vec<String>,
 	pub filenames: Vec<String>,
 }
 
@@ -122,13 +122,13 @@ impl From<Value> for model::Value {
 
 impl From<Vec<model::NoteRef>> for NoteRefsReport {
 	fn from(notes: Vec<model::NoteRef>) -> Self {
-		let (folder_ids, filenames) = notes
+		let (folder_paths, filenames) = notes
 			.into_iter()
-			.map(|note| (note.folder_id, note.filename))
+			.map(|note| (note.folder_path, note.filename))
 			.unzip();
 
 		Self {
-			folder_ids,
+			folder_paths,
 			filenames,
 		}
 	}
@@ -227,7 +227,6 @@ pub struct LinkNote {
 
 #[uniffi::remote(Record)]
 pub struct SourceFile {
-	pub location: String,
 	pub filename: String,
 	pub modified: i64,
 	pub size: i64,
@@ -235,7 +234,6 @@ pub struct SourceFile {
 
 #[uniffi::remote(Record)]
 pub struct FileStamp {
-	pub location: String,
 	pub modified: i64,
 	pub size: i64,
 }
@@ -263,7 +261,7 @@ pub struct SyncStats {
 
 #[uniffi::remote(Record)]
 pub struct IndexedNotes {
-	pub folder_ids: Vec<String>,
+	pub folder_paths: Vec<String>,
 	pub filenames: Vec<String>,
 	pub modified: Vec<i64>,
 }
@@ -294,9 +292,7 @@ pub struct VersionRequest {
 #[derive(uniffi::Record)]
 pub struct MoveRequest {
 	pub filename: String,
-	pub from_folder_id: String,
 	pub from_path: String,
-	pub to_folder_id: String,
 	pub to_path: String,
 }
 

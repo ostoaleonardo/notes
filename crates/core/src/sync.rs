@@ -1,7 +1,7 @@
 use crate::convert::{count_u32, millis_u64};
 use crate::engine::Engine;
 use crate::error::Result;
-use crate::model::{NoteInput, ScannedFile, SourceFile, SyncStats};
+use crate::model::{NoteFile, NoteInput, ScannedFile, SourceFile, SyncStats};
 use crate::source::NoteSource;
 use crate::source::constants::{INDEX_BATCH_SIZE, PIPELINE_DEPTH};
 use std::sync::mpsc;
@@ -13,14 +13,14 @@ type Batch<'a> = (&'a [&'a SourceFile], Vec<Option<String>>, u64);
 impl Engine {
 	pub fn sync(
 		&self,
-		folder_id: &str,
+		folder_path: &str,
 		source: &dyn NoteSource,
 		progress: &(dyn Fn(u32, u32) + Sync),
 	) -> Result<SyncStats> {
 		let scan_start = Instant::now();
 		let scanned = source.scan()?;
 		let known: Vec<ScannedFile> = scanned.iter().map(ScannedFile::from).collect();
-		let plan = self.plan(folder_id, &known)?;
+		let plan = self.plan(folder_path, &known)?;
 		let changed: Vec<&SourceFile> = plan
 			.changed
 			.iter()
@@ -29,7 +29,7 @@ impl Engine {
 		let scan_ms = elapsed_ms(scan_start);
 
 		if !plan.removed.is_empty() {
-			self.remove(folder_id, &plan.removed)?;
+			self.remove(folder_path, &plan.removed)?;
 		}
 
 		let total = count_u32(changed.len());
@@ -53,8 +53,13 @@ impl Engine {
 			scope.spawn(move || {
 				for batch in pending.chunks(INDEX_BATCH_SIZE) {
 					let read_start = Instant::now();
+					let files: Vec<NoteFile> = batch
+						.iter()
+						.map(|file| NoteFile::new(folder_path, file))
+						.collect();
+					let references: Vec<&NoteFile> = files.iter().collect();
 					let message = source
-						.read(batch)
+						.read(&references)
 						.map(|texts| (batch, texts, elapsed_ms(read_start)));
 					let failed = message.is_err();
 
@@ -77,7 +82,7 @@ impl Engine {
 				stats.unreadable += count_u32(batch.len() - inputs.len());
 				stats.read_ms += read_ms;
 
-				let report = self.write(folder_id, inputs)?;
+				let report = self.write(folder_path, inputs)?;
 
 				stats.parse_ms += report.parse_ms;
 				stats.write_ms += report.write_ms;

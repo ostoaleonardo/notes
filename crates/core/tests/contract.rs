@@ -1,10 +1,11 @@
 use engine::engine::Engine;
+use engine::index::FOLDER_PATHS_CTE;
 use engine::links::{
 	Candidate, FolderPathByNote, LinkNote, NoteIndex, find_backlinks, rename_links,
 };
-use engine::model::{QueryResult, SaveOutcome, SyncStats, Value};
+use engine::model::{QueryResult, SaveOutcome, SyncStats, Value, note_path};
 use engine::repository::FsRepository;
-use engine::source::{FsSink, FsSource, LocationScheme};
+use engine::source::{FsSink, FsSource};
 use engine::syntax::{
 	NoteFields, compose, decompose, inline_tags, normalize, parse_note, wiki_links,
 };
@@ -16,10 +17,9 @@ use std::sync::Arc;
 use std::time::{Duration, UNIX_EPOCH};
 use tempfile::TempDir;
 
-const URI_PREFIX: &str = "content://tree/document/root%2F";
 const SNAPSHOT: &str = "tests/fixtures/contract.json";
 const UPDATE_VARIABLE: &str = "CONTRACT_UPDATE";
-const ROOT_FOLDER: &str = "root";
+const ROOT_FOLDER: &str = "";
 const SUB_FOLDER: &str = "sub";
 const LOCALE: &str = "en";
 const BASE_SECONDS: u64 = 1_700_000_000;
@@ -90,7 +90,7 @@ impl Repository {
 	}
 
 	fn sync(&self, folder: &str, root: &Path) -> Json {
-		let source = FsSource::new(root, LocationScheme::android(URI_PREFIX));
+		let source = FsSource::new(root);
 
 		stats(&self.engine.sync(folder, &source, &|_, _| {}).unwrap())
 	}
@@ -98,10 +98,10 @@ impl Repository {
 	fn indexed(&self) -> Json {
 		let indexed = self.engine.indexed_notes().unwrap();
 		let mut entries: Vec<Json> = indexed
-			.folder_ids
+			.folder_paths
 			.iter()
 			.zip(&indexed.filenames)
-			.map(|(folder, filename)| json!(format!("{folder}/{filename}")))
+			.map(|(folder, filename)| json!(note_path(folder, filename)))
 			.collect();
 
 		entries.sort_by_key(Json::to_string);
@@ -167,10 +167,19 @@ fn outcome(outcome: &SaveOutcome) -> Json {
 	}
 }
 
+fn child_rows(columns: &str, table: &str, alias: &str) -> String {
+	format!(
+		"{FOLDER_PATHS_CTE}SELECT p.path, n.filename, {columns} FROM {table} \
+		JOIN notes n ON n.note_id = {alias}.note_id \
+		JOIN folder_paths p ON p.folder_id = n.folder_id \
+		ORDER BY p.path, n.filename, {alias}.position"
+	)
+}
+
 fn references(refs: &[engine::model::NoteRef]) -> Json {
 	let mut names: Vec<String> = refs
 		.iter()
-		.map(|note| format!("{}/{}", note.folder_id, note.filename))
+		.map(|note| note_path(&note.folder_path, &note.filename))
 		.collect();
 
 	names.sort();
@@ -351,7 +360,7 @@ fn versioning(repository: &Repository) -> Json {
 
 fn scenario() -> Json {
 	let repository = Repository::new();
-	let sink = FsSink::new(repository.notes(), LocationScheme::android(URI_PREFIX));
+	let sink = FsSink::new(repository.notes());
 
 	let first_sync = repository.sync(ROOT_FOLDER, &repository.notes());
 	let sub_sync = repository.sync(SUB_FOLDER, &repository.sub());
@@ -365,19 +374,22 @@ fn scenario() -> Json {
 
 	let indexed_before_changes = repository.indexed();
 
-	let tags = repository.query(
-		"SELECT n.folder_id, n.filename, t.position, t.name, t.inline FROM tags t JOIN notes n ON n.id = t.note_id ORDER BY n.folder_id, n.filename, t.position",
-	);
-	let links = repository.query(
-		"SELECT n.folder_id, n.filename, l.position, l.text, l.name, l.anchor_name FROM links l JOIN notes n ON n.id = l.note_id ORDER BY n.folder_id, n.filename, l.position",
-	);
-	let markdown = repository.query(
-		"SELECT n.folder_id, n.filename, m.position, m.target FROM markdown_links m JOIN notes n ON n.id = m.note_id ORDER BY n.folder_id, n.filename, m.position",
-	);
-	let properties = repository.query(
-		"SELECT n.folder_id, n.filename, p.position, p.key, p.value FROM properties p JOIN notes n ON n.id = p.note_id ORDER BY n.folder_id, n.filename, p.position",
-	);
-	let order = repository.query("SELECT folder_id, filename FROM notes ORDER BY sort_key, id");
+	let tags = repository.query(&child_rows("t.position, t.name, t.inline", "tags t", "t"));
+	let links = repository.query(&child_rows(
+		"l.position, l.text, l.name, l.anchor_name",
+		"links l",
+		"l",
+	));
+	let markdown = repository.query(&child_rows("m.position, m.target", "markdown_links m", "m"));
+	let properties = repository.query(&child_rows(
+		"c.position, c.key, c.value",
+		"properties c",
+		"c",
+	));
+	let order = repository.query(&format!(
+		"{FOLDER_PATHS_CTE}SELECT f.path, n.filename FROM notes n \
+		JOIN folder_paths f ON f.folder_id = n.folder_id ORDER BY n.sort_key, n.note_id"
+	));
 
 	let backlink_candidates = references(
 		&repository

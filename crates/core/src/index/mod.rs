@@ -1,5 +1,6 @@
 mod candidates;
 mod constants;
+mod folders;
 mod notes_json;
 mod reader;
 mod schema;
@@ -11,10 +12,12 @@ use crate::collation::SortKeys;
 use crate::error::Result;
 use crate::model::{FileMeta, IndexedNote, IndexedNotes, NoteRef, QueryResult, Value};
 use rusqlite::{Connection, TransactionBehavior};
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
 use std::path::Path;
 
 pub use search::{Candidate, Facets};
+
+pub const FOLDER_PATHS_CTE: &str = sql::FOLDER_PATHS_CTE;
 
 pub struct Index {
 	connection: Connection,
@@ -27,8 +30,8 @@ impl Index {
 		Ok(Self { connection })
 	}
 
-	pub fn metas(&self, folder_id: &str) -> Result<HashMap<String, FileMeta>> {
-		reader::metas(&self.connection, folder_id)
+	pub fn metas(&self, folder_path: &str) -> Result<HashMap<String, FileMeta>> {
+		reader::metas(&self.connection, folder_path)
 	}
 
 	pub fn indexed_notes(&self) -> Result<IndexedNotes> {
@@ -43,12 +46,12 @@ impl Index {
 		search::candidates(&self.connection, statement, params)
 	}
 
-	pub fn facets(&self, ids: &[i64]) -> Result<Facets> {
-		search::facets(&self.connection, ids)
+	pub fn facets(&self, note_ids: &[i64]) -> Result<Facets> {
+		search::facets(&self.connection, note_ids)
 	}
 
-	pub fn list_notes(&self, folder_ids: &[String]) -> Result<String> {
-		notes_json::list(&self.connection, folder_ids)
+	pub fn list_notes(&self, folder_paths: &[String]) -> Result<String> {
+		notes_json::list(&self.connection, folder_paths)
 	}
 
 	pub fn backlink_candidates(
@@ -65,45 +68,40 @@ impl Index {
 
 	pub fn write(
 		&mut self,
-		folder_id: &str,
+		folder_path: &str,
 		notes: &[IndexedNote],
 		removed: &[String],
 		keys: &SortKeys,
 	) -> Result<()> {
 		let transaction = self.immediate()?;
-		writer::write_batch(&transaction, folder_id, notes, removed, keys)?;
+		writer::write_batch(&transaction, folder_path, notes, removed, keys)?;
 		transaction.commit()?;
 
 		Ok(())
 	}
 
-	pub fn delete_folder(&mut self, folder_id: &str) -> Result<()> {
+	pub fn delete_folder(&mut self, folder_path: &str) -> Result<()> {
 		let transaction = self.immediate()?;
-		writer::delete_folder(&transaction, folder_id)?;
+		writer::delete_folder(&transaction, folder_path)?;
 		transaction.commit()?;
 
 		Ok(())
 	}
 
-	pub fn mark_stale(&mut self, folder_id: &str, limit: u32) -> Result<usize> {
+	pub fn rename_folder(&mut self, folder_path: &str, new_name: &str) -> Result<()> {
 		let transaction = self.immediate()?;
-		let changed = writer::mark_stale(&transaction, folder_id, limit)?;
+		writer::rename_folder(&transaction, folder_path, new_name)?;
+		transaction.commit()?;
+
+		Ok(())
+	}
+
+	pub fn mark_stale(&mut self, folder_path: &str, limit: u32) -> Result<usize> {
+		let transaction = self.immediate()?;
+		let changed = writer::mark_stale(&transaction, folder_path, limit)?;
 		transaction.commit()?;
 
 		Ok(changed)
-	}
-
-	pub fn prune(&mut self, keep: &HashSet<String>) -> Result<()> {
-		let stale: Vec<String> = reader::folders(&self.connection)?
-			.into_iter()
-			.filter(|folder| !keep.contains(folder))
-			.collect();
-
-		for folder in stale {
-			self.delete_folder(&folder)?;
-		}
-
-		Ok(())
 	}
 
 	fn immediate(&mut self) -> Result<rusqlite::Transaction<'_>> {

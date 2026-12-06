@@ -16,7 +16,7 @@ mod warm;
 pub use cache::BodyCache;
 pub use evaluate::{NoteView, frontmatter_joined};
 pub use prefilter::{
-	MatchIds, Requirement, Sort, candidates_sql, compile_match_ids, requirement_of,
+	NoteIdMatch, Requirement, Sort, candidates_sql, compile_note_id_match, requirement_of,
 };
 pub use query::Node;
 pub use session::{SearchRequest, SearchSession, SearchStep, plan};

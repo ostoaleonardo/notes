@@ -1,9 +1,8 @@
-use super::LocationScheme;
 use super::constants::{HIDDEN_PREFIX, NOTE_EXTENSION};
 use super::{NoteReader, NoteSource};
 use crate::convert::{millis_i64, size_i64};
 use crate::error::Result;
-use crate::model::{FileStamp, SourceFile};
+use crate::model::{FileStamp, NoteFile, SourceFile};
 use rayon::prelude::*;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -11,15 +10,11 @@ use std::time::UNIX_EPOCH;
 
 pub struct FsSource {
 	root: PathBuf,
-	scheme: LocationScheme,
 }
 
 impl FsSource {
-	pub fn new(root: impl Into<PathBuf>, scheme: LocationScheme) -> Self {
-		Self {
-			root: root.into(),
-			scheme,
-		}
+	pub fn new(root: impl Into<PathBuf>) -> Self {
+		Self { root: root.into() }
 	}
 
 	fn describe(&self, name: String) -> Option<SourceFile> {
@@ -27,10 +22,9 @@ impl FsSource {
 			return None;
 		}
 
-		let stamp = stamp_of(&self.root, &self.scheme, &name)?;
+		let stamp = stamp_of(&self.root, &name)?;
 
 		Some(SourceFile {
-			location: stamp.location,
 			filename: name,
 			modified: stamp.modified,
 			size: stamp.size,
@@ -54,7 +48,7 @@ impl NoteSource for FsSource {
 }
 
 impl NoteReader for FsSource {
-	fn read(&self, files: &[&SourceFile]) -> Result<Vec<Option<String>>> {
+	fn read(&self, files: &[&NoteFile]) -> Result<Vec<Option<String>>> {
 		Ok(files
 			.par_iter()
 			.map(|file| {
@@ -66,7 +60,7 @@ impl NoteReader for FsSource {
 	}
 }
 
-pub fn stamp_of(root: &Path, scheme: &LocationScheme, filename: &str) -> Option<FileStamp> {
+pub fn stamp_of(root: &Path, filename: &str) -> Option<FileStamp> {
 	let metadata = fs::metadata(root.join(filename)).ok()?;
 
 	if metadata.is_dir() {
@@ -80,7 +74,6 @@ pub fn stamp_of(root: &Path, scheme: &LocationScheme, filename: &str) -> Option<
 		.map_or(0, millis_i64);
 
 	Some(FileStamp {
-		location: scheme.locate(root, filename),
 		modified,
 		size: size_i64(metadata.len()),
 	})

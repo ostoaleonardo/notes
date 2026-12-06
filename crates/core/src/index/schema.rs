@@ -38,6 +38,7 @@ fn rebuild(connection: &Connection, locale_tag: &str) -> Result<()> {
 		transaction.execute(statement, [])?;
 	}
 
+	transaction.execute(sql::INSERT_ROOT_FOLDER, [])?;
 	transaction.execute(sql::CREATE_FTS, [])?;
 	transaction.execute(sql::UPSERT_META, params![sql::LOCALE_META_KEY, locale_tag])?;
 	transaction.execute_batch(&sql::write_version())?;

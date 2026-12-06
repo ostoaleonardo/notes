@@ -10,7 +10,7 @@ use std::sync::Arc;
 impl Engine {
 	pub fn save_note(
 		&self,
-		folder_id: String,
+		folder_path: String,
 		sink: Arc<dyn NoteSink>,
 		filename: String,
 		text: String,
@@ -20,13 +20,13 @@ impl Engine {
 
 		Ok(self
 			.inner
-			.save_note(&folder_id, &sink, &filename, &text, expected_modified)?
+			.save_note(&folder_path, &sink, &filename, &text, expected_modified)?
 			.into())
 	}
 
 	pub fn save_notes(
 		&self,
-		folder_id: String,
+		folder_path: String,
 		sink: Arc<dyn NoteSink>,
 		requests: Vec<SaveRequest>,
 	) -> Result<Vec<SaveReport>, EngineError> {
@@ -34,7 +34,7 @@ impl Engine {
 
 		Ok(self
 			.inner
-			.save_notes(&folder_id, &sink, &requests)?
+			.save_notes(&folder_path, &sink, &requests)?
 			.into_iter()
 			.map(Into::into)
 			.collect())
@@ -42,7 +42,7 @@ impl Engine {
 
 	pub fn rename_note(
 		&self,
-		folder_id: String,
+		folder_path: String,
 		sink: Arc<dyn NoteSink>,
 		request: RenameRequest,
 		versions: Option<Arc<VersionsHandle>>,
@@ -57,7 +57,7 @@ impl Engine {
 		Ok(self
 			.inner
 			.rename_note(
-				&folder_id,
+				&folder_path,
 				&sink,
 				&request.from,
 				&request.to,
@@ -69,12 +69,12 @@ impl Engine {
 
 	pub fn delete_note(
 		&self,
-		folder_id: String,
+		folder_path: String,
 		sink: Arc<dyn NoteSink>,
 		filename: String,
 	) -> Result<(), EngineError> {
 		let sink = ForeignSink::new(sink);
 
-		Ok(self.inner.delete_note(&folder_id, &sink, &filename)?)
+		Ok(self.inner.delete_note(&folder_path, &sink, &filename)?)
 	}
 }

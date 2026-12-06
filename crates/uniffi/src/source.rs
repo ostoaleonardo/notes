@@ -1,18 +1,17 @@
 use crate::records::EngineError;
 use engine::error::Result as EngineResult;
-use engine::model::{FileStamp, SourceFile};
-use engine::source::LocationScheme;
+use engine::model::{FileStamp, NoteFile, SourceFile};
 use std::sync::Arc;
 
 #[uniffi::export(with_foreign)]
 pub trait NoteReader: Send + Sync {
-	fn read(&self, locations: Vec<String>) -> Result<Vec<Option<String>>, EngineError>;
+	fn read(&self, paths: Vec<String>) -> Result<Vec<Option<String>>, EngineError>;
 }
 
 #[uniffi::export(with_foreign)]
 pub trait NoteSource: Send + Sync {
 	fn scan(&self) -> Result<Vec<SourceFile>, EngineError>;
-	fn read(&self, locations: Vec<String>) -> Result<Vec<Option<String>>, EngineError>;
+	fn read(&self, paths: Vec<String>) -> Result<Vec<Option<String>>, EngineError>;
 }
 
 #[uniffi::export(with_foreign)]
@@ -30,13 +29,13 @@ impl ForeignSource {
 	}
 }
 
-fn locations_of(files: &[&SourceFile]) -> Vec<String> {
-	files.iter().map(|file| file.location.clone()).collect()
+fn paths_of(files: &[&NoteFile]) -> Vec<String> {
+	files.iter().map(|file| file.path()).collect()
 }
 
 impl engine::source::NoteReader for ForeignSource {
-	fn read(&self, files: &[&SourceFile]) -> EngineResult<Vec<Option<String>>> {
-		Ok(self.inner.read(locations_of(files))?)
+	fn read(&self, files: &[&NoteFile]) -> EngineResult<Vec<Option<String>>> {
+		Ok(self.inner.read(paths_of(files))?)
 	}
 }
 
@@ -57,8 +56,8 @@ impl ForeignReader {
 }
 
 impl engine::source::NoteReader for ForeignReader {
-	fn read(&self, files: &[&SourceFile]) -> EngineResult<Vec<Option<String>>> {
-		Ok(self.inner.read(locations_of(files))?)
+	fn read(&self, files: &[&NoteFile]) -> EngineResult<Vec<Option<String>>> {
+		Ok(self.inner.read(paths_of(files))?)
 	}
 }
 
@@ -101,9 +100,9 @@ pub struct FsNoteSink {
 #[uniffi::export]
 impl FsNoteSink {
 	#[uniffi::constructor]
-	pub fn new(path: String, uri_prefix: String) -> Arc<Self> {
+	pub fn new(directory: String) -> Arc<Self> {
 		Arc::new(Self {
-			inner: engine::source::FsSink::new(path, LocationScheme::android(uri_prefix)),
+			inner: engine::source::FsSink::new(directory),
 		})
 	}
 }

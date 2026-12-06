@@ -1,6 +1,6 @@
 use engine::engine::Engine;
 use engine::error::{Error, Result};
-use engine::model::{NoteInput, SourceFile};
+use engine::model::{NoteFile, NoteInput, note_path};
 use engine::search::{Node, SearchRequest, Sort, UnindexedNote};
 use engine::source::NoteReader;
 use serde_json::Value;
@@ -11,7 +11,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use tempfile::TempDir;
 
-const ROOT_FOLDER: &str = "root";
+const ROOT_FOLDER: &str = "";
 const STEP_SIZE: usize = 7;
 
 struct MapSource {
@@ -19,10 +19,10 @@ struct MapSource {
 }
 
 impl NoteReader for MapSource {
-	fn read(&self, files: &[&SourceFile]) -> Result<Vec<Option<String>>> {
+	fn read(&self, files: &[&NoteFile]) -> Result<Vec<Option<String>>> {
 		Ok(files
 			.iter()
-			.map(|file| self.texts.get(&file.location).cloned())
+			.map(|file| self.texts.get(&file.path()).cloned())
 			.collect())
 	}
 }
@@ -37,14 +37,6 @@ fn text(value: &Value) -> String {
 	value.as_str().expect("string").to_string()
 }
 
-fn folder_id_of(folder: &str) -> String {
-	if folder.is_empty() {
-		ROOT_FOLDER.to_string()
-	} else {
-		folder.to_string()
-	}
-}
-
 #[test]
 fn finds_the_same_notes_as_the_reference_evaluator_through_the_index() {
 	let fixture = fixture();
@@ -55,31 +47,26 @@ fn finds_the_same_notes_as_the_reference_evaluator_through_the_index() {
 	let mut by_folder: HashMap<String, Vec<NoteInput>> = HashMap::new();
 	let mut texts = HashMap::new();
 	let mut path_of: HashMap<(String, String), String> = HashMap::new();
-	let mut folder_path_by_id = HashMap::new();
 
 	for note in notes {
 		let folder = note["folder"].as_str().unwrap_or_default().to_string();
-		let folder_id = folder_id_of(&folder);
 		let filename = text(&note["filename"]);
 		let file = text(&note["file"]);
-		let location = format!("file:///{folder_id}/{filename}");
 
-		texts.insert(location.clone(), file.clone());
-		path_of.insert((folder_id.clone(), filename.clone()), text(&note["path"]));
-		folder_path_by_id.insert(folder_id.clone(), folder);
-		by_folder.entry(folder_id).or_default().push(NoteInput {
+		texts.insert(note_path(&folder, &filename), file.clone());
+		path_of.insert((folder.clone(), filename.clone()), text(&note["path"]));
+		by_folder.entry(folder).or_default().push(NoteInput {
 			filename,
-			location,
 			modified: 1,
 			size: file.len() as i64,
 			text: file,
 		});
 	}
 
-	let folder_ids: Vec<String> = by_folder.keys().cloned().collect();
+	let folder_paths: Vec<String> = by_folder.keys().cloned().collect();
 
-	for (folder_id, inputs) in by_folder {
-		engine.write(&folder_id, inputs).unwrap();
+	for (folder_path, inputs) in by_folder {
+		engine.write(&folder_path, inputs).unwrap();
 	}
 
 	let pinned_paths: HashSet<String> = fixture["pinned"]
@@ -91,14 +78,7 @@ fn finds_the_same_notes_as_the_reference_evaluator_through_the_index() {
 	let pinned: HashSet<String> = path_of
 		.iter()
 		.filter(|(_, path)| pinned_paths.contains(*path))
-		.map(|((folder_id, filename), _)| {
-			let folder = &folder_path_by_id[folder_id];
-			if folder.is_empty() {
-				filename.clone()
-			} else {
-				format!("{folder}/{filename}")
-			}
-		})
+		.map(|((folder_path, filename), _)| note_path(folder_path, filename))
 		.collect();
 	let source: Arc<dyn NoteReader> = Arc::new(MapSource { texts });
 	let mut checked = 0;
@@ -109,8 +89,7 @@ fn finds_the_same_notes_as_the_reference_evaluator_through_the_index() {
 		let request = SearchRequest {
 			query: node,
 			sort: Sort::NameAsc,
-			folder_ids: folder_ids.clone(),
-			folder_path_by_id: folder_path_by_id.clone(),
+			folder_paths: folder_paths.clone(),
 			pinned: pinned.clone(),
 			match_case: case["matchCase"].as_bool().expect("matchCase"),
 			unindexed: Vec::new(),
@@ -126,9 +105,9 @@ fn finds_the_same_notes_as_the_reference_evaluator_through_the_index() {
 			let step = session.step(STEP_SIZE).unwrap();
 
 			found.extend(
-				step.matches
-					.iter()
-					.map(|note| path_of[&(note.folder_id.clone(), note.filename.clone())].clone()),
+				step.matches.iter().map(|note| {
+					path_of[&(note.folder_path.clone(), note.filename.clone())].clone()
+				}),
 			);
 
 			if step.done {
@@ -163,8 +142,7 @@ fn stops_when_cancelled_and_reports_unsupported_regexes() {
 	let request = |query: Node| SearchRequest {
 		query,
 		sort: Sort::NameAsc,
-		folder_ids: vec![ROOT_FOLDER.to_string()],
-		folder_path_by_id: HashMap::new(),
+		folder_paths: vec![ROOT_FOLDER.to_string()],
 		pinned: HashSet::new(),
 		match_case: false,
 		unindexed: Vec::new(),
@@ -183,7 +161,6 @@ fn stops_when_cancelled_and_reports_unsupported_regexes() {
 			ROOT_FOLDER,
 			vec![NoteInput {
 				filename: "a.md".to_string(),
-				location: "file:///a.md".to_string(),
 				modified: 1,
 				size: 1,
 				text: "a".to_string(),
@@ -214,7 +191,7 @@ struct CountingSource {
 }
 
 impl NoteReader for CountingSource {
-	fn read(&self, files: &[&SourceFile]) -> Result<Vec<Option<String>>> {
+	fn read(&self, files: &[&NoteFile]) -> Result<Vec<Option<String>>> {
 		self.reads.fetch_add(files.len(), Ordering::Relaxed);
 
 		Ok(files.iter().map(|_| Some(self.text.clone())).collect())
@@ -232,7 +209,6 @@ fn reports_how_many_candidates_each_step_scanned() {
 	let notes = (0..5)
 		.map(|index| NoteInput {
 			filename: format!("{index}.md"),
-			location: format!("file:///{index}.md"),
 			modified: 1,
 			size: 5,
 			text: "hello".to_string(),
@@ -249,8 +225,7 @@ fn reports_how_many_candidates_each_step_scanned() {
 					phrase: false,
 				},
 				sort: Sort::NameAsc,
-				folder_ids: vec![ROOT_FOLDER.to_string()],
-				folder_path_by_id: HashMap::new(),
+				folder_paths: vec![ROOT_FOLDER.to_string()],
 				pinned: HashSet::new(),
 				match_case: false,
 				unindexed: Vec::new(),
@@ -273,7 +248,6 @@ fn reports_how_many_candidates_each_step_scanned() {
 fn note_at(modified: i64) -> NoteInput {
 	NoteInput {
 		filename: "a.md".to_string(),
-		location: "file:///a.md".to_string(),
 		modified,
 		size: 5,
 		text: "hello".to_string(),
@@ -295,8 +269,7 @@ fn reuses_cached_bodies_until_the_file_changes() {
 				phrase: false,
 			},
 			sort: Sort::NameAsc,
-			folder_ids: vec![ROOT_FOLDER.to_string()],
-			folder_path_by_id: HashMap::new(),
+			folder_paths: vec![ROOT_FOLDER.to_string()],
 			pinned: HashSet::new(),
 			match_case: false,
 			unindexed: Vec::new(),
@@ -342,8 +315,7 @@ fn warming_fills_the_cache_before_the_first_search() {
 			phrase: false,
 		},
 		sort: Sort::NameAsc,
-		folder_ids: vec![ROOT_FOLDER.to_string()],
-		folder_path_by_id: HashMap::new(),
+		folder_paths: vec![ROOT_FOLDER.to_string()],
 		pinned: HashSet::new(),
 		match_case: false,
 		unindexed: Vec::new(),
@@ -357,7 +329,6 @@ fn warming_fills_the_cache_before_the_first_search() {
 fn indexed_note(filename: &str, modified: i64) -> NoteInput {
 	NoteInput {
 		filename: filename.to_string(),
-		location: format!("file:///{filename}"),
 		modified,
 		size: 5,
 		text: "hello".to_string(),
@@ -366,9 +337,8 @@ fn indexed_note(filename: &str, modified: i64) -> NoteInput {
 
 fn unindexed_note(filename: &str, title: &str, tags: &[&str]) -> UnindexedNote {
 	UnindexedNote {
-		folder_id: ROOT_FOLDER.to_string(),
+		folder_path: ROOT_FOLDER.to_string(),
 		filename: filename.to_string(),
-		location: format!("file:///{filename}"),
 		title: title.to_string(),
 		modified: 9,
 		size: 0,
@@ -387,14 +357,13 @@ fn run_with(
 	let source: Arc<dyn NoteReader> = Arc::new(MapSource {
 		texts: texts
 			.iter()
-			.map(|(name, text)| (format!("file:///{name}"), text.to_string()))
+			.map(|(name, text)| ((*name).to_string(), text.to_string()))
 			.collect(),
 	});
 	let request = SearchRequest {
 		query,
 		sort,
-		folder_ids: vec![ROOT_FOLDER.to_string()],
-		folder_path_by_id: HashMap::new(),
+		folder_paths: vec![ROOT_FOLDER.to_string()],
 		pinned: HashSet::new(),
 		match_case: false,
 		unindexed,

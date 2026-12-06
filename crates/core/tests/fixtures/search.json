@@ -684,7 +684,7 @@
      ],
      "term": "HappyCat"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"HappyCat\""
     ]
@@ -722,7 +722,7 @@
      ],
      "term": "HappyCat"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"HappyCat\""
     ]
@@ -760,7 +760,7 @@
      ],
      "term": "happycat"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"happycat\""
     ]
@@ -796,7 +796,7 @@
      ],
      "term": "happycat"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"happycat\""
     ]
@@ -856,7 +856,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"happy\" AND {title content} : \"cat\")"
     ]
@@ -916,7 +916,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"happy\" AND {title content} : \"cat\")"
     ]
@@ -955,7 +955,7 @@
      ],
      "term": "happy cat"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"happy cat\""
     ]
@@ -994,7 +994,7 @@
      ],
      "term": "happy cat"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"happy cat\""
     ]
@@ -1033,7 +1033,7 @@
      ],
      "term": "HappyCat"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"HappyCat\""
     ]
@@ -1072,7 +1072,7 @@
      ],
      "term": "HappyCat"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"HappyCat\""
     ]
@@ -1110,7 +1110,7 @@
      ],
      "term": "appy"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"appy\""
     ]
@@ -1148,7 +1148,7 @@
      ],
      "term": "appy"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"appy\""
     ]
@@ -1185,7 +1185,7 @@
      ],
      "term": "appy cat"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"appy cat\""
     ]
@@ -1222,7 +1222,7 @@
      ],
      "term": "appy cat"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"appy cat\""
     ]
@@ -1260,7 +1260,7 @@
      ],
      "term": "agenda"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"agenda\""
     ]
@@ -1296,7 +1296,7 @@
      ],
      "term": "agenda"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"agenda\""
     ]
@@ -1365,7 +1365,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"agenda\" OR {title content} : \"milk\")"
     ]
@@ -1431,7 +1431,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"agenda\" OR {title content} : \"milk\")"
     ]
@@ -1521,7 +1521,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "(({title content} : \"agenda\" OR {title content} : \"milk\") AND {title content} : \"week\")"
     ]
@@ -1609,7 +1609,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "(({title content} : \"agenda\" OR {title content} : \"milk\") AND {title content} : \"week\")"
     ]
@@ -2348,7 +2348,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"milk\" AND {title content} : \"agenda\")"
     ]
@@ -2406,7 +2406,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"milk\" AND {title content} : \"agenda\")"
     ]
@@ -2466,7 +2466,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"milk\" AND {title content} : \"receipt\")"
     ]
@@ -2524,7 +2524,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"milk\" AND {title content} : \"receipt\")"
     ]
@@ -2619,7 +2619,7 @@
      ],
      "term": "grocery"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"grocery\""
     ]
@@ -2655,7 +2655,7 @@
      ],
      "term": "grocery"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"grocery\""
     ]
@@ -2697,7 +2697,7 @@
      ],
      "term": "agenda"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title} : \"agenda\""
     ]
@@ -2739,7 +2739,7 @@
      ],
      "term": "agenda"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title} : \"agenda\""
     ]
@@ -2783,7 +2783,7 @@
      ],
      "term": "standup"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title} : \"standup\""
     ]
@@ -2827,7 +2827,7 @@
      ],
      "term": "standup"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title} : \"standup\""
     ]
@@ -3004,7 +3004,7 @@
      ],
      "term": "milk"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{content} : \"milk\""
     ]
@@ -3046,7 +3046,7 @@
      ],
      "term": "milk"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{content} : \"milk\""
     ]
@@ -3088,7 +3088,7 @@
      ],
      "term": "grocery"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{content} : \"grocery\""
     ]
@@ -3130,7 +3130,7 @@
      ],
      "term": "grocery"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{content} : \"grocery\""
     ]
@@ -3175,7 +3175,7 @@
      ],
      "term": "duration"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{content} : \"duration\""
     ]
@@ -3220,7 +3220,7 @@
      ],
      "term": "duration"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{content} : \"duration\""
     ]
@@ -3261,7 +3261,7 @@
      "kind": "tag",
      "name": "work"
     },
-    "sql": "(SELECT note_id AS id FROM tags WHERE name = ? COLLATE NOCASE OR name LIKE ? ESCAPE '\\')",
+    "sql": "(SELECT note_id FROM tags WHERE name = ? COLLATE NOCASE OR name LIKE ? ESCAPE '\\')",
     "params": [
      "work",
      "work/%"
@@ -3303,7 +3303,7 @@
      "kind": "tag",
      "name": "work"
     },
-    "sql": "(SELECT note_id AS id FROM tags WHERE name = ? COLLATE NOCASE OR name LIKE ? ESCAPE '\\')",
+    "sql": "(SELECT note_id FROM tags WHERE name = ? COLLATE NOCASE OR name LIKE ? ESCAPE '\\')",
     "params": [
      "work",
      "work/%"
@@ -3345,7 +3345,7 @@
      "kind": "tag",
      "name": "home"
     },
-    "sql": "(SELECT note_id AS id FROM tags WHERE name = ? COLLATE NOCASE OR name LIKE ? ESCAPE '\\')",
+    "sql": "(SELECT note_id FROM tags WHERE name = ? COLLATE NOCASE OR name LIKE ? ESCAPE '\\')",
     "params": [
      "home",
      "home/%"
@@ -3387,7 +3387,7 @@
      "kind": "tag",
      "name": "home"
     },
-    "sql": "(SELECT note_id AS id FROM tags WHERE name = ? COLLATE NOCASE OR name LIKE ? ESCAPE '\\')",
+    "sql": "(SELECT note_id FROM tags WHERE name = ? COLLATE NOCASE OR name LIKE ? ESCAPE '\\')",
     "params": [
      "home",
      "home/%"
@@ -3429,7 +3429,7 @@
      "kind": "tag",
      "name": "home/shopping"
     },
-    "sql": "(SELECT note_id AS id FROM tags WHERE name = ? COLLATE NOCASE OR name LIKE ? ESCAPE '\\')",
+    "sql": "(SELECT note_id FROM tags WHERE name = ? COLLATE NOCASE OR name LIKE ? ESCAPE '\\')",
     "params": [
      "home/shopping",
      "home/shopping/%"
@@ -3471,7 +3471,7 @@
      "kind": "tag",
      "name": "home/shopping"
     },
-    "sql": "(SELECT note_id AS id FROM tags WHERE name = ? COLLATE NOCASE OR name LIKE ? ESCAPE '\\')",
+    "sql": "(SELECT note_id FROM tags WHERE name = ? COLLATE NOCASE OR name LIKE ? ESCAPE '\\')",
     "params": [
      "home/shopping",
      "home/shopping/%"
@@ -3513,7 +3513,7 @@
      "kind": "tag",
      "name": "home"
     },
-    "sql": "(SELECT note_id AS id FROM tags WHERE name = ? COLLATE NOCASE OR name LIKE ? ESCAPE '\\')",
+    "sql": "(SELECT note_id FROM tags WHERE name = ? COLLATE NOCASE OR name LIKE ? ESCAPE '\\')",
     "params": [
      "home",
      "home/%"
@@ -3555,7 +3555,7 @@
      "kind": "tag",
      "name": "home"
     },
-    "sql": "(SELECT note_id AS id FROM tags WHERE name = ? COLLATE NOCASE OR name LIKE ? ESCAPE '\\')",
+    "sql": "(SELECT note_id FROM tags WHERE name = ? COLLATE NOCASE OR name LIKE ? ESCAPE '\\')",
     "params": [
      "home",
      "home/%"
@@ -3595,7 +3595,7 @@
      "kind": "tag",
      "name": "tags"
     },
-    "sql": "(SELECT note_id AS id FROM tags WHERE name = ? COLLATE NOCASE OR name LIKE ? ESCAPE '\\')",
+    "sql": "(SELECT note_id FROM tags WHERE name = ? COLLATE NOCASE OR name LIKE ? ESCAPE '\\')",
     "params": [
      "tags",
      "tags/%"
@@ -3635,7 +3635,7 @@
      "kind": "tag",
      "name": "tags"
     },
-    "sql": "(SELECT note_id AS id FROM tags WHERE name = ? COLLATE NOCASE OR name LIKE ? ESCAPE '\\')",
+    "sql": "(SELECT note_id FROM tags WHERE name = ? COLLATE NOCASE OR name LIKE ? ESCAPE '\\')",
     "params": [
      "tags",
      "tags/%"
@@ -3935,7 +3935,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({content} : \"milk\" AND {content} : \"eggs\")"
     ]
@@ -4006,7 +4006,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({content} : \"milk\" AND {content} : \"eggs\")"
     ]
@@ -4079,7 +4079,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({content} : \"due\" AND {content} : \"2026\")"
     ]
@@ -4152,7 +4152,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({content} : \"due\" AND {content} : \"2026\")"
     ]
@@ -4428,7 +4428,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({content} : \"agenda\" AND {content} : \"call\")"
     ]
@@ -4499,7 +4499,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({content} : \"agenda\" AND {content} : \"call\")"
     ]
@@ -4572,7 +4572,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({content} : \"agenda\" AND {content} : \"week\")"
     ]
@@ -4643,7 +4643,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({content} : \"agenda\" AND {content} : \"week\")"
     ]
@@ -4714,7 +4714,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({content} : \"agenda\" AND {content} : \"bob\")"
     ]
@@ -4785,7 +4785,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({content} : \"agenda\" AND {content} : \"bob\")"
     ]
@@ -4858,7 +4858,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({content} : \"call\" AND {content} : \"bob\")"
     ]
@@ -4929,7 +4929,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({content} : \"call\" AND {content} : \"bob\")"
     ]
@@ -5029,7 +5029,7 @@
      ],
      "term": "call"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{content} : \"call\""
     ]
@@ -5073,7 +5073,7 @@
      ],
      "term": "call"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{content} : \"call\""
     ]
@@ -5117,7 +5117,7 @@
      ],
      "term": "call"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{content} : \"call\""
     ]
@@ -5161,7 +5161,7 @@
      ],
      "term": "call"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{content} : \"call\""
     ]
@@ -5203,7 +5203,7 @@
      ],
      "term": "call"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{content} : \"call\""
     ]
@@ -5245,7 +5245,7 @@
      ],
      "term": "call"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{content} : \"call\""
     ]
@@ -5318,7 +5318,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({content} : \"call\" OR {content} : \"bob\")"
     ]
@@ -5389,7 +5389,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({content} : \"call\" OR {content} : \"bob\")"
     ]
@@ -5544,7 +5544,7 @@
      ],
      "term": "HappyCat"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"HappyCat\""
     ]
@@ -5589,7 +5589,7 @@
      ],
      "term": "HappyCat"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"HappyCat\""
     ]
@@ -5632,7 +5632,7 @@
      ],
      "term": "happycat"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"happycat\""
     ]
@@ -5675,7 +5675,7 @@
      ],
      "term": "happycat"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"happycat\""
     ]
@@ -5720,7 +5720,7 @@
      ],
      "term": "HAPPYCAT"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"HAPPYCAT\""
     ]
@@ -5765,7 +5765,7 @@
      ],
      "term": "HAPPYCAT"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"HAPPYCAT\""
     ]
@@ -7432,7 +7432,7 @@
      ],
      "term": "2026-03-01"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"2026-03-01\""
     ]
@@ -7470,7 +7470,7 @@
      ],
      "term": "2026-03-01"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"2026-03-01\""
     ]
@@ -7509,7 +7509,7 @@
      ],
      "term": "kly stan"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"kly stan\""
     ]
@@ -7548,7 +7548,7 @@
      ],
      "term": "kly stan"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"kly stan\""
     ]
@@ -7587,7 +7587,7 @@
      ],
      "term": "status: draft"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"status: draft\""
     ]
@@ -7626,7 +7626,7 @@
      ],
      "term": "status: draft"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"status: draft\""
     ]
@@ -7663,7 +7663,7 @@
      ],
      "term": "a random thought about HappyC"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"a random thought about HappyC\""
     ]
@@ -7700,7 +7700,7 @@
      ],
      "term": "a random thought about HappyC"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"a random thought about HappyC\""
     ]
@@ -7739,7 +7739,7 @@
      ],
      "term": "milk, eggs"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"milk, eggs\""
     ]
@@ -7776,7 +7776,7 @@
      ],
      "term": "milk, eggs"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"milk, eggs\""
     ]
@@ -7827,7 +7827,7 @@
      ],
      "term": "Weekly"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title} : \"Weekly\""
     ]
@@ -7878,7 +7878,7 @@
      ],
      "term": "Weekly"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title} : \"Weekly\""
     ]
@@ -8085,7 +8085,7 @@
      ],
      "term": "Milk"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{content} : \"Milk\""
     ]
@@ -8136,7 +8136,7 @@
      ],
      "term": "Milk"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{content} : \"Milk\""
     ]
@@ -8355,7 +8355,7 @@
      ],
      "term": "wiki"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"wiki\""
     ]
@@ -8402,7 +8402,7 @@
      ],
      "term": "wiki"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"wiki\""
     ]
@@ -8456,7 +8456,7 @@
      ],
      "term": "link"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"link\""
     ]
@@ -8507,7 +8507,7 @@
      ],
      "term": "link"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"link\""
     ]
@@ -8553,7 +8553,7 @@
      ],
      "term": "wikilink"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"wikilink\""
     ]
@@ -8599,7 +8599,7 @@
      ],
      "term": "wikilink"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"wikilink\""
     ]
@@ -8645,7 +8645,7 @@
      ],
      "term": "heading"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"heading\""
     ]
@@ -8689,7 +8689,7 @@
      ],
      "term": "heading"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"heading\""
     ]
@@ -8727,7 +8727,7 @@
      ],
      "term": "callout"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"callout\""
     ]
@@ -8765,7 +8765,7 @@
      ],
      "term": "callout"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"callout\""
     ]
@@ -8808,7 +8808,7 @@
      ],
      "term": "alias"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"alias\""
     ]
@@ -8851,7 +8851,7 @@
      ],
      "term": "alias"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"alias\""
     ]
@@ -8887,7 +8887,7 @@
      ],
      "term": "todo"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"todo\""
     ]
@@ -8923,7 +8923,7 @@
      ],
      "term": "todo"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"todo\""
     ]
@@ -8962,7 +8962,7 @@
      ],
      "term": "embed"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"embed\""
     ]
@@ -9001,7 +9001,7 @@
      ],
      "term": "embed"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"embed\""
     ]
@@ -9050,7 +9050,7 @@
      ],
      "term": "code"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"code\""
     ]
@@ -9099,7 +9099,7 @@
      ],
      "term": "code"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"code\""
     ]
@@ -9139,7 +9139,7 @@
      ],
      "term": "frontmatter"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"frontmatter\""
     ]
@@ -9179,7 +9179,7 @@
      ],
      "term": "frontmatter"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"frontmatter\""
     ]
@@ -9223,7 +9223,7 @@
      ],
      "term": "cancelled"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{content} : \"cancelled\""
     ]
@@ -9267,7 +9267,7 @@
      ],
      "term": "cancelled"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{content} : \"cancelled\""
     ]
@@ -9311,7 +9311,7 @@
      ],
      "term": "star"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{content} : \"star\""
     ]
@@ -9355,7 +9355,7 @@
      ],
      "term": "star"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{content} : \"star\""
     ]
@@ -9399,7 +9399,7 @@
      ],
      "term": "#tag"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{content} : \"#tag\""
     ]
@@ -9441,7 +9441,7 @@
      ],
      "term": "#tag"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{content} : \"#tag\""
     ]
@@ -9480,7 +9480,7 @@
      "kind": "tag",
      "name": "nope"
     },
-    "sql": "(SELECT note_id AS id FROM tags WHERE name = ? COLLATE NOCASE OR name LIKE ? ESCAPE '\\')",
+    "sql": "(SELECT note_id FROM tags WHERE name = ? COLLATE NOCASE OR name LIKE ? ESCAPE '\\')",
     "params": [
      "nope",
      "nope/%"
@@ -9520,7 +9520,7 @@
      "kind": "tag",
      "name": "nope"
     },
-    "sql": "(SELECT note_id AS id FROM tags WHERE name = ? COLLATE NOCASE OR name LIKE ? ESCAPE '\\')",
+    "sql": "(SELECT note_id FROM tags WHERE name = ? COLLATE NOCASE OR name LIKE ? ESCAPE '\\')",
     "params": [
      "nope",
      "nope/%"
@@ -11337,7 +11337,7 @@
      ],
      "term": "istanbul"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"istanbul\""
     ]
@@ -11373,7 +11373,7 @@
      ],
      "term": "istanbul"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"istanbul\""
     ]
@@ -11461,7 +11461,7 @@
      ],
      "term": "straße"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"straße\""
     ]
@@ -11499,7 +11499,7 @@
      ],
      "term": "straße"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"straße\""
     ]
@@ -11535,7 +11535,7 @@
      ],
      "term": "strasse"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"strasse\""
     ]
@@ -11571,7 +11571,7 @@
      ],
      "term": "strasse"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"strasse\""
     ]
@@ -11610,7 +11610,7 @@
      ],
      "term": "straße"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"straße\""
     ]
@@ -11649,7 +11649,7 @@
      ],
      "term": "straße"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"straße\""
     ]
@@ -11687,7 +11687,7 @@
      ],
      "term": "ΟΔΟΣ"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"ΟΔΟΣ\""
     ]
@@ -11725,7 +11725,7 @@
      ],
      "term": "ΟΔΟΣ"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"ΟΔΟΣ\""
     ]
@@ -11763,7 +11763,7 @@
      ],
      "term": "οδος"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"οδος\""
     ]
@@ -11799,7 +11799,7 @@
      ],
      "term": "οδος"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"οδος\""
     ]
@@ -11906,7 +11906,7 @@
      ],
      "term": "two"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{content} : \"two\""
     ]
@@ -11957,7 +11957,7 @@
      ],
      "term": "two"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{content} : \"two\""
     ]
@@ -12001,7 +12001,7 @@
      ],
      "term": "crlf"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{content} : \"crlf\""
     ]
@@ -12045,7 +12045,7 @@
      ],
      "term": "crlf"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{content} : \"crlf\""
     ]
@@ -12626,7 +12626,7 @@
      ],
      "term": "ΟΔΟΣ"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"ΟΔΟΣ\""
     ]
@@ -12665,7 +12665,7 @@
      ],
      "term": "ΟΔΟΣ"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"ΟΔΟΣ\""
     ]
@@ -13562,7 +13562,7 @@
      ],
      "term": "unterminated"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"unterminated\""
     ]
@@ -13599,7 +13599,7 @@
      ],
      "term": "unterminated"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"unterminated\""
     ]
@@ -13681,7 +13681,7 @@
      ],
      "term": "tag:"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"tag:\""
     ]
@@ -13719,7 +13719,7 @@
      ],
      "term": "tag:"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"tag:\""
     ]
@@ -13755,7 +13755,7 @@
      ],
      "term": "has:x"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"has:x\""
     ]
@@ -13791,7 +13791,7 @@
      ],
      "term": "has:x"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"has:x\""
     ]
@@ -13830,7 +13830,7 @@
      ],
      "term": "embed"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"embed\""
     ]
@@ -13869,7 +13869,7 @@
      ],
      "term": "embed"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"embed\""
     ]
@@ -13911,7 +13911,7 @@
      ],
      "term": "draft"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title} : \"draft\""
     ]
@@ -13953,7 +13953,7 @@
      ],
      "term": "draft"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title} : \"draft\""
     ]
@@ -14030,7 +14030,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"quote\" AND {title content} : \"caf\" AND {title content} : \"and\")"
     ]
@@ -14107,7 +14107,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"quote\" AND {title content} : \"caf\" AND {title content} : \"and\")"
     ]
@@ -14186,7 +14186,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"caf\" OR {title content} : \"code\")"
     ]
@@ -14265,7 +14265,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"caf\" OR {title content} : \"code\")"
     ]
@@ -14368,7 +14368,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({content} : \"status\" OR {title content} : \"quote\" OR {title content} : \"caf\")"
     ]
@@ -14470,7 +14470,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({content} : \"status\" OR {title content} : \"quote\" OR {title content} : \"caf\")"
     ]
@@ -14533,7 +14533,7 @@
      ],
      "term": "and"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"and\""
     ]
@@ -14596,7 +14596,7 @@
      ],
      "term": "and"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"and\""
     ]
@@ -14666,7 +14666,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({content} : \"embed\" AND {content} : \"code\")"
     ]
@@ -14736,7 +14736,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({content} : \"embed\" AND {content} : \"code\")"
     ]
@@ -14782,7 +14782,7 @@
      ],
      "term": "wiki"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"wiki\""
     ]
@@ -14828,7 +14828,7 @@
      ],
      "term": "wiki"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"wiki\""
     ]
@@ -14880,7 +14880,7 @@
      ],
      "term": "quote"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"quote\""
     ]
@@ -14932,7 +14932,7 @@
      ],
      "term": "quote"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"quote\""
     ]
@@ -14996,7 +14996,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({content} : \"wiki\" AND {title content} : \"note\")"
     ]
@@ -15060,7 +15060,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({content} : \"wiki\" AND {title content} : \"note\")"
     ]
@@ -15098,7 +15098,7 @@
      ],
      "term": "Weekly"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"Weekly\""
     ]
@@ -15136,7 +15136,7 @@
      ],
      "term": "Weekly"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"Weekly\""
     ]
@@ -15196,7 +15196,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"alias\" AND {title content} : \"status\")"
     ]
@@ -15256,7 +15256,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"alias\" AND {title content} : \"status\")"
     ]
@@ -15513,7 +15513,7 @@
      ],
      "term": "status"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"status\""
     ]
@@ -15556,7 +15556,7 @@
      ],
      "term": "status"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"status\""
     ]
@@ -15615,7 +15615,7 @@
      ],
      "term": "milk"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{content} : \"milk\""
     ]
@@ -15672,7 +15672,7 @@
      ],
      "term": "milk"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{content} : \"milk\""
     ]
@@ -15933,7 +15933,7 @@
      ],
      "term": "milk"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"milk\""
     ]
@@ -15984,7 +15984,7 @@
      ],
      "term": "milk"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"milk\""
     ]
@@ -16048,7 +16048,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"tag\" AND {title content} : \"status\")"
     ]
@@ -16112,7 +16112,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"tag\" AND {title content} : \"status\")"
     ]
@@ -16244,7 +16244,7 @@
      ],
      "term": "list"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"list\""
     ]
@@ -16287,7 +16287,7 @@
      ],
      "term": "list"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"list\""
     ]
@@ -16354,7 +16354,7 @@
      ],
      "term": "quote"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"quote\""
     ]
@@ -16421,7 +16421,7 @@
      ],
      "term": "quote"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"quote\""
     ]
@@ -16706,7 +16706,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({content} : \"tag\" AND {title content} : \"the\")"
     ]
@@ -16785,7 +16785,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({content} : \"tag\" AND {title content} : \"the\")"
     ]
@@ -16853,7 +16853,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"tag\" AND {content} : \"heading\")"
     ]
@@ -16920,7 +16920,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"tag\" AND {content} : \"heading\")"
     ]
@@ -16995,7 +16995,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"alias\" AND {title content} : \"embed\")"
     ]
@@ -17070,7 +17070,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"alias\" AND {title content} : \"embed\")"
     ]
@@ -17174,7 +17174,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"and\" OR {title content} : \"list\")"
     ]
@@ -17278,7 +17278,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"and\" OR {title content} : \"list\")"
     ]
@@ -17316,7 +17316,7 @@
      ],
      "term": "milk"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"milk\""
     ]
@@ -17352,7 +17352,7 @@
      ],
      "term": "milk"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"milk\""
     ]
@@ -17454,7 +17454,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({content} : \"Weekly\" OR {title content} : \"quote\" OR {content} : \"note\")"
     ]
@@ -17556,7 +17556,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({content} : \"Weekly\" OR {title content} : \"quote\" OR {content} : \"note\")"
     ]
@@ -17901,7 +17901,7 @@
      ],
      "term": "note"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"note\""
     ]
@@ -17943,7 +17943,7 @@
      ],
      "term": "note"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"note\""
     ]
@@ -18024,7 +18024,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title} : \"embed\" AND {title content} : \"draft\" AND {title content} : \"note\")"
     ]
@@ -18105,7 +18105,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title} : \"embed\" AND {title content} : \"draft\" AND {title content} : \"note\")"
     ]
@@ -18154,7 +18154,7 @@
      ],
      "term": "code"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"code\""
     ]
@@ -18203,7 +18203,7 @@
      ],
      "term": "code"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"code\""
     ]
@@ -18279,7 +18279,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"and\" AND {title content} : \"embed\")"
     ]
@@ -18356,7 +18356,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"and\" AND {title content} : \"embed\")"
     ]
@@ -18422,7 +18422,7 @@
      ],
      "term": "tag"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"tag\""
     ]
@@ -18488,7 +18488,7 @@
      ],
      "term": "tag"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"tag\""
     ]
@@ -18549,7 +18549,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"draft\" AND {title content} : \"the\")"
     ]
@@ -18610,7 +18610,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"draft\" AND {title content} : \"the\")"
     ]
@@ -18709,7 +18709,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"embed\" OR {title content} : \"list\" OR {title content} : \"note\")"
     ]
@@ -18805,7 +18805,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"embed\" OR {title content} : \"list\" OR {title content} : \"note\")"
     ]
@@ -18856,7 +18856,7 @@
      ],
      "term": "draft"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{content} : \"draft\""
     ]
@@ -18907,7 +18907,7 @@
      ],
      "term": "draft"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{content} : \"draft\""
     ]
@@ -18954,7 +18954,7 @@
      ],
      "term": "list"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{content} : \"list\""
     ]
@@ -19000,7 +19000,7 @@
      ],
      "term": "list"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{content} : \"list\""
     ]
@@ -19068,7 +19068,7 @@
      ],
      "term": "alias"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"alias\""
     ]
@@ -19136,7 +19136,7 @@
      ],
      "term": "alias"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"alias\""
     ]
@@ -19240,7 +19240,7 @@
       }
      ]
     },
-    "sql": "(SELECT id FROM (SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ? UNION SELECT note_id AS id FROM tags WHERE name = ? COLLATE NOCASE OR name LIKE ? ESCAPE '\\' UNION SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?))",
+    "sql": "(SELECT note_id FROM (SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ? UNION SELECT note_id FROM tags WHERE name = ? COLLATE NOCASE OR name LIKE ? ESCAPE '\\' UNION SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?))",
     "params": [
      "{content} : \"caf\"",
      "tag",
@@ -19344,7 +19344,7 @@
       }
      ]
     },
-    "sql": "(SELECT id FROM (SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ? UNION SELECT note_id AS id FROM tags WHERE name = ? COLLATE NOCASE OR name LIKE ? ESCAPE '\\' UNION SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?))",
+    "sql": "(SELECT note_id FROM (SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ? UNION SELECT note_id FROM tags WHERE name = ? COLLATE NOCASE OR name LIKE ? ESCAPE '\\' UNION SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?))",
     "params": [
      "{content} : \"caf\"",
      "tag",
@@ -19422,7 +19422,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"quote\" AND {title content} : \"note\")"
     ]
@@ -19497,7 +19497,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"quote\" AND {title content} : \"note\")"
     ]
@@ -19554,7 +19554,7 @@
      ],
      "term": "status"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title} : \"status\""
     ]
@@ -19611,7 +19611,7 @@
      ],
      "term": "status"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title} : \"status\""
     ]
@@ -19685,7 +19685,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"caf\" OR {title content} : \"task\")"
     ]
@@ -19756,7 +19756,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"caf\" OR {title content} : \"task\")"
     ]
@@ -19809,7 +19809,7 @@
      ],
      "term": "caf"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"caf\""
     ]
@@ -19862,7 +19862,7 @@
      ],
      "term": "caf"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"caf\""
     ]
@@ -19925,7 +19925,7 @@
      "kind": "tag",
      "name": "draft"
     },
-    "sql": "(SELECT note_id AS id FROM tags WHERE name = ? COLLATE NOCASE OR name LIKE ? ESCAPE '\\')",
+    "sql": "(SELECT note_id FROM tags WHERE name = ? COLLATE NOCASE OR name LIKE ? ESCAPE '\\')",
     "params": [
      "draft",
      "draft/%"
@@ -19989,7 +19989,7 @@
      "kind": "tag",
      "name": "draft"
     },
-    "sql": "(SELECT note_id AS id FROM tags WHERE name = ? COLLATE NOCASE OR name LIKE ? ESCAPE '\\')",
+    "sql": "(SELECT note_id FROM tags WHERE name = ? COLLATE NOCASE OR name LIKE ? ESCAPE '\\')",
     "params": [
      "draft",
      "draft/%"
@@ -20053,7 +20053,7 @@
      ],
      "term": "quote"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"quote\""
     ]
@@ -20116,7 +20116,7 @@
      ],
      "term": "quote"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"quote\""
     ]
@@ -20324,7 +20324,7 @@
      ],
      "term": "milk"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"milk\""
     ]
@@ -20360,7 +20360,7 @@
      ],
      "term": "milk"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"milk\""
     ]
@@ -20438,7 +20438,7 @@
      ],
      "term": "and"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"and\""
     ]
@@ -20516,7 +20516,7 @@
      ],
      "term": "and"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"and\""
     ]
@@ -20569,7 +20569,7 @@
      ],
      "term": "link"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"link\""
     ]
@@ -20619,7 +20619,7 @@
      ],
      "term": "link"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"link\""
     ]
@@ -20828,7 +20828,7 @@
      ],
      "term": "code"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"code\""
     ]
@@ -20877,7 +20877,7 @@
      ],
      "term": "code"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"code\""
     ]
@@ -20928,7 +20928,7 @@
      ],
      "term": "caf"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"caf\""
     ]
@@ -20979,7 +20979,7 @@
      ],
      "term": "caf"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"caf\""
     ]
@@ -21018,7 +21018,7 @@
      ],
      "term": "draft"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"draft\""
     ]
@@ -21056,7 +21056,7 @@
      ],
      "term": "draft"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"draft\""
     ]
@@ -21102,7 +21102,7 @@
      ],
      "term": "wiki"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"wiki\""
     ]
@@ -21148,7 +21148,7 @@
      ],
      "term": "wiki"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"wiki\""
     ]
@@ -21187,7 +21187,7 @@
      ],
      "term": "caf"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"caf\""
     ]
@@ -21225,7 +21225,7 @@
      ],
      "term": "caf"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"caf\""
     ]
@@ -21482,7 +21482,7 @@
      ],
      "term": "link"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"link\""
     ]
@@ -21556,7 +21556,7 @@
      ],
      "term": "link"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"link\""
     ]
@@ -21754,7 +21754,7 @@
      ],
      "term": "draft"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{content} : \"draft\""
     ]
@@ -21813,7 +21813,7 @@
      ],
      "term": "draft"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{content} : \"draft\""
     ]
@@ -21866,7 +21866,7 @@
      ],
      "term": "Weekly"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"Weekly\""
     ]
@@ -21919,7 +21919,7 @@
      ],
      "term": "Weekly"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"Weekly\""
     ]
@@ -22023,7 +22023,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"wiki\" OR {title content} : \"alias\" OR {title content} : \"Weekly\")"
     ]
@@ -22127,7 +22127,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"wiki\" OR {title content} : \"alias\" OR {title content} : \"Weekly\")"
     ]
@@ -22191,7 +22191,7 @@
      ],
      "term": "code"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"code\""
     ]
@@ -22255,7 +22255,7 @@
      ],
      "term": "code"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"code\""
     ]
@@ -22307,7 +22307,7 @@
      ],
      "term": "wiki"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title} : \"wiki\""
     ]
@@ -22359,7 +22359,7 @@
      ],
      "term": "wiki"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title} : \"wiki\""
     ]
@@ -22412,7 +22412,7 @@
      ],
      "term": "tag"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"tag\""
     ]
@@ -22465,7 +22465,7 @@
      ],
      "term": "tag"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"tag\""
     ]
@@ -22506,7 +22506,7 @@
      ],
      "term": "the"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"the\""
     ]
@@ -22547,7 +22547,7 @@
      ],
      "term": "the"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"the\""
     ]
@@ -22610,7 +22610,7 @@
      ],
      "term": "and"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"and\""
     ]
@@ -22673,7 +22673,7 @@
      ],
      "term": "and"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"and\""
     ]
@@ -22755,7 +22755,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"and\" AND {title content} : \"status\")"
     ]
@@ -22837,7 +22837,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"and\" AND {title content} : \"status\")"
     ]
@@ -23034,7 +23034,7 @@
      ],
      "term": "embed"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"embed\""
     ]
@@ -23073,7 +23073,7 @@
      ],
      "term": "embed"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"embed\""
     ]
@@ -23132,7 +23132,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"draft\" AND {title content} : \"alias\")"
     ]
@@ -23191,7 +23191,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"draft\" AND {title content} : \"alias\")"
     ]
@@ -23234,7 +23234,7 @@
      ],
      "term": "status"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"status\""
     ]
@@ -23277,7 +23277,7 @@
      ],
      "term": "status"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"status\""
     ]
@@ -23352,7 +23352,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"quote\" AND {title content} : \"alias\" AND {title content} : \"milk\")"
     ]
@@ -23427,7 +23427,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"quote\" AND {title content} : \"alias\" AND {title content} : \"milk\")"
     ]
@@ -23640,7 +23640,7 @@
      ],
      "term": "task"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"task\""
     ]
@@ -23698,7 +23698,7 @@
      ],
      "term": "task"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"task\""
     ]
@@ -23892,7 +23892,7 @@
      ],
      "term": "heading"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"heading\""
     ]
@@ -23936,7 +23936,7 @@
      ],
      "term": "heading"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"heading\""
     ]
@@ -23985,7 +23985,7 @@
      ],
      "term": "Weekly"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"Weekly\""
     ]
@@ -24034,7 +24034,7 @@
      ],
      "term": "Weekly"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"Weekly\""
     ]
@@ -24142,7 +24142,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({content} : \"alias\" OR {title content} : \"status\" OR {title content} : \"code\")"
     ]
@@ -24250,7 +24250,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({content} : \"alias\" OR {title content} : \"status\" OR {title content} : \"code\")"
     ]
@@ -24318,7 +24318,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"list\" AND {title content} : \"the\")"
     ]
@@ -24386,7 +24386,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"list\" AND {title content} : \"the\")"
     ]
@@ -24425,7 +24425,7 @@
      "kind": "tag",
      "name": "and"
     },
-    "sql": "(SELECT note_id AS id FROM tags WHERE name = ? COLLATE NOCASE OR name LIKE ? ESCAPE '\\')",
+    "sql": "(SELECT note_id FROM tags WHERE name = ? COLLATE NOCASE OR name LIKE ? ESCAPE '\\')",
     "params": [
      "and",
      "and/%"
@@ -24465,7 +24465,7 @@
      "kind": "tag",
      "name": "and"
     },
-    "sql": "(SELECT note_id AS id FROM tags WHERE name = ? COLLATE NOCASE OR name LIKE ? ESCAPE '\\')",
+    "sql": "(SELECT note_id FROM tags WHERE name = ? COLLATE NOCASE OR name LIKE ? ESCAPE '\\')",
     "params": [
      "and",
      "and/%"
@@ -24530,7 +24530,7 @@
      ],
      "term": "tag"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"tag\""
     ]
@@ -24595,7 +24595,7 @@
      ],
      "term": "tag"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"tag\""
     ]
@@ -24674,7 +24674,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"and\" AND {title content} : \"link\" AND {title content} : \"draft\")"
     ]
@@ -24751,7 +24751,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"and\" AND {title content} : \"link\" AND {title content} : \"draft\")"
     ]
@@ -24934,7 +24934,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"and\" OR {title content} : \"Weekly\")"
     ]
@@ -25027,7 +25027,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"and\" OR {title content} : \"Weekly\")"
     ]
@@ -25066,7 +25066,7 @@
      ],
      "term": "draft"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"draft\""
     ]
@@ -25104,7 +25104,7 @@
      ],
      "term": "draft"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"draft\""
     ]
@@ -25166,7 +25166,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"heading\" AND {title content} : \"note\")"
     ]
@@ -25227,7 +25227,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"heading\" AND {title content} : \"note\")"
     ]
@@ -25286,7 +25286,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"link\" AND {title content} : \"caf\")"
     ]
@@ -25345,7 +25345,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"link\" AND {title content} : \"caf\")"
     ]
@@ -25554,7 +25554,7 @@
      ],
      "term": "and"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"and\""
     ]
@@ -25617,7 +25617,7 @@
      ],
      "term": "and"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"and\""
     ]
@@ -25711,7 +25711,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"embed\" OR {title content} : \"caf\" OR {content} : \"Weekly\")"
     ]
@@ -25804,7 +25804,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"embed\" OR {title content} : \"caf\" OR {content} : \"Weekly\")"
     ]
@@ -25999,7 +25999,7 @@
      ],
      "term": "code"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"code\""
     ]
@@ -26048,7 +26048,7 @@
      ],
      "term": "code"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"code\""
     ]
@@ -26092,7 +26092,7 @@
      ],
      "term": "list"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"list\""
     ]
@@ -26135,7 +26135,7 @@
      ],
      "term": "list"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"list\""
     ]
@@ -26216,7 +26216,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"quote\" OR {title content} : \"code\")"
     ]
@@ -26297,7 +26297,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"quote\" OR {title content} : \"code\")"
     ]
@@ -26373,7 +26373,7 @@
      ],
      "term": "task"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{content} : \"task\""
     ]
@@ -26447,7 +26447,7 @@
      ],
      "term": "task"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{content} : \"task\""
     ]
@@ -26486,7 +26486,7 @@
      ],
      "term": "embed"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"embed\""
     ]
@@ -26525,7 +26525,7 @@
      ],
      "term": "embed"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"embed\""
     ]
@@ -26751,7 +26751,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"tag\" AND {title content} : \"code\")"
     ]
@@ -26827,7 +26827,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"tag\" AND {title content} : \"code\")"
     ]
@@ -27145,7 +27145,7 @@
      ],
      "term": "code"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"code\""
     ]
@@ -27194,7 +27194,7 @@
      ],
      "term": "code"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"code\""
     ]
@@ -27241,7 +27241,7 @@
      ],
      "term": "heading"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"heading\""
     ]
@@ -27286,7 +27286,7 @@
      ],
      "term": "heading"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"heading\""
     ]
@@ -27329,7 +27329,7 @@
      ],
      "term": "status"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"status\""
     ]
@@ -27372,7 +27372,7 @@
      ],
      "term": "status"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"status\""
     ]
@@ -27418,7 +27418,7 @@
      ],
      "term": "wiki"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"wiki\""
     ]
@@ -27464,7 +27464,7 @@
      ],
      "term": "wiki"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"wiki\""
     ]
@@ -27518,7 +27518,7 @@
      ],
      "term": "link"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"link\""
     ]
@@ -27569,7 +27569,7 @@
      ],
      "term": "link"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"link\""
     ]
@@ -27628,7 +27628,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"the\" AND {title content} : \"embed\")"
     ]
@@ -27687,7 +27687,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"the\" AND {title content} : \"embed\")"
     ]
@@ -27743,7 +27743,7 @@
      ],
      "term": "task"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"task\""
     ]
@@ -27799,7 +27799,7 @@
      ],
      "term": "task"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"task\""
     ]
@@ -27870,7 +27870,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"list\" AND {title content} : \"list\")"
     ]
@@ -27941,7 +27941,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"list\" AND {title content} : \"list\")"
     ]
@@ -28004,7 +28004,7 @@
      ],
      "term": "the"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"the\""
     ]
@@ -28067,7 +28067,7 @@
      ],
      "term": "the"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"the\""
     ]
@@ -28140,7 +28140,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"draft\" AND {title content} : \"wiki\")"
     ]
@@ -28213,7 +28213,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"draft\" AND {title content} : \"wiki\")"
     ]
@@ -28389,7 +28389,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"list\" AND {title content} : \"caf\")"
     ]
@@ -28447,7 +28447,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"list\" AND {title content} : \"caf\")"
     ]
@@ -28510,7 +28510,7 @@
      ],
      "term": "and"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"and\""
     ]
@@ -28573,7 +28573,7 @@
      ],
      "term": "and"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"and\""
     ]
@@ -28824,7 +28824,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"link\" OR {title content} : \"tag\")"
     ]
@@ -28916,7 +28916,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"link\" OR {title content} : \"tag\")"
     ]
@@ -28998,7 +28998,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"embed\" AND {content} : \"caf\" AND {title content} : \"the\")"
     ]
@@ -29080,7 +29080,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"embed\" AND {content} : \"caf\" AND {title content} : \"the\")"
     ]
@@ -29162,7 +29162,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({content} : \"task\" AND {title content} : \"the\")"
     ]
@@ -29242,7 +29242,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({content} : \"task\" AND {title content} : \"the\")"
     ]
@@ -29304,7 +29304,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"list\" AND {title content} : \"code\")"
     ]
@@ -29365,7 +29365,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"list\" AND {title content} : \"code\")"
     ]
@@ -29426,7 +29426,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"note\" AND {title content} : \"caf\")"
     ]
@@ -29485,7 +29485,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"note\" AND {title content} : \"caf\")"
     ]
@@ -29596,7 +29596,7 @@
      ],
      "term": "caf"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"caf\""
     ]
@@ -29634,7 +29634,7 @@
      ],
      "term": "caf"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"caf\""
     ]
@@ -29703,7 +29703,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"Weekly\" AND {title content} : \"task\")"
     ]
@@ -29770,7 +29770,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"Weekly\" AND {title content} : \"task\")"
     ]
@@ -29830,7 +29830,7 @@
      ],
      "term": "note"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"note\""
     ]
@@ -29889,7 +29889,7 @@
      ],
      "term": "note"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"note\""
     ]
@@ -29964,7 +29964,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"draft\" AND {title content} : \"embed\")"
     ]
@@ -30039,7 +30039,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"draft\" AND {title content} : \"embed\")"
     ]
@@ -30113,7 +30113,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"embed\" AND {title content} : \"milk\")"
     ]
@@ -30187,7 +30187,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"embed\" AND {title content} : \"milk\")"
     ]
@@ -30269,7 +30269,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"Weekly\" AND {title} : \"the\" AND {title content} : \"milk\")"
     ]
@@ -30351,7 +30351,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"Weekly\" AND {title} : \"the\" AND {title content} : \"milk\")"
     ]
@@ -30743,7 +30743,7 @@
      ],
      "term": "milk"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"milk\""
     ]
@@ -30779,7 +30779,7 @@
      ],
      "term": "milk"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"milk\""
     ]
@@ -30820,7 +30820,7 @@
      ],
      "term": "the"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"the\""
     ]
@@ -30861,7 +30861,7 @@
      ],
      "term": "the"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"the\""
     ]
@@ -30906,7 +30906,7 @@
      ],
      "term": "list"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"list\""
     ]
@@ -30950,7 +30950,7 @@
      ],
      "term": "list"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"list\""
     ]
@@ -31207,7 +31207,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"wiki\" AND {title content} : \"wiki\" AND {title content} : \"tag\")"
     ]
@@ -31282,7 +31282,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"wiki\" AND {title content} : \"wiki\" AND {title content} : \"tag\")"
     ]
@@ -31325,7 +31325,7 @@
      ],
      "term": "alias"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"alias\""
     ]
@@ -31368,7 +31368,7 @@
      ],
      "term": "alias"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"alias\""
     ]
@@ -31419,7 +31419,7 @@
      ],
      "term": "Weekly"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{content} : \"Weekly\""
     ]
@@ -31470,7 +31470,7 @@
      ],
      "term": "Weekly"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{content} : \"Weekly\""
     ]
@@ -31529,7 +31529,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"note\" AND {title content} : \"task\")"
     ]
@@ -31588,7 +31588,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"note\" AND {title content} : \"task\")"
     ]
@@ -31671,7 +31671,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"alias\" AND {title content} : \"the\" AND {title content} : \"link\")"
     ]
@@ -31754,7 +31754,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"alias\" AND {title content} : \"the\" AND {title content} : \"link\")"
     ]
@@ -31819,7 +31819,7 @@
      ],
      "term": "and"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{content} : \"and\""
     ]
@@ -31884,7 +31884,7 @@
      ],
      "term": "and"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{content} : \"and\""
     ]
@@ -32494,7 +32494,7 @@
      ],
      "term": "note"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{content} : \"note\""
     ]
@@ -32542,7 +32542,7 @@
      ],
      "term": "note"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{content} : \"note\""
     ]
@@ -32587,7 +32587,7 @@
      ],
      "term": "caf"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{content} : \"caf\""
     ]
@@ -32631,7 +32631,7 @@
      ],
      "term": "caf"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{content} : \"caf\""
     ]
@@ -32862,7 +32862,7 @@
      ],
      "term": "embed"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"embed\""
     ]
@@ -32901,7 +32901,7 @@
      ],
      "term": "embed"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"embed\""
     ]
@@ -33027,7 +33027,7 @@
      ],
      "term": "milk"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"milk\""
     ]
@@ -33063,7 +33063,7 @@
      ],
      "term": "milk"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"milk\""
     ]
@@ -33152,7 +33152,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({content} : \"milk\" OR {title content} : \"tag\")"
     ]
@@ -33241,7 +33241,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({content} : \"milk\" OR {title content} : \"tag\")"
     ]
@@ -33314,7 +33314,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"wiki\" AND {title content} : \"task\")"
     ]
@@ -33387,7 +33387,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"wiki\" AND {title content} : \"task\")"
     ]
@@ -33436,7 +33436,7 @@
      ],
      "term": "code"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"code\""
     ]
@@ -33485,7 +33485,7 @@
      ],
      "term": "code"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"code\""
     ]
@@ -33669,7 +33669,7 @@
      ],
      "term": "draft"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"draft\""
     ]
@@ -33707,7 +33707,7 @@
      ],
      "term": "draft"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"draft\""
     ]
@@ -33767,7 +33767,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"and\" AND {title content} : \"Weekly\")"
     ]
@@ -33827,7 +33827,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"and\" AND {title content} : \"Weekly\")"
     ]
@@ -33886,7 +33886,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"and\" AND {title content} : \"caf\")"
     ]
@@ -33945,7 +33945,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"and\" AND {title content} : \"caf\")"
     ]
@@ -34137,7 +34137,7 @@
      ],
      "term": "task"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"task\""
     ]
@@ -34177,7 +34177,7 @@
      ],
      "term": "task"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"task\""
     ]
@@ -34231,7 +34231,7 @@
      ],
      "term": "link"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{content} : \"link\""
     ]
@@ -34280,7 +34280,7 @@
      ],
      "term": "link"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{content} : \"link\""
     ]
@@ -34359,7 +34359,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({content} : \"embed\" AND {title content} : \"draft\")"
     ]
@@ -34438,7 +34438,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({content} : \"embed\" AND {title content} : \"draft\")"
     ]
@@ -34485,7 +34485,7 @@
      ],
      "term": "heading"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"heading\""
     ]
@@ -34530,7 +34530,7 @@
      ],
      "term": "heading"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"heading\""
     ]
@@ -34605,7 +34605,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"embed\" AND {title content} : \"list\" AND {title content} : \"caf\")"
     ]
@@ -34680,7 +34680,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"embed\" AND {title content} : \"list\" AND {title content} : \"caf\")"
     ]
@@ -34728,7 +34728,7 @@
      ],
      "term": "alias"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"alias\""
     ]
@@ -34776,7 +34776,7 @@
      ],
      "term": "alias"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"alias\""
     ]
@@ -34876,7 +34876,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"wiki\" OR {title content} : \"wiki\" OR {title content} : \"note\")"
     ]
@@ -34974,7 +34974,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"wiki\" OR {title content} : \"wiki\" OR {title content} : \"note\")"
     ]
@@ -35047,7 +35047,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"caf\" OR {title content} : \"the\")"
     ]
@@ -35119,7 +35119,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"caf\" OR {title content} : \"the\")"
     ]
@@ -35177,7 +35177,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"alias\" AND {title content} : \"quote\")"
     ]
@@ -35235,7 +35235,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"alias\" AND {title content} : \"quote\")"
     ]
@@ -35289,7 +35289,7 @@
      ],
      "term": "milk"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"milk\""
     ]
@@ -35341,7 +35341,7 @@
      ],
      "term": "milk"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"milk\""
     ]
@@ -35418,7 +35418,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"list\" AND {title content} : \"code\")"
     ]
@@ -35494,7 +35494,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"list\" AND {title content} : \"code\")"
     ]
@@ -35578,7 +35578,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({content} : \"code\" AND {title content} : \"quote\")"
     ]
@@ -35662,7 +35662,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({content} : \"code\" AND {title content} : \"quote\")"
     ]
@@ -35707,7 +35707,7 @@
      ],
      "term": "list"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"list\""
     ]
@@ -35751,7 +35751,7 @@
      ],
      "term": "list"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"list\""
     ]
@@ -35823,7 +35823,7 @@
      ],
      "term": "milk"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{content} : \"milk\""
     ]
@@ -35895,7 +35895,7 @@
      ],
      "term": "milk"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{content} : \"milk\""
     ]
@@ -35979,7 +35979,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({content} : \"the\" OR {title content} : \"list\")"
     ]
@@ -36062,7 +36062,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({content} : \"the\" OR {title content} : \"list\")"
     ]
@@ -36115,7 +36115,7 @@
      ],
      "term": "tag"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"tag\""
     ]
@@ -36168,7 +36168,7 @@
      ],
      "term": "tag"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"tag\""
     ]
@@ -36390,7 +36390,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({content} : \"caf\" AND {title content} : \"wiki\")"
     ]
@@ -36470,7 +36470,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({content} : \"caf\" AND {title content} : \"wiki\")"
     ]
@@ -36509,7 +36509,7 @@
      ],
      "term": "draft"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"draft\""
     ]
@@ -36547,7 +36547,7 @@
      ],
      "term": "draft"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"draft\""
     ]
@@ -36768,7 +36768,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"tag\" AND {title content} : \"tag\")"
     ]
@@ -36843,7 +36843,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"tag\" AND {title content} : \"tag\")"
     ]
@@ -36897,7 +36897,7 @@
      ],
      "term": "the"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"the\""
     ]
@@ -36951,7 +36951,7 @@
      ],
      "term": "the"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"the\""
     ]
@@ -37185,7 +37185,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"note\" AND {title content} : \"heading\" AND {title content} : \"wiki\")"
     ]
@@ -37263,7 +37263,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"note\" AND {title content} : \"heading\" AND {title content} : \"wiki\")"
     ]
@@ -37362,7 +37362,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"tag\" OR {title content} : \"and\")"
     ]
@@ -37461,7 +37461,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"tag\" OR {title content} : \"and\")"
     ]
@@ -37665,7 +37665,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"quote\" AND {title content} : \"caf\")"
     ]
@@ -37724,7 +37724,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"quote\" AND {title content} : \"caf\")"
     ]
@@ -37777,7 +37777,7 @@
      ],
      "term": "note"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"note\""
     ]
@@ -37827,7 +37827,7 @@
      ],
      "term": "note"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"note\""
     ]
@@ -37907,7 +37907,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"embed\" AND {content} : \"Weekly\")"
     ]
@@ -37987,7 +37987,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"embed\" AND {content} : \"Weekly\")"
     ]
@@ -38058,7 +38058,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"and\" AND {title content} : \"code\")"
     ]
@@ -38129,7 +38129,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"and\" AND {title content} : \"code\")"
     ]
@@ -38203,7 +38203,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"heading\" AND {title content} : \"list\")"
     ]
@@ -38277,7 +38277,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"heading\" AND {title content} : \"list\")"
     ]
@@ -38491,7 +38491,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"Weekly\" AND {title content} : \"code\")"
     ]
@@ -38559,7 +38559,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"Weekly\" AND {title content} : \"code\")"
     ]
@@ -38790,7 +38790,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"milk\" AND {title content} : \"quote\")"
     ]
@@ -38863,7 +38863,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"milk\" AND {title content} : \"quote\")"
     ]
@@ -38912,7 +38912,7 @@
      ],
      "term": "code"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"code\""
     ]
@@ -38961,7 +38961,7 @@
      ],
      "term": "code"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"code\""
     ]
@@ -39169,7 +39169,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"and\" AND {title content} : \"task\")"
     ]
@@ -39228,7 +39228,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"and\" AND {title content} : \"task\")"
     ]
@@ -39271,7 +39271,7 @@
      ],
      "term": "status"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"status\""
     ]
@@ -39314,7 +39314,7 @@
      ],
      "term": "status"
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "{title content} : \"status\""
     ]
@@ -39373,7 +39373,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"and\" AND {title content} : \"caf\")"
     ]
@@ -39432,7 +39432,7 @@
       }
      ]
     },
-    "sql": "(SELECT rowid AS id FROM note_fts WHERE note_fts MATCH ?)",
+    "sql": "(SELECT rowid AS note_id FROM note_fts WHERE note_fts MATCH ?)",
     "params": [
      "({title content} : \"and\" AND {title content} : \"caf\")"
     ]
