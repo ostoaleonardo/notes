@@ -25,7 +25,8 @@ const mockFileStorage = {
     saveRenamedNoteFile: jest.fn(),
     deleteNoteFile: jest.fn(),
     findFile: jest.fn(),
-    getExistingFile: jest.fn(),
+    noteModified: jest.fn(),
+    readNotes: jest.fn(),
     deleteVersions: jest.fn(),
     trashNote: jest.fn(async () => 'Groceries.md')
 }
@@ -91,14 +92,11 @@ beforeEach(() => {
     mockFileStorage.scanMarkdownFiles.mockImplementation(() => (
         [...files.keys()].map((name) => ({ name }))
     ))
-    mockFileStorage.getExistingFile.mockImplementation((name) => (
-        files.has(name)
-            ? {
-                name,
-                text: async () => files.get(name),
-                delete: () => files.delete(name)
-            }
-            : undefined
+    mockFileStorage.noteModified.mockImplementation(async (_rootUri, _folderPath, filename) => (
+        files.has(filename) ? 2000 : null
+    ))
+    mockFileStorage.readNotes.mockImplementation(async (_rootUri, paths) => (
+        paths.map((path) => files.get(path) ?? null)
     ))
     mockFileStorage.writeNoteFile.mockImplementation((_uri, filename, content) => {
         files.set(filename, content)
@@ -106,16 +104,16 @@ beforeEach(() => {
     })
     mockFileStorage.saveNoteFile.mockImplementation(async ({ filename, content }) => {
         files.set(filename, content)
-        return { fileUri: `file:///repo/${filename}`, updatedAt: 2000 }
+        return { updatedAt: 2000 }
     })
     mockFileStorage.saveNoteFiles.mockImplementation(async ({ files: batch }) => batch.map((file) => {
         files.set(file.filename, file.content)
-        return { fileUri: `file:///repo/${file.filename}`, updatedAt: 2000 }
+        return { updatedAt: 2000 }
     }))
     mockFileStorage.saveRenamedNoteFile.mockImplementation(async ({ from, to, content }) => {
         files.delete(from)
         files.set(to, content)
-        return { fileUri: `file:///repo/${to}`, updatedAt: 2000 }
+        return { updatedAt: 2000 }
     })
     mockFileStorage.deleteNoteFile.mockImplementation((_uri, filename) => {
         files.delete(filename)
@@ -157,7 +155,6 @@ describe('save note', () => {
         expect(saved).toEqual({
             path: 'Groceries.md',
             filename: 'Groceries.md',
-            fileUri: 'file:///repo/Groceries.md',
             createdAt: 2000,
             updatedAt: 2000
         })
@@ -204,12 +201,12 @@ describe('update note', () => {
             order.push('first-start')
             releaseFirst = () => {
                 order.push('first-end')
-                resolve({ fileUri: 'file:///repo/Groceries.md', updatedAt: 3000 })
+                resolve({ updatedAt: 3000 })
             }
         }))
         mockFileStorage.saveNoteFile.mockImplementationOnce(async () => {
             order.push('second-start')
-            return { fileUri: 'file:///repo/Groceries.md', updatedAt: 4000 }
+            return { updatedAt: 4000 }
         })
 
         let first
@@ -239,7 +236,7 @@ describe('update note', () => {
         expect(result.current.notes[0].note).toBe('updated content')
     })
 
-    test('checks the new title against the listed notes and finds the old file by name', async () => {
+    test('checks the new title against the listed notes and reads the modified time of the old file', async () => {
         files.set('Old title.md', '---\ntags: []\n---\n\ncontent')
         const { result } = await renderNotesHook([MOCK_OLD_TITLE_NOTE])
 
@@ -248,7 +245,7 @@ describe('update note', () => {
         })
 
         expect(mockFileStorage.scanMarkdownFiles).toHaveBeenCalledWith(MOCK_REPO_URI)
-        expect(mockFileStorage.findFile).toHaveBeenCalledTimes(1)
+        expect(mockFileStorage.noteModified).toHaveBeenCalledWith(MOCK_REPO_URI, '', 'Old title.md')
     })
 
     test('throws a duplicate-title error without touching the filesystem', async () => {
@@ -279,7 +276,6 @@ describe('update note', () => {
         expect(updated).toEqual({
             path: 'New title.md',
             filename: 'New title.md',
-            fileUri: 'file:///repo/New title.md',
             createdAt: 1,
             updatedAt: 2000
         })
@@ -419,7 +415,6 @@ describe('update note', () => {
         expect(saved).toEqual({
             path: 'Untitled.md',
             filename: 'Untitled.md',
-            fileUri: 'file:///repo/Untitled.md',
             createdAt: 2000,
             updatedAt: 2000
         })

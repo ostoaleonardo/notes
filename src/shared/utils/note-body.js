@@ -12,12 +12,21 @@ import {
 const getKey = (note) => `${note.path}${NOTE_BODY_KEY_SEPARATOR}${note.updatedAt}`
 
 export const createNoteBodyLoader = ({
-    readTextFiles,
+    readNotes,
     maxNotes = NOTE_BODY_CACHE_MAX_NOTES,
     maxPinned = NOTE_BODY_PIN_MAX_NOTES
 }) => {
     const cache = new Map()
     const pinned = new Map()
+    let rootUri = null
+
+    const bind = (nextRootUri) => {
+        if (nextRootUri === rootUri) return
+
+        rootUri = nextRootUri
+        cache.clear()
+        pinned.clear()
+    }
 
     const pin = (note, body) => {
         pinned.delete(note.path)
@@ -44,7 +53,7 @@ export const createNoteBodyLoader = ({
     const readMissing = async (missing, bodies) => {
         for (let start = 0; start < missing.length; start += NOTE_READ_BATCH_SIZE) {
             const batch = missing.slice(start, start + NOTE_READ_BATCH_SIZE)
-            const texts = await readTextFiles(batch.map((note) => note.fileUri))
+            const texts = await readNotes(rootUri, batch.map((note) => note.path))
 
             batch.forEach((note, index) => {
                 const body = texts[index] == null ? '' : splitBody(texts[index])
@@ -80,9 +89,9 @@ export const createNoteBodyLoader = ({
 
     const get = async (note) => (await load([note])).get(note.path)
 
-    return { load, get, pin, peek }
+    return { load, get, pin, peek, bind }
 }
 
 export const noteBodies = createNoteBodyLoader({
-    readTextFiles: (uris) => repositoryEngine.readTextFiles(uris)
+    readNotes: (rootUri, paths) => repositoryEngine.readNotes(rootUri, paths)
 })

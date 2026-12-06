@@ -15,9 +15,25 @@ jest.mock('repository-engine', () => {
         return Promise.all(uris.map((uri) => new File(uri).text()))
     }
 
+    const noteFile = (rootUri, ...segments) => {
+        const { File } = require('expo-file-system')
+
+        return new File([rootUri, ...segments.filter(Boolean)].join('/'))
+    }
+
     return {
         __esModule: true,
         default: {
+            readNotes: async (rootUri, paths) => Promise.all(paths.map((path) => {
+                const file = noteFile(rootUri, path)
+
+                return file.exists ? file.text() : null
+            })),
+            noteModified: async (rootUri, folderPath, filename) => {
+                const file = noteFile(rootUri, folderPath, filename)
+
+                return file.exists ? file.lastModified : null
+            },
             listDirectory: async (uri) => {
                 const entries = listEntries(uri)
 

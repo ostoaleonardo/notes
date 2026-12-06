@@ -15,7 +15,6 @@ export const buildNoteFromMetadata = (metadata) => {
         filename: metadata.filename,
         folderPath: metadata.folderPath,
         path: joinPath(metadata.folderPath, metadata.filename),
-        fileUri: metadata.fileUri,
         title: metadata.title,
         tags: metadata.tags,
         properties: metadata.properties,
@@ -32,17 +31,13 @@ export const buildNoteFromMetadata = (metadata) => {
 }
 
 export const createIndexedNotesLoader = (fs) => async (repository, folderPaths) => {
-    const { id: repositoryId, uri: rootUri } = repository
+    const { id: repositoryId } = repository
     const nativeStart = Date.now()
     const json = await fs.listNoteMetadata(repositoryId, folderPaths)
     const parseStart = Date.now()
     const metadata = JSON.parse(json)
-    const uris = await fs.noteUris(rootUri, metadata.map((item) => joinPath(item.folderPath, item.filename)))
     const buildStart = Date.now()
-    const notes = metadata.map((item, index) => buildNoteFromMetadata({
-        ...item,
-        fileUri: uris[index]
-    }))
+    const notes = metadata.map(buildNoteFromMetadata)
 
     bootMark(BOOT_MARKS.INDEX_LIST, {
         bytes: json.length,

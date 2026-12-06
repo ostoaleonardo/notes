@@ -161,13 +161,6 @@ describe('finding entries', () => {
         expect(fileStorage.findDirectory(FOLDER, 'file.md')).toBeUndefined()
     })
 
-    test('returns an existing file only when it exists', () => {
-        seedFile(`${FOLDER}/a.md`)
-
-        expect(fileStorage.getExistingFile(`${FOLDER}/a.md`).name).toBe('a.md')
-        expect(fileStorage.getExistingFile(`${FOLDER}/b.md`)).toBeUndefined()
-    })
-
     test('reports whether a directory exists', () => {
         expect(fileStorage.directoryExists(FOLDER)).toBe(true)
         expect(fileStorage.directoryExists(`${ROOT}/nope`)).toBe(false)
@@ -264,7 +257,7 @@ describe('renaming, moving and deleting notes', () => {
             toPath: 'Other'
         })
 
-        expect(moved).toEqual({ status: 'moved', fileUri: 'content://x/a.md', updatedAt: 7 })
+        expect(moved).toEqual({ status: 'moved', updatedAt: 7 })
         expect(native.moveNote).toHaveBeenCalledWith('repo', ROOT, 'a.md', 'Folder', 'Other')
     })
 
@@ -577,6 +570,21 @@ describe('scanning a folder', () => {
         const contents = await fileStorage.readTextFiles([`${FOLDER}/a.md`, `${FOLDER}/b.md`])
 
         expect(contents).toEqual(['first', 'second'])
+    })
+
+    test('reads notes by their path inside the repository', async () => {
+        seedFile(`${FOLDER}/a.md`, 'first')
+
+        const contents = await fileStorage.readNotes(FOLDER, ['a.md', 'missing.md'])
+
+        expect(contents).toEqual(['first', null])
+    })
+
+    test('reports the modified time of a note only while it exists', async () => {
+        seedFile(`${FOLDER}/a.md`)
+
+        expect(await fileStorage.noteModified(FOLDER, '', 'a.md')).not.toBeNull()
+        expect(await fileStorage.noteModified(FOLDER, '', 'missing.md')).toBeNull()
     })
 })
 

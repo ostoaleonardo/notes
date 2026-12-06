@@ -21,7 +21,7 @@ export const createNoteSaveQueue = () => {
 
     const rememberStamp = (oldPath, newPath, times) => {
         stamps.delete(oldPath)
-        stamps.set(newPath, { updatedAt: times.updatedAt, fileUri: times.fileUri })
+        stamps.set(newPath, { updatedAt: times.updatedAt })
     }
 
     return { enqueue, withLatestStamp, rememberStamp }

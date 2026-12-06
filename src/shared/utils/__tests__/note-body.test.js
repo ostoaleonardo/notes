@@ -5,17 +5,18 @@ jest.mock('repository-engine', () => ({ __esModule: true, default: {} }))
 
 const bodyless = (name, updatedAt = 1) => ({
     path: `repo/${name}.md`,
-    fileUri: `file:///${name}.md`,
     updatedAt
 })
 
-const build = (files = {}, maxNotes, maxPinned) => {
-    const readTextFiles = jest.fn(async (uris) => uris.map((uri) => files[uri] ?? null))
+const ROOT_URI = 'file:///repo'
 
-    return {
-        loader: createNoteBodyLoader({ readTextFiles, maxNotes, maxPinned }),
-        readTextFiles
-    }
+const build = (files = {}, maxNotes, maxPinned) => {
+    const readNotes = jest.fn(async (rootUri, paths) => paths.map((path) => files[path] ?? null))
+    const loader = createNoteBodyLoader({ readNotes, maxNotes, maxPinned })
+
+    loader.bind(ROOT_URI)
+
+    return { loader, readNotes }
 }
 
 describe('split a note body from its file content', () => {
@@ -40,55 +41,86 @@ describe('body of a note', () => {
 
 describe('load note bodies on demand', () => {
     test('reads the file and strips the frontmatter', async () => {
-        const { loader } = build({ 'file:///a.md': '---\nx: 1\n---\n\nHello' })
+        const { loader } = build({ 'repo/a.md': '---\nx: 1\n---\n\nHello' })
 
         expect(await loader.get(bodyless('a'))).toBe('Hello')
     })
 
+    test('reads the note by its path inside the bound repository', async () => {
+        const { loader, readNotes } = build({ 'repo/a.md': 'A' })
+
+        await loader.get(bodyless('a'))
+
+        expect(readNotes).toHaveBeenCalledWith(ROOT_URI, ['repo/a.md'])
+    })
+
+    test('forgets cached and pinned bodies when another repository is bound', async () => {
+        const { loader, readNotes } = build({ 'repo/a.md': 'A' })
+
+        await loader.get(bodyless('a'))
+        loader.pin(bodyless('b'), 'as opened')
+        loader.bind('file:///other')
+        await loader.get(bodyless('a'))
+
+        expect(readNotes).toHaveBeenCalledTimes(2)
+        expect(readNotes).toHaveBeenLastCalledWith('file:///other', ['repo/a.md'])
+        expect(loader.peek(bodyless('b'))).toBeUndefined()
+    })
+
+    test('keeps the bodies when the same repository is bound again', async () => {
+        const { loader, readNotes } = build({ 'repo/a.md': 'A' })
+
+        await loader.get(bodyless('a'))
+        loader.bind(ROOT_URI)
+        await loader.get(bodyless('a'))
+
+        expect(readNotes).toHaveBeenCalledTimes(1)
+    })
+
     test('returns resident bodies without reading any file', async () => {
-        const { loader, readTextFiles } = build()
+        const { loader, readNotes } = build()
         const bodies = await loader.load([{ ...bodyless('a'), note: 'in memory' }])
 
         expect(bodies.get('repo/a.md')).toBe('in memory')
-        expect(readTextFiles).not.toHaveBeenCalled()
+        expect(readNotes).not.toHaveBeenCalled()
     })
 
     test('reads each file once while it stays cached', async () => {
-        const { loader, readTextFiles } = build({ 'file:///a.md': 'A' })
+        const { loader, readNotes } = build({ 'repo/a.md': 'A' })
 
         await loader.get(bodyless('a'))
         await loader.get(bodyless('a'))
 
-        expect(readTextFiles).toHaveBeenCalledTimes(1)
+        expect(readNotes).toHaveBeenCalledTimes(1)
     })
 
     test('reads again when the note changed on disk', async () => {
-        const { loader, readTextFiles } = build({ 'file:///a.md': 'A' })
+        const { loader, readNotes } = build({ 'repo/a.md': 'A' })
 
         await loader.get(bodyless('a', 1))
         await loader.get(bodyless('a', 2))
 
-        expect(readTextFiles).toHaveBeenCalledTimes(2)
+        expect(readNotes).toHaveBeenCalledTimes(2)
     })
 
     test('reads only the missing notes of a batch', async () => {
-        const { loader, readTextFiles } = build({ 'file:///a.md': 'A', 'file:///b.md': 'B' })
+        const { loader, readNotes } = build({ 'repo/a.md': 'A', 'repo/b.md': 'B' })
 
         await loader.get(bodyless('a'))
         const bodies = await loader.load([bodyless('a'), bodyless('b')])
 
-        expect(readTextFiles).toHaveBeenLastCalledWith(['file:///b.md'])
+        expect(readNotes).toHaveBeenLastCalledWith(ROOT_URI, ['repo/b.md'])
         expect([...bodies.values()]).toEqual(['A', 'B'])
     })
 
     test('evicts the least recently used body', async () => {
-        const { loader, readTextFiles } = build({ 'file:///a.md': 'A', 'file:///b.md': 'B' }, 1)
+        const { loader, readNotes } = build({ 'repo/a.md': 'A', 'repo/b.md': 'B' }, 1)
 
         await loader.get(bodyless('a'))
         await loader.get(bodyless('b'))
         await loader.get(bodyless('a'))
 
-        expect(readTextFiles).toHaveBeenCalledTimes(3)
+        expect(readNotes).toHaveBeenCalledTimes(3)
     })
 
     test('treats an unreadable file as an empty body', async () => {
@@ -100,12 +132,12 @@ describe('load note bodies on demand', () => {
 
 describe('pin the body a note was opened with', () => {
     test('serves the pinned body without reading the file', async () => {
-        const { loader, readTextFiles } = build({ 'file:///a.md': 'changed on disk' })
+        const { loader, readNotes } = build({ 'repo/a.md': 'changed on disk' })
 
         loader.pin(bodyless('a'), 'as opened')
 
         expect(await loader.get(bodyless('a'))).toBe('as opened')
-        expect(readTextFiles).not.toHaveBeenCalled()
+        expect(readNotes).not.toHaveBeenCalled()
     })
 
     test('peeks only resident or pinned bodies of the same version', () => {
@@ -120,7 +152,7 @@ describe('pin the body a note was opened with', () => {
     })
 
     test('never trusts a cached disk read as a base body', async () => {
-        const { loader } = build({ 'file:///a.md': 'A' })
+        const { loader } = build({ 'repo/a.md': 'A' })
 
         await loader.get(bodyless('a'))
 
@@ -128,7 +160,7 @@ describe('pin the body a note was opened with', () => {
     })
 
     test('keeps a pinned body while cached bodies are evicted', async () => {
-        const { loader } = build({ 'file:///b.md': 'B', 'file:///c.md': 'C' }, 1)
+        const { loader } = build({ 'repo/b.md': 'B', 'repo/c.md': 'C' }, 1)
 
         loader.pin(bodyless('a'), 'as opened')
         await loader.get(bodyless('b'))

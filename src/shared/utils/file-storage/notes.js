@@ -39,7 +39,7 @@ export const writeNoteFile = (
 
 const toSavedFile = (result, filename) => {
     if (result.status === SAVE_STATUS.SAVED) {
-        return { fileUri: result.uri, updatedAt: result.modified }
+        return { updatedAt: result.modified }
     }
 
     const error = new Error(`saving ${filename} failed: ${result.status}`)
@@ -72,7 +72,7 @@ export const saveNoteFiles = async ({ repositoryId, rootUri, folderPath, files }
     )
 
     return results.map((result) => (
-        result.status === SAVE_STATUS.SAVED ? { fileUri: result.uri, updatedAt: result.modified } : null
+        result.status === SAVE_STATUS.SAVED ? { updatedAt: result.modified } : null
     ))
 }
 
@@ -110,5 +110,5 @@ export const trashNote = ({ repositoryId, rootUri, folderPath, filename }) => (
 export const moveNote = async ({ repositoryId, rootUri, filename, fromPath, toPath }) => {
     const moved = await repositoryEngine.moveNote(repositoryId, rootUri, filename, fromPath, toPath)
 
-    return { status: moved.status, fileUri: moved.uri, updatedAt: moved.modified }
+    return { status: moved.status, updatedAt: moved.modified }
 }

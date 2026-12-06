@@ -14,7 +14,8 @@ const mockFileStorage = {
     fileExists: jest.fn(),
     saveNoteFile: jest.fn(),
     saveNoteFiles: jest.fn(),
-    getExistingFile: jest.fn(),
+    noteModified: jest.fn(),
+    readNotes: jest.fn(),
     moveNote: jest.fn()
 }
 
@@ -55,7 +56,6 @@ const INDEX = {
     note: 'See [[Idea]]',
     tags: [],
     folderPath: '',
-    fileUri: 'file:///root/Index.md',
     updatedAt: 5
 }
 
@@ -94,17 +94,16 @@ describe('move note', () => {
         mockFileStorage.fileExists.mockReturnValue(false)
         mockFileStorage.moveNote.mockResolvedValue({
             status: 'moved',
-            fileUri: 'file:///root/Child/Idea.md',
             updatedAt: 99
         })
-        mockFileStorage.getExistingFile.mockReturnValue({ lastModified: 5 })
+        mockFileStorage.noteModified.mockResolvedValue(5)
         mockFileStorage.saveNoteFiles.mockImplementation(async ({ files }) => files.map((file) => {
             written.set(file.filename, file.content)
-            return { fileUri: 'file:///x', updatedAt: 6 }
+            return { updatedAt: 6 }
         }))
         mockFileStorage.saveNoteFile.mockImplementation(async ({ filename, content }) => {
             written.set(filename, content)
-            return { fileUri: 'file:///x', updatedAt: 6 }
+            return { updatedAt: 6 }
         })
     })
 
@@ -121,8 +120,7 @@ describe('move note', () => {
                 folderPath: 'Child',
                 note: 'body',
                 createdAt: 1,
-                updatedAt: 99,
-                fileUri: 'file:///root/Child/Idea.md'
+                updatedAt: 99
             })
         ])
     })

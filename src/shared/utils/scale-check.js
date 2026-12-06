@@ -48,14 +48,13 @@ const readAll = async (uris) => {
     return texts
 }
 
-const buildNotes = (names, uris, texts, modified) => names.map((filename, index) => {
+const buildNotes = (names, texts, modified) => names.map((filename, index) => {
     const { frontmatter, body, error, rawFrontmatter } = parseFrontmatter(texts[index] || '')
 
     return {
         filename,
         folderPath: '',
         path: filename,
-        fileUri: uris[index],
         title: filename.slice(0, -NOTE_FILE_EXTENSION.length),
         note: body,
         tags: readFrontmatterTags(frontmatter),
@@ -121,7 +120,7 @@ export const checkScale = async () => {
     log(`read all bodies into JS: best ${read.ms} ms`)
 
     const noteModified = markdown.map((index) => lastModified[index])
-    const build = await best(() => buildNotes(noteNames, noteUris, read.result, noteModified))
+    const build = await best(() => buildNotes(noteNames, read.result, noteModified))
     log(`js parse frontmatter and build note objects: best ${build.ms} ms (first ${build.first} ms)`)
     log(`js heap with ${build.result.length} notes loaded: ${heapMb()}`)
 

@@ -117,7 +117,6 @@ const buildNote = ({ file, folderPath, path }, content) => {
         filename: file.name,
         folderPath,
         path,
-        fileUri: file.uri,
         title: getTitle(file.name),
         note: body,
         tags: readFrontmatterTags(frontmatter),

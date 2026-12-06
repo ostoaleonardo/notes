@@ -49,7 +49,7 @@ export const createNote = async ({ note, folderPath, location }, fileStorage) =>
         filename,
         content: buildFileContent(note)
     })
-    const times = { fileUri: saved.fileUri, createdAt: saved.updatedAt, updatedAt: saved.updatedAt }
+    const times = { createdAt: saved.updatedAt, updatedAt: saved.updatedAt }
 
     return {
         record: { ...note, folderPath, filename, path, ...times },
@@ -57,21 +57,25 @@ export const createNote = async ({ note, folderPath, location }, fileStorage) =>
     }
 }
 
-const planInPlaceUpdate = (previous, fileStorage) => {
-    const existing = fileStorage.getExistingFile(previous.fileUri)
-    if (!existing) return null
+const modifiedOf = async (fileStorage, location, previous) => (
+    await fileStorage.noteModified(location.rootUri, previous.folderPath, previous.filename) ?? null
+)
+
+const planInPlaceUpdate = async (previous, location, fileStorage) => {
+    const modified = await modifiedOf(fileStorage, location, previous)
+    if (modified === null) return null
 
     return {
         filename: previous.filename,
         path: previous.path,
         renamed: false,
-        existing
+        modified
     }
 }
 
-export const planNoteUpdate = async ({ note, previous, uri }, fileStorage) => {
+export const planNoteUpdate = async ({ note, previous, uri, location }, fileStorage) => {
     if (note.title === previous.title) {
-        const inPlace = planInPlaceUpdate(previous, fileStorage)
+        const inPlace = await planInPlaceUpdate(previous, location, fileStorage)
         if (inPlace) return inPlace
     }
 
@@ -89,12 +93,13 @@ export const planNoteUpdate = async ({ note, previous, uri }, fileStorage) => {
         filename,
         path: joinPath(note.folderPath, filename),
         renamed: filename !== previous.filename,
-        existing: fileStorage.findFile(uri, previous.filename)
+        modified: await modifiedOf(fileStorage, location, previous)
     }
 }
 
-const readDiskNote = async (existing) => {
-    const { body, ...fields } = decomposeNoteFile(await existing.text())
+const readDiskNote = async ({ previous, location }, fileStorage) => {
+    const [text] = await fileStorage.readNotes(location.rootUri, [previous.path])
+    const { body, ...fields } = decomposeNoteFile(text ?? '')
     return toSyncShape({ note: body, ...fields })
 }
 
@@ -107,10 +112,10 @@ const keepExternalText = async ({ previous, text, folders, folderPath }, fileSto
     }
 }
 
-const mergeExternalEdits = async ({ note, previous, existing, folders }, fileStorage) => {
-    if (!existing || existing.lastModified === previous.updatedAt) return null
+const mergeExternalEdits = async ({ note, previous, modified, location, folders }, fileStorage) => {
+    if (modified === null || modified === previous.updatedAt) return null
 
-    const incoming = await readDiskNote(existing)
+    const incoming = await readDiskNote({ previous, location }, fileStorage)
     const base = noteBodies.peek(previous)
 
     if (base === undefined) {
@@ -137,9 +142,10 @@ const mergeExternalEdits = async ({ note, previous, existing, folders }, fileSto
 }
 
 export const persistNoteUpdate = async ({ note, previous, plan, folders }, fileStorage) => {
-    const { filename, renamed, existing } = plan
+    const { filename, renamed, modified } = plan
+    const location = getVersionLocation(folders, note.folderPath)
 
-    const merged = await mergeExternalEdits({ note, previous, existing, folders }, fileStorage)
+    const merged = await mergeExternalEdits({ note, previous, modified, location, folders }, fileStorage)
 
     const content = buildFileContent({
         ...note,
@@ -147,7 +153,6 @@ export const persistNoteUpdate = async ({ note, previous, plan, folders }, fileS
         rawFrontmatter: merged ? merged.rawFrontmatter : note.rawFrontmatter ?? previous.rawFrontmatter
     })
 
-    const location = getVersionLocation(folders, note.folderPath)
     const saved = renamed
         ? await fileStorage.saveRenamedNoteFile({
             repositoryId: location.repositoryId,
@@ -163,7 +168,7 @@ export const persistNoteUpdate = async ({ note, previous, plan, folders }, fileS
             folderPath: note.folderPath,
             filename,
             content,
-            expectedModified: existing.lastModified
+            expectedModified: modified
         })
 
     return { ...saved, createdAt: previous.createdAt, merged }
@@ -277,7 +282,6 @@ export const persistNoteMove = async ({ note, destinationPath, folders }, fileSt
         folderPath: destinationPath,
         filename: note.filename,
         path: joinPath(destinationPath, note.filename),
-        fileUri: moved.fileUri,
         updatedAt: moved.updatedAt
     }
 }

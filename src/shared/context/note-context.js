@@ -18,6 +18,7 @@ import { useStableList } from '@/shared/hooks/use-stable-list'
 import { useUtils } from '@/shared/hooks/use-utils'
 import { useRecentNotes } from '@/shared/hooks/use-recent-notes'
 import { collectTags } from '@/shared/utils/note-tags'
+import { noteBodies } from '@/shared/utils/note-body'
 import { getFolderPathByNote } from '@/shared/utils/note-path'
 import { isTemplatePath } from '@/shared/utils/template-path'
 import { mergeLoadedNotes } from '@/shared/utils/merge-loaded-notes'
@@ -159,6 +160,7 @@ export const NoteProvider = ({ children }) => {
 
         const isRepositorySwitch = previousRepositoryIdRef.current !== activeRepository.id
         previousRepositoryIdRef.current = activeRepository.id
+        noteBodies.bind(activeRepository.uri)
 
         getNotesRef.current(isRepositorySwitch)
     })

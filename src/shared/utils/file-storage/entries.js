@@ -37,13 +37,6 @@ export const findFile = (directoryUri, filename) => {
     return entry && !entry.isDirectory ? new File(entry.uri) : undefined
 }
 
-export const getExistingFile = (fileUri) => {
-    if (!fileUri) return undefined
-
-    const file = new File(fileUri)
-    return file.exists ? file : undefined
-}
-
 export const findDirectory = (directoryUri, name) => {
     const entry = findChild(directoryUri, name)
 
@@ -92,6 +85,12 @@ export const scanMarkdownFiles = async (directoryUri) => (await scanEntries(dire
 export const scanSubdirectories = async (directoryUri) => (await scanEntries(directoryUri)).filter(isNoteFolder)
 
 export const readTextFiles = (fileUris) => repositoryEngine.readTextFiles(fileUris)
+
+export const readNotes = (rootUri, paths) => repositoryEngine.readNotes(rootUri, paths)
+
+export const noteModified = (rootUri, folderPath, filename) => (
+    repositoryEngine.noteModified(rootUri, folderPath, filename)
+)
 
 export const scanAttachments = async (rootUri) => {
     const { uris, names, folders } = await repositoryEngine.listAttachments(rootUri)

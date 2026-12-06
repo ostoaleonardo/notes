@@ -49,4 +49,8 @@ internal fun ModuleDefinitionBuilder.defineStorage(runtime: RepositoryRuntime) =
     AsyncFunction("readTextFiles") Coroutine { uris: List<String> ->
         readAll(context, uris, readDispatcher) { it }
     }
+
+    AsyncFunction("readNotes") Coroutine { rootUri: String, paths: List<String> ->
+        readAll(context, paths.map { documentUriOf(context, rootUri, it) }, readDispatcher) { it }
+    }
 }

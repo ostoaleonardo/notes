@@ -32,6 +32,13 @@ internal fun ModuleDefinitionBuilder.defineNotes(runtime: RepositoryRuntime) = w
             }
         }
 
+    AsyncFunction("noteModified") Coroutine
+        { rootUri: String, folderPath: String, filename: String ->
+            withContext(Dispatchers.IO) {
+                noteSinkFor(context, rootUri, folderPath).stat(filename)?.modified?.toDouble()
+            }
+        }
+
     AsyncFunction("saveNotes") Coroutine
         {
                 repositoryId: String,

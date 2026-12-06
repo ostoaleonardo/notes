@@ -40,15 +40,15 @@ export const createNoteActions = ({ latest, setNotes, fileStorage, saveQueue, li
             return unchanged
         }
 
-        const plan = await planNoteUpdate({ note, previous, uri }, fileStorage)
-        const { filename, path, existing } = plan
+        const location = getVersionLocation(folders, note.folderPath)
+        const plan = await planNoteUpdate({ note, previous, uri, location }, fileStorage)
+        const { filename, path, modified } = plan
 
         const optimistic = {
             ...note,
             filename,
             path,
             rawFrontmatter: note.rawFrontmatter ?? previous.rawFrontmatter,
-            fileUri: previous.fileUri,
             createdAt: previous.createdAt,
             updatedAt: previous.updatedAt
         }
@@ -60,7 +60,7 @@ export const createNoteActions = ({ latest, setNotes, fileStorage, saveQueue, li
                 rollback: (prev) => prev.map((n) => (n.path === path ? previous : n))
             },
             async () => {
-                if (!existing) return { ...unchanged, path, filename }
+                if (modified === null) return { ...unchanged, path, filename }
 
                 const { merged, ...times } = await persistNoteUpdate(
                     { note, previous, plan, folders },

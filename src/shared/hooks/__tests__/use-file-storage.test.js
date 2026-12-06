@@ -271,7 +271,7 @@ describe('native note moves', () => {
             to: { folderId: 'repo/Bin', path: 'Bin' }
         })
 
-        expect(moved).toEqual({ status: 'moved', fileUri: 'content://bin/note.md', updatedAt: 3 })
+        expect(moved).toEqual({ status: 'moved', updatedAt: 3 })
     })
 
     test('trashes a note through the native repository', async () => {

@@ -16,7 +16,7 @@ import * as noteVersions from '../note-versions'
 const REPO_URI = 'file:///repo'
 const FOLDERS = [{ repositoryId: 'repo-1', path: '', uri: REPO_URI }]
 
-const HANDLE = { name: 'Groceries.md', uri: 'file:///repo/Groceries.md' }
+const LOCATION = { repositoryId: 'repo-1', rootUri: REPO_URI, folderUri: REPO_URI }
 
 const createFakeStorage = (initialFiles = {}) => {
     const files = new Map(Object.entries(initialFiles))
@@ -32,29 +32,23 @@ const createFakeStorage = (initialFiles = {}) => {
                 ? { name, uri: `${REPO_URI}/${name}`, delete: () => files.delete(name) }
                 : undefined
         )),
-        getExistingFile: jest.fn((fileUri) => {
-            const name = fileUri?.slice(REPO_URI.length + 1)
-            if (!files.has(name)) return undefined
-
-            return {
-                name,
-                uri: fileUri,
-                delete: () => files.delete(name)
-            }
-        }),
+        noteModified: jest.fn(async (_rootUri, _folderPath, filename) => (
+            files.has(filename) ? 20 : null
+        )),
+        readNotes: jest.fn(async (_rootUri, paths) => paths.map((path) => files.get(path) ?? null)),
         writeNoteFile: (_uri, filename, content) => {
             files.set(filename, content)
             return { creationTime: 10, lastModified: 20 }
         },
         saveNoteFile: async ({ filename, content }) => {
             files.set(filename, content)
-            return { fileUri: `${REPO_URI}/${filename}`, updatedAt: 20 }
+            return { updatedAt: 20 }
         },
         saveRenamedNoteFile: async ({ from, to, content }) => {
             files.delete(from)
             files.set(to, content)
             calls.versions.push([from, to])
-            return { fileUri: `${REPO_URI}/${to}`, updatedAt: 20 }
+            return { updatedAt: 20 }
         }
     }
 }
@@ -85,7 +79,7 @@ describe('create note', () => {
             {
                 note: createNoteDraft(),
                 folderPath: '',
-                location: { repositoryId: 'repo-1', rootUri: REPO_URI, folderUri: REPO_URI }
+                location: LOCATION
             },
             storage
         )
@@ -93,7 +87,6 @@ describe('create note', () => {
         expect(result).toEqual({
             path: 'Groceries.md',
             filename: 'Groceries.md',
-            fileUri: `${REPO_URI}/Groceries.md`,
             createdAt: 20,
             updatedAt: 20
         })
@@ -125,40 +118,45 @@ describe('plan note update', () => {
     test('keeps the filename when the title is unchanged', async () => {
         const storage = createFakeStorage({ 'Groceries.md': 'x' })
 
-        const plan = await planNoteUpdate({ note: previous, previous, uri: REPO_URI }, storage)
+        const plan = await planNoteUpdate(
+            { note: previous, previous, uri: REPO_URI, location: LOCATION },
+            storage
+        )
 
         expect(plan.renamed).toBe(false)
         expect(plan.filename).toBe('Groceries.md')
-        expect(plan.existing).toMatchObject({ name: 'Groceries.md' })
+        expect(plan.modified).toBe(20)
     })
 
-    test('reuses the known file without looking it up by name when the title is unchanged', async () => {
+    test('reads the modified time of the note by its path when the title is unchanged', async () => {
         const storage = createFakeStorage({ 'Groceries.md': 'x' })
-        const located = { ...previous, fileUri: HANDLE.uri }
 
-        const plan = await planNoteUpdate({ note: located, previous: located, uri: REPO_URI }, storage)
+        const plan = await planNoteUpdate(
+            { note: previous, previous, uri: REPO_URI, location: LOCATION },
+            storage
+        )
 
-        expect(plan.existing).toMatchObject(HANDLE)
         expect(plan.path).toBe(previous.path)
+        expect(storage.noteModified).toHaveBeenCalledWith(REPO_URI, '', 'Groceries.md')
         expect(storage.findFile).not.toHaveBeenCalled()
     })
 
-    test('looks the file up by name when the known file is gone', async () => {
-        const storage = createFakeStorage({ 'Groceries.md': 'x' })
-        const stale = { ...previous, fileUri: 'file:///repo/stale.md' }
+    test('reports a missing file when the note no longer exists on disk', async () => {
+        const storage = createFakeStorage()
 
-        const plan = await planNoteUpdate({ note: stale, previous: stale, uri: REPO_URI }, storage)
+        const plan = await planNoteUpdate(
+            { note: previous, previous, uri: REPO_URI, location: LOCATION },
+            storage
+        )
 
-        expect(plan.existing).toMatchObject({ name: 'Groceries.md' })
-        expect(storage.findFile).toHaveBeenCalledTimes(1)
+        expect(plan.modified).toBeNull()
     })
 
     test('checks the new name against the listed notes when the title changes', async () => {
         const storage = createFakeStorage({ 'Groceries.md': 'x' })
-        const located = { ...previous, fileUri: HANDLE.uri }
 
         await planNoteUpdate(
-            { note: { ...located, title: 'Shopping' }, previous: located, uri: REPO_URI },
+            { note: { ...previous, title: 'Shopping' }, previous, uri: REPO_URI, location: LOCATION },
             storage
         )
 
@@ -169,7 +167,7 @@ describe('plan note update', () => {
         const storage = createFakeStorage({ 'Groceries.md': 'x' })
 
         const plan = await planNoteUpdate(
-            { note: { ...previous, title: 'Shopping' }, previous, uri: REPO_URI },
+            { note: { ...previous, title: 'Shopping' }, previous, uri: REPO_URI, location: LOCATION },
             storage
         )
 
@@ -181,7 +179,7 @@ describe('plan note update', () => {
         const storage = createFakeStorage({ 'Groceries.md': 'x', 'Shopping.md': 'y' })
 
         await expect(planNoteUpdate(
-            { note: { ...previous, title: 'Shopping' }, previous, uri: REPO_URI },
+            { note: { ...previous, title: 'Shopping' }, previous, uri: REPO_URI, location: LOCATION },
             storage
         )).rejects.toMatchObject({ code: 'DUPLICATE_TITLE' })
     })
@@ -191,13 +189,14 @@ describe('persist note update', () => {
     const previous = {
         ...createNoteDraft(),
         path: 'Groceries.md',
-        filename: 'Groceries.md'
+        filename: 'Groceries.md',
+        updatedAt: 20
     }
 
     test('renames the file and moves its versions in the same call', async () => {
         const storage = createFakeStorage({ 'Groceries.md': 'x' })
         const note = { ...previous, title: 'Shopping', note: 'bread' }
-        const plan = await planNoteUpdate({ note, previous, uri: REPO_URI }, storage)
+        const plan = await planNoteUpdate({ note, previous, uri: REPO_URI, location: LOCATION }, storage)
 
         const times = await persistNoteUpdate(
             { note, previous, uri: REPO_URI, plan, folders: FOLDERS },
@@ -208,7 +207,6 @@ describe('persist note update', () => {
         expect(storage.calls.versions).toEqual([['Groceries.md', 'Shopping.md']])
         expect(parseFrontmatter(storage.files.get('Shopping.md')).body).toBe('bread')
         expect(times).toEqual({
-            fileUri: `${REPO_URI}/Shopping.md`,
             updatedAt: 20,
             merged: null
         })
@@ -217,7 +215,7 @@ describe('persist note update', () => {
     test('only rewrites the content when the title is unchanged', async () => {
         const storage = createFakeStorage({ 'Groceries.md': 'x' })
         const note = { ...previous, note: 'bread' }
-        const plan = await planNoteUpdate({ note, previous, uri: REPO_URI }, storage)
+        const plan = await planNoteUpdate({ note, previous, uri: REPO_URI, location: LOCATION }, storage)
 
         await persistNoteUpdate(
             { note, previous, uri: REPO_URI, plan, folders: FOLDERS },
@@ -237,37 +235,36 @@ describe('persist note update with external edits', () => {
         updatedAt: 20
     }
 
-    const createDiskFile = (content, lastModified) => ({
-        name: 'Groceries.md',
-        lastModified,
-        text: jest.fn(async () => content)
-    })
+    const createDisk = (content, modified, path = 'Groceries.md') => ({ content, modified, path })
 
-    const persist = (note, disk) => {
-        const storage = createFakeStorage({ 'Groceries.md': 'x' })
-        const plan = { filename: 'Groceries.md', renamed: false, existing: disk }
+    const storageWith = (disk) => createFakeStorage({ 'Groceries.md': 'x', [disk.path]: disk.content })
+
+    const planOf = (disk) => ({ filename: 'Groceries.md', renamed: false, modified: disk.modified })
+
+    const persist = (note, disk, opened = previous) => {
+        const storage = storageWith(disk)
 
         return {
             storage,
             run: () => persistNoteUpdate(
-                { note, previous, uri: REPO_URI, plan, folders: FOLDERS },
+                { note, previous: opened, uri: REPO_URI, plan: planOf(disk), folders: FOLDERS },
                 storage
             )
         }
     }
 
     test('does not read the file when the timestamp is unchanged', async () => {
-        const disk = createDiskFile(base, 20)
-        const { run } = persist({ ...previous, note: 'edited' }, disk)
+        const disk = createDisk(base, 20)
+        const { run, storage } = persist({ ...previous, note: 'edited' }, disk)
 
         const { merged } = await run()
 
-        expect(disk.text).not.toHaveBeenCalled()
+        expect(storage.readNotes).not.toHaveBeenCalled()
         expect(merged).toBeNull()
     })
 
     test('writes the draft when only the timestamp changed', async () => {
-        const disk = createDiskFile(`---\ntags: []\n---\n\n${base}`, 30)
+        const disk = createDisk(`---\ntags: []\n---\n\n${base}`, 30)
         const { run, storage } = persist({ ...previous, note: `${base} typed` }, disk)
 
         const { merged } = await run()
@@ -277,7 +274,7 @@ describe('persist note update with external edits', () => {
     })
 
     test('combines edits made in different parts of the note', async () => {
-        const disk = createDiskFile(base.replace('gamma', 'GAMMA'), 30)
+        const disk = createDisk(base.replace('gamma', 'GAMMA'), 30)
         const { run, storage } = persist({ ...previous, note: `${base} typed` }, disk)
 
         const { merged } = await run()
@@ -290,14 +287,10 @@ describe('persist note update with external edits', () => {
     test('merges with the pinned base body of a note opened without one', async () => {
         const opened = { ...previous, path: 'Pinned.md', note: undefined }
         noteBodies.pin(opened, base)
-        const disk = createDiskFile(base.replace('gamma', 'GAMMA'), 30)
-        const storage = createFakeStorage({ 'Groceries.md': 'x' })
-        const plan = { filename: 'Groceries.md', renamed: false, existing: disk }
+        const disk = createDisk(base.replace('gamma', 'GAMMA'), 30, 'Pinned.md')
+        const { run } = persist({ ...opened, note: `${base} typed` }, disk, opened)
 
-        const { merged } = await persistNoteUpdate(
-            { note: { ...opened, note: `${base} typed` }, previous: opened, uri: REPO_URI, plan, folders: FOLDERS },
-            storage
-        )
+        const { merged } = await run()
 
         expect(merged.note).toBe(`${base.replace('gamma', 'GAMMA')} typed`)
     })
@@ -306,14 +299,10 @@ describe('persist note update with external edits', () => {
         const commit = jest.spyOn(noteVersions, 'commitNoteVersion').mockResolvedValue()
         const opened = { ...previous, path: 'Unknown.md', note: undefined }
         const external = base.replace('gamma', 'GAMMA')
-        const disk = createDiskFile(external, 30)
-        const storage = createFakeStorage({ 'Groceries.md': 'x' })
-        const plan = { filename: 'Groceries.md', renamed: false, existing: disk }
+        const disk = createDisk(external, 30, 'Unknown.md')
+        const { run, storage } = persist({ ...opened, note: `${base} typed` }, disk, opened)
 
-        const { merged } = await persistNoteUpdate(
-            { note: { ...opened, note: `${base} typed` }, previous: opened, uri: REPO_URI, plan, folders: FOLDERS },
-            storage
-        )
+        const { merged } = await run()
 
         expect(merged).toBeNull()
         expect(commit).toHaveBeenCalledWith(expect.anything(), expect.anything(), 'Groceries.md', opened.title, external)
@@ -323,7 +312,7 @@ describe('persist note update with external edits', () => {
 
     test('keeps the draft when the external text cannot be merged', async () => {
         const draft = 'the quick brown fox jumps over the lazy dog and runs far away'
-        const disk = createDiskFile(base.replace('gamma', 'GAMMA'), 30)
+        const disk = createDisk(base.replace('gamma', 'GAMMA'), 30)
         const { run, storage } = persist({ ...previous, note: draft }, disk)
 
         await run()
@@ -606,7 +595,6 @@ describe('persist note move', () => {
     const createMoveStorage = (status = 'moved') => ({
         moveNote: jest.fn(async () => ({
             status,
-            fileUri: 'file:///root/Child/Idea.md',
             updatedAt: 99
         }))
     })
@@ -637,7 +625,6 @@ describe('persist note move', () => {
             folderPath: 'Child',
             filename: 'Idea.md',
             path: 'Child/Idea.md',
-            fileUri: 'file:///root/Child/Idea.md',
             updatedAt: 99
         })
     })

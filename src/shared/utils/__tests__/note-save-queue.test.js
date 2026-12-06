@@ -33,18 +33,18 @@ describe('note save queue', () => {
 
     test('prefers a newer saved stamp over the note in state', () => {
         const queue = createNoteSaveQueue()
-        const note = { path: 'b', updatedAt: 1, fileUri: 'old' }
+        const note = { path: 'b', updatedAt: 1, size: 'old' }
 
-        queue.rememberStamp('a', 'b', { updatedAt: 5, fileUri: 'new' })
+        queue.rememberStamp('a', 'b', { updatedAt: 5 })
 
-        expect(queue.withLatestStamp(note)).toEqual({ path: 'b', updatedAt: 5, fileUri: 'new' })
+        expect(queue.withLatestStamp(note)).toEqual({ path: 'b', updatedAt: 5, size: 'old' })
     })
 
     test('ignores a stamp older than the note in state', () => {
         const queue = createNoteSaveQueue()
-        const note = { path: 'b', updatedAt: 9, fileUri: 'current' }
+        const note = { path: 'b', updatedAt: 9 }
 
-        queue.rememberStamp('a', 'b', { updatedAt: 5, fileUri: 'stale' })
+        queue.rememberStamp('a', 'b', { updatedAt: 5 })
 
         expect(queue.withLatestStamp(note)).toBe(note)
     })
