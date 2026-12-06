@@ -48,10 +48,6 @@ export const RepositoryItem = memo(({
         () => getRepositoryFolders(repositoryId),
         [getRepositoryFolders, repositoryId]
     )
-    const folderCount = useMemo(
-        () => descendants.filter((descendant) => descendant.depth === 0).length,
-        [descendants]
-    )
     const childFolderCounts = useMemo(
         () => getChildFolderCounts(descendants),
         [descendants]
@@ -95,7 +91,7 @@ export const RepositoryItem = memo(({
                         variant='bodySmall'
                         opacity={active ? OPACITY.emphasized : OPACITY.muted}
                     >
-                        {count}, {t('count.folders', { count: folderCount })}
+                        {count}, {t('count.folders', { count: descendants.length })}
                     </Typography>
                 </Pressable>
 

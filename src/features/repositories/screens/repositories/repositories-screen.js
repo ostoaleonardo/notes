@@ -40,7 +40,8 @@ export const RepositoriesScreen = () => {
         repositories,
         activeRepositoryId,
         addRepository,
-        setActiveRepository
+        setActiveRepository,
+        getRepositoryFolders
     } = useFolders()
 
     const [counts, setCounts] = useState({})
@@ -49,10 +50,10 @@ export const RepositoriesScreen = () => {
     const [deleteId, setDeleteId] = useState('')
 
     const refreshCounts = useCallback(() => (
-        getFolderNoteCounts(repositories, scanMarkdownFiles)
+        getFolderNoteCounts(repositories, getRepositoryFolders, scanMarkdownFiles)
             .then(setCounts)
             .catch((error) => logError(LOG_MESSAGES.ERROR_COUNTING_FOLDER_NOTES, error))
-    ), [repositories, scanMarkdownFiles])
+    ), [repositories, getRepositoryFolders, scanMarkdownFiles])
 
     useEffect(() => {
         refreshCounts()

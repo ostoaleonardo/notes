@@ -1,7 +1,8 @@
 import {
     getChildFolderCounts,
     getFolderNoteCount,
-    getFolderNoteCounts
+    getFolderNoteCounts,
+    getRepositoryNoteCount
 } from '../folder-note-counts'
 
 describe('repository note count', () => {
@@ -14,19 +15,42 @@ describe('repository note count', () => {
     })
 })
 
+describe('repository total note count', () => {
+    const files = {
+        'repo-a': [{ name: 'a.md' }],
+        'repo-a/Sub': [{ name: 'b.md' }, { name: 'c.md' }],
+        'repo-a/Sub/Deep': [{ name: 'd.md' }]
+    }
+    const scanMarkdownFiles = async (uri) => files[uri] ?? []
+
+    test('adds the notes of every folder to the root notes', async () => {
+        const folders = [{ uri: 'repo-a/Sub' }, { uri: 'repo-a/Sub/Deep' }]
+
+        expect(await getRepositoryNoteCount({ uri: 'repo-a' }, folders, scanMarkdownFiles)).toBe(4)
+    })
+
+    test('counts only the root notes when there are no folders', async () => {
+        expect(await getRepositoryNoteCount({ uri: 'repo-a' }, [], scanMarkdownFiles)).toBe(1)
+    })
+})
+
 describe('repository note counts', () => {
-    test('maps each folder id to its note count', async () => {
-        const folders = [
+    test('maps each repository id to its total note count', async () => {
+        const repositories = [
             { id: 'r1', uri: 'repo-a' },
             { id: 'r2', uri: 'repo-b' }
         ]
-        const scanMarkdownFiles = async (uri) => (uri === 'repo-a' ? [{ name: 'a.md' }] : [])
+        const getFolders = (id) => (id === 'r1' ? [{ uri: 'repo-a/Sub' }] : [])
+        const scanMarkdownFiles = async (uri) => (
+            uri === 'repo-a' || uri === 'repo-a/Sub' ? [{ name: 'a.md' }] : []
+        )
 
-        expect(await getFolderNoteCounts(folders, scanMarkdownFiles)).toEqual({ r1: 1, r2: 0 })
+        expect(await getFolderNoteCounts(repositories, getFolders, scanMarkdownFiles))
+            .toEqual({ r1: 2, r2: 0 })
     })
 
     test('returns an empty object for no repositories', async () => {
-        expect(await getFolderNoteCounts([], async () => [])).toEqual({})
+        expect(await getFolderNoteCounts([], () => [], async () => [])).toEqual({})
     })
 })
 
