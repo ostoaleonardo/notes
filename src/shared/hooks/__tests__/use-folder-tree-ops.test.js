@@ -24,14 +24,14 @@ jest.mock('expo-crypto', () => ({
 const dir = (name, uri = `file:///${name}`) => ({ name, uri })
 
 const makeFileStorage = ({ existing = [], subdirectories = {} } = {}) => ({
-    fileExists: jest.fn((_uri, name) => existing.includes(name)),
+    fileExists: jest.fn((_rootUri, _folderPath, name) => existing.includes(name)),
     scanSubdirectories: jest.fn(async (rootUri, folderPath) => {
         const entry = subdirectories[`${rootUri}|${folderPath}`]
         if (entry instanceof Error) throw entry
         return entry || []
     }),
     writeNoteFile: jest.fn(),
-    getOrCreateTemplatesFolder: jest.fn((uri) => ({ uri: `${uri}/templates` }))
+    ensureFolder: jest.fn()
 })
 
 const setup = async (storageOptions = {}) => {
@@ -49,9 +49,9 @@ describe('repository tree ops', () => {
         test('writes every default template to an empty folder', async () => {
             const { result, fileStorage } = await setup()
 
-            result.current.seedTemplates('file:///repo/templates')
+            result.current.seedTemplates('file:///repo')
 
-            const written = fileStorage.writeNoteFile.mock.calls.map((call) => call[1])
+            const written = fileStorage.writeNoteFile.mock.calls.map((call) => call[2])
             expect(written.sort()).toEqual(Object.values(DEFAULT_TEMPLATE_FILES).sort())
         })
 
@@ -60,9 +60,9 @@ describe('repository tree ops', () => {
                 existing: [DEFAULT_TEMPLATE_FILES.JOURNAL]
             })
 
-            result.current.seedTemplates('file:///repo/templates')
+            result.current.seedTemplates('file:///repo')
 
-            const written = fileStorage.writeNoteFile.mock.calls.map((call) => call[1])
+            const written = fileStorage.writeNoteFile.mock.calls.map((call) => call[2])
             expect(written).not.toContain(DEFAULT_TEMPLATE_FILES.JOURNAL)
             expect(written).toHaveLength(Object.values(DEFAULT_TEMPLATE_FILES).length - 1)
         })
@@ -88,7 +88,7 @@ describe('repository tree ops', () => {
 
             result.current.buildRepository(dir('sub'), false)
 
-            expect(fileStorage.getOrCreateTemplatesFolder).not.toHaveBeenCalled()
+            expect(fileStorage.ensureFolder).not.toHaveBeenCalled()
         })
     })
 

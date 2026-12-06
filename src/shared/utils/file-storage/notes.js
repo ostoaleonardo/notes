@@ -1,41 +1,12 @@
-import { Directory, FileMode } from 'expo-file-system'
-
 import { repositoryEngine } from '@/shared/utils/repository-engine'
-import { findFile } from './entries'
+import { joinPath } from '@/shared/utils/note-path'
 
-import { REPOSITORY_TRASH_FOLDER_NAME, WRITE_ATTEMPTS } from '@/shared/constants/file-storage'
-import { MIME_TYPES } from '@/shared/constants/mime-types'
+import { REPOSITORY_TRASH_FOLDER_NAME } from '@/shared/constants/file-storage'
 import { SAVE_CONFLICT_ERROR, SAVE_STATUS } from '@/shared/constants/note-errors'
 
-const writeVerified = (file, content) => {
-    const bytes = new TextEncoder().encode(content)
-
-    for (let attempt = 0; attempt < WRITE_ATTEMPTS; attempt++) {
-        const handle = file.open(FileMode.Truncate)
-        try {
-            handle.writeBytesSync(bytes)
-        } finally {
-            handle.close()
-        }
-
-        const size = file.size
-        if (size == null || size === bytes.length) return
-    }
-
-    throw new Error(`write verification failed for ${file.name}`)
-}
-
-export const writeNoteFile = (
-    directoryUri,
-    filename,
-    content,
-    mimeType = MIME_TYPES.MARKDOWN,
-    existing = findFile(directoryUri, filename)
-) => {
-    const file = existing || new Directory(directoryUri).createFile(filename, mimeType)
-    writeVerified(file, content)
-    return file
-}
+export const writeNoteFile = (rootUri, folderPath, filename, content) => (
+    repositoryEngine.writeNoteFile(rootUri, folderPath, filename, content)
+)
 
 const toSavedFile = (result, filename) => {
     if (result.status === SAVE_STATUS.SAVED) {
@@ -83,19 +54,17 @@ export const saveRenamedNoteFile = async ({ repositoryId, rootUri, folderPath, f
     )
 }
 
-export const renameNoteFile = async (directoryUri, oldFilename, newFilename) => {
-    const file = findFile(directoryUri, oldFilename)
-    if (!file) return
+export const renameNoteFile = async (rootUri, folderPath, oldFilename, newFilename) => {
+    const [content] = await repositoryEngine.readNotes(rootUri, [joinPath(folderPath, oldFilename)])
+    if (content == null) return
 
-    const content = await file.text()
-    writeNoteFile(directoryUri, newFilename, content)
-    file.delete()
+    writeNoteFile(rootUri, folderPath, newFilename, content)
+    deleteNoteFile(rootUri, folderPath, oldFilename)
 }
 
-export const deleteNoteFile = (directoryUri, filename) => {
-    const file = findFile(directoryUri, filename)
-    if (file) file.delete()
-}
+export const deleteNoteFile = (rootUri, folderPath, filename) => (
+    repositoryEngine.deleteNoteFile(rootUri, folderPath, filename)
+)
 
 export const trashNote = ({ repositoryId, rootUri, folderPath, filename }) => (
     repositoryEngine.trashNote(

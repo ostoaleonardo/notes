@@ -19,13 +19,13 @@ describe('plan daily note', () => {
     const title = '2026-01-05'
     const allExist = () => true
 
-    const plan = (overrides, directoryExists = allExist) => planDailyNote({
+    const plan = (overrides, folderExists = allExist) => planDailyNote({
         title,
         notes: [],
         folderPath: '',
         folders: [root, child],
         ...overrides
-    }, directoryExists)
+    }, folderExists)
 
     test('targets the repository root when no folder is selected', () => {
         expect(plan().folder).toBe(root)
@@ -40,9 +40,9 @@ describe('plan daily note', () => {
     })
 
     test('falls back to the repository root when the selected folder is missing on disk', () => {
-        const directoryExists = (uri) => uri !== child.uri
+        const folderExists = (rootUri, path) => path !== child.path
 
-        expect(plan({ folderPath: 'child' }, directoryExists).folder).toBe(root)
+        expect(plan({ folderPath: 'child' }, folderExists).folder).toBe(root)
     })
 
     test('returns null when no target folder exists on disk', () => {

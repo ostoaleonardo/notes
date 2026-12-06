@@ -1,9 +1,8 @@
-import { File } from 'expo-file-system'
-
 import { repositoryEngine } from '@/shared/utils/repository-engine'
 import { invalidateMediaIndex } from '@/shared/utils/media-index'
 import { joinPath } from '@/shared/utils/note-path'
 import { scanMarkdownFiles } from './entries'
+import { deleteNoteFile } from './notes'
 import { deleteVersions } from './versions'
 
 export const renameFolder = async ({ repositoryId, rootUri, folderPath, newName }) => {
@@ -20,7 +19,7 @@ export const removeFolder = async ({ repositoryId, rootUri, folderPath, dropVers
 
 export const clearRepository = async ({ rootUri, folderPath }) => {
     for (const file of await scanMarkdownFiles(rootUri, folderPath)) {
-        new File(file.uri).delete()
+        deleteNoteFile(rootUri, folderPath, file.name)
         await deleteVersions(rootUri, joinPath(folderPath, file.name))
     }
 }

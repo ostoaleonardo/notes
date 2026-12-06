@@ -2,12 +2,10 @@ import { Directory, File } from 'expo-file-system'
 
 import { repositoryEngine } from '@/shared/utils/repository-engine'
 import { invalidateMediaIndex } from '@/shared/utils/media-index'
+import { joinPath } from '@/shared/utils/note-path'
 
 import {
     NOTE_FILE_EXTENSION,
-    TEMPLATES_FOLDER_NAME,
-    IMAGES_FOLDER_NAME,
-    NOTES_FOLDER_NAME,
     PENDING_SCAN_KEY_SEPARATOR,
     RESERVED_FOLDER_NAMES
 } from '@/shared/constants/file-storage'
@@ -24,41 +22,28 @@ const isNoteFolder = (entry) => (
     !RESERVED_FOLDER_NAMES.includes(entry.name)
 )
 
-export const findChild = (directoryUri, name) => repositoryEngine.findChild(directoryUri, name)
+export const entryInfo = (rootUri, path) => repositoryEngine.entryInfo(rootUri, path)
 
-export const fileExists = (directoryUri, filename) => {
-    const entry = findChild(directoryUri, filename)
+export const folderExists = (rootUri, path) => !!entryInfo(rootUri, path)?.isDirectory
+
+export const fileExists = (rootUri, folderPath, filename) => {
+    const entry = entryInfo(rootUri, joinPath(folderPath, filename))
 
     return !!entry && !entry.isDirectory
 }
 
-export const findFile = (directoryUri, filename) => {
-    const entry = findChild(directoryUri, filename)
+export const createFolder = (rootUri, path) => {
+    repositoryEngine.createFolder(rootUri, path)
 
-    return entry && !entry.isDirectory ? new File(entry.uri) : undefined
+    return entryInfo(rootUri, path)
 }
 
-export const findDirectory = (directoryUri, name) => {
-    const entry = findChild(directoryUri, name)
+export const ensureFolder = (rootUri, path) => entryInfo(rootUri, path) ?? createFolder(rootUri, path)
 
-    return entry?.isDirectory ? new Directory(entry.uri) : undefined
+export const deleteFolder = (rootUri, path) => {
+    repositoryEngine.deleteFolder(rootUri, path)
+    invalidateMediaIndex()
 }
-
-export const createSubdirectory = (directoryUri, name) => (
-    new Directory(directoryUri).createDirectory(name)
-)
-
-export const getOrCreateTemplatesFolder = (directoryUri) => (
-    findDirectory(directoryUri, TEMPLATES_FOLDER_NAME) || createSubdirectory(directoryUri, TEMPLATES_FOLDER_NAME)
-)
-
-export const getOrCreateImagesFolder = (directoryUri) => (
-    findDirectory(directoryUri, IMAGES_FOLDER_NAME) || createSubdirectory(directoryUri, IMAGES_FOLDER_NAME)
-)
-
-export const getOrCreateNotesFolder = (directoryUri) => (
-    findDirectory(directoryUri, NOTES_FOLDER_NAME) || createSubdirectory(directoryUri, NOTES_FOLDER_NAME)
-)
 
 const pendingScans = new Map()
 
@@ -102,13 +87,6 @@ export const scanAttachments = async (rootUri) => {
 
     return names.map((filename, index) => ({ filename, uri: uris[index], folder: folders[index] }))
 }
-
-export const deleteDirectory = (directoryUri) => {
-    new Directory(directoryUri).delete()
-    invalidateMediaIndex()
-}
-
-export const directoryExists = (directoryUri) => new Directory(directoryUri).exists
 
 export const copyImageFile = async (sourceUri, directoryUri, filename) => {
     const source = new File(sourceUri)

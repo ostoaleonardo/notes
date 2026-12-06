@@ -3,7 +3,6 @@ import { deleteNoteFiles } from '@/shared/utils/delete-note-files'
 import { getVersionLocation } from '@/shared/utils/note-version-location'
 import {
     createNote,
-    getFolderUri,
     persistNoteMove,
     persistNoteUpdate,
     planNoteUpdate,
@@ -80,8 +79,6 @@ export const createNoteActions = ({ latest, setNotes, fileStorage, saveQueue, li
         const note = notesByPath.get(path)
         if (!note) return
 
-        const uri = getFolderUri(folders, note.folderPath)
-
         await withOptimisticUpdate(
             setNotes,
             {
@@ -89,13 +86,15 @@ export const createNoteActions = ({ latest, setNotes, fileStorage, saveQueue, li
                 rollback: (prev) => [note, ...prev]
             },
             async () => {
-                if (!uri || !fileStorage.findFile(uri, note.filename)) return
+                const location = getVersionLocation(folders, note.folderPath)
+                if (!location) return
+
+                const { repositoryId, rootUri } = location
+                if (!fileStorage.fileExists(rootUri, note.folderPath, note.filename)) return
 
                 const behavior = latest().deleteBehavior
-                const { repositoryId, rootUri } = getVersionLocation(folders, note.folderPath)
 
                 await deleteNoteFiles(behavior, {
-                    uri,
                     repositoryId,
                     rootUri,
                     folderPath: note.folderPath,
@@ -127,7 +126,7 @@ export const createNoteActions = ({ latest, setNotes, fileStorage, saveQueue, li
         const location = getVersionLocation(folders, ROOT_FOLDER_PATH)
         if (!location) return
 
-        await fileStorage.clearRepository(location.folderUri, location)
+        await fileStorage.clearRepository(location)
     }
 
     return { getNote, saveNote, deleteNote, moveNote, deleteAll, updateNote }

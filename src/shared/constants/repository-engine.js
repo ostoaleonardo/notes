@@ -1,8 +1,12 @@
 export const REPOSITORY_ENGINE_METHODS = [
     'addListener',
     'composeNote',
+    'createFolder',
     'decomposeNote',
+    'deleteFolder',
     'deleteFolderIndex',
+    'deleteNoteFile',
+    'entryInfo',
     'findBacklinkCandidates',
     'findBacklinkPaths',
     'findChild',
@@ -41,5 +45,6 @@ export const REPOSITORY_ENGINE_METHODS = [
     'versionsDelete',
     'versionsMigrateLegacy',
     'versionsRead',
-    'versionsWrite'
+    'versionsWrite',
+    'writeNoteFile'
 ]

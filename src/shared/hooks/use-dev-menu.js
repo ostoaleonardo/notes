@@ -26,7 +26,13 @@ import { checkScale } from '@/shared/utils/scale-check'
 
 import { APP_STATES } from '@/shared/constants/app-state'
 import { STORAGE_KEYS } from '@/shared/constants/storage-keys'
-import { NOTE_FILE_EXTENSION } from '@/shared/constants/file-storage'
+import {
+    IMAGES_FOLDER_NAME,
+    NOTE_FILE_EXTENSION,
+    NOTES_FOLDER_NAME,
+    PATH_SEPARATOR,
+    TEMPLATES_FOLDER_NAME
+} from '@/shared/constants/file-storage'
 import { LOG_MESSAGES } from '@/shared/constants/log-messages'
 import { PINNED_TYPES, STATE_FILES } from '@/shared/constants/repository-state'
 import {
@@ -39,6 +45,8 @@ import {
 } from '@/shared/constants/dev-menu'
 import { attempt } from '@/shared/utils/attempt'
 import { ROOT_FOLDER_PATH } from '@/shared/utils/folder-paths'
+import { templatesFolderOf } from '@/shared/utils/template-path'
+import { TEMPLATE_PATH_SEPARATOR } from '@/shared/constants/template-paths'
 
 const devData = require.context('../../dev-data', true, /\.(md|png|txt|pdf|wav|mp4)$/)
 
@@ -57,15 +65,13 @@ export function useDevMenu() {
 
     const {
         writeNoteFile,
+        readNotes,
         scanMarkdownFiles,
-        findFile,
+        fileExists,
         clearRepository,
-        createSubdirectory,
-        findDirectory,
-        getOrCreateTemplatesFolder,
-        getOrCreateImagesFolder,
-        getOrCreateNotesFolder,
-        deleteDirectory,
+        createFolder,
+        ensureFolder,
+        deleteFolder,
         readState,
         writeState
     } = useFileStorage()
@@ -81,8 +87,8 @@ export function useDevMenu() {
     const resetApp = async () => {
         if (activeRepository) {
             await clearRepository(getVersionLocation(folders, ROOT_FOLDER_PATH))
-            deleteDirectory(getOrCreateTemplatesFolder(activeRepository.uri).uri)
-            deleteDirectory(getOrCreateNotesFolder(activeRepository.uri).uri)
+            deleteFolder(activeRepository.uri, TEMPLATES_FOLDER_NAME)
+            deleteFolder(activeRepository.uri, NOTES_FOLDER_NAME)
         }
 
         await setItem(STORAGE_KEYS.REPOSITORIES, JSON.stringify([]))
@@ -112,29 +118,28 @@ export function useDevMenu() {
         await setItem(STORAGE_KEYS.CATEGORIES, JSON.stringify(legacyTags))
     }
 
-    const writeTestNotes = (notes, uriByFolder) => {
+    const writeTestNotes = (notes, rootUri) => {
         notes.forEach(({ folder, filename, content }) => {
-            writeNoteFile(uriByFolder.get(folder.join('/')), filename, content)
+            writeNoteFile(rootUri, folder.join(PATH_SEPARATOR), filename, content)
         })
     }
 
     const writeTestTemplates = (templates, rootUri) => {
-        const templatesUri = getOrCreateTemplatesFolder(rootUri).uri
+        ensureFolder(rootUri, TEMPLATES_FOLDER_NAME)
 
         templates.forEach(({ folder, filename, content }) => {
-            const uri = folder.reduce((parentUri, name) => (
-                (findDirectory(parentUri, name) || createSubdirectory(parentUri, name)).uri
-            ), templatesUri)
+            const folderPath = templatesFolderOf(folder.join(TEMPLATE_PATH_SEPARATOR))
 
-            writeNoteFile(uri, filename, content)
+            createFolder(rootUri, folderPath)
+            writeNoteFile(rootUri, folderPath, filename, content)
         })
     }
 
     const writeTestFiles = (files, rootUri) => {
-        const imagesUri = getOrCreateImagesFolder(rootUri).uri
+        const imagesUri = ensureFolder(rootUri, IMAGES_FOLDER_NAME).uri
 
         files.forEach(({ filename, bytes }) => {
-            if (findFile(imagesUri, filename)) return
+            if (fileExists(rootUri, IMAGES_FOLDER_NAME, filename)) return
 
             new Directory(imagesUri).createFile(filename, getFileMimeType(filename)).write(bytes)
         })
@@ -156,17 +161,9 @@ export function useDevMenu() {
                 created = root
             }
 
-            const uriByFolder = new Map([['', root.uri]])
+            plan.folders.forEach((segments) => createFolder(root.uri, segments.join(PATH_SEPARATOR)))
 
-            plan.folders.forEach((segments) => {
-                const parentUri = uriByFolder.get(segments.slice(0, -1).join('/'))
-                const name = segments.at(-1)
-
-                const directory = findDirectory(parentUri, name) || createSubdirectory(parentUri, name)
-                uriByFolder.set(segments.join('/'), directory.uri)
-            })
-
-            writeTestNotes(plan.notes, uriByFolder)
+            writeTestNotes(plan.notes, root.uri)
             writeTestTemplates(plan.templates, root.uri)
             writeTestFiles(plan.files, root.uri)
 
@@ -198,10 +195,10 @@ export function useDevMenu() {
         const { title, content } = getWelcomeNote()
         const filename = `${sanitizeFilename(title)}${NOTE_FILE_EXTENSION}`
 
-        const existing = findFile(uri, filename)
-        const previous = existing ? decomposeNoteFile(await existing.text()) : null
+        const [existing] = await readNotes(uri, [filename])
+        const previous = existing == null ? null : decomposeNoteFile(existing)
 
-        writeNoteFile(uri, filename, composeNoteFile({ tags: previous?.tags || [] }, content))
+        writeNoteFile(uri, ROOT_FOLDER_PATH, filename, composeNoteFile({ tags: previous?.tags || [] }, content))
 
         DevSettings.reload()
     }

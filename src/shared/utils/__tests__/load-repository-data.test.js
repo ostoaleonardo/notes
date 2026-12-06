@@ -35,6 +35,8 @@ const getLegacyNoteKeys = async (storage) => (
 const createFakeFileStorage = (deviceCache = new Map()) => {
     const files = new Map()
 
+    const locate = (rootUri, folderPath) => (folderPath ? `${rootUri}/${folderPath}` : rootUri)
+
     const filesFor = (uri) => files.get(uri) || (files.set(uri, new Map()), files.get(uri))
 
     const readJson = async (uri, filename, fallback) => {
@@ -65,13 +67,17 @@ const createFakeFileStorage = (deviceCache = new Map()) => {
             listMarkdownFiles(folderPath ? `${rootUri}/${folderPath}` : rootUri)
         ),
         readNotes: async (rootUri, paths) => paths.map((notePath) => readTextFile(`${rootUri}/${notePath}`)),
-        writeNoteFile: (uri, filename, content) => { filesFor(uri).set(filename, content) },
-        deleteNoteFile: (uri, filename) => { filesFor(uri).delete(filename) },
+        writeNoteFile: (rootUri, folderPath, filename, content) => {
+            filesFor(locate(rootUri, folderPath)).set(filename, content)
+        },
+        deleteNoteFile: (rootUri, folderPath, filename) => {
+            filesFor(locate(rootUri, folderPath)).delete(filename)
+        },
         readJson,
         writeJson,
         migrateLegacyVersions: jest.fn(async () => {}),
-        findDirectory: jest.fn(() => undefined),
-        getOrCreateImagesFolder: (uri) => ({ uri: `${uri}/images` }),
+        folderExists: jest.fn(() => false),
+        ensureFolder: (rootUri, folderPath) => ({ uri: `${rootUri}/${folderPath}` }),
         copyImageFile: async (sourceUri, directoryUri, filename) => {
             if (!deviceCache.has(sourceUri)) {
                 throw new Error('source no longer exists on device', sourceUri)
@@ -325,7 +331,7 @@ describe('steady state (no legacy data)', () => {
     test('adopts a foreign .md file with no frontmatter, using default values', async () => {
         const storage = createFakeStorage()
         const fileStorage = createFakeFileStorage()
-        fileStorage.writeNoteFile(REPO_URI, 'External note.md', 'Added from outside the app.')
+        fileStorage.writeNoteFile(REPO_URI, '', 'External note.md', 'Added from outside the app.')
 
         const { notes } = await loadRepositoryData([folder], folder, storage, fileStorage)
 
@@ -338,7 +344,7 @@ describe('steady state (no legacy data)', () => {
         const storage = createFakeStorage()
         const fileStorage = createFakeFileStorage()
         const rawContent = '---\ntags: [unterminated\n---\n\ncontent'
-        fileStorage.writeNoteFile(REPO_URI, 'Note.md', rawContent)
+        fileStorage.writeNoteFile(REPO_URI, '', 'Note.md', rawContent)
 
         const { notes } = await loadRepositoryData([folder], folder, storage, fileStorage)
 
@@ -356,7 +362,7 @@ describe('steady state (no legacy data)', () => {
         const storage = createFakeStorage()
         const fileStorage = createFakeFileStorage()
         const rawContent = '---\naliases:\n  - Alias\ntags: one, two\n---\n\ncontent'
-        fileStorage.writeNoteFile(REPO_URI, 'Note.md', rawContent)
+        fileStorage.writeNoteFile(REPO_URI, '', 'Note.md', rawContent)
 
         const { notes } = await loadRepositoryData([folder], folder, storage, fileStorage)
 
@@ -369,16 +375,12 @@ describe('steady state (no legacy data)', () => {
 describe('legacy versions migration', () => {
     test('migrates the versions of every folder and of the templates folder', async () => {
         const fileStorage = createFakeFileStorage()
-        fileStorage.findDirectory.mockReturnValue({ uri: `${REPO_URI}/templates` })
+        fileStorage.folderExists.mockReturnValue(true)
 
         await loadRepositoryData([folder], folder, createFakeStorage(), fileStorage)
 
-        expect(fileStorage.migrateLegacyVersions).toHaveBeenCalledWith(REPO_URI, REPO_URI, '')
-        expect(fileStorage.migrateLegacyVersions).toHaveBeenCalledWith(
-            `${REPO_URI}/templates`,
-            REPO_URI,
-            'templates'
-        )
+        expect(fileStorage.migrateLegacyVersions).toHaveBeenCalledWith(REPO_URI, '')
+        expect(fileStorage.migrateLegacyVersions).toHaveBeenCalledWith(REPO_URI, 'templates')
     })
 
     test('skips the migration once it already ran for the root', async () => {
@@ -401,9 +403,9 @@ describe('interrupted migration', () => {
         })
         const fileStorage = createFakeFileStorage()
         const writeNoteFile = fileStorage.writeNoteFile
-        fileStorage.writeNoteFile = (uri, filename, content) => {
+        fileStorage.writeNoteFile = (rootUri, folderPath, filename, content) => {
             if (filename === 'Second.md') throw new Error('disk full')
-            return writeNoteFile(uri, filename, content)
+            return writeNoteFile(rootUri, folderPath, filename, content)
         }
 
         await expect(
@@ -426,8 +428,8 @@ describe('tree-wide loading', () => {
         const root = { id: 'root-id', uri: 'content://fake/tree-root', path: '' }
         const subfolder = { id: 'root-id', uri: 'content://fake/tree-root/sub', path: 'sub' }
 
-        fileStorage.writeNoteFile(root.uri, 'Root note.md', 'in root')
-        fileStorage.writeNoteFile(subfolder.uri, 'Sub note.md', 'in subfolder')
+        fileStorage.writeNoteFile(root.uri, '', 'Root note.md', 'in root')
+        fileStorage.writeNoteFile(root.uri, 'sub', 'Sub note.md', 'in subfolder')
 
         const { notes } = await loadRepositoryData([root, subfolder], root, storage, fileStorage)
 
@@ -451,7 +453,7 @@ describe('reload with previous notes', () => {
             reads.push(...paths.map((notePath) => notePath.split('/').pop()))
             return readNotes(rootUri, paths)
         }
-        fileStorage.writeNoteFile(REPO_URI, 'A.md', 'body')
+        fileStorage.writeNoteFile(REPO_URI, '', 'A.md', 'body')
 
         return { fileStorage, reads }
     }
@@ -487,7 +489,7 @@ describe('reload with previous notes', () => {
         const storage = createFakeStorage()
 
         const first = await loadRepositoryData(tree, tree[0], storage, fileStorage)
-        fileStorage.deleteNoteFile(REPO_URI, 'A.md')
+        fileStorage.deleteNoteFile(REPO_URI, '', 'A.md')
         const second = await loadRepositoryData(tree, tree[0], storage, fileStorage, first.notes)
 
         expect(second.notes).toEqual([])
@@ -498,7 +500,7 @@ describe('reload with previous notes', () => {
         const { fileStorage, reads } = setupFiles()
         const total = NOTE_READ_BATCH_SIZE + 1
         for (let index = 1; index < total; index++) {
-            fileStorage.writeNoteFile(REPO_URI, `Note ${index}.md`, 'body')
+            fileStorage.writeNoteFile(REPO_URI, '', `Note ${index}.md`, 'body')
         }
         const onProgress = jest.fn()
 

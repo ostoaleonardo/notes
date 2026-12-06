@@ -21,23 +21,22 @@ describe('special folders', () => {
     })
 
     describe('ensure templates folder', () => {
-        test('returns the existing folder without creating it', async () => {
+        test('does not seed the folder when it already exists', async () => {
             const { props, api } = await setup()
-            props.fileStorage.findDirectory.mockReturnValue({ uri: 'file:///root/templates' })
+            props.fileStorage.folderExists.mockReturnValue(true)
 
-            const uri = await api.ensureTemplatesFolder(repository)
+            await api.ensureTemplatesFolder(repository)
 
-            expect(uri).toBe('file:///root/templates')
-            expect(props.fileStorage.getOrCreateTemplatesFolder).not.toHaveBeenCalled()
+            expect(props.fileStorage.folderExists).toHaveBeenCalledWith('file:///root', 'templates')
+            expect(props.seedTemplates).not.toHaveBeenCalled()
         })
 
-        test('creates and seeds the folder when it is missing', async () => {
+        test('seeds the folder when it is missing', async () => {
             const { props, api } = await setup()
 
-            const uri = await api.ensureTemplatesFolder(repository)
+            await api.ensureTemplatesFolder(repository)
 
-            expect(uri).toBe('file:///root/templates')
-            expect(props.seedTemplates).toHaveBeenCalledWith('file:///root/templates')
+            expect(props.seedTemplates).toHaveBeenCalledWith('file:///root')
             expect(props.busyRef.current).toBe(false)
         })
     })
@@ -51,20 +50,19 @@ describe('special folders', () => {
             expect(api.ensureImagesFolder(repository)).toBe('file:///root/images')
         })
 
-        test('returns the parent uri when the location has no folder name', async () => {
-            const { api } = await setup()
+        test('uses the note folder for the same folder location', async () => {
+            const { props, api } = await setup()
 
-            const uri = api.ensureAttachmentsFolder(repository, folder, {
-                location: ATTACHMENT_LOCATIONS.REPOSITORY,
+            api.ensureAttachmentsFolder(repository, folder, {
+                location: ATTACHMENT_LOCATIONS.SAME_FOLDER,
                 folderName: 'files'
             })
 
-            expect(uri).toBe('file:///root')
+            expect(props.fileStorage.ensureFolder).toHaveBeenCalledWith('file:///root', 'child')
         })
 
-        test('reuses an existing attachments folder', async () => {
-            const { props, api } = await setup()
-            props.fileStorage.findDirectory.mockReturnValue({ uri: 'file:///root/files' })
+        test('ensures an attachments folder at the repository root', async () => {
+            const { api } = await setup()
 
             const uri = api.ensureAttachmentsFolder(repository, folder, {
                 location: ATTACHMENT_LOCATIONS.FOLDER,
@@ -72,10 +70,9 @@ describe('special folders', () => {
             })
 
             expect(uri).toBe('file:///root/files')
-            expect(props.fileStorage.createSubdirectory).not.toHaveBeenCalled()
         })
 
-        test('creates the attachments folder when it does not exist', async () => {
+        test('ensures the attachments folder inside the note folder', async () => {
             const { props, api } = await setup()
 
             const uri = api.ensureAttachmentsFolder(repository, folder, {
@@ -84,8 +81,8 @@ describe('special folders', () => {
             })
 
             expect(uri).toBe('file:///root/child/files')
-            expect(props.fileStorage.createSubdirectory)
-                .toHaveBeenCalledWith('file:///root/child', 'files')
+            expect(props.fileStorage.ensureFolder)
+                .toHaveBeenCalledWith('file:///root', 'child/files')
         })
     })
 })

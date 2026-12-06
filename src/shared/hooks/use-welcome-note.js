@@ -25,7 +25,7 @@ export function useWelcomeNote() {
         const names = (await scanMarkdownFiles(rootUri, ROOT_FOLDER_PATH)).map((entry) => entry.name)
         const filename = getUniqueFilename(names, title, null)
 
-        writeNoteFile(rootUri, filename, composeNoteFile({ tags: [] }, content))
+        writeNoteFile(rootUri, ROOT_FOLDER_PATH, filename, composeNoteFile({ tags: [] }, content))
 
         return filename
     }, [

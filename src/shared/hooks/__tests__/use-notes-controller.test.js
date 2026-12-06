@@ -24,7 +24,6 @@ const mockFileStorage = {
     saveNoteFiles: jest.fn(),
     saveRenamedNoteFile: jest.fn(),
     deleteNoteFile: jest.fn(),
-    findFile: jest.fn(),
     noteModified: jest.fn(),
     readNotes: jest.fn(),
     deleteVersions: jest.fn(),
@@ -88,7 +87,7 @@ beforeEach(() => {
     mockDeleteBehavior = 'repository-trash'
 
     jest.clearAllMocks()
-    mockFileStorage.fileExists.mockImplementation((_uri, name) => files.has(name))
+    mockFileStorage.fileExists.mockImplementation((_rootUri, _folderPath, name) => files.has(name))
     mockFileStorage.scanMarkdownFiles.mockImplementation(() => (
         [...files.keys()].map((name) => ({ name }))
     ))
@@ -115,17 +114,11 @@ beforeEach(() => {
         files.set(to, content)
         return { updatedAt: 2000 }
     })
-    mockFileStorage.deleteNoteFile.mockImplementation((_uri, filename) => {
+    mockFileStorage.deleteNoteFile.mockImplementation((_rootUri, _folderPath, filename) => {
         files.delete(filename)
     })
-    mockFileStorage.findFile.mockImplementation((_uri, filename) => (
+    mockFileStorage.fileExists.mockImplementation((_rootUri, _folderPath, filename) => (
         files.has(filename)
-            ? {
-                name: filename,
-                text: async () => files.get(filename),
-                delete: () => files.delete(filename)
-            }
-            : undefined
     ))
 })
 
@@ -400,7 +393,6 @@ describe('update note', () => {
             await result.current.updateNote({ ...MOCK_ORPHANED_NOTE, note: 'y' })
         })
 
-        expect(mockFileStorage.findFile).not.toHaveBeenCalled()
         expect(mockFileStorage.writeNoteFile).not.toHaveBeenCalled()
     })
 
@@ -488,7 +480,7 @@ describe('delete note', () => {
         })
 
         expect(result.current.notes).toEqual([])
-        expect(mockFileStorage.findFile).not.toHaveBeenCalled()
+        expect(mockFileStorage.fileExists).not.toHaveBeenCalled()
         expect(mockFileStorage.deleteNoteFile).not.toHaveBeenCalled()
     })
 })

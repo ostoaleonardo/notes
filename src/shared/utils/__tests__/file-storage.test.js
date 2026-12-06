@@ -4,7 +4,6 @@ import { logError } from '../log-error'
 import { getNoteLinkTexts } from '../note-links'
 import { getNoteTags } from '../note-tags'
 import {
-    CORRUPT_FILE_SUFFIX,
     IMAGES_FOLDER_NAME,
     NOTES_FOLDER_NAME,
     RESERVED_FOLDER_NAMES,
@@ -144,26 +143,27 @@ beforeEach(() => {
 })
 
 describe('finding entries', () => {
-    test('finds a file by exact name and ignores directories', () => {
+    test('describes a file or a folder by its path', () => {
         seedFile(`${FOLDER}/a.md`)
-        seedDir(`${FOLDER}/a.md.d`)
-
-        expect(fileStorage.findFile(FOLDER, 'a.md').name).toBe('a.md')
-        expect(fileStorage.findFile(FOLDER, 'a.md.d')).toBeUndefined()
-        expect(fileStorage.findFile(FOLDER, 'missing.md')).toBeUndefined()
-    })
-
-    test('finds a directory by exact name and ignores files', () => {
         seedDir(`${FOLDER}/sub`)
-        seedFile(`${FOLDER}/file.md`)
 
-        expect(fileStorage.findDirectory(FOLDER, 'sub').name).toBe('sub')
-        expect(fileStorage.findDirectory(FOLDER, 'file.md')).toBeUndefined()
+        expect(fileStorage.entryInfo(ROOT, 'work/a.md').isDirectory).toBe(false)
+        expect(fileStorage.entryInfo(ROOT, 'work/sub').isDirectory).toBe(true)
+        expect(fileStorage.entryInfo(ROOT, 'work/missing.md')).toBeNull()
     })
 
-    test('reports whether a directory exists', () => {
-        expect(fileStorage.directoryExists(FOLDER)).toBe(true)
-        expect(fileStorage.directoryExists(`${ROOT}/nope`)).toBe(false)
+    test('reports whether a folder exists by its path', () => {
+        expect(fileStorage.folderExists(ROOT, 'work')).toBe(true)
+        expect(fileStorage.folderExists(ROOT, 'nope')).toBe(false)
+    })
+
+    test('reports whether a note file exists, ignoring folders and missing names', () => {
+        seedFile(`${FOLDER}/a.md`)
+        seedDir(`${FOLDER}/sub`)
+
+        expect(fileStorage.fileExists(ROOT, 'work', 'a.md')).toBe(true)
+        expect(fileStorage.fileExists(ROOT, 'work', 'sub')).toBe(false)
+        expect(fileStorage.fileExists(ROOT, 'work', 'missing.md')).toBe(false)
     })
 
     test('lists markdown files case-insensitively and skips other entries', async () => {
@@ -186,36 +186,18 @@ describe('finding entries', () => {
 })
 
 describe('writing note files', () => {
-    test('creates the file with the given mime type and content', () => {
-        const file = fileStorage.writeNoteFile(FOLDER, 'new.md', 'hello')
+    test('creates the file with the given content', () => {
+        fileStorage.writeNoteFile(ROOT, 'work', 'new.md', 'hello')
 
-        expect(file.name).toBe('new.md')
         expect(readText(`${FOLDER}/new.md`)).toBe('hello')
-        expect(mockFs.get(`${FOLDER}/new.md`).mime).toBe(MIME_TYPES.MARKDOWN)
     })
 
-    test('overwrites an existing file in place', () => {
+    test('overwrites an existing file', () => {
         seedFile(`${FOLDER}/a.md`, 'old content that is longer')
 
-        fileStorage.writeNoteFile(FOLDER, 'a.md', 'new')
+        fileStorage.writeNoteFile(ROOT, 'work', 'a.md', 'new')
 
         expect(readText(`${FOLDER}/a.md`)).toBe('new')
-    })
-
-    test('retries once when the written size does not match', () => {
-        mockState.corruptWrites = 1
-
-        fileStorage.writeNoteFile(FOLDER, 'a.md', 'hello')
-
-        expect(readText(`${FOLDER}/a.md`)).toBe('hello')
-    })
-
-    test('throws when verification keeps failing', () => {
-        mockState.corruptWrites = 2
-
-        expect(() => fileStorage.writeNoteFile(FOLDER, 'a.md', 'hello')).toThrow(
-            'write verification failed for a.md'
-        )
     })
 })
 
@@ -223,14 +205,14 @@ describe('renaming, moving and deleting notes', () => {
     test('renames a note file keeping its content', async () => {
         seedFile(`${FOLDER}/old.md`, 'body')
 
-        await fileStorage.renameNoteFile(FOLDER, 'old.md', 'new.md')
+        await fileStorage.renameNoteFile(ROOT, 'work', 'old.md', 'new.md')
 
         expect(mockFs.has(`${FOLDER}/old.md`)).toBe(false)
         expect(readText(`${FOLDER}/new.md`)).toBe('body')
     })
 
     test('does nothing when the file to rename is missing', async () => {
-        await fileStorage.renameNoteFile(FOLDER, 'old.md', 'new.md')
+        await fileStorage.renameNoteFile(ROOT, 'work', 'old.md', 'new.md')
 
         expect(mockFs.has(`${FOLDER}/new.md`)).toBe(false)
     })
@@ -238,8 +220,8 @@ describe('renaming, moving and deleting notes', () => {
     test('deletes a note file and ignores missing ones', () => {
         seedFile(`${FOLDER}/a.md`)
 
-        fileStorage.deleteNoteFile(FOLDER, 'a.md')
-        fileStorage.deleteNoteFile(FOLDER, 'a.md')
+        fileStorage.deleteNoteFile(ROOT, 'work', 'a.md')
+        fileStorage.deleteNoteFile(ROOT, 'work', 'a.md')
 
         expect(mockFs.has(`${FOLDER}/a.md`)).toBe(false)
     })
@@ -293,29 +275,6 @@ describe('clearing a repository', () => {
         expect(mockFs.has(`${FOLDER}/keep.txt`)).toBe(true)
         expect(native.versionsDelete).toHaveBeenCalledWith(ROOT, 'work/a.md')
         expect(native.versionsDelete).toHaveBeenCalledWith(ROOT, 'work/b.md')
-    })
-})
-
-describe('json files', () => {
-    test('returns the fallback when the file is missing', async () => {
-        expect(await fileStorage.readJson(FOLDER, 'x.json', 'fallback')).toBe('fallback')
-    })
-
-    test('writes and reads json back', async () => {
-        fileStorage.writeJson(FOLDER, 'x.json', { a: 1 })
-
-        expect(await fileStorage.readJson(FOLDER, 'x.json', null)).toEqual({ a: 1 })
-        expect(mockFs.get(`${FOLDER}/x.json`).mime).toBe(MIME_TYPES.JSON)
-    })
-
-    test('keeps a copy of corrupt json and returns the fallback', async () => {
-        seedFile(`${FOLDER}/x.json`, '{broken', MIME_TYPES.JSON)
-
-        const result = await fileStorage.readJson(FOLDER, 'x.json', [])
-
-        expect(result).toEqual([])
-        expect(logError).toHaveBeenCalledTimes(1)
-        expect(readText(`${FOLDER}/x.json${CORRUPT_FILE_SUFFIX}`)).toBe('{broken')
     })
 })
 
@@ -395,42 +354,37 @@ describe('note versions', () => {
 
     test('forwards deletes and legacy migration to the native repository', async () => {
         await fileStorage.deleteVersions(ROOT, 'a.md')
-        await fileStorage.migrateLegacyVersions(FOLDER, ROOT, 'work')
+        await fileStorage.migrateLegacyVersions(ROOT, 'work')
 
         expect(native.versionsDelete).toHaveBeenCalledWith(ROOT, 'a.md')
         expect(native.versionsMigrateLegacy).toHaveBeenCalledWith(ROOT, 'work')
     })
 })
 
-describe('special folders', () => {
-    test.each([
-        ['templates', 'getOrCreateTemplatesFolder', TEMPLATES_FOLDER_NAME],
-        ['images', 'getOrCreateImagesFolder', IMAGES_FOLDER_NAME],
-        ['notes', 'getOrCreateNotesFolder', NOTES_FOLDER_NAME]
-    ])('creates the %s folder once and reuses it', (_label, method, folderName) => {
-        const created = fileStorage[method](ROOT)
-        const reused = fileStorage[method](ROOT)
-
-        expect(created.name).toBe(folderName)
-        expect(reused.uri).toBe(created.uri)
-        expect(
-            [...mockFs.keys()].filter((key) => key === `${ROOT}/${folderName}`)
-        ).toHaveLength(1)
-    })
-
-    test('creates a subdirectory', () => {
-        const created = fileStorage.createSubdirectory(ROOT, 'sub')
+describe('folders', () => {
+    test('creates a folder and returns its entry', () => {
+        const created = fileStorage.createFolder(ROOT, 'sub')
 
         expect(created.uri).toBe(`${ROOT}/sub`)
         expect(mockFs.get(`${ROOT}/sub`).dir).toBe(true)
     })
+
+    test('ensures a folder once and reuses it', () => {
+        const created = fileStorage.ensureFolder(ROOT, TEMPLATES_FOLDER_NAME)
+        const reused = fileStorage.ensureFolder(ROOT, TEMPLATES_FOLDER_NAME)
+
+        expect(reused.uri).toBe(created.uri)
+        expect(
+            [...mockFs.keys()].filter((key) => key === `${ROOT}/${TEMPLATES_FOLDER_NAME}`)
+        ).toHaveLength(1)
+    })
 })
 
 describe('directories', () => {
-    test('deletes a directory with its content', () => {
+    test('deletes a folder with its content', () => {
         seedFile(`${FOLDER}/a.md`)
 
-        fileStorage.deleteDirectory(FOLDER)
+        fileStorage.deleteFolder(ROOT, 'work')
 
         expect(mockFs.has(FOLDER)).toBe(false)
         expect(mockFs.has(`${FOLDER}/a.md`)).toBe(false)
@@ -503,22 +457,13 @@ describe('copying images', () => {
     })
 })
 
-describe('looking up entries by name', () => {
-    test('finds a file without listing the folder', () => {
+describe('looking up entries by path', () => {
+    test('finds an entry without listing the folder', () => {
         const listFolder = jest.spyOn(RepositoryEngine, 'listFolder')
         seedFile(`${FOLDER}/a.md`)
 
-        expect(fileStorage.findFile(FOLDER, 'a.md').name).toBe('a.md')
+        expect(fileStorage.entryInfo(ROOT, 'work/a.md')).not.toBeNull()
         expect(listFolder).not.toHaveBeenCalled()
-    })
-
-    test('reports whether a note file exists, ignoring folders and missing names', () => {
-        seedFile(`${FOLDER}/a.md`)
-        seedDir(`${FOLDER}/sub`)
-
-        expect(fileStorage.fileExists(FOLDER, 'a.md')).toBe(true)
-        expect(fileStorage.fileExists(FOLDER, 'sub')).toBe(false)
-        expect(fileStorage.fileExists(FOLDER, 'missing.md')).toBe(false)
     })
 })
 

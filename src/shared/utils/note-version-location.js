@@ -6,7 +6,6 @@ export const getVersionLocation = (folders, folderPath) => {
     return {
         repositoryId: folder.repositoryId,
         rootUri: findFolder(folders, ROOT_FOLDER_PATH)?.uri ?? folder.uri,
-        folderUri: folder.uri,
         folderPath
     }
 }

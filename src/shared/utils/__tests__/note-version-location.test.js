@@ -11,7 +11,6 @@ describe('version location', () => {
         expect(getVersionLocation(folders, '')).toEqual({
             repositoryId: 'repo',
             rootUri: 'file:///repository',
-            folderUri: 'file:///repository',
             folderPath: ''
         })
     })
@@ -20,7 +19,6 @@ describe('version location', () => {
         expect(getVersionLocation(folders, 'Work/Q1')).toEqual({
             repositoryId: 'repo',
             rootUri: 'file:///repository',
-            folderUri: 'file:///repository/Work/Q1',
             folderPath: 'Work/Q1'
         })
     })

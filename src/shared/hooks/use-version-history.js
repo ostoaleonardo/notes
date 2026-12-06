@@ -12,7 +12,8 @@ export function useVersionHistory({ location, latestContent, onRestore }) {
     const { values } = useSettings()
     const { intervalMs } = historySettingsFrom(values)
 
-    const folderUri = location?.folderUri
+    const rootUri = location?.rootUri
+    const folderPath = location?.folderPath
 
     const commitSnapshot = useEffectEvent(({ filename, title, content }) => {
         if (!filename) return
@@ -29,18 +30,18 @@ export function useVersionHistory({ location, latestContent, onRestore }) {
     })
 
     useEffect(() => {
-        if (!folderUri) return
+        if (!rootUri) return
 
         return () => commitOnLeave()
-    }, [folderUri])
+    }, [rootUri, folderPath])
 
     useEffect(() => {
-        if (!folderUri) return
+        if (!rootUri) return
 
         const interval = setInterval(() => commitLatest(), intervalMs)
 
         return () => clearInterval(interval)
-    }, [folderUri, intervalMs])
+    }, [rootUri, folderPath, intervalMs])
 
     const onRestoreRef = useLatestRef(onRestore)
 

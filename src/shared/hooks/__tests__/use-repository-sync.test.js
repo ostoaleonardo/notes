@@ -23,7 +23,7 @@ const setup = async ({
         folderEntries,
         activeRepositoryId,
         busyRef: { current: busy },
-        directoryExists: jest.fn((uri) => !existingUris || existingUris.includes(uri)),
+        folderExists: jest.fn((uri) => !existingUris || existingUris.includes(uri)),
         scanFolderEntries: jest.fn(async (uri) => {
             const entries = scans[uri]
             if (entries instanceof Error) throw entries

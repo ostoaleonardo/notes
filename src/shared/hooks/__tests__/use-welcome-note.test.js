@@ -42,7 +42,7 @@ describe('seed welcome note', () => {
 
         expect(created).toBe('Welcome.md')
 
-        const [uri, filename, content] = mockFileStorage.writeNoteFile.mock.calls[0]
+        const [uri, , filename, content] = mockFileStorage.writeNoteFile.mock.calls[0]
         expect(uri).toBe('file:///repo')
         expect(filename).toBe('Welcome.md')
         expect(parseFrontmatter(content).body.trim()).toBe('Hello there')
@@ -75,7 +75,7 @@ describe('seed welcome note', () => {
 
         const created = await result.current.seedWelcomeNote('file:///repo')
 
-        const filename = mockFileStorage.writeNoteFile.mock.calls[0][1]
+        const filename = mockFileStorage.writeNoteFile.mock.calls[0][2]
         expect(filename).not.toBe('Welcome.md')
         expect(created).toBe(filename)
     })

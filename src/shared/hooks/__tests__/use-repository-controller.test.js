@@ -12,14 +12,13 @@ const mockFileStorage = {
     scanSubdirectories: jest.fn(async () => []),
     deleteFolderIndex: jest.fn(),
     writeNoteFile: jest.fn(),
-    createSubdirectory: jest.fn(),
-    deleteDirectory: jest.fn(),
+    createFolder: jest.fn(),
+    ensureFolder: jest.fn(),
+    deleteFolder: jest.fn(),
     removeFolder: jest.fn(async () => {}),
     renameFolder: jest.fn(),
-    directoryExists: jest.fn(() => true),
-    findDirectory: jest.fn(() => undefined),
-    getOrCreateTemplatesFolder: jest.fn(() => ({ uri: 'content://fake/templates' })),
-    getOrCreateImagesFolder: jest.fn(() => ({ uri: 'content://fake/images' }))
+    folderExists: jest.fn(() => true),
+    fileExists: jest.fn(() => false)
 }
 
 const mockSetItem = jest.fn()
@@ -89,7 +88,7 @@ beforeEach(() => {
 
 describe('add subfolder permission', () => {
     test('allows a first subfolder on a free-tier repository', async () => {
-        mockFileStorage.createSubdirectory.mockReturnValue({ uri: 'content://new', name: 'new' })
+        mockFileStorage.createFolder.mockReturnValue({ uri: 'content://new' })
         const { result } = await renderRepositoryHook({ activeRepositoryId: ROOT.id })
 
         let outcome
@@ -98,7 +97,7 @@ describe('add subfolder permission', () => {
         })
 
         expect(outcome).not.toBe('pro_required')
-        expect(mockFileStorage.createSubdirectory).toHaveBeenCalled()
+        expect(mockFileStorage.createFolder).toHaveBeenCalled()
     })
 
     test('blocks a second subfolder on a free-tier repository', async () => {
@@ -113,7 +112,7 @@ describe('add subfolder permission', () => {
         })
 
         expect(outcome).toBe('pro_required')
-        expect(mockFileStorage.createSubdirectory).not.toHaveBeenCalled()
+        expect(mockFileStorage.createFolder).not.toHaveBeenCalled()
     })
 
     test('blocks any subfolder nested deeper than one level on free tier', async () => {
@@ -132,7 +131,7 @@ describe('add subfolder permission', () => {
 
     test('allows nested and repeated subfolders when pro', async () => {
         mockPro = true
-        mockFileStorage.createSubdirectory.mockReturnValue({ uri: 'content://new', name: 'new' })
+        mockFileStorage.createFolder.mockReturnValue({ uri: 'content://new' })
 
         const { result } = await renderRepositoryHook({
             activeRepositoryId: ROOT.id,
@@ -145,7 +144,7 @@ describe('add subfolder permission', () => {
         })
 
         expect(outcome).not.toBe('pro_required')
-        expect(mockFileStorage.createSubdirectory).toHaveBeenCalled()
+        expect(mockFileStorage.createFolder).toHaveBeenCalled()
     })
 })
 
@@ -162,7 +161,7 @@ describe('delete repository', () => {
         })
 
         expect(outcome).toBe('active')
-        expect(mockFileStorage.deleteDirectory).not.toHaveBeenCalled()
+        expect(mockFileStorage.deleteFolder).not.toHaveBeenCalled()
     })
 
     test('deletes the directory of an inactive repository', async () => {
@@ -177,7 +176,7 @@ describe('delete repository', () => {
         })
 
         expect(outcome).toEqual(ROOT)
-        expect(mockFileStorage.deleteDirectory).toHaveBeenCalledWith('content://root-1')
+        expect(mockFileStorage.deleteFolder).toHaveBeenCalledWith('content://root-1', '')
         expect(result.current.repositories.map((item) => item.id)).toEqual(['other-1'])
     })
 
@@ -187,7 +186,7 @@ describe('delete repository', () => {
             activeRepositoryId: OTHER.id
         })
 
-        mockFileStorage.deleteDirectory.mockImplementationOnce(() => {
+        mockFileStorage.deleteFolder.mockImplementationOnce(() => {
             throw new Error('denied')
         })
 
@@ -225,7 +224,7 @@ describe('delete folder', () => {
 
 describe('reconcile repositories', () => {
     test('drops repositories whose directory no longer exists on disk', async () => {
-        mockFileStorage.directoryExists.mockReturnValue(false)
+        mockFileStorage.folderExists.mockReturnValue(false)
 
         const { result } = await renderRepositoryHook({ activeRepositoryId: ROOT.id })
 
@@ -239,7 +238,7 @@ describe('reconcile repositories', () => {
     })
 
     test('discovers a new folder created on disk outside the app', async () => {
-        mockFileStorage.directoryExists.mockReturnValue(true)
+        mockFileStorage.folderExists.mockReturnValue(true)
         mockFileStorage.scanSubdirectories.mockImplementation(async (rootUri, folderPath) => (
             rootUri === 'content://root-1' && folderPath === '' ? [{ uri: 'content://new-folder', name: 'new-folder' }] : []
         ))
@@ -318,39 +317,29 @@ describe('rename repository', () => {
 })
 
 describe('ensure templates folder', () => {
-    test('reuses the folder already named "templates" without persisting anything', async () => {
-        mockFileStorage.findDirectory.mockReturnValue({
-            uri: 'content://root-1/templates',
-            name: 'templates'
-        })
+    test('leaves an existing templates folder alone', async () => {
+        mockFileStorage.folderExists.mockReturnValue(true)
 
         const { result } = await renderRepositoryHook()
 
-        let uri
         await act(async () => {
-            uri = await result.current.ensureTemplatesFolder(ROOT)
+            await result.current.ensureTemplatesFolder(ROOT)
         })
 
-        expect(uri).toBe('content://root-1/templates')
-        expect(mockFileStorage.getOrCreateTemplatesFolder).not.toHaveBeenCalled()
+        expect(mockFileStorage.ensureFolder).not.toHaveBeenCalled()
         expect(mockSetItem).not.toHaveBeenCalled()
     })
 
-    test('creates and seeds a templates folder when none is named "templates"', async () => {
-        mockFileStorage.findDirectory.mockReturnValue(undefined)
-        mockFileStorage.getOrCreateTemplatesFolder.mockReturnValue({
-            uri: 'content://root-1/templates'
-        })
+    test('creates and seeds the templates folder when it is missing', async () => {
+        mockFileStorage.folderExists.mockReturnValue(false)
 
         const { result } = await renderRepositoryHook()
 
-        let uri
         await act(async () => {
-            uri = await result.current.ensureTemplatesFolder(ROOT)
+            await result.current.ensureTemplatesFolder(ROOT)
         })
 
-        expect(uri).toBe('content://root-1/templates')
-        expect(mockFileStorage.getOrCreateTemplatesFolder).toHaveBeenCalledWith('content://root-1')
+        expect(mockFileStorage.ensureFolder).toHaveBeenCalledWith('content://root-1', 'templates')
     })
 })
 

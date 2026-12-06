@@ -17,7 +17,7 @@ export function useDailyNote() {
     const { getTemplate } = useTemplates()
     const { settings, updateSettings } = useDailyNoteSettings()
     const { currentLanguage } = useLanguage()
-    const { directoryExists } = useFileStorage()
+    const { folderExists } = useFileStorage()
     const { notes, saveNote, updateNote } = useNotes()
     const { activeRepository, folders } = useFolders()
     const busy = useRef(false)
@@ -36,7 +36,7 @@ export function useDailyNote() {
                 notes,
                 folderPath: settings.folderPath,
                 folders
-            }, directoryExists)
+            }, folderExists)
 
             if (!plan) return null
 

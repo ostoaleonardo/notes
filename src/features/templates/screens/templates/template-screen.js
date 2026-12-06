@@ -35,7 +35,7 @@ import { logError } from '@/shared/utils/log-error'
 export const TemplateScreen = () => {
     const { t } = useTranslation()
     const { filename } = useLocalSearchParams()
-    const { getTemplate, getFolderUri, updateTemplate, deleteTemplate } = useTemplates()
+    const { getTemplate, updateTemplate, deleteTemplate } = useTemplates()
     const { pinned, updatePinned } = useUtils()
     const { removeRecent } = useRecentNotes()
     const { activeRepository } = useFolders()
@@ -53,20 +53,15 @@ export const TemplateScreen = () => {
     const [mode, setMode] = useState(EDITOR_MODES.LIVE)
     const [placeholdersVisible, setPlaceholdersVisible] = useState(false)
     const [deleteDialogVisible, setDeleteDialogVisible] = useState(false)
-    const [folderUri, setFolderUri] = useState('')
 
     const chrome = useEditorChrome()
     const { recentsSheet, searchSheet } = chrome
 
     const location = useMemo(() => (
-        folderUri && activeRepository
-            ? {
-                rootUri: activeRepository.uri,
-                folderUri,
-                folderPath: templateFolderPath(filename)
-            }
+        activeRepository
+            ? { rootUri: activeRepository.uri, folderPath: templateFolderPath(filename) }
             : null
-    ), [folderUri, activeRepository, filename])
+    ), [activeRepository, filename])
 
     const latestContent = useLatestRef({ filename: versionFilename, title: name, content })
 
@@ -154,14 +149,6 @@ export const TemplateScreen = () => {
         originalName.current = trimmedName
         originalContent.current = content
     }, [name, content], { skip: loading || !name.trim() })
-
-    useEffect(() => {
-        if (!activeRepository) return
-
-        getFolderUri(splitTemplatePath(filename).dir)
-            .then((uri) => setFolderUri(uri || ''))
-            .catch((error) => logError(LOG_MESSAGES.ERROR_RESOLVING_FOLDER_URI, error))
-    }, [activeRepository, filename, getFolderUri])
 
     if (loading) return <LoadingOverlay />
 

@@ -1,9 +1,10 @@
 import { useCallback } from 'react'
+import { ROOT_FOLDER_PATH } from '@/shared/utils/folder-paths'
 
 import { useLatestRef } from '@/ui/hooks/use-latest-ref'
 
-const scanRepository = async (repository, { directoryExists, scanFolderEntries }) => {
-    if (!directoryExists(repository.uri)) return null
+const scanRepository = async (repository, { folderExists, scanFolderEntries }) => {
+    if (!folderExists(repository.uri, ROOT_FOLDER_PATH)) return null
 
     try {
         return await scanFolderEntries(repository.uri)
@@ -17,7 +18,7 @@ export function useRepositorySync({
     folderEntries,
     activeRepositoryId,
     busyRef,
-    directoryExists,
+    folderExists,
     scanFolderEntries,
     deleteFolderIndex,
     persistRepositories,
@@ -31,7 +32,7 @@ export function useRepositorySync({
 
         const scans = await Promise.all(repositories.map(async (repository) => ({
             repository,
-            entries: await scanRepository(repository, { directoryExists, scanFolderEntries })
+            entries: await scanRepository(repository, { folderExists, scanFolderEntries })
         })))
 
         const current = stateRef.current
@@ -74,7 +75,7 @@ export function useRepositorySync({
         folderEntries,
         stateRef,
         activeRepositoryId,
-        directoryExists,
+        folderExists,
         scanFolderEntries,
         deleteFolderIndex,
         persistRepositories,

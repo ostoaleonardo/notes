@@ -41,6 +41,15 @@ jest.mock('expo-file-system', () => {
             }
         }
 
+        get exists() {
+            return registry.has(this.uri)
+        }
+
+        create() {
+            registry.set(this.uri, { content: '' })
+            new MockDirectory(this.uri.slice(0, this.uri.lastIndexOf('/')))._addChild(this)
+        }
+
         delete() {
             registry.delete(this.uri)
             removeFromParents(this.uri)
@@ -77,8 +86,14 @@ jest.mock('expo-file-system', () => {
             return directory
         }
 
+        create() {
+            registry.set(this.uri, { children: [] })
+            new MockDirectory(this.uri.slice(0, this.uri.lastIndexOf('/')))._addChild(this)
+        }
+
         delete() {
             registry.delete(this.uri)
+            removeFromParents(this.uri)
         }
 
         _addChild(entry) {
@@ -150,24 +165,11 @@ describe('write note file', () => {
         seedDirectory('content://repo', [new File('content://repo/note.md')])
         setFileContent('content://repo/note.md', 'old content')
 
-        result.current.writeNoteFile('content://repo', 'note.md', 'new content')
+        result.current.writeNoteFile('content://repo', '', 'note.md', 'new content')
 
         const children = registry.get('content://repo').children
         expect(children).toHaveLength(1)
         expect(registry.get('content://repo/note.md').content).toBe('new content')
-    })
-
-    test('rewrites the same file in place when the new content is shorter', async () => {
-        const { result } = await renderFileStorageHook()
-        const original = new File('content://repo/note.md')
-
-        seedDirectory('content://repo', [original])
-        setFileContent('content://repo/note.md', 'a much longer old content')
-
-        const written = result.current.writeNoteFile('content://repo', 'note.md', 'short')
-
-        expect(written.uri).toBe(original.uri)
-        expect(registry.get('content://repo/note.md').content).toBe('short')
     })
 
     test('creates the file when it does not exist yet', async () => {
@@ -175,59 +177,12 @@ describe('write note file', () => {
 
         seedDirectory('content://repo', [])
 
-        result.current.writeNoteFile('content://repo', 'note.md', 'fresh')
+        result.current.writeNoteFile('content://repo', '', 'note.md', 'fresh')
 
         expect(
             registry.get('content://repo').children.map((entry) => entry.name)
         ).toEqual(['note.md'])
         expect(registry.get('content://repo/note.md').content).toBe('fresh')
-    })
-})
-
-describe('verified write', () => {
-    const mockReportedSize = (sizes) => {
-        const reader = jest.fn()
-        sizes.forEach((size) => reader.mockReturnValueOnce(size))
-        Object.defineProperty(File.prototype, 'size', { get: reader, configurable: true })
-        return reader
-    }
-
-    afterEach(() => {
-        delete File.prototype.size
-    })
-
-    test('writes again when the reported size does not match', async () => {
-        const { result } = await renderFileStorageHook()
-        const reader = mockReportedSize([0, 5])
-
-        seedDirectory('content://repo', [])
-
-        result.current.writeNoteFile('content://repo', 'note.md', 'fresh')
-
-        expect(reader).toHaveBeenCalledTimes(2)
-        expect(registry.get('content://repo/note.md').content).toBe('fresh')
-    })
-
-    test('throws when the size never matches', async () => {
-        const { result } = await renderFileStorageHook()
-        mockReportedSize([0, 0])
-
-        seedDirectory('content://repo', [])
-
-        expect(() => (
-            result.current.writeNoteFile('content://repo', 'note.md', 'fresh')
-        )).toThrow('write verification failed for note.md')
-    })
-
-    test('accepts the write when the size is unavailable', async () => {
-        const { result } = await renderFileStorageHook()
-        mockReportedSize([null])
-
-        seedDirectory('content://repo', [])
-
-        expect(() => (
-            result.current.writeNoteFile('content://repo', 'note.md', 'fresh')
-        )).not.toThrow()
     })
 })
 
@@ -238,7 +193,7 @@ describe('rename note file', () => {
         seedDirectory('content://repo', [new File('content://repo/old.md')])
         setFileContent('content://repo/old.md', 'hello world')
 
-        await result.current.renameNoteFile('content://repo', 'old.md', 'new.md')
+        await result.current.renameNoteFile('content://repo', '', 'old.md', 'new.md')
 
         const children = registry.get('content://repo').children.map((entry) => entry.name)
         expect(children).toEqual(['new.md'])
@@ -250,7 +205,7 @@ describe('rename note file', () => {
 
         seedDirectory('content://repo', [])
 
-        await result.current.renameNoteFile('content://repo', 'missing.md', 'new.md')
+        await result.current.renameNoteFile('content://repo', '', 'missing.md', 'new.md')
 
         expect(registry.get('content://repo').children).toEqual([])
     })
@@ -296,10 +251,10 @@ describe('notes folder', () => {
         const { result } = await renderFileStorageHook()
 
         seedDirectory('content://root', [])
-        result.current.getOrCreateNotesFolder('content://root')
+        result.current.createFolder('content://root', '.notes')
 
         expect(registry.has('content://root/.notes')).toBe(true)
-        expect(await result.current.scanSubdirectories('content://root')).toEqual([])
+        expect(await result.current.scanSubdirectories('content://root', '')).toEqual([])
     })
 })
 
@@ -330,83 +285,42 @@ describe('clear repository', () => {
 
         seedDirectory('content://root', [])
         seedDirectory('content://root/Work', [new File('content://root/Work/a.md')])
+        setFileContent('content://root/Work/a.md', 'body')
 
         await result.current.clearRepository({ rootUri: 'content://root', folderPath: 'Work' })
 
-        expect(result.current.findFile('content://root/Work', 'a.md')).toBeUndefined()
+        expect(result.current.fileExists('content://root', 'Work', 'a.md')).toBe(false)
         expect(native.versionsDelete).toHaveBeenCalledWith('content://root', 'Work/a.md')
     })
 })
 
-describe('readJson / writeJson', () => {
-    test('round-trips a JSON payload through a sidecar file', async () => {
-        const { result } = await renderFileStorageHook()
-
-        seedDirectory('content://repo', [])
-
-        result.current.writeJson('content://repo', '.data.json', { a: 1 })
-
-        const data = await result.current.readJson('content://repo', '.data.json', null)
-        expect(data).toEqual({ a: 1 })
-    })
-
-    test('returns the fallback when the file does not exist', async () => {
-        const { result } = await renderFileStorageHook()
-
-        seedDirectory('content://repo', [])
-
-        const data = await result.current.readJson('content://repo', '.missing.json', 'fallback')
-        expect(data).toBe('fallback')
-    })
-
-    test('returns the fallback when the file contains invalid JSON', async () => {
-        const { result } = await renderFileStorageHook()
-
-        seedDirectory('content://repo', [new File('content://repo/.broken.json')])
-        setFileContent('content://repo/.broken.json', 'not json')
-
-        const data = await result.current.readJson('content://repo', '.broken.json', 'fallback')
-        expect(data).toBe('fallback')
-    })
-})
-
 describe('special folders', () => {
-    test('creates the images folder once and reuses it afterwards', async () => {
+    test('creates a folder once and reuses it afterwards', async () => {
         const { result } = await renderFileStorageHook()
 
         seedDirectory('content://repo', [])
 
-        const first = result.current.getOrCreateImagesFolder('content://repo')
-        const second = result.current.getOrCreateImagesFolder('content://repo')
+        const first = result.current.ensureFolder('content://repo', 'images')
+        const second = result.current.ensureFolder('content://repo', 'images')
 
         expect(first.uri).toBe('content://repo/images')
         expect(second.uri).toBe(first.uri)
         expect(registry.get('content://repo').children).toHaveLength(1)
     })
-
-    test('creates the templates folder when it is missing', async () => {
-        const { result } = await renderFileStorageHook()
-
-        seedDirectory('content://repo', [])
-
-        const folder = result.current.getOrCreateTemplatesFolder('content://repo')
-
-        expect(folder.uri).toBe('content://repo/templates')
-        expect(registry.has('content://repo/templates')).toBe(true)
-    })
 })
 
-describe('delete directory', () => {
-    test('removes the directory and reports it as missing', async () => {
+describe('delete folder', () => {
+    test('removes the folder and reports it as missing', async () => {
         const { result } = await renderFileStorageHook()
 
+        seedDirectory('content://repo', [new Directory('content://repo/Work')])
         seedDirectory('content://repo/Work', [])
 
-        expect(result.current.directoryExists('content://repo/Work')).toBe(true)
+        expect(result.current.folderExists('content://repo', 'Work')).toBe(true)
 
-        result.current.deleteDirectory('content://repo/Work')
+        result.current.deleteFolder('content://repo', 'Work')
 
-        expect(result.current.directoryExists('content://repo/Work')).toBe(false)
+        expect(result.current.folderExists('content://repo', 'Work')).toBe(false)
     })
 })
 

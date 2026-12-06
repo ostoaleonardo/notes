@@ -4,7 +4,7 @@ import { Directory } from 'expo-file-system'
 import { withBusy } from '@/shared/utils/with-busy'
 import { yieldToUi } from '@/shared/utils/yield-to-ui'
 import { attempt } from '@/shared/utils/attempt'
-import { isFolderWithin } from '@/shared/utils/folder-paths'
+import { ROOT_FOLDER_PATH, isFolderWithin } from '@/shared/utils/folder-paths'
 import { REPOSITORY_RESULTS } from '@/shared/constants/repository-results'
 import { PICKER_ERROR_CODES } from '@/shared/constants/picker-errors'
 import { LOG_MESSAGES } from '@/shared/constants/log-messages'
@@ -25,7 +25,7 @@ export function useRepositoryList({
     buildRepository,
     scanFolderEntries
 }) {
-    const { deleteDirectory, removeFolder: removeFolderFiles, deleteFolderIndex } = fileStorage
+    const { deleteFolder: deleteFolderFiles, removeFolder: removeFolderFiles, deleteFolderIndex } = fileStorage
 
     const addRepository = useCallback((onPicked) => withBusy(busyRef, async () => {
         const { value, error } = await attempt(async () => {
@@ -115,7 +115,7 @@ export function useRepositoryList({
 
         return withBusy(busyRef, async () => {
             const { error } = await attempt(
-                () => deleteDirectory(repository.uri),
+                () => deleteFolderFiles(repository.uri, ROOT_FOLDER_PATH),
                 { log: LOG_MESSAGES.ERROR_DELETING_FOLDER }
             )
 
@@ -125,7 +125,7 @@ export function useRepositoryList({
 
             return repository
         })
-    }, [repositories, activeRepositoryId, deleteDirectory, forgetRepositoryById, busyRef])
+    }, [repositories, activeRepositoryId, deleteFolderFiles, forgetRepositoryById, busyRef])
 
     const deleteFolder = useCallback(async (path) => {
         const repository = repositories.find((item) => item.id === activeRepositoryId)

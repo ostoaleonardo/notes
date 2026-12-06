@@ -7,13 +7,12 @@ import {
 const FILENAME = 'note-1.md'
 const LOCATION = {
     rootUri: 'content://fake/repo',
-    folderUri: 'content://fake/repo/sub',
     folderPath: 'sub'
 }
 const KEY = `${LOCATION.rootUri}|sub/${FILENAME}`
 
 const createFakeFileStorage = (seed = new Map(), existing = true) => ({
-    findFile: () => existing,
+    fileExists: () => existing,
     readVersions: async (rootUri, key) => seed.get(`${rootUri}|${key}`) || []
 })
 
@@ -83,7 +82,7 @@ describe('load note versions', () => {
 describe('commit note version', () => {
     test('delegates the commit to the file storage with the version key', async () => {
         const commitVersion = jest.fn(async () => true)
-        const fileStorage = { findFile: () => true, commitVersion }
+        const fileStorage = { fileExists: () => true, commitVersion }
 
         const limits = { maxVersions: 25, maxAgeMs: 0 }
 
@@ -110,7 +109,7 @@ describe('commit note version', () => {
         const commitVersion = jest.fn()
 
         const committed = await commitNoteVersion(
-            { findFile: () => undefined, commitVersion },
+            { fileExists: () => false, commitVersion },
             LOCATION,
             FILENAME,
             'Note',

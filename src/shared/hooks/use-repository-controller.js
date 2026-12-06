@@ -93,7 +93,7 @@ export function useRepositoryController() {
         folderEntries,
         activeRepositoryId,
         busyRef,
-        directoryExists: fileStorage.directoryExists,
+        folderExists: fileStorage.folderExists,
         scanFolderEntries: treeOps.scanFolderEntries,
         deleteFolderIndex: fileStorage.deleteFolderIndex,
         persistRepositories,

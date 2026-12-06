@@ -1,11 +1,9 @@
 import { DEFAULT_ATTACHMENT_FOLDER } from './attachments'
 
 export const NOTE_FILE_EXTENSION = '.md'
-export const CORRUPT_FILE_SUFFIX = '.corrupt'
 export const PATH_SEPARATOR = '/'
 export const PENDING_SCAN_KEY_SEPARATOR = '|'
 
-export const WRITE_ATTEMPTS = 2
 
 export const NOTE_READ_BATCH_SIZE = 100
 

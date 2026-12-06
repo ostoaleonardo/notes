@@ -16,9 +16,45 @@ jest.mock('repository-engine', () => {
         return new File([rootUri, ...segments.filter(Boolean)].join('/'))
     }
 
+    const joinSegments = (rootUri, path) => [rootUri, path].filter(Boolean).join('/')
+
     return {
         __esModule: true,
         default: {
+            entryInfo: (rootUri, path) => {
+                if (!path) return { uri: rootUri, isDirectory: true, lastModified: null, size: null }
+
+                const cut = path.lastIndexOf('/')
+                const parent = joinSegments(rootUri, path.slice(0, Math.max(cut, 0)))
+                const entry = listEntries(parent).find((item) => item.name === path.slice(cut + 1))
+
+                return entry ? { ...entry, size: entry.size ?? null } : null
+            },
+            writeNoteFile: (rootUri, folderPath, filename, text) => {
+                const file = noteFile(rootUri, folderPath, filename)
+
+                if (!file.exists) file.create()
+                file.write(text)
+
+                return file.lastModified
+            },
+            deleteNoteFile: (rootUri, folderPath, filename) => {
+                const file = noteFile(rootUri, folderPath, filename)
+
+                if (file.exists) file.delete()
+            },
+            createFolder: (rootUri, path) => {
+                const { Directory } = require('expo-file-system')
+                const directory = new Directory(joinSegments(rootUri, path))
+
+                if (!directory.exists) directory.create({ intermediates: true })
+            },
+            deleteFolder: (rootUri, path) => {
+                const { Directory } = require('expo-file-system')
+                const directory = new Directory(joinSegments(rootUri, path))
+
+                if (directory.exists) directory.delete()
+            },
             readNotes: async (rootUri, paths) => Promise.all(paths.map((path) => {
                 const file = noteFile(rootUri, path)
 

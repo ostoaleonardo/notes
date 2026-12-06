@@ -34,16 +34,15 @@ export const makeProps = (overrides = {}) => {
         pro: false,
         busyRef: { current: false },
         fileStorage: {
-            createSubdirectory: jest.fn((uri, name) => ({ uri: `${uri}/${name}`, name })),
-            deleteDirectory: jest.fn(),
+            createFolder: jest.fn((rootUri, path) => ({ uri: `${rootUri}/${path}` })),
+            ensureFolder: jest.fn((rootUri, path) => ({ uri: `${rootUri}/${path}` })),
+            folderExists: jest.fn(() => false),
+            deleteFolder: jest.fn(),
             renameFolder: jest.fn(async ({ rootUri, newName }) => ({
                 path: newName,
                 uri: `${rootUri}/${newName}`
             })),
             removeFolder: jest.fn(async () => {}),
-            findDirectory: jest.fn(() => null),
-            getOrCreateTemplatesFolder: jest.fn((uri) => ({ uri: `${uri}/templates` })),
-            getOrCreateImagesFolder: jest.fn((uri) => ({ uri: `${uri}/images` })),
             deleteFolderIndex: jest.fn()
         },
         seedWelcomeNote: jest.fn(async () => null),

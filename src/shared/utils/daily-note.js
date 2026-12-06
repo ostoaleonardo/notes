@@ -11,18 +11,19 @@ export const getDailyNoteTitle = (date = new Date()) => {
     return `${year}-${month}-${day}`
 }
 
-const resolveDailyNoteFolder = ({ folderPath, folders }, directoryExists) => {
+const resolveDailyNoteFolder = ({ folderPath, folders }, folderExists) => {
+    const root = findFolder(folders, ROOT_FOLDER_PATH)
+    if (!root) return null
+
     const selected = findFolder(folders, folderPath)
 
-    if (selected && directoryExists(selected.uri)) return selected
+    if (selected && folderExists(root.uri, selected.path)) return selected
 
-    const root = findFolder(folders, ROOT_FOLDER_PATH)
-
-    return root && directoryExists(root.uri) ? root : null
+    return folderExists(root.uri, ROOT_FOLDER_PATH) ? root : null
 }
 
-export const planDailyNote = ({ title, notes, folderPath, folders }, directoryExists) => {
-    const folder = resolveDailyNoteFolder({ folderPath, folders }, directoryExists)
+export const planDailyNote = ({ title, notes, folderPath, folders }, folderExists) => {
+    const folder = resolveDailyNoteFolder({ folderPath, folders }, folderExists)
     if (!folder) return null
 
     const existing = notes.find((note) => note.folderPath === folder.path && note.title === title)

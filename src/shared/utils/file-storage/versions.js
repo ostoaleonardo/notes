@@ -28,6 +28,6 @@ export const commitVersion = (rootUri, notePath, title, content, limits = DEFAUL
     )
 )
 
-export const migrateLegacyVersions = (folderUri, rootUri, folderPath) => (
+export const migrateLegacyVersions = (rootUri, folderPath) => (
     repositoryEngine.versionsMigrateLegacy(rootUri, folderPath)
 )

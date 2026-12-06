@@ -1,7 +1,6 @@
 import { deleteNoteFiles } from '../delete-note-files'
 
 const location = {
-    uri: 'file:///repository/sub',
     rootUri: 'file:///repository',
     repositoryId: 'repo',
     folderPath: 'sub',
@@ -35,7 +34,7 @@ describe('delete note files', () => {
 
         await deleteNoteFiles('permanent', location, fileStorage)
 
-        expect(fileStorage.deleteNoteFile).toHaveBeenCalledWith('file:///repository/sub', 'Groceries.md')
+        expect(fileStorage.deleteNoteFile).toHaveBeenCalledWith('file:///repository', 'sub', 'Groceries.md')
         expect(fileStorage.deleteVersions).toHaveBeenCalledWith('file:///repository', 'sub/Groceries.md')
         expect(fileStorage.trashNote).not.toHaveBeenCalled()
     })

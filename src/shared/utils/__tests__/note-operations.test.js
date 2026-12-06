@@ -1,6 +1,5 @@
 import {
     createNote,
-    getFolderUri,
     persistNoteMove,
     persistNoteUpdate,
     planMovedNoteLinks,
@@ -16,7 +15,7 @@ import * as noteVersions from '../note-versions'
 const REPO_URI = 'file:///repo'
 const FOLDERS = [{ repositoryId: 'repo-1', path: '', uri: REPO_URI }]
 
-const LOCATION = { repositoryId: 'repo-1', rootUri: REPO_URI, folderUri: REPO_URI }
+const LOCATION = { repositoryId: 'repo-1', rootUri: REPO_URI }
 
 const createFakeStorage = (initialFiles = {}) => {
     const files = new Map(Object.entries(initialFiles))
@@ -25,18 +24,13 @@ const createFakeStorage = (initialFiles = {}) => {
     return {
         files,
         calls,
-        fileExists: jest.fn((_uri, name) => files.has(name)),
+        fileExists: jest.fn((_rootUri, _folderPath, name) => files.has(name)),
         scanMarkdownFiles: jest.fn(() => [...files.keys()].map((name) => ({ name }))),
-        findFile: jest.fn((_uri, name) => (
-            files.has(name)
-                ? { name, uri: `${REPO_URI}/${name}`, delete: () => files.delete(name) }
-                : undefined
-        )),
         noteModified: jest.fn(async (_rootUri, _folderPath, filename) => (
             files.has(filename) ? 20 : null
         )),
         readNotes: jest.fn(async (_rootUri, paths) => paths.map((path) => files.get(path) ?? null)),
-        writeNoteFile: (_uri, filename, content) => {
+        writeNoteFile: (_rootUri, _folderPath, filename, content) => {
             files.set(filename, content)
             return { creationTime: 10, lastModified: 20 }
         },
@@ -59,16 +53,6 @@ const createNoteDraft = (overrides = {}) => ({
     tags: [],
     folderPath: '',
     ...overrides
-})
-
-describe('get folder uri', () => {
-    test('returns the uri of the matching repository', () => {
-        expect(getFolderUri(FOLDERS, '')).toBe(REPO_URI)
-    })
-
-    test('returns undefined when the folder is unknown', () => {
-        expect(getFolderUri(FOLDERS, 'missing')).toBeUndefined()
-    })
 })
 
 describe('create note', () => {
@@ -138,7 +122,7 @@ describe('plan note update', () => {
 
         expect(plan.path).toBe(previous.path)
         expect(storage.noteModified).toHaveBeenCalledWith(REPO_URI, '', 'Groceries.md')
-        expect(storage.findFile).not.toHaveBeenCalled()
+        expect(storage.fileExists).not.toHaveBeenCalled()
     })
 
     test('reports a missing file when the note no longer exists on disk', async () => {

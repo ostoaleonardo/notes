@@ -167,7 +167,7 @@ describe('repository list', () => {
 
             expect(props.persistRepositories.mock.calls[0][0].map((item) => item.id)).toEqual(['other'])
             expect(props.persistFolderEntries).toHaveBeenCalledWith({ other: [] })
-            expect(props.fileStorage.deleteDirectory).not.toHaveBeenCalled()
+            expect(props.fileStorage.deleteFolder).not.toHaveBeenCalled()
         })
 
         test('drops the index of the repository', async () => {
@@ -202,7 +202,7 @@ describe('repository list', () => {
             const result = await api.deleteRepository('root')
 
             expect(result).toBe(REPOSITORY_RESULTS.ACTIVE)
-            expect(props.fileStorage.deleteDirectory).not.toHaveBeenCalled()
+            expect(props.fileStorage.deleteFolder).not.toHaveBeenCalled()
         })
 
         test('deletes the directory of another repository and forgets it', async () => {
@@ -210,7 +210,7 @@ describe('repository list', () => {
 
             const result = await api.deleteRepository('other')
 
-            expect(props.fileStorage.deleteDirectory).toHaveBeenCalledWith('file:///other')
+            expect(props.fileStorage.deleteFolder).toHaveBeenCalledWith('file:///other', '')
             expect(props.persistRepositories.mock.calls[0][0].map((item) => item.id)).toEqual(['root'])
             expect(result.id).toBe('other')
         })

@@ -19,7 +19,7 @@ export function useSubfolders({
     persistFolderEntries,
     scanFolderEntries
 }) {
-    const { createSubdirectory, renameFolder: renameFolderFiles } = fileStorage
+    const { createFolder, renameFolder: renameFolderFiles } = fileStorage
 
     const canAddSubfolder = useCallback((parentPath) => {
         if (pro) return true
@@ -36,22 +36,23 @@ export function useSubfolders({
         if (!parent) return null
 
         return withBusy(busyRef, async () => {
-            const directory = createSubdirectory(parent.uri, sanitizeFilename(name, ''))
-            const entry = { path: joinPath(parentPath, directory.name), uri: directory.uri }
+            const folderName = sanitizeFilename(name, '')
+            const path = joinPath(parentPath, folderName)
+            const entry = { path, uri: createFolder(activeRepository.uri, path).uri }
 
             await persistFolderEntries({
                 ...folderEntries,
                 [activeRepository.id]: [...(folderEntries[activeRepository.id] ?? []), entry]
             })
 
-            return { ...entry, name: directory.name }
+            return { ...entry, name: folderName }
         })
     }, [
         folders,
         activeRepository,
         folderEntries,
         canAddSubfolder,
-        createSubdirectory,
+        createFolder,
         persistFolderEntries,
         busyRef
     ])

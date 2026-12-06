@@ -14,6 +14,7 @@ class RepositoryEngineModule : Module() {
         Name("RepositoryEngine")
 
         defineStorage(repositoryRuntime)
+        defineFiles(repositoryRuntime)
         defineIndex(repositoryRuntime)
         defineNotes(repositoryRuntime)
         defineLinks(repositoryRuntime)

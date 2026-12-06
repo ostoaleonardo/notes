@@ -4,6 +4,7 @@ import { randomUUID } from 'expo-crypto'
 import { getDefaultTemplates } from '@/shared/utils/default-templates'
 import { joinPath } from '@/shared/utils/note-path'
 import { ROOT_FOLDER_PATH } from '@/shared/utils/folder-paths'
+import { TEMPLATES_FOLDER_NAME } from '@/shared/constants/file-storage'
 
 const scanFolderTree = async (rootUri, parentPath, scanSubdirectories) => {
     const subdirectories = await scanSubdirectories(rootUri, parentPath)
@@ -25,17 +26,21 @@ export function useFolderTreeOps({ fileStorage }) {
         fileExists,
         scanSubdirectories,
         writeNoteFile,
-        getOrCreateTemplatesFolder
+        ensureFolder
     } = fileStorage
 
-    const seedTemplates = useCallback((templatesUri) => {
+    const seedTemplates = useCallback((rootUri) => {
+        ensureFolder(rootUri, TEMPLATES_FOLDER_NAME)
+
         getDefaultTemplates().forEach(({ filename, content }) => {
-            if (!fileExists(templatesUri, filename)) writeNoteFile(templatesUri, filename, content)
+            if (!fileExists(rootUri, TEMPLATES_FOLDER_NAME, filename)) {
+                writeNoteFile(rootUri, TEMPLATES_FOLDER_NAME, filename, content)
+            }
         })
-    }, [fileExists, writeNoteFile])
+    }, [fileExists, writeNoteFile, ensureFolder])
 
     const buildRepository = useCallback((directory, seedTemplatesFolder = true) => {
-        if (seedTemplatesFolder) seedTemplates(getOrCreateTemplatesFolder(directory.uri).uri)
+        if (seedTemplatesFolder) seedTemplates(directory.uri)
 
         return {
             id: randomUUID(),
@@ -43,7 +48,7 @@ export function useFolderTreeOps({ fileStorage }) {
             name: directory.name,
             createdAt: Date.now()
         }
-    }, [getOrCreateTemplatesFolder, seedTemplates])
+    }, [seedTemplates])
 
     const scanFolderEntries = useCallback(
         (rootUri) => scanFolderTree(rootUri, ROOT_FOLDER_PATH, scanSubdirectories),

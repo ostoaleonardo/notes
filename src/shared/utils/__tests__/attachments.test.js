@@ -13,43 +13,43 @@ import {
 import { ATTACHMENT_LOCATIONS, DEFAULT_ATTACHMENT_FOLDER } from '@/shared/constants/attachments'
 import { FILE_KINDS } from '@/shared/constants/file-types'
 
-const paths = { rootUri: 'root', noteFolderUri: 'root/notes' }
+const NOTE_FOLDER = 'notes'
 
 describe('resolve attachment target', () => {
     test('uses the repository root for the repository location', () => {
         const target = resolveAttachmentTarget(
             { location: ATTACHMENT_LOCATIONS.REPOSITORY, folderName: 'files' },
-            paths
+            NOTE_FOLDER
         )
 
-        expect(target).toEqual({ parentUri: 'root', folderName: null })
+        expect(target).toBe('')
     })
 
     test('uses the note folder for the same folder location', () => {
         const target = resolveAttachmentTarget(
             { location: ATTACHMENT_LOCATIONS.SAME_FOLDER, folderName: 'files' },
-            paths
+            NOTE_FOLDER
         )
 
-        expect(target).toEqual({ parentUri: 'root/notes', folderName: null })
+        expect(target).toBe('notes')
     })
 
     test('nests the folder inside the note folder for the subfolder location', () => {
         const target = resolveAttachmentTarget(
             { location: ATTACHMENT_LOCATIONS.SUBFOLDER, folderName: 'files' },
-            paths
+            NOTE_FOLDER
         )
 
-        expect(target).toEqual({ parentUri: 'root/notes', folderName: 'files' })
+        expect(target).toBe('notes/files')
     })
 
     test('puts the folder in the repository root for the folder location', () => {
         const target = resolveAttachmentTarget(
             { location: ATTACHMENT_LOCATIONS.FOLDER, folderName: 'files' },
-            paths
+            NOTE_FOLDER
         )
 
-        expect(target).toEqual({ parentUri: 'root', folderName: 'files' })
+        expect(target).toBe('files')
     })
 })
 

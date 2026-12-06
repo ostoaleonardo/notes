@@ -16,7 +16,7 @@ import { getNoteTags } from '@/shared/utils/note-tags'
 
 import { LEGACY_ALL_TAG_ID } from '@/shared/constants/default-values'
 import { STORAGE_KEYS } from '@/shared/constants/storage-keys'
-import { NOTE_READ_BATCH_SIZE, TEMPLATES_FOLDER_NAME } from '@/shared/constants/file-storage'
+import { IMAGES_FOLDER_NAME, NOTE_READ_BATCH_SIZE, TEMPLATES_FOLDER_NAME } from '@/shared/constants/file-storage'
 import { DEFAULT_IMAGE_EXTENSION, IMAGE_EXTENSION_PATTERN } from '@/shared/constants/image'
 import { NOTE_KEY_PREFIX } from '@/shared/constants/note-key'
 import { LOG_MESSAGES } from '@/shared/constants/log-messages'
@@ -81,7 +81,7 @@ const migrateStorageNotesToFiles = async (rootRepository, storage, fileStorage, 
 
     const rootFiles = await fileStorage.scanMarkdownFiles(rootRepository.uri, ROOT_FOLDER_PATH)
     const existingNames = rootFiles.map((file) => file.name)
-    const imagesUri = fileStorage.getOrCreateImagesFolder(rootRepository.uri).uri
+    const imagesUri = fileStorage.ensureFolder(rootRepository.uri, IMAGES_FOLDER_NAME).uri
 
     for (const [key, value] of entries) {
         const note = JSON.parse(value)
@@ -95,7 +95,7 @@ const migrateStorageNotesToFiles = async (rootRepository, storage, fileStorage, 
         const tags = resolveTagNames(note.tags || note.categories || [], tagNameById)
         const content = composeNoteFile({ tags }, buildLegacyNoteBody(note, imageUris))
 
-        fileStorage.writeNoteFile(rootRepository.uri, filename, content)
+        fileStorage.writeNoteFile(rootRepository.uri, ROOT_FOLDER_PATH, filename, content)
         await storage.removeItem(key)
     }
 
@@ -195,11 +195,12 @@ const migrateLegacyVersionFiles = async (tree, rootUri, storage, fileStorage) =>
     if (await storage.getItem(migratedKey)) return
 
     for (const folder of tree) {
-        await fileStorage.migrateLegacyVersions(folder.uri, rootUri, folder.path)
+        await fileStorage.migrateLegacyVersions(rootUri, folder.path)
     }
 
-    const templates = fileStorage.findDirectory(rootUri, TEMPLATES_FOLDER_NAME)
-    if (templates) await fileStorage.migrateLegacyVersions(templates.uri, rootUri, TEMPLATES_FOLDER_NAME)
+    if (fileStorage.folderExists(rootUri, TEMPLATES_FOLDER_NAME)) {
+        await fileStorage.migrateLegacyVersions(rootUri, TEMPLATES_FOLDER_NAME)
+    }
 
     await storage.setItem(migratedKey, 'true')
 }

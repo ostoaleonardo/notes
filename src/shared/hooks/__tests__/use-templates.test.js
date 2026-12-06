@@ -1,16 +1,16 @@
 import { act, renderHook } from '@testing-library/react-native'
 
 import { useTemplates } from '../use-templates'
-import { MOCK_REPO_URI, MOCK_TEMPLATES_URI } from '../__fixtures__/constants'
+import { MOCK_REPO_URI } from '../__fixtures__/constants'
 import { subscribeTemplatesChanged } from '@/shared/utils/templates-events'
 
 const mockFileStorage = {
-    findFile: jest.fn(),
-    findDirectory: jest.fn(),
+    fileExists: jest.fn(),
+    folderExists: jest.fn(() => true),
     scanMarkdownFiles: jest.fn(),
     scanSubdirectories: jest.fn(() => []),
     readNotes: jest.fn(),
-    createSubdirectory: jest.fn(),
+    createFolder: jest.fn(),
     writeNoteFile: jest.fn(),
     renameNoteFile: jest.fn(async () => { }),
     deleteNoteFile: jest.fn()
@@ -25,7 +25,7 @@ jest.mock('../use-file-storage', () => ({
 jest.mock('../use-folders', () => ({
     useFolders: () => ({
         activeRepository: { id: 'repo-1', uri: MOCK_REPO_URI },
-        ensureTemplatesFolder: async () => MOCK_TEMPLATES_URI
+        ensureTemplatesFolder: async () => {}
     })
 }))
 
@@ -37,8 +37,8 @@ beforeEach(() => {
     files = new Map()
 
     jest.clearAllMocks()
-    mockFileStorage.findFile.mockImplementation((_uri, filename) => (
-        files.has(filename) ? { text: async () => files.get(filename) } : undefined
+    mockFileStorage.fileExists.mockImplementation((_rootUri, _folderPath, filename) => (
+        files.has(filename)
     ))
     mockFileStorage.scanMarkdownFiles.mockImplementation(() => (
         Array.from(files.keys()).map((name) => ({ name, uri: name }))
@@ -46,13 +46,13 @@ beforeEach(() => {
     mockFileStorage.readNotes.mockImplementation(async (_rootUri, paths) => (
         paths.map((path) => files.get(path.replace('templates/', '')))
     ))
-    mockFileStorage.writeNoteFile.mockImplementation((_uri, filename, content) => {
+    mockFileStorage.writeNoteFile.mockImplementation((_rootUri, _folderPath, filename, content) => {
         files.set(filename, content)
     })
-    mockFileStorage.deleteNoteFile.mockImplementation((_uri, filename) => {
+    mockFileStorage.deleteNoteFile.mockImplementation((_rootUri, _folderPath, filename) => {
         files.delete(filename)
     })
-    mockFileStorage.renameNoteFile.mockImplementation(async (_uri, oldName, newName) => {
+    mockFileStorage.renameNoteFile.mockImplementation(async (_rootUri, _folderPath, oldName, newName) => {
         files.set(newName, files.get(oldName))
         files.delete(oldName)
     })

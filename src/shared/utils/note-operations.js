@@ -1,6 +1,5 @@
 import { getUniqueFilename, isTitleTaken } from '@/shared/utils/note-filename'
 import { logError } from '@/shared/utils/log-error'
-import { findFolder } from '@/shared/utils/folder-paths'
 import { joinPath } from '@/shared/utils/note-path'
 import { composeNoteFile, decomposeNoteFile } from '@/shared/utils/note-file-content'
 import { commitNoteVersion } from '@/shared/utils/note-versions'
@@ -13,7 +12,6 @@ import { getVersionLocation } from '@/shared/utils/note-version-location'
 import { DUPLICATE_TITLE_ERROR, MOVE_STATUS } from '@/shared/constants/note-errors'
 import { LOG_MESSAGES } from '@/shared/constants/log-messages'
 
-export const getFolderUri = (folders, folderPath) => findFolder(folders, folderPath)?.uri
 
 export const buildFileContent = (note, body = note.note) => composeNoteFile(note, body)
 

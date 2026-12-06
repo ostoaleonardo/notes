@@ -1,3 +1,6 @@
+import { ROOT_FOLDER_PATH } from '@/shared/utils/folder-paths'
+import { joinPath } from '@/shared/utils/note-path'
+
 import {
     ATTACHMENT_LOCATIONS,
     DEFAULT_ATTACHMENT_FOLDER,
@@ -46,16 +49,16 @@ export const encodeAttachmentPath = ({ location, folderName }) => {
     }
 }
 
-export const resolveAttachmentTarget = ({ location, folderName }, { rootUri, noteFolderUri }) => {
+export const resolveAttachmentTarget = ({ location, folderName }, noteFolderPath) => {
     switch (location) {
         case ATTACHMENT_LOCATIONS.REPOSITORY:
-            return { parentUri: rootUri, folderName: null }
+            return ROOT_FOLDER_PATH
         case ATTACHMENT_LOCATIONS.SAME_FOLDER:
-            return { parentUri: noteFolderUri, folderName: null }
+            return noteFolderPath
         case ATTACHMENT_LOCATIONS.SUBFOLDER:
-            return { parentUri: noteFolderUri, folderName }
+            return joinPath(noteFolderPath, folderName)
         default:
-            return { parentUri: rootUri, folderName }
+            return joinPath(ROOT_FOLDER_PATH, folderName)
     }
 }
 

@@ -5,7 +5,7 @@ import { useDailyNote } from '../use-daily-note'
 const mockSaveNote = jest.fn()
 const mockGetTemplate = jest.fn()
 const mockUpdateSettings = jest.fn()
-const mockDirectoryExists = jest.fn()
+const mockFolderExists = jest.fn()
 
 const mockActiveRepository = { id: 'repo', uri: 'content://repo' }
 const mockFolders = [
@@ -42,7 +42,7 @@ jest.mock('../use-daily-note-settings', () => ({
 }))
 
 jest.mock('../use-file-storage', () => ({
-    useFileStorage: () => ({ directoryExists: mockDirectoryExists })
+    useFileStorage: () => ({ folderExists: mockFolderExists })
 }))
 
 jest.mock('@/shared/utils/daily-note', () => ({
@@ -57,7 +57,7 @@ describe('daily note', () => {
         jest.clearAllMocks()
         mockNotes = []
         mockSettings = { folderPath: '', template: '' }
-        mockDirectoryExists.mockReturnValue(true)
+        mockFolderExists.mockReturnValue(true)
         mockSaveNote.mockResolvedValue({ path: 'repo::2024-01-05.md' })
     })
 
@@ -93,7 +93,7 @@ describe('daily note', () => {
     })
 
     test('returns null when the folder folder is gone', async () => {
-        mockDirectoryExists.mockReturnValue(false)
+        mockFolderExists.mockReturnValue(false)
         const { result } = await renderHook(() => useDailyNote())
 
         expect(await result.current()).toBeNull()
