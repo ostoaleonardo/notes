@@ -10,9 +10,9 @@ import {
 const REPOSITORY = { id: 'repo', uri: 'file:///repo', name: 'Notes' }
 
 const ENTRIES = [
-    { path: 'Work', uri: 'file:///repo/Work' },
-    { path: 'Work/Deep', uri: 'file:///repo/Work/Deep' },
-    { path: 'Home', uri: 'file:///repo/Home' }
+    { path: 'Work' },
+    { path: 'Work/Deep' },
+    { path: 'Home' }
 ]
 
 describe('folder paths', () => {
@@ -43,7 +43,7 @@ describe('repository folders', () => {
                 repositoryId: 'repo',
                 path: '',
                 name: 'Notes',
-                uri: 'file:///repo',
+                rootUri: 'file:///repo',
                 parentPath: null,
                 depth: 0
             },
@@ -51,7 +51,7 @@ describe('repository folders', () => {
                 repositoryId: 'repo',
                 path: 'Work',
                 name: 'Work',
-                uri: 'file:///repo/Work',
+                rootUri: 'file:///repo',
                 parentPath: '',
                 depth: 1
             },
@@ -59,7 +59,7 @@ describe('repository folders', () => {
                 repositoryId: 'repo',
                 path: 'Work/Deep',
                 name: 'Deep',
-                uri: 'file:///repo/Work/Deep',
+                rootUri: 'file:///repo',
                 parentPath: 'Work',
                 depth: 2
             },
@@ -67,7 +67,7 @@ describe('repository folders', () => {
                 repositoryId: 'repo',
                 path: 'Home',
                 name: 'Home',
-                uri: 'file:///repo/Home',
+                rootUri: 'file:///repo',
                 parentPath: '',
                 depth: 1
             }

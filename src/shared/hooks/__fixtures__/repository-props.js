@@ -18,30 +18,27 @@ export const makeProps = (overrides = {}) => {
     return {
         repositories,
         folders: [
-            { repositoryId: 'root', path: '', name: 'root', uri: 'file:///root', parentPath: null },
-            { repositoryId: 'root', path: 'child', name: 'child', uri: 'file:///root/child', parentPath: '' },
-            { repositoryId: 'root', path: 'child/grand', name: 'grand', uri: 'file:///root/child/grand', parentPath: 'child' }
+            { repositoryId: 'root', path: '', name: 'root', rootUri: 'file:///root', parentPath: null },
+            { repositoryId: 'root', path: 'child', name: 'child', rootUri: 'file:///root', parentPath: '' },
+            { repositoryId: 'root', path: 'child/grand', name: 'grand', rootUri: 'file:///root', parentPath: 'child' }
         ],
         activeRepository: repository,
         activeRepositoryId: 'root',
         folderEntries: {
             root: [
-                { path: 'child', uri: 'file:///root/child' },
-                { path: 'child/grand', uri: 'file:///root/child/grand' }
+                { path: 'child' },
+                { path: 'child/grand' }
             ],
             other: []
         },
         pro: false,
         busyRef: { current: false },
         fileStorage: {
-            createFolder: jest.fn((rootUri, path) => ({ uri: `${rootUri}/${path}` })),
-            ensureFolder: jest.fn((rootUri, path) => ({ uri: `${rootUri}/${path}` })),
+            createFolder: jest.fn(),
+            ensureFolder: jest.fn(),
             folderExists: jest.fn(() => false),
             deleteFolder: jest.fn(),
-            renameFolder: jest.fn(async ({ rootUri, newName }) => ({
-                path: newName,
-                uri: `${rootUri}/${newName}`
-            })),
+            renameFolder: jest.fn(async ({ newName }) => ({ path: newName })),
             removeFolder: jest.fn(async () => {}),
             deleteFolderIndex: jest.fn()
         },

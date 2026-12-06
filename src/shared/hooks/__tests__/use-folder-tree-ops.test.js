@@ -93,7 +93,7 @@ describe('repository tree ops', () => {
     })
 
     describe('scan folder entries', () => {
-        test('flattens nested subdirectories into paths with their uris', async () => {
+        test('flattens nested subdirectories into paths', async () => {
             const { result } = await setup({
                 subdirectories: {
                     'file:///root|': [dir('a')],
@@ -104,8 +104,8 @@ describe('repository tree ops', () => {
             const entries = await result.current.scanFolderEntries('file:///root')
 
             expect(entries).toEqual([
-                { path: 'a', uri: 'file:///a' },
-                { path: 'a/b', uri: 'file:///b' }
+                { path: 'a' },
+                { path: 'a/b' }
             ])
         })
 

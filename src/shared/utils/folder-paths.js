@@ -22,15 +22,15 @@ export const buildRepositoryFolders = (repository, entries) => [
         path: ROOT_FOLDER_PATH,
         repositoryId: repository.id,
         name: repository.name,
-        uri: repository.uri,
+        rootUri: repository.uri,
         parentPath: null,
         depth: 0
     },
-    ...entries.map(({ path, uri }) => ({
+    ...entries.map(({ path }) => ({
         repositoryId: repository.id,
         path,
         name: folderNameOf(path),
-        uri,
+        rootUri: repository.uri,
         parentPath: parentFolderPath(path),
         depth: path.split(PATH_SEPARATOR).length
     }))

@@ -13,7 +13,7 @@ import { noteBodies } from '../note-body'
 import * as noteVersions from '../note-versions'
 
 const REPO_URI = 'file:///repo'
-const FOLDERS = [{ repositoryId: 'repo-1', path: '', uri: REPO_URI }]
+const FOLDERS = [{ repositoryId: 'repo-1', path: '', rootUri: REPO_URI }]
 
 const LOCATION = { repositoryId: 'repo-1', rootUri: REPO_URI }
 
@@ -572,8 +572,8 @@ describe('with optimistic update', () => {
 
 describe('persist note move', () => {
     const MOVE_FOLDERS = [
-        { repositoryId: 'root', path: '', uri: 'file:///root' },
-        { repositoryId: 'root', path: 'Child', uri: 'file:///root/Child' }
+        { repositoryId: 'root', path: '', rootUri: 'file:///root' },
+        { repositoryId: 'root', path: 'Child', rootUri: 'file:///root' }
     ]
 
     const createMoveStorage = (status = 'moved') => ({

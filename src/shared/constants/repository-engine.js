@@ -10,7 +10,6 @@ export const REPOSITORY_ENGINE_METHODS = [
     'entryInfo',
     'findBacklinkCandidates',
     'findBacklinkPaths',
-    'findChild',
     'findMentionCandidates',
     'hasDirectAccess',
     'indexRepository',

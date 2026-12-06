@@ -25,7 +25,7 @@ export const createRepositoryIndexSync = (fs) => {
 
         try {
             for (const folder of tree) {
-                const stats = await fs.indexRepository(folder.repositoryId, tree[0].uri, folder.path)
+                const stats = await fs.indexRepository(folder.repositoryId, tree[0].rootUri, folder.path)
 
                 bootMark(BOOT_MARKS.INDEX_SYNC, { folderPath: folder.path, ...stats })
                 changed = hasChanges(stats) || changed

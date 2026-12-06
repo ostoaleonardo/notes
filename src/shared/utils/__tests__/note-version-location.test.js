@@ -1,9 +1,9 @@
 import { getVersionLocation } from '../note-version-location'
 
 const folders = [
-    { repositoryId: 'repo', path: '', uri: 'file:///repository' },
-    { repositoryId: 'repo', path: 'Work', uri: 'file:///repository/Work' },
-    { repositoryId: 'repo', path: 'Work/Q1', uri: 'file:///repository/Work/Q1' }
+    { repositoryId: 'repo', path: '', rootUri: 'file:///repository' },
+    { repositoryId: 'repo', path: 'Work', rootUri: 'file:///repository' },
+    { repositoryId: 'repo', path: 'Work/Q1', rootUri: 'file:///repository' }
 ]
 
 describe('version location', () => {

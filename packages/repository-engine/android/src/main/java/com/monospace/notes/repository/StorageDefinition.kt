@@ -38,10 +38,6 @@ internal fun ModuleDefinitionBuilder.defineStorage(runtime: RepositoryRuntime) =
         }
     }
 
-    Function("findChild") { uri: String, name: String ->
-        findChild(context, Uri.parse(uri), name)
-    }
-
     AsyncFunction("listFolder") Coroutine { rootUri: String, folderPath: String ->
         withContext(Dispatchers.IO) {
             toColumns(listDirectory(context, Uri.parse(documentUriOf(context, rootUri, folderPath))))

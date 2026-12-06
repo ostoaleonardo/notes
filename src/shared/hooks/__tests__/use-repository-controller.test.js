@@ -41,7 +41,7 @@ jest.mock('../use-pro', () => ({
 
 const ROOT = { id: 'root-1', uri: 'content://root-1', name: 'Root', createdAt: 1 }
 const OTHER = { id: 'other-1', uri: 'content://other-1', name: 'Other', createdAt: 2 }
-const CHILD_ENTRY = { path: 'child', uri: 'content://root-1/child' }
+const CHILD_ENTRY = { path: 'child' }
 
 const renderRepositoryHook = ({
     repositories = [ROOT],
@@ -250,7 +250,7 @@ describe('reconcile repositories', () => {
         })
 
         expect(persistedValue('folder-paths')).toEqual({
-            'root-1': [{ path: 'new-folder', uri: 'content://new-folder' }]
+            'root-1': [{ path: 'new-folder' }]
         })
     })
 })
@@ -258,8 +258,7 @@ describe('reconcile repositories', () => {
 describe('rename folder', () => {
     test('rescans the repository after renaming a nested folder', async () => {
         mockFileStorage.renameFolder.mockResolvedValue({
-            path: 'renamed',
-            uri: 'content://root-1/renamed'
+            path: 'renamed'
         })
         mockFileStorage.scanSubdirectories.mockImplementation(async (rootUri, folderPath) => (
             rootUri === 'content://root-1' && folderPath === '' ? [{ uri: 'content://root-1/renamed', name: 'renamed' }] : []
@@ -275,14 +274,13 @@ describe('rename folder', () => {
         })
 
         expect(persistedValue('folder-paths')).toEqual({
-            'root-1': [{ path: 'renamed', uri: 'content://root-1/renamed' }]
+            'root-1': [{ path: 'renamed' }]
         })
     })
 
     test('renames the folder and its version history in one native call', async () => {
         mockFileStorage.renameFolder.mockResolvedValue({
-            path: 'renamed',
-            uri: 'content://root-1/renamed'
+            path: 'renamed'
         })
 
         const { result } = await renderRepositoryHook({

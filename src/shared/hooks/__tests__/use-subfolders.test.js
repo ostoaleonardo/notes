@@ -30,7 +30,6 @@ describe('subfolders', () => {
                 .toHaveBeenCalledWith('file:///root', 'child/a b')
             expect(result).toEqual({
                 path: 'child/a b',
-                uri: 'file:///root/child/a b',
                 name: 'a b'
             })
             const stored = props.persistFolderEntries.mock.calls[0][0]
@@ -48,7 +47,7 @@ describe('subfolders', () => {
 
         test('allows a free subfolder when the root has none', async () => {
             const { api } = await setup({
-                folders: [{ repositoryId: 'root', path: '', uri: 'file:///root', parentPath: null }]
+                folders: [{ repositoryId: 'root', path: '', rootUri: 'file:///root', parentPath: null }]
             })
 
             const result = await api.addSubfolder('', 'First')
@@ -78,7 +77,7 @@ describe('subfolders', () => {
 
         test('renames the folder on disk and rescans the repository', async () => {
             const { props, api } = await setup()
-            props.scanFolderEntries.mockResolvedValue([{ path: 'New', uri: 'file:///root/New' }])
+            props.scanFolderEntries.mockResolvedValue([{ path: 'New' }])
 
             const result = await api.renameFolder('child', 'New')
 
@@ -91,11 +90,10 @@ describe('subfolders', () => {
             expect(result).toEqual({
                 path: 'New',
                 name: 'New',
-                uri: 'file:///root/New',
                 parentPath: ''
             })
             expect(props.persistFolderEntries.mock.calls[0][0].root)
-                .toEqual([{ path: 'New', uri: 'file:///root/New' }])
+                .toEqual([{ path: 'New' }])
         })
 
         test('returns error when the folder rename fails', async () => {

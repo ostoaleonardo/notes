@@ -47,7 +47,7 @@ jest.mock('../use-repository-data', () => ({
 jest.mock('../use-folders', () => ({
     useFolders: () => ({
         activeRepository: { id: 'repo-1', uri: MOCK_REPO_URI },
-        folders: [{ repositoryId: 'repo-1', path: '', uri: MOCK_REPO_URI }]
+        folders: [{ repositoryId: 'repo-1', path: '', rootUri: MOCK_REPO_URI }]
     })
 }))
 

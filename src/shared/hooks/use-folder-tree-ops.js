@@ -13,7 +13,7 @@ const scanFolderTree = async (rootUri, parentPath, scanSubdirectories) => {
         const path = joinPath(parentPath, subdirectory.name)
 
         return [
-            { path, uri: subdirectory.uri },
+            { path },
             ...await scanFolderTree(rootUri, path, scanSubdirectories)
         ]
     }))

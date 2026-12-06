@@ -54,7 +54,7 @@ export const NoteProvider = ({ children }) => {
     const { pinned, updatePinned } = useUtils()
     const { recent, removeRecent } = useRecentNotes()
 
-    const treeKey = folders.map((folder) => folder.uri).join('|')
+    const treeKey = folders.map((folder) => folder.path).join('|')
     const previousRepositoryIdRef = useRef(null)
 
     const pruneStaleFavoritesRef = useLatestRef((loadedNotes) => {

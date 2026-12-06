@@ -38,7 +38,9 @@ export function useSubfolders({
         return withBusy(busyRef, async () => {
             const folderName = sanitizeFilename(name, '')
             const path = joinPath(parentPath, folderName)
-            const entry = { path, uri: createFolder(activeRepository.uri, path).uri }
+            const entry = { path }
+
+            createFolder(activeRepository.uri, path)
 
             await persistFolderEntries({
                 ...folderEntries,
@@ -79,7 +81,6 @@ export function useSubfolders({
                 return {
                     path: renamed.path,
                     name: sanitized,
-                    uri: renamed.uri,
                     parentPath: parentFolderPath(renamed.path)
                 }
             } catch (error) {

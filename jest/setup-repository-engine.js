@@ -168,9 +168,6 @@ jest.mock('repository-engine', () => {
                     folders: found.map((file) => file.folder)
                 }
             },
-            findChild: (uri, name) => (
-                listEntries(uri).find((entry) => entry.name === name) ?? null
-            ),
             hasDirectAccess: () => false,
             requestDirectAccess: () => {},
             revokePermissions: () => {}
