@@ -8,6 +8,8 @@ export const toRows = ({ columns, values }) => {
     ))
 }
 
-export const createIndexQuery = (fs) => async (sql, ...params) => toRows(await fs.queryIndex(sql, params))
+export const createIndexQuery = (fs) => async (repositoryId, sql, ...params) => (
+    toRows(await fs.queryIndex(repositoryId, sql, params))
+)
 
 export const queryIndex = createIndexQuery(repositoryEngine)

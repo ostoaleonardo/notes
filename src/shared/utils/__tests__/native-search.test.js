@@ -1,8 +1,11 @@
 import { createNativeCursor, createNativeSearch, toNativeNode } from '../native-search'
 import { buildNotePath } from '../note-path'
+import { registerRepositoryRoot } from '../repository-roots'
 import { parseSearchQuery } from '../search-parser'
 
 const note = (folderId, filename) => ({ folderId, filename, path: buildNotePath(folderId, filename) })
+
+registerRepositoryRoot({ id: 'r', uri: 'file:///r' })
 
 const NOTES = [note('r/a', 'one.md'), note('r/a', 'two.md'), note('r', 'three.md')]
 
@@ -81,7 +84,7 @@ describe('warm native search', () => {
 
         await createNativeSearch(fs).warm(NOTES)
 
-        expect(fs.searchWarm).toHaveBeenCalledWith(['a', ''])
+        expect(fs.searchWarm).toHaveBeenCalledWith('r', 'file:///r', ['a', ''])
     })
 })
 
@@ -96,7 +99,7 @@ describe('open native search', () => {
         ...overrides
     })
 
-    const sentRequest = (fs) => JSON.parse(fs.searchOpen.mock.calls[0][0])
+    const sentRequest = (fs) => JSON.parse(fs.searchOpen.mock.calls[0][2])
 
     test('sends one request with the query, the folders and their paths, and what is pinned', async () => {
         const fs = createFs([])

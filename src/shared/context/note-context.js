@@ -24,7 +24,7 @@ import { mergeLoadedNotes } from '@/shared/utils/merge-loaded-notes'
 import { getIndexingStatus, setIndexingStatus } from '@/shared/utils/indexing-status'
 import { isBodylessRepository } from '@/shared/utils/body-mode'
 import { loadNotesFromIndex } from '@/shared/utils/index-notes'
-import { setActiveRepository } from '@/shared/utils/active-repository'
+import { registerRepositoryRoot } from '@/shared/utils/repository-roots'
 import { syncRepositoryIndex } from '@/shared/utils/repository-index'
 import { nativeSearch } from '@/shared/utils/native-search'
 import { indexCoverage } from '@/shared/utils/index-coverage'
@@ -106,7 +106,7 @@ export const NoteProvider = ({ children }) => {
         bootMark(BOOT_MARKS.LOAD_START, { isRepositorySwitch })
 
         const rootRepository = activeFolderTree[0] || activeFolder
-        setActiveRepository(rootRepository)
+        registerRepositoryRoot(rootRepository)
         const reportProgress = (done, total) => {
             if (!isCurrent()) return
 
@@ -182,7 +182,7 @@ export const NoteProvider = ({ children }) => {
         await syncRepositoryIndex(activeFolderTree)
 
         try {
-            await indexCoverage.refresh(startNotes)
+            await indexCoverage.refresh(startNotes, activeFolderTree[0].id)
         } catch (error) {
             logError(LOG_MESSAGES.ERROR_REFRESHING_SEARCH_INDEX, error)
         }

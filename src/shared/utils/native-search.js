@@ -2,6 +2,7 @@ import { repositoryEngine } from '@/shared/utils/repository-engine'
 
 import { indexCoverage } from '@/shared/utils/index-coverage'
 import { folderPathOf } from '@/shared/utils/folder-ids'
+import { locateFolder } from '@/shared/utils/repository-roots'
 import { joinPath } from '@/shared/utils/note-path'
 
 import { SEARCH_NODE_TYPES } from '@/shared/constants/search-query'
@@ -89,13 +90,21 @@ export const createNativeSearch = (fs, {
     warm: async (notes) => {
         if (typeof fs.searchWarm !== 'function') return
 
-        await fs.searchWarm([...new Set(notes.map((note) => folderPathOf(note.folderId)))])
+        if (!notes.length) return
+
+        const { repositoryId, rootUri } = locateFolder(notes[0].folderId)
+
+        const folderPaths = [...new Set(notes.map((note) => folderPathOf(note.folderId)))]
+
+        await fs.searchWarm(repositoryId, rootUri, folderPaths)
     },
 
     open: async ({ ast, notes, pinned, matchCase, sort, isCancelled }) => {
-        if (typeof fs.searchOpen !== 'function') return null
+        if (typeof fs.searchOpen !== 'function' || !notes.length) return null
 
-                const id = await fs.searchOpen(JSON.stringify({
+        const { repositoryId, rootUri } = locateFolder(notes[0].folderId)
+
+        const id = await fs.searchOpen(repositoryId, rootUri, JSON.stringify({
             query: toNativeNode(ast),
             sort,
             folderPaths: collectFolderPaths(notes),

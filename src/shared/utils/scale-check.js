@@ -1,6 +1,5 @@
 import { repositoryEngine } from '@/shared/utils/repository-engine'
 
-import { setActiveRepository } from '@/shared/utils/active-repository'
 import { queryIndex } from '@/shared/utils/index-query'
 import { buildLinkGraph } from '@/shared/utils/connection-model'
 import { buildTagTree } from '@/shared/utils/drawer-tags'
@@ -82,13 +81,11 @@ const measureJs = async (notes) => {
 }
 
 const queryTime = async (label, sql, ...params) => {
-    const search = await best(() => queryIndex(sql, ...params))
+    const search = await best(() => queryIndex(SCALE_CHECK_FOLDER_ID, sql, ...params))
     log(`sqlite ${label}: best ${search.ms} ms (first ${search.first} ms), ${search.result.length} rows`)
 }
 
 const measureNative = async () => {
-    setActiveRepository({ id: SCALE_CHECK_FOLDER_ID, uri: SCALE_CHECK_FOLDER_URI })
-
     const indexed = await best(async () => {
         await repositoryEngine.removeRepositoryIndex(SCALE_CHECK_FOLDER_ID)
         return repositoryEngine.indexRepository(SCALE_CHECK_FOLDER_ID, SCALE_CHECK_FOLDER_URI, '')

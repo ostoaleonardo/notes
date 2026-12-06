@@ -5,6 +5,7 @@ import { indexCoverage } from '@/shared/utils/index-coverage'
 import { noteBodies } from '@/shared/utils/note-body'
 import { joinPath } from '@/shared/utils/note-path'
 import { bodyOf } from '@/shared/utils/note-body-of'
+import { repositoryIdOf } from '@/shared/utils/folder-ids'
 import { getAliases } from '@/shared/utils/wiki-links'
 
 import { BOOT_MARKS } from '@/shared/constants/boot-marks'
@@ -49,7 +50,7 @@ export const createLinkIndex = ({
         const startedAt = Date.now()
         const names = getNames(target)
         const pool = names.length
-            ? await selectPool(notes, () => backlinkCandidates(names, target.path))
+            ? await selectPool(notes, () => backlinkCandidates(repositoryIdOf(target.folderId), names, target.path))
             : null
         const candidates = pool ? notes.filter((note) => pool.has(note.path)) : notes
 
@@ -83,8 +84,10 @@ const verifyBacklinksNatively = ({ target, notes, folderPathByNote, candidates, 
 
 export const linkIndex = createLinkIndex({
     coverage: indexCoverage,
-    backlinkCandidates: (names, path) => repositoryEngine.findBacklinkCandidates(names, path),
-    mentionCandidates: (terms) => repositoryEngine.findMentionCandidates(terms),
+    backlinkCandidates: (repositoryId, names, path) => (
+        repositoryEngine.findBacklinkCandidates(repositoryId, names, path)
+    ),
+    mentionCandidates: (repositoryId, terms) => repositoryEngine.findMentionCandidates(repositoryId, terms),
     verifyBacklinks: verifyBacklinksNatively,
     loadBodies: noteBodies.load
 })

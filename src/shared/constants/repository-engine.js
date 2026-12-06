@@ -32,7 +32,6 @@ export const REPOSITORY_ENGINE_METHODS = [
     'searchOpen',
     'searchStep',
     'searchWarm',
-    'setActiveRepository',
     'stateDelete',
     'stateRead',
     'stateWrite',

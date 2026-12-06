@@ -2,8 +2,8 @@ import { repositoryEngine } from '@/shared/utils/repository-engine'
 
 import { bootMark } from '@/shared/utils/boot-mark'
 import { queryIndex } from '@/shared/utils/index-query'
-import { getActiveRepository } from '@/shared/utils/active-repository'
-import { folderIdOf, folderPathOf } from '@/shared/utils/folder-ids'
+import { locateFolder } from '@/shared/utils/repository-roots'
+import { folderIdOf, folderPathOf, repositoryIdOf } from '@/shared/utils/folder-ids'
 import { buildNotePath, joinPath } from '@/shared/utils/note-path'
 import { seedNoteLinkTexts } from '@/shared/utils/note-links'
 import { seedNoteTags } from '@/shared/utils/note-tags'
@@ -33,10 +33,12 @@ export const buildNoteFromMetadata = (metadata) => {
     return note
 }
 
-export const createIndexedNotesLoader = (fs, getActive = getActiveRepository) => async (folderIds) => {
-    const { repositoryId, rootUri } = getActive()
+export const createIndexedNotesLoader = (fs, locate = locateFolder) => async (folderIds) => {
+    if (!folderIds.length) return []
+
+    const { repositoryId, rootUri } = locate(folderIds[0])
     const nativeStart = Date.now()
-    const json = await fs.listNoteMetadata(folderIds.map(folderPathOf))
+    const json = await fs.listNoteMetadata(repositoryId, folderIds.map(folderPathOf))
     const parseStart = Date.now()
     const metadata = JSON.parse(json)
     const uris = await fs.noteUris(rootUri, metadata.map((item) => joinPath(item.folderPath, item.filename)))
@@ -60,8 +62,10 @@ export const createIndexedNotesLoader = (fs, getActive = getActiveRepository) =>
 
 export const loadNotesFromIndex = createIndexedNotesLoader(repositoryEngine)
 
-export const createIndexedNotesCounter = (query) => async () => {
-    const [row] = await query(COUNT_INDEXED_NOTES)
+export const createIndexedNotesCounter = (query) => async (folderIds) => {
+    if (!folderIds.length) return 0
+
+    const [row] = await query(repositoryIdOf(folderIds[0]), COUNT_INDEXED_NOTES)
 
     return row?.count ?? 0
 }

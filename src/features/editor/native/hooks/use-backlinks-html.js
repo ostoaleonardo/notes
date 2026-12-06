@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { useNotes } from '@/shared/hooks/use-notes'
 import { buildBacklinksHtml } from '@/shared/utils/wiki-links'
 import { linkIndex } from '@/shared/utils/link-index'
+import { repositoryIdOf } from '@/shared/utils/folder-ids'
 import {
     buildUnlinkedMentionsHtml,
     findUnlinkedMentions,
@@ -28,7 +29,7 @@ export function useBacklinksHtml(id, enabled) {
             const linked = new Set(backlinks.map((note) => note.path))
             const pool = await linkIndex.selectPool(
                 notes,
-                () => linkIndex.mentionCandidates(getMentionNames(target))
+                () => linkIndex.mentionCandidates(repositoryIdOf(target.folderId), getMentionNames(target))
             )
 
             const poolNotes = pool ? notes.filter((note) => pool.has(note.path)) : notes

@@ -1,7 +1,7 @@
 import { Directory, FileMode } from 'expo-file-system'
 
 import { repositoryEngine } from '@/shared/utils/repository-engine'
-import { locateFolder } from '@/shared/utils/active-repository'
+import { locateFolder } from '@/shared/utils/repository-roots'
 import { repositoryIdOf } from '@/shared/utils/folder-ids'
 import { findFile } from './entries'
 

@@ -1,6 +1,5 @@
 import { repositoryEngine } from '@/shared/utils/repository-engine'
 
-import { setActiveRepository } from '@/shared/utils/active-repository'
 import { queryIndex } from '@/shared/utils/index-query'
 import { extractProperties, parseFrontmatter, readFrontmatterTags } from '@/shared/utils/frontmatter'
 import { extractInlineTags } from '@/shared/utils/inline-tags'
@@ -50,13 +49,13 @@ const groupByNote = (rows) => {
     return grouped
 }
 
-const readIndex = async () => {
-    const notes = await queryIndex(INDEX_CHECK_SQL.NOTES)
+const readIndex = async (repositoryId) => {
+    const notes = await queryIndex(repositoryId, INDEX_CHECK_SQL.NOTES)
 
     const [tags, links, keys] = await Promise.all([
-        queryIndex(INDEX_CHECK_SQL.TAGS),
-        queryIndex(INDEX_CHECK_SQL.LINKS),
-        queryIndex(INDEX_CHECK_SQL.PROPERTIES)
+        queryIndex(repositoryId, INDEX_CHECK_SQL.TAGS),
+        queryIndex(repositoryId, INDEX_CHECK_SQL.LINKS),
+        queryIndex(repositoryId, INDEX_CHECK_SQL.PROPERTIES)
     ])
 
     const grouped = { tags: groupByNote(tags), links: groupByNote(links), keys: groupByNote(keys) }
@@ -109,13 +108,13 @@ const pickSearchTerm = (texts) => {
     return null
 }
 
-const searchTimes = async (term) => {
+const searchTimes = async (repositoryId, term) => {
     const runs = []
     let count = 0
 
     for (let run = 0; run < INDEX_CHECK_FTS_RUNS; run += 1) {
         const start = performance.now()
-        const rows = await queryIndex(INDEX_CHECK_SQL.SEARCH, term)
+        const rows = await queryIndex(repositoryId, INDEX_CHECK_SQL.SEARCH, term)
         runs.push(performance.now() - start)
         count = rows.length
     }
@@ -141,7 +140,6 @@ export const checkIndex = async (folders, scanMarkdownFiles) => {
     let progressEvents = 0
     const subscription = repositoryEngine.addListener(INDEX_PROGRESS_EVENT, () => { progressEvents += 1 })
 
-    setActiveRepository({ id: folder.id, uri: folder.uri })
     await repositoryEngine.removeRepositoryIndex(folder.id)
     const cold = await timed(() => repositoryEngine.indexRepository(folder.id, folder.uri, ''))
     log(describe('cold index', cold.ms, cold.result))
@@ -156,7 +154,7 @@ export const checkIndex = async (folders, scanMarkdownFiles) => {
     log(describe(`reconcile after touching ${INDEX_CHECK_TOUCHED_NOTES} notes`, touched.ms, touched.result))
 
     const texts = await repositoryEngine.readTextFiles(files.map((file) => file.uri))
-    const indexed = await readIndex()
+    const indexed = await readIndex(folder.id)
     const parity = compareWithJs(files, texts, indexed)
 
     log(`parity with the JS parsers: ${files.length - parity.different - parity.missing}/${files.length} equal, `
@@ -164,9 +162,9 @@ export const checkIndex = async (folders, scanMarkdownFiles) => {
     parity.samples.forEach((sample) => log(`difference ${JSON.stringify(sample).slice(0, 400)}`))
 
     const term = pickSearchTerm(texts)
-    if (term) log(`full text search: ${await searchTimes(term)}`)
+    if (term) log(`full text search: ${await searchTimes(folder.id, term)}`)
 
-    const [{ version }] = await queryIndex(INDEX_CHECK_SQL.VERSION)
+    const [{ version }] = await queryIndex(folder.id, INDEX_CHECK_SQL.VERSION)
     log(`sqlite ${version}`)
 
     subscription.remove()

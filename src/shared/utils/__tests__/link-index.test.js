@@ -56,7 +56,7 @@ describe('find backlinks through the index', () => {
         const found = await index.findBacklinks(target, notes, FOLDER_PATH_BY_NOTE)
 
         expect(found).toEqual([linker])
-        expect(backlinkCandidates).toHaveBeenCalledWith(['Target'], target.path)
+        expect(backlinkCandidates).toHaveBeenCalledWith('repo', ['Target'], target.path)
     })
 
     test('always checks notes that the index has not covered yet', async () => {
@@ -116,7 +116,7 @@ describe('find backlinks through the index', () => {
 
         await index.findBacklinks(aliased, [aliased, ...FILLER], FOLDER_PATH_BY_NOTE)
 
-        expect(backlinkCandidates).toHaveBeenCalledWith(['Real', 'Nick'], aliased.path)
+        expect(backlinkCandidates).toHaveBeenCalledWith('repo', ['Real', 'Nick'], aliased.path)
     })
 
     test('scans every note when the target has no known names', async () => {

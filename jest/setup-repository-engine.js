@@ -88,7 +88,6 @@ jest.mock('repository-engine', () => {
             indexRepository: async () => ({}),
             removeRepositoryIndex: jest.fn(async () => {}),
             deleteFolderIndex: jest.fn(async () => {}),
-            setActiveRepository: () => {},
             noteUris: async (rootUri, paths) => paths.map((path) => `${rootUri}/${path}`),
             listAttachments: async (uri) => {
                 const { Directory, File } = require('expo-file-system')

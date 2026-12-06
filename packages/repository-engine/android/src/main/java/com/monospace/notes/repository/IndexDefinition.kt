@@ -9,8 +9,6 @@ import kotlinx.coroutines.withContext
 internal fun ModuleDefinitionBuilder.defineIndex(runtime: RepositoryRuntime) = with(runtime) {
     Events(INDEX_PROGRESS_EVENT)
 
-    Function("setActiveRepository") { repositoryId: String, rootUri: String -> setActive(repositoryId, rootUri) }
-
     AsyncFunction("indexRepository") Coroutine { repositoryId: String, rootUri: String, folderPath: String ->
         indexLock.withLock {
             withContext(Dispatchers.IO) {
@@ -51,30 +49,30 @@ internal fun ModuleDefinitionBuilder.defineIndex(runtime: RepositoryRuntime) = w
         withContext(Dispatchers.IO) { paths.map { documentUriOf(context, rootUri, it) } }
     }
 
-    AsyncFunction("listIndexedNotes") Coroutine { ->
+    AsyncFunction("listIndexedNotes") Coroutine { repositoryId: String ->
         indexLock.withLock {
-            withContext(Dispatchers.IO) { listIndexed(activeEngine()) }
+            withContext(Dispatchers.IO) { listIndexed(engine(repositoryId)) }
         }
     }
 
-    AsyncFunction("queryIndex") Coroutine { sql: String, params: List<Any?> ->
-        withContext(Dispatchers.IO) { runQuery(activeEngine(), sql, params) }
+    AsyncFunction("queryIndex") Coroutine { repositoryId: String, sql: String, params: List<Any?> ->
+        withContext(Dispatchers.IO) { runQuery(engine(repositoryId), sql, params) }
     }
 
-    AsyncFunction("findBacklinkCandidates") Coroutine { names: List<String>, markdownTarget: String ->
+    AsyncFunction("findBacklinkCandidates") Coroutine { repositoryId: String, names: List<String>, markdownTarget: String ->
         withContext(Dispatchers.IO) {
-            toRefs(activeEngine().backlinkCandidates(names, markdownTarget))
+            toRefs(engine(repositoryId).backlinkCandidates(names, markdownTarget))
         }
     }
 
-    AsyncFunction("findMentionCandidates") Coroutine { terms: List<String> ->
+    AsyncFunction("findMentionCandidates") Coroutine { repositoryId: String, terms: List<String> ->
         withContext(Dispatchers.IO) {
-            activeEngine().mentionCandidates(terms)?.let(::toRefs)
+            engine(repositoryId).mentionCandidates(terms)?.let(::toRefs)
         }
     }
 
-    AsyncFunction("listNoteMetadata") Coroutine { folderPaths: List<String> ->
-        withContext(Dispatchers.IO) { activeEngine().listNotes(folderPaths) }
+    AsyncFunction("listNoteMetadata") Coroutine { repositoryId: String, folderPaths: List<String> ->
+        withContext(Dispatchers.IO) { engine(repositoryId).listNotes(folderPaths) }
     }
 
     AsyncFunction("removeRepositoryIndex") Coroutine { repositoryId: String ->

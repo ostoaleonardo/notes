@@ -64,7 +64,7 @@ describe('build a note from index metadata', () => {
 })
 
 describe('load notes from the index', () => {
-    const active = () => ({ repositoryId: 'repo', rootUri: 'file:///repo' })
+    const locate = (folderId) => ({ repositoryId: folderId.split('/')[0], rootUri: 'file:///repo' })
 
     const buildFs = (items) => ({
         listNoteMetadata: jest.fn(async () => JSON.stringify(items)),
@@ -77,9 +77,9 @@ describe('load notes from the index', () => {
             metadata({ folderPath: '', filename: 'A.md', title: 'A' })
         ])
 
-        const notes = await createIndexedNotesLoader(fs, active)(['repo', 'repo/child'])
+        const notes = await createIndexedNotesLoader(fs, locate)(['repo', 'repo/child'])
 
-        expect(fs.listNoteMetadata).toHaveBeenCalledWith(['', 'child'])
+        expect(fs.listNoteMetadata).toHaveBeenCalledWith('repo', ['', 'child'])
         expect(notes.map((note) => note.title)).toEqual(['B', 'A'])
         expect(notes.map((note) => note.folderId)).toEqual(['repo/child', 'repo'])
         expect(notes.map((note) => note.path)).toEqual(['child/B.md', 'A.md'])
@@ -88,30 +88,30 @@ describe('load notes from the index', () => {
     test('resolves the uri of every note from its path', async () => {
         const fs = buildFs([metadata({ folderPath: 'child', filename: 'B.md' })])
 
-        const [note] = await createIndexedNotesLoader(fs, active)(['repo/child'])
+        const [note] = await createIndexedNotesLoader(fs, locate)(['repo/child'])
 
         expect(fs.noteUris).toHaveBeenCalledWith('file:///repo', ['child/B.md'])
         expect(note.fileUri).toBe('file:///repo/child/B.md')
     })
 
     test('returns no notes for an empty index', async () => {
-        const load = createIndexedNotesLoader(buildFs([]), active)
+        const load = createIndexedNotesLoader(buildFs([]), locate)
 
         expect(await load(['repo'])).toEqual([])
     })
 })
 
 describe('count the indexed notes', () => {
-    test('asks the index for the notes of the active repository', async () => {
+    test('asks the index of the repository for its notes', async () => {
         const query = jest.fn(async () => [{ count: 42 }])
 
-        const count = await createIndexedNotesCounter(query)()
+        const count = await createIndexedNotesCounter(query)(['repo'])
 
         expect(count).toBe(42)
-        expect(query).toHaveBeenCalledWith('SELECT COUNT(*) AS count FROM notes')
+        expect(query).toHaveBeenCalledWith('repo', 'SELECT COUNT(*) AS count FROM notes')
     })
 
     test('counts zero when the index returns no row', async () => {
-        expect(await createIndexedNotesCounter(async () => [])()).toBe(0)
+        expect(await createIndexedNotesCounter(async () => [])(['repo'])).toBe(0)
     })
 })
