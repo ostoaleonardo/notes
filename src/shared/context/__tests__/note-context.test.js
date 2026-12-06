@@ -5,12 +5,14 @@ import { act, renderHook, waitFor } from '@testing-library/react-native'
 import { NoteContext, NoteProvider } from '../note-context'
 import { getIndexingStatus, setIndexingStatus } from '@/shared/utils/indexing-status'
 
-import { INDEXING_COMPLETE, INDEXING_STARTED } from '@/shared/constants/indexing'
+import { INDEXING_COMPLETE, INDEXING_NOTICE_MIN_FILES, INDEXING_STARTED } from '@/shared/constants/indexing'
 
 const mockLoadRepositoryData = jest.fn()
 const mockUpdatePinned = jest.fn()
 const mockRemoveRecent = jest.fn()
 const mockLoadNotesFromIndex = jest.fn()
+const mockStopTracking = jest.fn()
+let mockReportProgress = () => {}
 
 let mockActiveRepository = null
 let mockFolders = []
@@ -19,6 +21,13 @@ let mockRecent = []
 
 jest.mock('@react-native-async-storage/async-storage', () => ({
     default: {}
+}))
+jest.mock('@/shared/utils/index-progress', () => ({
+    trackIndexProgress: (_repositoryId, onProgress) => {
+        mockReportProgress = onProgress
+
+        return mockStopTracking
+    }
 }))
 jest.mock('@/shared/utils/index-notes', () => ({
     loadNotesFromIndex: (...args) => mockLoadNotesFromIndex(...args)
@@ -186,6 +195,70 @@ describe('loading from the folder index', () => {
 
 describe('indexing status', () => {
     const root = { id: 'repo-1', uri: 'content://repo-1', path: '' }
+
+    const loadReporting = () => {
+        mockActiveRepository = root
+        mockFolders = [root]
+        mockLoadNotesFromIndex.mockResolvedValue([{ path: 'A.md' }])
+
+        let finishLoading
+        mockLoadRepositoryData.mockReturnValue(new Promise((resolve) => {
+            finishLoading = resolve
+        }))
+
+        return () => act(async () => {
+            finishLoading({ notes: [], changed: true })
+        })
+    }
+
+    test('reports progress while many files are read and completes afterwards', async () => {
+        const finish = loadReporting()
+
+        await renderNoteContext()
+        await act(async () => {
+            mockReportProgress(INDEXING_NOTICE_MIN_FILES / 2, INDEXING_NOTICE_MIN_FILES)
+        })
+        expect(getIndexingStatus()).toEqual({ progress: 0.5 })
+
+        await finish()
+        expect(getIndexingStatus()).toBe(INDEXING_COMPLETE)
+    })
+
+    test('stays silent when only a few files changed', async () => {
+        const finish = loadReporting()
+
+        await renderNoteContext()
+        await act(async () => {
+            mockReportProgress(1, INDEXING_NOTICE_MIN_FILES - 1)
+        })
+        await finish()
+
+        expect(getIndexingStatus()).toBeNull()
+    })
+
+    test('turns the first indexing notice into a progress bar', async () => {
+        mockActiveRepository = root
+        mockFolders = [root]
+        mockLoadRepositoryData.mockReturnValue(new Promise(() => {}))
+
+        await renderNoteContext()
+        expect(getIndexingStatus()).toBe(INDEXING_STARTED)
+
+        await act(async () => {
+            mockReportProgress(1, 4)
+        })
+
+        expect(getIndexingStatus()).toEqual({ progress: 0.25 })
+    })
+
+    test('stops listening once the load finishes', async () => {
+        const finish = loadReporting()
+
+        await renderNoteContext()
+        await finish()
+
+        expect(mockStopTracking).toHaveBeenCalled()
+    })
 
     test('announces indexing right away when the folder has no index yet', async () => {
         mockActiveRepository = root
