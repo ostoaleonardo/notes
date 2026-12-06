@@ -331,10 +331,7 @@ describe('clear repository', () => {
         seedDirectory('content://root', [])
         seedDirectory('content://root/Work', [new File('content://root/Work/a.md')])
 
-        await result.current.clearRepository(
-            'content://root/Work',
-            { rootUri: 'content://root', folderPath: 'Work' }
-        )
+        await result.current.clearRepository({ rootUri: 'content://root', folderPath: 'Work' })
 
         expect(result.current.findFile('content://root/Work', 'a.md')).toBeUndefined()
         expect(native.versionsDelete).toHaveBeenCalledWith('content://root', 'Work/a.md')

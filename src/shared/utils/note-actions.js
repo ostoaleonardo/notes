@@ -25,7 +25,7 @@ export const createNoteActions = ({ latest, setNotes, fileStorage, saveQueue, li
         const previous = saveQueue.withLatestStamp(latest().notesByPath.get(note.path))
         if (!previous) return saveNote(note, note.folderPath)
 
-        const uri = getFolderUri(folders, note.folderPath)
+        const location = getVersionLocation(folders, note.folderPath)
         const unchanged = {
             path: previous.path,
             filename: previous.filename,
@@ -33,15 +33,14 @@ export const createNoteActions = ({ latest, setNotes, fileStorage, saveQueue, li
             updatedAt: previous.updatedAt
         }
 
-        if (!uri) {
+        if (!location) {
             setNotes((prev) => prev.map((n) => (
                 n.path === previous.path ? { ...note, filename: previous.filename, path: previous.path } : n
             )))
             return unchanged
         }
 
-        const location = getVersionLocation(folders, note.folderPath)
-        const plan = await planNoteUpdate({ note, previous, uri, location }, fileStorage)
+        const plan = await planNoteUpdate({ note, previous, location }, fileStorage)
         const { filename, path, modified } = plan
 
         const optimistic = {

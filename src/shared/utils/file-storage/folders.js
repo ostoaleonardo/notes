@@ -18,8 +18,8 @@ export const removeFolder = async ({ repositoryId, rootUri, folderPath, dropVers
     invalidateMediaIndex()
 }
 
-export const clearRepository = async (directoryUri, { rootUri, folderPath }) => {
-    for (const file of await scanMarkdownFiles(directoryUri)) {
+export const clearRepository = async ({ rootUri, folderPath }) => {
+    for (const file of await scanMarkdownFiles(rootUri, folderPath)) {
         new File(file.uri).delete()
         await deleteVersions(rootUri, joinPath(folderPath, file.name))
     }

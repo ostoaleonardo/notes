@@ -3,16 +3,17 @@ import { randomUUID } from 'expo-crypto'
 
 import { getDefaultTemplates } from '@/shared/utils/default-templates'
 import { joinPath } from '@/shared/utils/note-path'
+import { ROOT_FOLDER_PATH } from '@/shared/utils/folder-paths'
 
-const scanFolderTree = async (directoryUri, parentPath, scanSubdirectories) => {
-    const subdirectories = await scanSubdirectories(directoryUri)
+const scanFolderTree = async (rootUri, parentPath, scanSubdirectories) => {
+    const subdirectories = await scanSubdirectories(rootUri, parentPath)
 
     const scanned = await Promise.all(subdirectories.map(async (subdirectory) => {
         const path = joinPath(parentPath, subdirectory.name)
 
         return [
             { path, uri: subdirectory.uri },
-            ...await scanFolderTree(subdirectory.uri, path, scanSubdirectories)
+            ...await scanFolderTree(rootUri, path, scanSubdirectories)
         ]
     }))
 
@@ -45,7 +46,7 @@ export function useFolderTreeOps({ fileStorage }) {
     }, [getOrCreateTemplatesFolder, seedTemplates])
 
     const scanFolderEntries = useCallback(
-        (rootUri) => scanFolderTree(rootUri, '', scanSubdirectories),
+        (rootUri) => scanFolderTree(rootUri, ROOT_FOLDER_PATH, scanSubdirectories),
         [scanSubdirectories]
     )
 

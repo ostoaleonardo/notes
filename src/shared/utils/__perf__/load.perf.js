@@ -10,8 +10,8 @@ const SIZES = [1000, 3000, 5000]
 const REPOSITORY = { id: 'repo', uri: 'file:///repo' }
 
 const buildFileStorage = (notes) => {
-    const contentByUri = new Map(notes.map((note) => [
-        `file:///repo/${note.filename}`,
+    const contentByPath = new Map(notes.map((note) => [
+        note.filename,
         `---\ntags:\n  - ${note.tags[0]}\n---\n\n${note.note}`
     ]))
 
@@ -21,7 +21,7 @@ const buildFileStorage = (notes) => {
             uri: `file:///repo/${note.filename}`,
             lastModified: note.updatedAt
         })),
-        readTextFiles: async (uris) => uris.map((uri) => contentByUri.get(uri)),
+        readNotes: async (rootUri, paths) => paths.map((path) => contentByPath.get(path)),
         findDirectory: () => null,
         migrateLegacyVersions: async () => {}
     }

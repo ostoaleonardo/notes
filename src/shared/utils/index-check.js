@@ -5,6 +5,7 @@ import { extractProperties, parseFrontmatter, readFrontmatterTags } from '@/shar
 import { extractInlineTags } from '@/shared/utils/inline-tags'
 import { extractWikiLinkTexts } from '@/shared/utils/note-links'
 import { dedupeTags } from '@/shared/utils/tag-names'
+import { ROOT_FOLDER_PATH } from '@/shared/utils/folder-paths'
 
 import {
     INDEX_CHECK_DIFF_SAMPLES,
@@ -131,7 +132,7 @@ const describe = (label, ms, stats) => (
 export const checkIndex = async (repositories, scanMarkdownFiles) => {
     const scans = await Promise.all(repositories.map(async (repository) => ({
         repository,
-        files: await scanMarkdownFiles(repository.uri)
+        files: await scanMarkdownFiles(repository.uri, ROOT_FOLDER_PATH)
     })))
 
     const { repository, files } = scans.sort((a, b) => b.files.length - a.files.length)[0]
@@ -153,7 +154,7 @@ export const checkIndex = async (repositories, scanMarkdownFiles) => {
     const touched = await timed(() => repositoryEngine.indexRepository(repository.id, repository.uri, ''))
     log(describe(`reconcile after touching ${INDEX_CHECK_TOUCHED_NOTES} notes`, touched.ms, touched.result))
 
-    const texts = await repositoryEngine.readTextFiles(files.map((file) => file.uri))
+    const texts = await repositoryEngine.readNotes(repository.uri, files.map((file) => file.name))
     const indexed = await readIndex(repository.id)
     const parity = compareWithJs(files, texts, indexed)
 

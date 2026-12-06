@@ -6,7 +6,7 @@ import { logError } from '@/shared/utils/log-error'
 import { REPOSITORY_COUNT_BATCH } from '@/features/repositories/constants/repository-counts'
 import { LOG_MESSAGES } from '@/shared/constants/log-messages'
 
-export function useDescendantNoteCounts(descendants, scanMarkdownFiles, enabled) {
+export function useDescendantNoteCounts(rootUri, descendants, scanMarkdownFiles, enabled) {
     const cache = useRef({})
     const [counts, setCounts] = useState({})
     const [pending, setPending] = useState(false)
@@ -23,8 +23,8 @@ export function useDescendantNoteCounts(descendants, scanMarkdownFiles, enabled)
             for (let index = 0; index < descendants.length; index += REPOSITORY_COUNT_BATCH) {
                 const batch = descendants.slice(index, index + REPOSITORY_COUNT_BATCH)
 
-                const batchCounts = await Promise.all(batch.map(({ uri }) => (
-                    getFolderNoteCount(uri, scanMarkdownFiles)
+                const batchCounts = await Promise.all(batch.map(({ path }) => (
+                    getFolderNoteCount(rootUri, path, scanMarkdownFiles)
                 )))
                 if (cancelled) return
 
@@ -43,7 +43,7 @@ export function useDescendantNoteCounts(descendants, scanMarkdownFiles, enabled)
         })
 
         return () => { cancelled = true }
-    }, [enabled, descendants, scanMarkdownFiles])
+    }, [enabled, rootUri, descendants, scanMarkdownFiles])
 
     return { counts, loading: pending && Object.keys(counts).length === 0 }
 }

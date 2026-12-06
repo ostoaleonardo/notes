@@ -9,7 +9,7 @@ const mockFileStorage = {
     findDirectory: jest.fn(),
     scanMarkdownFiles: jest.fn(),
     scanSubdirectories: jest.fn(() => []),
-    readTextFiles: jest.fn(),
+    readNotes: jest.fn(),
     createSubdirectory: jest.fn(),
     writeNoteFile: jest.fn(),
     renameNoteFile: jest.fn(async () => { }),
@@ -43,8 +43,8 @@ beforeEach(() => {
     mockFileStorage.scanMarkdownFiles.mockImplementation(() => (
         Array.from(files.keys()).map((name) => ({ name, uri: name }))
     ))
-    mockFileStorage.readTextFiles.mockImplementation(async (names) => (
-        names.map((name) => files.get(name))
+    mockFileStorage.readNotes.mockImplementation(async (_rootUri, paths) => (
+        paths.map((path) => files.get(path.replace('templates/', '')))
     ))
     mockFileStorage.writeNoteFile.mockImplementation((_uri, filename, content) => {
         files.set(filename, content)
@@ -108,7 +108,7 @@ describe('list templates without content', () => {
             folder: '',
             content: ''
         }])
-        expect(mockFileStorage.readTextFiles).not.toHaveBeenCalled()
+        expect(mockFileStorage.readNotes).not.toHaveBeenCalled()
     })
 })
 

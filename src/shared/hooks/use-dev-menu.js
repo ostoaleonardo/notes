@@ -80,7 +80,7 @@ export function useDevMenu() {
 
     const resetApp = async () => {
         if (activeRepository) {
-            await clearRepository(activeRepository.uri, getVersionLocation(folders, ROOT_FOLDER_PATH))
+            await clearRepository(getVersionLocation(folders, ROOT_FOLDER_PATH))
             deleteDirectory(getOrCreateTemplatesFolder(activeRepository.uri).uri)
             deleteDirectory(getOrCreateNotesFolder(activeRepository.uri).uri)
         }

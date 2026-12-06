@@ -17,8 +17,8 @@ export const getFolderUri = (folders, folderPath) => findFolder(folders, folderP
 
 export const buildFileContent = (note, body = note.note) => composeNoteFile(note, body)
 
-const noteNamesIn = async (fileStorage, uri) => (
-    (await fileStorage.scanMarkdownFiles(uri)).map((entry) => entry.name)
+const noteNamesIn = async (fileStorage, rootUri, folderPath) => (
+    (await fileStorage.scanMarkdownFiles(rootUri, folderPath)).map((entry) => entry.name)
 )
 
 export const withOptimisticUpdate = async (setNotes, { apply, rollback }, persist) => {
@@ -40,7 +40,7 @@ export const createNote = async ({ note, folderPath, location }, fileStorage) =>
         }
     }
 
-    const filename = getUniqueFilename(await noteNamesIn(fileStorage, location.folderUri), note.title, null)
+    const filename = getUniqueFilename(await noteNamesIn(fileStorage, location.rootUri, folderPath), note.title, null)
     const path = joinPath(folderPath, filename)
     const saved = await fileStorage.saveNoteFile({
         repositoryId: location.repositoryId,
@@ -73,13 +73,13 @@ const planInPlaceUpdate = async (previous, location, fileStorage) => {
     }
 }
 
-export const planNoteUpdate = async ({ note, previous, uri, location }, fileStorage) => {
+export const planNoteUpdate = async ({ note, previous, location }, fileStorage) => {
     if (note.title === previous.title) {
         const inPlace = await planInPlaceUpdate(previous, location, fileStorage)
         if (inPlace) return inPlace
     }
 
-    const names = await noteNamesIn(fileStorage, uri)
+    const names = await noteNamesIn(fileStorage, location.rootUri, note.folderPath)
 
     if (note.title !== previous.title && isTitleTaken(names, note.title, previous.filename)) {
         const error = new Error('A note with this title already exists')

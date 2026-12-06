@@ -244,7 +244,7 @@ describe('update note', () => {
             await result.current.updateNote({ ...MOCK_OLD_TITLE_NOTE, title: 'New title' })
         })
 
-        expect(mockFileStorage.scanMarkdownFiles).toHaveBeenCalledWith(MOCK_REPO_URI)
+        expect(mockFileStorage.scanMarkdownFiles).toHaveBeenCalledWith(MOCK_REPO_URI, '')
         expect(mockFileStorage.noteModified).toHaveBeenCalledWith(MOCK_REPO_URI, '', 'Old title.md')
     })
 

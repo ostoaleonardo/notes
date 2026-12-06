@@ -61,8 +61,10 @@ const createFakeFileStorage = (deviceCache = new Map()) => {
     }
 
     return {
-        scanMarkdownFiles: async (uri) => listMarkdownFiles(uri),
-        readTextFiles: async (fileUris) => fileUris.map(readTextFile),
+        scanMarkdownFiles: async (rootUri, folderPath) => (
+            listMarkdownFiles(folderPath ? `${rootUri}/${folderPath}` : rootUri)
+        ),
+        readNotes: async (rootUri, paths) => paths.map((notePath) => readTextFile(`${rootUri}/${notePath}`)),
         writeNoteFile: (uri, filename, content) => { filesFor(uri).set(filename, content) },
         deleteNoteFile: (uri, filename) => { filesFor(uri).delete(filename) },
         readJson,
@@ -443,11 +445,11 @@ describe('reload with previous notes', () => {
     const setupFiles = () => {
         const fileStorage = createFakeFileStorage()
         const reads = []
-        const readTextFiles = fileStorage.readTextFiles
+        const readNotes = fileStorage.readNotes
 
-        fileStorage.readTextFiles = (fileUris) => {
-            reads.push(...fileUris.map((fileUri) => fileUri.split('/').pop()))
-            return readTextFiles(fileUris)
+        fileStorage.readNotes = (rootUri, paths) => {
+            reads.push(...paths.map((notePath) => notePath.split('/').pop()))
+            return readNotes(rootUri, paths)
         }
         fileStorage.writeNoteFile(REPO_URI, 'A.md', 'body')
 
@@ -517,7 +519,7 @@ describe('reload with previous notes', () => {
 
         const first = await loadRepositoryData(tree, tree[0], storage, fileStorage)
         const stale = first.notes.map((note) => ({ ...note, updatedAt: 1 }))
-        fileStorage.readTextFiles = async (fileUris) => fileUris.map(() => null)
+        fileStorage.readNotes = async (rootUri, paths) => paths.map(() => null)
         const second = await loadRepositoryData(tree, tree[0], storage, fileStorage, stale)
 
         expect(second.notes).toEqual(stale)

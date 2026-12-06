@@ -119,7 +119,7 @@ describe('plan note update', () => {
         const storage = createFakeStorage({ 'Groceries.md': 'x' })
 
         const plan = await planNoteUpdate(
-            { note: previous, previous, uri: REPO_URI, location: LOCATION },
+            { note: previous, previous, location: LOCATION },
             storage
         )
 
@@ -132,7 +132,7 @@ describe('plan note update', () => {
         const storage = createFakeStorage({ 'Groceries.md': 'x' })
 
         const plan = await planNoteUpdate(
-            { note: previous, previous, uri: REPO_URI, location: LOCATION },
+            { note: previous, previous, location: LOCATION },
             storage
         )
 
@@ -145,7 +145,7 @@ describe('plan note update', () => {
         const storage = createFakeStorage()
 
         const plan = await planNoteUpdate(
-            { note: previous, previous, uri: REPO_URI, location: LOCATION },
+            { note: previous, previous, location: LOCATION },
             storage
         )
 
@@ -156,18 +156,18 @@ describe('plan note update', () => {
         const storage = createFakeStorage({ 'Groceries.md': 'x' })
 
         await planNoteUpdate(
-            { note: { ...previous, title: 'Shopping' }, previous, uri: REPO_URI, location: LOCATION },
+            { note: { ...previous, title: 'Shopping' }, previous, location: LOCATION },
             storage
         )
 
-        expect(storage.scanMarkdownFiles).toHaveBeenCalledWith(REPO_URI)
+        expect(storage.scanMarkdownFiles).toHaveBeenCalledWith(REPO_URI, '')
     })
 
     test('flags a rename when the title changes', async () => {
         const storage = createFakeStorage({ 'Groceries.md': 'x' })
 
         const plan = await planNoteUpdate(
-            { note: { ...previous, title: 'Shopping' }, previous, uri: REPO_URI, location: LOCATION },
+            { note: { ...previous, title: 'Shopping' }, previous, location: LOCATION },
             storage
         )
 
@@ -179,7 +179,7 @@ describe('plan note update', () => {
         const storage = createFakeStorage({ 'Groceries.md': 'x', 'Shopping.md': 'y' })
 
         await expect(planNoteUpdate(
-            { note: { ...previous, title: 'Shopping' }, previous, uri: REPO_URI, location: LOCATION },
+            { note: { ...previous, title: 'Shopping' }, previous, location: LOCATION },
             storage
         )).rejects.toMatchObject({ code: 'DUPLICATE_TITLE' })
     })
@@ -196,7 +196,7 @@ describe('persist note update', () => {
     test('renames the file and moves its versions in the same call', async () => {
         const storage = createFakeStorage({ 'Groceries.md': 'x' })
         const note = { ...previous, title: 'Shopping', note: 'bread' }
-        const plan = await planNoteUpdate({ note, previous, uri: REPO_URI, location: LOCATION }, storage)
+        const plan = await planNoteUpdate({ note, previous, location: LOCATION }, storage)
 
         const times = await persistNoteUpdate(
             { note, previous, uri: REPO_URI, plan, folders: FOLDERS },
@@ -215,7 +215,7 @@ describe('persist note update', () => {
     test('only rewrites the content when the title is unchanged', async () => {
         const storage = createFakeStorage({ 'Groceries.md': 'x' })
         const note = { ...previous, note: 'bread' }
-        const plan = await planNoteUpdate({ note, previous, uri: REPO_URI, location: LOCATION }, storage)
+        const plan = await planNoteUpdate({ note, previous, location: LOCATION }, storage)
 
         await persistNoteUpdate(
             { note, previous, uri: REPO_URI, plan, folders: FOLDERS },

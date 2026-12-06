@@ -240,8 +240,8 @@ describe('reconcile repositories', () => {
 
     test('discovers a new folder created on disk outside the app', async () => {
         mockFileStorage.directoryExists.mockReturnValue(true)
-        mockFileStorage.scanSubdirectories.mockImplementation(async (uri) => (
-            uri === 'content://root-1' ? [{ uri: 'content://new-folder', name: 'new-folder' }] : []
+        mockFileStorage.scanSubdirectories.mockImplementation(async (rootUri, folderPath) => (
+            rootUri === 'content://root-1' && folderPath === '' ? [{ uri: 'content://new-folder', name: 'new-folder' }] : []
         ))
 
         const { result } = await renderRepositoryHook({ activeRepositoryId: ROOT.id })
@@ -262,8 +262,8 @@ describe('rename folder', () => {
             path: 'renamed',
             uri: 'content://root-1/renamed'
         })
-        mockFileStorage.scanSubdirectories.mockImplementation(async (uri) => (
-            uri === 'content://root-1' ? [{ uri: 'content://root-1/renamed', name: 'renamed' }] : []
+        mockFileStorage.scanSubdirectories.mockImplementation(async (rootUri, folderPath) => (
+            rootUri === 'content://root-1' && folderPath === '' ? [{ uri: 'content://root-1/renamed', name: 'renamed' }] : []
         ))
 
         const { result } = await renderRepositoryHook({

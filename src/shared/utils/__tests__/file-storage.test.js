@@ -172,7 +172,7 @@ describe('finding entries', () => {
         seedFile(`${FOLDER}/c.txt`)
         seedDir(`${FOLDER}/d.md`)
 
-        expect(names(await fileStorage.scanMarkdownFiles(FOLDER))).toEqual(['B.MD', 'a.md'])
+        expect(names(await fileStorage.scanMarkdownFiles(FOLDER, ''))).toEqual(['B.MD', 'a.md'])
     })
 
     test('lists subdirectories without hidden or reserved folders', async () => {
@@ -181,7 +181,7 @@ describe('finding entries', () => {
         seedDir(`${FOLDER}/${RESERVED_FOLDER_NAMES[0]}`)
         seedFile(`${FOLDER}/file.md`)
 
-        expect(names(await fileStorage.scanSubdirectories(FOLDER))).toEqual(['visible'])
+        expect(names(await fileStorage.scanSubdirectories(FOLDER, ''))).toEqual(['visible'])
     })
 })
 
@@ -287,9 +287,9 @@ describe('clearing a repository', () => {
         seedFile(`${FOLDER}/b.md`)
         seedFile(`${FOLDER}/keep.txt`)
 
-        await fileStorage.clearRepository(FOLDER, { rootUri: ROOT, folderPath: 'work' })
+        await fileStorage.clearRepository({ rootUri: ROOT, folderPath: 'work' })
 
-        expect(names(await fileStorage.scanMarkdownFiles(FOLDER))).toEqual([])
+        expect(names(await fileStorage.scanMarkdownFiles(FOLDER, ''))).toEqual([])
         expect(mockFs.has(`${FOLDER}/keep.txt`)).toBe(true)
         expect(native.versionsDelete).toHaveBeenCalledWith(ROOT, 'work/a.md')
         expect(native.versionsDelete).toHaveBeenCalledWith(ROOT, 'work/b.md')
@@ -505,11 +505,11 @@ describe('copying images', () => {
 
 describe('looking up entries by name', () => {
     test('finds a file without listing the folder', () => {
-        const listDirectory = jest.spyOn(RepositoryEngine, 'listDirectory')
+        const listFolder = jest.spyOn(RepositoryEngine, 'listFolder')
         seedFile(`${FOLDER}/a.md`)
 
         expect(fileStorage.findFile(FOLDER, 'a.md').name).toBe('a.md')
-        expect(listDirectory).not.toHaveBeenCalled()
+        expect(listFolder).not.toHaveBeenCalled()
     })
 
     test('reports whether a note file exists, ignoring folders and missing names', () => {
@@ -530,21 +530,21 @@ describe('scanning a folder', () => {
         seedDir(`${FOLDER}/.hidden`)
         seedDir(`${FOLDER}/${IMAGES_FOLDER_NAME}`)
 
-        expect(names(await fileStorage.scanMarkdownFiles(FOLDER))).toEqual(['a.md'])
-        expect(names(await fileStorage.scanSubdirectories(FOLDER))).toEqual(['sub'])
+        expect(names(await fileStorage.scanMarkdownFiles(FOLDER, ''))).toEqual(['a.md'])
+        expect(names(await fileStorage.scanSubdirectories(FOLDER, ''))).toEqual(['sub'])
     })
 
     test('shares one listing between scans of the same folder that overlap', async () => {
-        const listDirectory = jest.spyOn(RepositoryEngine, 'listDirectory')
+        const listFolder = jest.spyOn(RepositoryEngine, 'listFolder')
         seedFile(`${FOLDER}/a.md`)
 
         await Promise.all([
-            fileStorage.scanMarkdownFiles(FOLDER),
-            fileStorage.scanSubdirectories(FOLDER)
+            fileStorage.scanMarkdownFiles(FOLDER, ''),
+            fileStorage.scanSubdirectories(FOLDER, '')
         ])
-        await fileStorage.scanMarkdownFiles(FOLDER)
+        await fileStorage.scanMarkdownFiles(FOLDER, '')
 
-        expect(listDirectory).toHaveBeenCalledTimes(2)
+        expect(listFolder).toHaveBeenCalledTimes(2)
     })
 
     test('lists the files that are not notes through the whole tree', async () => {
@@ -561,15 +561,6 @@ describe('scanning a folder', () => {
             { filename: 'pic.png', uri: `${FOLDER}/pic.png`, folder: '' },
             { filename: 'doc.pdf', uri: `${FOLDER}/files/doc.pdf`, folder: 'files' }
         ])
-    })
-
-    test('reads several files at once', async () => {
-        seedFile(`${FOLDER}/a.md`, 'first')
-        seedFile(`${FOLDER}/b.md`, 'second')
-
-        const contents = await fileStorage.readTextFiles([`${FOLDER}/a.md`, `${FOLDER}/b.md`])
-
-        expect(contents).toEqual(['first', 'second'])
     })
 
     test('reads notes by their path inside the repository', async () => {

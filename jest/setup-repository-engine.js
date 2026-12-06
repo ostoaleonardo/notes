@@ -10,11 +10,6 @@ jest.mock('repository-engine', () => {
         }))
     }
 
-    const readTextFiles = (uris) => {
-        const { File } = require('expo-file-system')
-        return Promise.all(uris.map((uri) => new File(uri).text()))
-    }
-
     const noteFile = (rootUri, ...segments) => {
         const { File } = require('expo-file-system')
 
@@ -34,8 +29,8 @@ jest.mock('repository-engine', () => {
 
                 return file.exists ? file.lastModified : null
             },
-            listDirectory: async (uri) => {
-                const entries = listEntries(uri)
+            listFolder: async (rootUri, folderPath) => {
+                const entries = listEntries([rootUri, folderPath].filter(Boolean).join('/'))
 
                 return {
                     uris: entries.map((entry) => entry.uri),
@@ -45,7 +40,6 @@ jest.mock('repository-engine', () => {
                     sizes: entries.map((entry) => entry.size ?? null)
                 }
             },
-            readTextFiles,
             renameFolder: jest.fn(async (repositoryId, rootUri, path, newName) => ({
                 path: newName,
                 uri: `${rootUri}/${newName}/`
@@ -104,7 +98,6 @@ jest.mock('repository-engine', () => {
             indexRepository: async () => ({}),
             removeRepositoryIndex: jest.fn(async () => {}),
             deleteFolderIndex: jest.fn(async () => {}),
-            noteUris: async (rootUri, paths) => paths.map((path) => `${rootUri}/${path}`),
             listAttachments: async (uri) => {
                 const { Directory, File } = require('expo-file-system')
                 const found = []

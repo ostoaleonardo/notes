@@ -25,8 +25,8 @@ const dir = (name, uri = `file:///${name}`) => ({ name, uri })
 
 const makeFileStorage = ({ existing = [], subdirectories = {} } = {}) => ({
     fileExists: jest.fn((_uri, name) => existing.includes(name)),
-    scanSubdirectories: jest.fn(async (uri) => {
-        const entry = subdirectories[uri]
+    scanSubdirectories: jest.fn(async (rootUri, folderPath) => {
+        const entry = subdirectories[`${rootUri}|${folderPath}`]
         if (entry instanceof Error) throw entry
         return entry || []
     }),
@@ -96,8 +96,8 @@ describe('repository tree ops', () => {
         test('flattens nested subdirectories into paths with their uris', async () => {
             const { result } = await setup({
                 subdirectories: {
-                    'file:///root': [dir('a')],
-                    'file:///a': [dir('b')]
+                    'file:///root|': [dir('a')],
+                    'file:///root|a': [dir('b')]
                 }
             })
 

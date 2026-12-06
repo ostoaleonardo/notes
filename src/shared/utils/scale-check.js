@@ -38,11 +38,13 @@ const best = async (task) => {
     return { ms: Math.min(...runs).toFixed(0), first: runs[0].toFixed(0), result }
 }
 
-const readAll = async (uris) => {
+const readAll = async (paths) => {
     const texts = []
 
-    for (let from = 0; from < uris.length; from += SCALE_CHECK_READ_BATCH) {
-        texts.push(...await repositoryEngine.readTextFiles(uris.slice(from, from + SCALE_CHECK_READ_BATCH)))
+    for (let from = 0; from < paths.length; from += SCALE_CHECK_READ_BATCH) {
+        const batch = paths.slice(from, from + SCALE_CHECK_READ_BATCH)
+
+        texts.push(...await repositoryEngine.readNotes(SCALE_CHECK_FOLDER_URI, batch))
     }
 
     return texts
@@ -109,14 +111,13 @@ const measureNative = async () => {
 export const checkScale = async () => {
     log(`js heap at start: ${heapMb()}`)
 
-    const scan = await best(() => repositoryEngine.listDirectory(SCALE_CHECK_FOLDER_URI))
-    const { uris, names, lastModified } = scan.result
+    const scan = await best(() => repositoryEngine.listFolder(SCALE_CHECK_FOLDER_URI, ''))
+    const { names, lastModified } = scan.result
     const markdown = names.map((_, index) => index).filter((index) => names[index].endsWith(NOTE_FILE_EXTENSION))
     const noteNames = markdown.map((index) => names[index])
-    const noteUris = markdown.map((index) => uris[index])
     log(`scan: best ${scan.ms} ms, ${noteNames.length} notes`)
 
-    const read = await best(() => readAll(noteUris))
+    const read = await best(() => readAll(noteNames))
     log(`read all bodies into JS: best ${read.ms} ms`)
 
     const noteModified = markdown.map((index) => lastModified[index])

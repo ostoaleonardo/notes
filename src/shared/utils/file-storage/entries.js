@@ -8,6 +8,7 @@ import {
     TEMPLATES_FOLDER_NAME,
     IMAGES_FOLDER_NAME,
     NOTES_FOLDER_NAME,
+    PENDING_SCAN_KEY_SEPARATOR,
     RESERVED_FOLDER_NAMES
 } from '@/shared/constants/file-storage'
 import { MIME_TYPES } from '@/shared/constants/mime-types'
@@ -69,22 +70,26 @@ const toEntries = ({ uris, names, directories, lastModified, sizes }) => names.m
     size: sizes[index]
 }))
 
-const scanEntries = (directoryUri) => {
-    if (!pendingScans.has(directoryUri)) {
-        const scan = repositoryEngine.listDirectory(directoryUri)
+const scanEntries = (rootUri, folderPath) => {
+    const key = `${rootUri}${PENDING_SCAN_KEY_SEPARATOR}${folderPath}`
+
+    if (!pendingScans.has(key)) {
+        const scan = repositoryEngine.listFolder(rootUri, folderPath)
             .then(toEntries)
-            .finally(() => pendingScans.delete(directoryUri))
-        pendingScans.set(directoryUri, scan)
+            .finally(() => pendingScans.delete(key))
+        pendingScans.set(key, scan)
     }
 
-    return pendingScans.get(directoryUri)
+    return pendingScans.get(key)
 }
 
-export const scanMarkdownFiles = async (directoryUri) => (await scanEntries(directoryUri)).filter(isMarkdownFile)
+export const scanMarkdownFiles = async (rootUri, folderPath) => (
+    (await scanEntries(rootUri, folderPath)).filter(isMarkdownFile)
+)
 
-export const scanSubdirectories = async (directoryUri) => (await scanEntries(directoryUri)).filter(isNoteFolder)
-
-export const readTextFiles = (fileUris) => repositoryEngine.readTextFiles(fileUris)
+export const scanSubdirectories = async (rootUri, folderPath) => (
+    (await scanEntries(rootUri, folderPath)).filter(isNoteFolder)
+)
 
 export const readNotes = (rootUri, paths) => repositoryEngine.readNotes(rootUri, paths)
 

@@ -45,10 +45,6 @@ internal fun ModuleDefinitionBuilder.defineIndex(runtime: RepositoryRuntime) = w
         }
     }
 
-    AsyncFunction("noteUris") Coroutine { rootUri: String, paths: List<String> ->
-        withContext(Dispatchers.IO) { paths.map { documentUriOf(context, rootUri, it) } }
-    }
-
     AsyncFunction("listIndexedNotes") Coroutine { repositoryId: String ->
         indexLock.withLock {
             withContext(Dispatchers.IO) { listIndexed(engine(repositoryId)) }

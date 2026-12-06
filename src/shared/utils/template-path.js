@@ -50,7 +50,8 @@ export const flattenTemplateTree = (templates, folders, collapsedFolders, dir = 
     return [...own, ...subfolders]
 }
 
-export const templateFolderPath = (filename) => {
-    const { dir } = splitTemplatePath(filename)
-    return dir ? joinTemplatePath(TEMPLATES_FOLDER_NAME, dir) : TEMPLATES_FOLDER_NAME
-}
+export const templatesFolderOf = (dir) => (
+    dir ? joinTemplatePath(TEMPLATES_FOLDER_NAME, dir) : TEMPLATES_FOLDER_NAME
+)
+
+export const templateFolderPath = (filename) => templatesFolderOf(splitTemplatePath(filename).dir)

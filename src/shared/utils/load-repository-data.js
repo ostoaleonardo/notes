@@ -3,6 +3,7 @@ import { randomUUID } from 'expo-crypto'
 import { getNoteKey } from '@/shared/utils/note-key'
 import { getUniqueFilename, stripNoteExtension } from '@/shared/utils/note-filename'
 import { joinPath } from '@/shared/utils/note-path'
+import { ROOT_FOLDER_PATH } from '@/shared/utils/folder-paths'
 import {
     extractProperties,
     readFrontmatterTags,
@@ -78,7 +79,8 @@ const migrateStorageNotesToFiles = async (rootRepository, storage, fileStorage, 
     const entries = await storage.multiGet(noteKeys)
     const tagNameById = await loadTagNameById()
 
-    const existingNames = (await fileStorage.scanMarkdownFiles(rootRepository.uri)).map((file) => file.name)
+    const rootFiles = await fileStorage.scanMarkdownFiles(rootRepository.uri, ROOT_FOLDER_PATH)
+    const existingNames = rootFiles.map((file) => file.name)
     const imagesUri = fileStorage.getOrCreateImagesFolder(rootRepository.uri).uri
 
     for (const [key, value] of entries) {
@@ -100,8 +102,8 @@ const migrateStorageNotesToFiles = async (rootRepository, storage, fileStorage, 
     return report
 }
 
-const scanFolder = async (folder, fileStorage) => {
-    const files = await fileStorage.scanMarkdownFiles(folder.uri)
+const scanFolder = async (folder, rootUri, fileStorage) => {
+    const files = await fileStorage.scanMarkdownFiles(rootUri, folder.path)
 
     return files.map((file) => ({
         file,
@@ -133,13 +135,13 @@ const buildNote = ({ file, folderPath, path }, content) => {
     return note
 }
 
-const readChangedNotes = async (changed, fileStorage, onProgress) => {
+const readChangedNotes = async (changed, rootUri, fileStorage, onProgress) => {
     const notesByPath = new Map()
     if (changed.length) onProgress?.(0, changed.length)
 
     for (let start = 0; start < changed.length; start += NOTE_READ_BATCH_SIZE) {
         const batch = changed.slice(start, start + NOTE_READ_BATCH_SIZE)
-        const contents = await fileStorage.readTextFiles(batch.map((entry) => entry.file.uri))
+        const contents = await fileStorage.readNotes(rootUri, batch.map((entry) => entry.path))
 
         batch.forEach((entry, index) => {
             if (contents[index] != null) notesByPath.set(entry.path, buildNote(entry, contents[index]))
@@ -151,14 +153,14 @@ const readChangedNotes = async (changed, fileStorage, onProgress) => {
     return notesByPath
 }
 
-const loadNotes = async (tree, fileStorage, previousNotes, onProgress) => {
+const loadNotes = async (tree, rootUri, fileStorage, previousNotes, onProgress) => {
     const previousByPath = new Map(previousNotes.map((note) => [note.path, note]))
-    const scanned = (await Promise.all(tree.map((folder) => scanFolder(folder, fileStorage)))).flat()
+    const scanned = (await Promise.all(tree.map((folder) => scanFolder(folder, rootUri, fileStorage)))).flat()
 
     const changed = scanned.filter(({ file, path }) => (
         previousByPath.get(path)?.updatedAt !== file.lastModified
     ))
-    const readByPath = await readChangedNotes(changed, fileStorage, onProgress)
+    const readByPath = await readChangedNotes(changed, rootUri, fileStorage, onProgress)
 
     const notes = scanned
         .map(({ path }) => readByPath.get(path) ?? previousByPath.get(path))
@@ -226,7 +228,7 @@ export const loadRepositoryData = async (
 
     const { notes, changed } = indexed
         ? await loadIndexedNotes(tree, previousNotes, indexed)
-        : await loadNotes(tree, fileStorage, previousNotes, onProgress)
+        : await loadNotes(tree, rootUri, fileStorage, previousNotes, onProgress)
 
     return { notes, changed, migration }
 }

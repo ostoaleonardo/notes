@@ -1,8 +1,16 @@
-export const getFolderNoteCount = async (uri, scanMarkdownFiles) => (await scanMarkdownFiles(uri)).length
+import { ROOT_FOLDER_PATH } from '@/shared/utils/folder-paths'
+
+const ROOT_FOLDER = { path: ROOT_FOLDER_PATH }
+
+export const getFolderNoteCount = async (rootUri, folderPath, scanMarkdownFiles) => (
+    (await scanMarkdownFiles(rootUri, folderPath)).length
+)
 
 export const getRepositoryNoteCount = async (repository, folders, scanMarkdownFiles) => {
     const counts = await Promise.all(
-        [repository, ...folders].map(({ uri }) => getFolderNoteCount(uri, scanMarkdownFiles))
+        [ROOT_FOLDER, ...folders].map(({ path }) => (
+            getFolderNoteCount(repository.uri, path, scanMarkdownFiles)
+        ))
     )
 
     return counts.reduce((total, count) => total + count, 0)

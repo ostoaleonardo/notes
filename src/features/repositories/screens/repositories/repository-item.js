@@ -54,6 +54,7 @@ export const RepositoryItem = memo(({
     )
 
     const { counts: noteCounts, loading: loadingCounts } = useDescendantNoteCounts(
+        repository.uri,
         descendants,
         scanMarkdownFiles,
         expanded
