@@ -67,7 +67,7 @@ export function useRepositorySync({
         if (nextRepositories.length !== repositories.length) await persistRepositories(nextRepositories)
 
         if (activeRepositoryId && !nextRepositories.some((repository) => repository.id === activeRepositoryId)) {
-            await persistActiveRepository(nextRepositories[0]?.id || '')
+            await persistActiveRepository('')
         }
     }, [
         busyRef,

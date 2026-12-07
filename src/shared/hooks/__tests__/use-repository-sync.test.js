@@ -127,7 +127,7 @@ describe('repository sync', () => {
         expect(props.persistFolderEntries).toHaveBeenCalledWith({ root: [] })
     })
 
-    test('moves the active repository to the first remaining one when it vanishes', async () => {
+    test('clears the active repository when it vanishes so the user picks another', async () => {
         const { props, result } = await setup({
             repositories: [root, other],
             folderEntries: { root: [], other: [] },
@@ -137,7 +137,7 @@ describe('repository sync', () => {
 
         await result.current.reconcileFolders()
 
-        expect(props.persistActiveRepository).toHaveBeenCalledWith('other')
+        expect(props.persistActiveRepository).toHaveBeenCalledWith('')
     })
 
     test('clears the active repository when none remain', async () => {
