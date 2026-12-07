@@ -633,11 +633,5 @@
 		},
 		"preview_note_title": "프로젝트 아이디어",
 		"preview_note_extract": "제안서를 검토하고 목요일 팀 회의 일정을 잡기."
-	},
-	"folder_picker": {
-		"internal_storage": "내부 저장소",
-		"empty": "이 폴더는 비어 있습니다",
-		"new_folder": "새 폴더",
-		"select": "이 폴더 선택"
 	}
 }

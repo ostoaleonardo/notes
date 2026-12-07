@@ -40,16 +40,6 @@ class StorageAccessTest {
     }
 
     @Test
-    fun `subdirectories are sorted and skip hidden folders and files`() {
-        File(folder.root, "b").mkdirs()
-        File(folder.root, "a").mkdirs()
-        File(folder.root, ".hidden").mkdirs()
-        File(folder.root, "note.md").writeText("text")
-
-        assertEquals(listOf("a", "b"), listSubdirectories(folder.root.path))
-    }
-
-    @Test
     fun `attachments skip notes and hidden entries and report their folder`() {
         File(folder.root, "files").mkdirs()
         File(folder.root, "files/photo.png").writeText("x")

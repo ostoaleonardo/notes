@@ -633,11 +633,5 @@
 		},
 		"preview_note_title": "Ideas de proyecto",
 		"preview_note_extract": "Revisar la propuesta y agendar la reunión del jueves con el equipo."
-	},
-	"folder_picker": {
-		"internal_storage": "Almacenamiento interno",
-		"empty": "Esta carpeta está vacía",
-		"new_folder": "Carpeta nueva",
-		"select": "Elegir esta carpeta"
 	}
 }

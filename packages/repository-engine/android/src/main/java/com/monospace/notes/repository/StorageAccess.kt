@@ -86,11 +86,6 @@ internal fun storageRoots(): List<Map<String, String>> {
     return (listOf(primary) + removable).map { mapOf(RootKeys.NAME to it.name, RootKeys.PATH to it.path) }
 }
 
-internal fun listSubdirectories(path: String): List<String> = File(path).listFiles().orEmpty()
-    .filter { it.isDirectory && !it.name.startsWith(HIDDEN_PREFIX) }
-    .map { it.name }
-    .sorted()
-
 internal fun entryOf(file: File): Map<String, Any?> = mapOf(
     EntryKeys.URI to Uri.fromFile(file).toString(),
     EntryKeys.NAME to file.name,

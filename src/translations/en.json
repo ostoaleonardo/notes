@@ -633,11 +633,5 @@
 		},
 		"preview_note_title": "Project ideas",
 		"preview_note_extract": "Review the proposal and schedule the Thursday meeting with the team."
-	},
-	"folder_picker": {
-		"internal_storage": "Internal storage",
-		"empty": "This folder is empty",
-		"new_folder": "New folder",
-		"select": "Select this folder"
 	}
 }

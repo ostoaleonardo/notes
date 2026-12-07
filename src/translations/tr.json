@@ -633,11 +633,5 @@
 		},
 		"preview_note_title": "Proje fikirleri",
 		"preview_note_extract": "Teklifi gözden geçir ve ekiple perşembe toplantısını planla."
-	},
-	"folder_picker": {
-		"internal_storage": "Dahili depolama",
-		"empty": "Bu klasör boş",
-		"new_folder": "Yeni klasör",
-		"select": "Bu klasörü seç"
 	}
 }

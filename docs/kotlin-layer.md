@@ -33,7 +33,7 @@ flowchart LR
 | `RepositoryIndexer.kt` | Runs a sync of one folder over its real directory. |
 | `NoteWrites.kt` | Opens the note writer of a folder and turns engine results into maps for JavaScript. |
 | `RepositorySearch.kt` | Keeps open searches by id and reads note text for them. |
-| `StorageAccess.kt` | Lists folders, reads files, lists storage volumes and subfolders for the folder picker, converts an old tree uri to a path and handles the all-files permission. |
+| `StorageAccess.kt` | Lists folders, reads files, lists storage volumes, converts the tree uri of the system folder picker to a path and handles the all-files permission. |
 | `*Constants.kt` | Names of result fields and fixed values. |
 
 ## One engine per repository
@@ -44,7 +44,7 @@ flowchart LR
 
 The app requires all-files access, so every repository is a real directory. `rootPath` is its absolute path (for example `/storage/emulated/0/Documents/notes`). A note or folder is `rootFile(rootOf(repositoryId), path)`, where `rootOf` reads the registry filled by `openRepository`. The engine's own `std::fs` implementations (`FsNoteSink`, `FsRepositoryHandle`, and `syncDirectory` for indexing) do the work; Kotlin only lists, reads in parallel and copies picked files.
 
-The only Android location left is `pathFromTreeUri`, which turns the tree uri stored by older versions into a path once, when the repositories are loaded.
+The only Android location left is `pathFromTreeUri`, which turns the tree uri of the system folder picker (and the one stored by older versions) into a path.
 
 ## Concurrency
 

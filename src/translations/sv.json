@@ -633,11 +633,5 @@
 		},
 		"preview_note_title": "Projektidéer",
 		"preview_note_extract": "Gå igenom förslaget och boka torsdagsmötet med teamet."
-	},
-	"folder_picker": {
-		"internal_storage": "Internt lagringsutrymme",
-		"empty": "Den här mappen är tom",
-		"new_folder": "Ny mapp",
-		"select": "Välj den här mappen"
 	}
 }

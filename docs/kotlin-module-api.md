@@ -350,9 +350,8 @@ Everything is addressed by `repositoryId` plus a path inside the repository. Jav
 | `listAttachments` · async | `repositoryId` | Attachment files of the repository, as `file://` locations with their folders. |
 | `hasDirectAccess` | none (sync) | Whether the app has all-files access. |
 | `requestDirectAccess` | none (sync) | Opens the system screen to grant it. |
-| `pathFromTreeUri` | `treeUri` (sync) | Absolute path of an old Android tree uri, or `null` when it is not on device storage. Used once to migrate stored repositories. |
-| `storageRoots` | none (sync) | Storage volumes (internal first) as `{ name, path }`, for the folder picker. |
-| `listDirectories` · async | `path` | Names of the visible subfolders of an absolute path, sorted. |
+| `pathFromTreeUri` | `treeUri` (sync) | Absolute path of an Android tree uri (the folder chosen in the system picker, or one stored by older versions), or `null` when it is not on device storage. |
+| `storageRoots` | none (sync) | Storage volumes (internal first) as `{ name, path }`, used to tell a storage root from a regular folder. |
 | `revokePermissions` | none (sync) | Releases the folder permissions the app holds. |
 
 <!-- nav -->
@@ -369,4 +368,3 @@ The native side keeps `repositoryId → rootPath`. JavaScript registers each rep
 |---|---|---|
 | `openRepository` · sync | `repositoryId`, `rootPath` | Registers the repository and drops its cached handles. Call it for every stored repository at startup. |
 | `renameRepository` · async | `repositoryId`, `newName` | Renames the root directory on disk, updates the registry and returns the new `rootPath`. Fails if the target exists. |
-| `createDirectory` · sync | `path` | Creates a directory (used by the in-app folder picker). |

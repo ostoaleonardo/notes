@@ -633,11 +633,5 @@
 		},
 		"preview_note_title": "プロジェクトのアイデア",
 		"preview_note_extract": "提案を見直し、木曜日のチームミーティングを予定する。"
-	},
-	"folder_picker": {
-		"internal_storage": "内部ストレージ",
-		"empty": "このフォルダは空です",
-		"new_folder": "新しいフォルダ",
-		"select": "このフォルダを選択"
 	}
 }

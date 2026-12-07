@@ -37,13 +37,7 @@ internal fun ModuleDefinitionBuilder.defineStorage(runtime: RepositoryRuntime) =
 
     Function("pathFromTreeUri") { treeUri: String -> treePathOf(treeUri) }
 
-    Function("createDirectory") { path: String -> File(path).mkdirs() }
-
     Function("storageRoots") { storageRoots() }
-
-    AsyncFunction("listDirectories") Coroutine { path: String ->
-        withContext(Dispatchers.IO) { listSubdirectories(path) }
-    }
 
     AsyncFunction("listAttachments") Coroutine { repositoryId: String ->
         withContext(Dispatchers.IO) {

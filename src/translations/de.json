@@ -633,11 +633,5 @@
 		},
 		"preview_note_title": "Projektideen",
 		"preview_note_extract": "Den Vorschlag prüfen und das Treffen am Donnerstag mit dem Team planen."
-	},
-	"folder_picker": {
-		"internal_storage": "Interner Speicher",
-		"empty": "Dieser Ordner ist leer",
-		"new_folder": "Neuer Ordner",
-		"select": "Diesen Ordner auswählen"
 	}
 }

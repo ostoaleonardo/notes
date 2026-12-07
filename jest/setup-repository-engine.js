@@ -156,7 +156,6 @@ jest.mock('repository-engine', () => {
             },
             openRepository: jest.fn(),
             renameRepository: jest.fn(async () => ''),
-            createDirectory: jest.fn(),
             storageRoots: jest.fn(() => []),
             indexRepository: async () => ({}),
             removeRepositoryIndex: jest.fn(async () => {}),

@@ -40,7 +40,6 @@ export const LOG_MESSAGES = {
     ERROR_COUNTING_FOLDER_NOTES: 'error counting folder notes',
     ERROR_LISTING_ATTACHMENTS: 'error listing attachment files',
     ERROR_LISTING_TEMPLATES: 'error listing templates',
-    ERROR_LISTING_DIRECTORIES: 'error listing directories',
     ERROR_OPENING_DAILY_NOTE: 'error opening the daily note',
     ERROR_LOADING_NOTE: 'error loading note',
     ERROR_LOADING_NOTE_BODIES: 'error loading note bodies',

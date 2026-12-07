@@ -665,11 +665,5 @@
 		},
 		"preview_note_title": "أفكار المشروع",
 		"preview_note_extract": "راجع المقترح وحدد موعد اجتماع الخميس مع الفريق."
-	},
-	"folder_picker": {
-		"internal_storage": "التخزين الداخلي",
-		"empty": "هذا المجلد فارغ",
-		"new_folder": "مجلد جديد",
-		"select": "تحديد هذا المجلد"
 	}
 }
