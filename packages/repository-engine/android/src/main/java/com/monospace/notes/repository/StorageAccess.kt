@@ -14,6 +14,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import java.io.File
+import java.io.IOException
 
 internal fun revokePermissions(context: Context) {
     val resolver = context.contentResolver
@@ -52,8 +53,13 @@ internal var hasDirectAccess: () -> Boolean = {
     }
 }
 
-internal fun rootFile(rootPath: String, path: String = ""): File =
-    if (path.isEmpty()) File(rootPath) else File(rootPath, path)
+internal fun rootFile(rootPath: String, path: String = ""): File {
+    val escapes = path.split(PATH_SEPARATOR.single(), BACKSLASH).contains(PARENT_SEGMENT)
+
+    if (escapes) throw IOException("path leaves the repository: $path")
+
+    return if (path.isEmpty()) File(rootPath) else File(rootPath, path)
+}
 
 internal fun joinPath(folderPath: String, filename: String): String =
     if (folderPath.isEmpty()) filename else folderPath + PATH_SEPARATOR + filename

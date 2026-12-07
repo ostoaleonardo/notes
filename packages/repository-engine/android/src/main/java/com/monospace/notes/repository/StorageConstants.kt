@@ -8,6 +8,8 @@ internal const val EXTERNAL_STORAGE_AUTHORITY = "com.android.externalstorage.doc
 internal const val PRIMARY_VOLUME = "primary"
 internal const val VOLUME_SEPARATOR = ":"
 internal const val PATH_SEPARATOR = "/"
+internal const val BACKSLASH = '\\'
+internal const val PARENT_SEGMENT = ".."
 internal const val HIDDEN_PREFIX = "."
 internal const val NOTE_EXTENSION = ".md"
 

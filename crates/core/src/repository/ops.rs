@@ -37,3 +37,16 @@ pub fn validate_name(name: &str) -> Result<()> {
 
 	Ok(())
 }
+
+pub fn validate_relative_path(path: &str) -> Result<()> {
+	let escapes = path
+		.split([PATH_SEPARATOR, BACKSLASH])
+		.any(|segment| segment == PARENT_DIRECTORY)
+		|| path.contains(NUL);
+
+	if escapes {
+		return Err(Error::InvalidName(path.to_string()));
+	}
+
+	Ok(())
+}

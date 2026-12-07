@@ -248,3 +248,51 @@ fn a_directory_can_be_renamed_to_a_different_case_of_its_own_name() {
 
 	assert!(directory.path().join("NOTES/a.md").exists());
 }
+
+#[test]
+fn paths_that_climb_out_of_the_repository_are_rejected() {
+	let (directory, repository) = repository();
+	fs::write(directory.path().join("secret.md"), "x").unwrap();
+	repository.create_dir("inner").unwrap();
+
+	for path in [
+		"../secret.md",
+		"inner/../../secret.md",
+		"inner\\..\\x",
+		"a/..",
+		"..",
+	] {
+		assert!(
+			matches!(repository.read_text(path), Err(Error::InvalidName(_))),
+			"read {path}"
+		);
+		assert!(
+			matches!(repository.write_text(path, "y"), Err(Error::InvalidName(_))),
+			"write {path}"
+		);
+		assert!(
+			matches!(repository.delete_file(path), Err(Error::InvalidName(_))),
+			"delete {path}"
+		);
+		assert!(
+			matches!(repository.remove_dir(path), Err(Error::InvalidName(_))),
+			"remove {path}"
+		);
+	}
+
+	assert_eq!(
+		fs::read_to_string(directory.path().join("secret.md")).unwrap(),
+		"x"
+	);
+}
+
+#[test]
+fn moving_a_file_cannot_land_outside_the_repository() {
+	let (directory, repository) = repository();
+	repository.write_text("note.md", "x").unwrap();
+
+	let moved = repository.move_file("note.md", "../note.md");
+
+	assert!(matches!(moved, Err(Error::InvalidName(_))));
+	assert!(directory.path().join("note.md").exists());
+}

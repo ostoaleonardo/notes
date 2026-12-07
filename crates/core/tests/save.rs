@@ -505,3 +505,26 @@ fn a_failed_history_move_leaves_the_original_note_untouched() {
 	assert!(!repository.notes().join("new.md").exists());
 	assert_eq!(repository.indexed(), ["old.md"]);
 }
+
+#[test]
+fn the_sink_rejects_filenames_that_leave_its_folder() {
+	let repository = Repository::new();
+	let outside = repository.directory.path().join("outside.md");
+
+	for filename in ["../outside.md", "a/b.md", ".."] {
+		assert!(matches!(
+			repository.sink.write(filename, "x"),
+			Err(Error::InvalidName(_))
+		));
+		assert!(matches!(
+			repository.sink.delete(filename),
+			Err(Error::InvalidName(_))
+		));
+		assert!(matches!(
+			repository.sink.stat(filename),
+			Err(Error::InvalidName(_))
+		));
+	}
+
+	assert!(!outside.exists());
+}

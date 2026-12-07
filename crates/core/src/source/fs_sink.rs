@@ -4,6 +4,7 @@ use super::fs::stamp_of;
 use crate::convert::count_i64;
 use crate::error::Result;
 use crate::model::FileStamp;
+use crate::repository::validate_name;
 use std::fs;
 use std::io;
 use std::path::PathBuf;
@@ -33,10 +34,14 @@ impl FsSink {
 
 impl NoteSink for FsSink {
 	fn stat(&self, filename: &str) -> Result<Option<FileStamp>> {
+		validate_name(filename)?;
+
 		Ok(stamp_of(&self.root, filename))
 	}
 
 	fn write(&self, filename: &str, text: &str) -> Result<FileStamp> {
+		validate_name(filename)?;
+
 		for _ in 0..WRITE_ATTEMPTS {
 			self.write_once(filename, text.as_bytes())?;
 
@@ -51,6 +56,8 @@ impl NoteSink for FsSink {
 	}
 
 	fn delete(&self, filename: &str) -> Result<()> {
+		validate_name(filename)?;
+
 		match fs::remove_file(self.root.join(filename)) {
 			Err(error) if error.kind() != io::ErrorKind::NotFound => Err(error.into()),
 			_ => Ok(()),
