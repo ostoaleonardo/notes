@@ -31,8 +31,7 @@ internal class RepositoryRuntime(
     private val versionStores = ConcurrentHashMap<String, VersionsHandle>()
     private val stateStores = ConcurrentHashMap<String, StateHandle>()
 
-    fun engine(repositoryId: String): Engine =
-        engines.getOrPut(repositoryId) { openEngine(context, repositoryId) }
+    fun engine(repositoryId: String): Engine = engines.getOrPut(repositoryId) { openEngine(context, repositoryId) }
 
     fun removeEngine(repositoryId: String) {
         engines.remove(repositoryId)?.close()

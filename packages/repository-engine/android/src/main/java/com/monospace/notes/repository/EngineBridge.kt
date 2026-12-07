@@ -7,11 +7,10 @@ import uniffi.engine.Value
 import java.io.File
 import java.util.Locale
 
-internal fun indexDatabase(context: Context, repositoryId: String): File =
-    File(
-        File(context.filesDir, DATABASE_DIRECTORY).apply { mkdirs() },
-        "$INDEX_DATABASE_PREFIX$repositoryId$INDEX_DATABASE_SUFFIX"
-    )
+internal fun indexDatabase(context: Context, repositoryId: String): File = File(
+    File(context.filesDir, DATABASE_DIRECTORY).apply { mkdirs() },
+    "$INDEX_DATABASE_PREFIX$repositoryId$INDEX_DATABASE_SUFFIX"
+)
 
 fun openEngine(context: Context, repositoryId: String): Engine =
     Engine(indexDatabase(context, repositoryId).path, Locale.getDefault().toLanguageTag())

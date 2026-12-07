@@ -53,11 +53,12 @@ internal fun ModuleDefinitionBuilder.defineIndex(runtime: RepositoryRuntime) = w
         withContext(Dispatchers.IO) { runQuery(engine(repositoryId), sql, params) }
     }
 
-    AsyncFunction("findBacklinkCandidates") Coroutine { repositoryId: String, names: List<String>, markdownTarget: String ->
-        withContext(Dispatchers.IO) {
-            toRefs(engine(repositoryId).backlinkCandidates(names, markdownTarget))
+    AsyncFunction("findBacklinkCandidates") Coroutine
+        { repositoryId: String, names: List<String>, markdownTarget: String ->
+            withContext(Dispatchers.IO) {
+                toRefs(engine(repositoryId).backlinkCandidates(names, markdownTarget))
+            }
         }
-    }
 
     AsyncFunction("findMentionCandidates") Coroutine { repositoryId: String, terms: List<String> ->
         withContext(Dispatchers.IO) {

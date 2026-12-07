@@ -7,10 +7,7 @@ import uniffi.engine.EngineException
 import uniffi.engine.NoteReader
 import uniffi.engine.SearchHandle
 
-internal class PathNoteReader(
-    private val rootPath: String,
-    private val dispatcher: CoroutineDispatcher
-) : NoteReader {
+internal class PathNoteReader(private val rootPath: String, private val dispatcher: CoroutineDispatcher) : NoteReader {
     override fun read(paths: List<String>): List<String?> =
         runBlocking { readAll(paths.map { rootFile(rootPath, it) }, dispatcher) { it } }
 }
@@ -20,12 +17,7 @@ internal class SearchRegistry {
     private val warming = java.util.concurrent.atomic.AtomicBoolean(false)
     private val counter = java.util.concurrent.atomic.AtomicInteger(FIRST_SEARCH_ID)
 
-    fun open(
-        engine: Engine,
-        rootPath: String,
-        dispatcher: CoroutineDispatcher,
-        requestJson: String
-    ): Int? {
+    fun open(engine: Engine, rootPath: String, dispatcher: CoroutineDispatcher, requestJson: String): Int? {
         val handle = try {
             engine.search(requestJson, PathNoteReader(rootPath, dispatcher))
         } catch (error: EngineException.InvalidQuery) {
@@ -51,12 +43,7 @@ internal class SearchRegistry {
         handles.remove(id)?.cancel()
     }
 
-    fun warm(
-        engine: Engine,
-        rootPath: String,
-        dispatcher: CoroutineDispatcher,
-        folderPaths: List<String>
-    ) {
+    fun warm(engine: Engine, rootPath: String, dispatcher: CoroutineDispatcher, folderPaths: List<String>) {
         if (!warming.compareAndSet(false, true)) return
 
         try {

@@ -94,8 +94,7 @@ internal fun entryOf(file: File): Map<String, Any?> = mapOf(
     EntryKeys.SIZE to file.length().toDouble()
 )
 
-internal fun listDirectory(directory: File): List<Map<String, Any?>> =
-    directory.listFiles().orEmpty().map(::entryOf)
+internal fun listDirectory(directory: File): List<Map<String, Any?>> = directory.listFiles().orEmpty().map(::entryOf)
 
 internal fun walkAttachments(directory: File, folder: String, found: MutableList<Triple<String, String, String>>) {
     listDirectory(directory).forEach { entry ->
@@ -119,12 +118,9 @@ internal fun toColumns(entries: List<Map<String, Any?>>): Map<String, List<Any?>
     ColumnKeys.SIZES to entries.map { it[EntryKeys.SIZE] }
 )
 
-suspend fun <T> readAll(
-    files: List<File>,
-    dispatcher: CoroutineDispatcher,
-    transform: (String) -> T
-): List<T?> = coroutineScope {
-    files.map { file ->
-        async(dispatcher) { runCatching { file.readText() }.getOrNull()?.let(transform) }
-    }.awaitAll()
-}
+suspend fun <T> readAll(files: List<File>, dispatcher: CoroutineDispatcher, transform: (String) -> T): List<T?> =
+    coroutineScope {
+        files.map { file ->
+            async(dispatcher) { runCatching { file.readText() }.getOrNull()?.let(transform) }
+        }.awaitAll()
+    }

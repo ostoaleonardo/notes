@@ -26,8 +26,8 @@ internal fun ModuleDefinitionBuilder.defineFiles(runtime: RepositoryRuntime) = w
         filesOf(repositoryId).createDir(path)
     }
 
-    AsyncFunction("copyFileIntoFolder") Coroutine { sourceUri: String, repositoryId: String, folderPath: String, filename: String ->
-        withContext(Dispatchers.IO) { copyIntoFolder(context, sourceUri, rootOf(repositoryId), folderPath, filename) }
+    AsyncFunction("copyFileIntoFolder") Coroutine { uri: String, id: String, folder: String, name: String ->
+        withContext(Dispatchers.IO) { copyIntoFolder(context, uri, rootOf(id), folder, name) }
     }
 
     Function("deleteFolder") { repositoryId: String, path: String ->
