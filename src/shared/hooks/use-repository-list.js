@@ -124,7 +124,9 @@ export function useRepositoryList({
 
     const forgetRepositoryById = useCallback(async (id) => {
         const remaining = repositories.filter((repository) => repository.id !== id)
-        const { [id]: _removed, ...remainingEntries } = folderEntries
+        const remainingEntries = Object.fromEntries(
+            Object.entries(folderEntries).filter(([repositoryId]) => repositoryId !== id)
+        )
 
         await persistRepositories(remaining)
         await persistFolderEntries(remainingEntries)
