@@ -73,6 +73,7 @@
 		},
 		"pro_required": "Available with Pro",
 		"already_added": "This repository has already been added",
+		"unsupported_location": "Choose a folder on this device's storage or SD card",
 		"create_note": "Create note here",
 		"add_subfolder": "Add subfolder",
 		"edit_folder": "Edit folder",

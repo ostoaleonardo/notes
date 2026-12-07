@@ -73,6 +73,7 @@
 		},
 		"pro_required": "Pro で利用可能",
 		"already_added": "このリポジトリはすでに追加されています",
+		"unsupported_location": "端末のストレージまたはSDカード内のフォルダを選択してください",
 		"create_note": "ここにメモを作成",
 		"add_subfolder": "サブフォルダを追加",
 		"edit_folder": "フォルダを編集",

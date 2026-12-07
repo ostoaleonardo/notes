@@ -73,6 +73,7 @@
 		},
 		"pro_required": "متاح مع Pro",
 		"already_added": "تمت إضافة هذا المستودع بالفعل",
+		"unsupported_location": "اختر مجلدًا في ذاكرة الجهاز أو بطاقة SD",
 		"create_note": "إنشاء ملاحظة هنا",
 		"add_subfolder": "إضافة مجلد فرعي",
 		"edit_folder": "تعديل المجلد",

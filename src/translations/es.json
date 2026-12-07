@@ -73,6 +73,7 @@
 		},
 		"pro_required": "Disponible con Pro",
 		"already_added": "Este repositorio ya fue agregado",
+		"unsupported_location": "Elige una carpeta del almacenamiento del dispositivo o de la SD",
 		"create_note": "Crear nota aquí",
 		"add_subfolder": "Agregar subcarpeta",
 		"edit_folder": "Editar carpeta",

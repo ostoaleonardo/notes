@@ -74,6 +74,8 @@ export const RepositoriesScreen = () => {
         const result = await addRepository()
         if (result === REPOSITORY_RESULTS.DUPLICATE) {
             showSnackbar(t('repositories.already_added'))
+        } else if (result === REPOSITORY_RESULTS.UNSUPPORTED) {
+            showSnackbar(t('repositories.unsupported_location'))
         } else if (result === REPOSITORY_RESULTS.ERROR) {
             showSnackbar(t('repositories.add_failed'))
         }

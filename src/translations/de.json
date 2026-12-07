@@ -73,6 +73,7 @@
 		},
 		"pro_required": "Mit Pro verfügbar",
 		"already_added": "Dieses Repository wurde bereits hinzugefügt",
+		"unsupported_location": "Wähle einen Ordner im Gerätespeicher oder auf der SD-Karte",
 		"create_note": "Notiz hier erstellen",
 		"add_subfolder": "Unterordner hinzufügen",
 		"edit_folder": "Ordner bearbeiten",

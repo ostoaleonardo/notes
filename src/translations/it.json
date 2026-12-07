@@ -73,6 +73,7 @@
 		},
 		"pro_required": "Disponibile con Pro",
 		"already_added": "Questo repository è già stato aggiunto",
+		"unsupported_location": "Scegli una cartella nella memoria del dispositivo o nella scheda SD",
 		"create_note": "Crea nota qui",
 		"add_subfolder": "Aggiungi sottocartella",
 		"edit_folder": "Modifica cartella",

@@ -23,6 +23,9 @@ export default function RepositoryGate() {
         const result = await addRepository(() => setIndexingStatus(INDEXING_STARTED))
 
         if (!result?.id) setIndexingStatus(null)
+        if (result === REPOSITORY_RESULTS.UNSUPPORTED) {
+            showSnackbar(t('repositories.unsupported_location'))
+        }
         if (result === REPOSITORY_RESULTS.ERROR) showSnackbar(t('repositories.add_failed'))
     })
 

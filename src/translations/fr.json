@@ -73,6 +73,7 @@
 		},
 		"pro_required": "Disponible avec Pro",
 		"already_added": "Ce dépôt a déjà été ajouté",
+		"unsupported_location": "Choisissez un dossier du stockage de l'appareil ou de la carte SD",
 		"create_note": "Créer une note ici",
 		"add_subfolder": "Ajouter un sous-dossier",
 		"edit_folder": "Modifier le dossier",

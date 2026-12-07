@@ -73,6 +73,7 @@
 		},
 		"pro_required": "K dispozici s verzí Pro",
 		"already_added": "Toto úložiště již bylo přidáno",
+		"unsupported_location": "Vyberte složku v úložišti zařízení nebo na SD kartě",
 		"create_note": "Vytvořit poznámku zde",
 		"add_subfolder": "Přidat podsložku",
 		"edit_folder": "Upravit složku",

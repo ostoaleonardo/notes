@@ -73,6 +73,7 @@
 		},
 		"pro_required": "Pro ile kullanılabilir",
 		"already_added": "Bu depo zaten eklenmiş",
+		"unsupported_location": "Cihaz depolamasında veya SD kartta bir klasör seçin",
 		"create_note": "Burada not oluştur",
 		"add_subfolder": "Alt klasör ekle",
 		"edit_folder": "Klasörü düzenle",

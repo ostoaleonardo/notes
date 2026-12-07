@@ -11,6 +11,7 @@ import { PICKER_ERROR_CODES } from '@/shared/constants/picker-errors'
 import { LOG_MESSAGES } from '@/shared/constants/log-messages'
 
 const isPickerCancelled = (error) => error.code === PICKER_ERROR_CODES.CANCELLED
+const isUnsupportedLocation = (error) => error.code === PICKER_ERROR_CODES.UNSUPPORTED_LOCATION
 
 export function useRepositoryList({
     repositories,
@@ -56,10 +57,15 @@ export function useRepositoryList({
             return { ...repository, welcomeNotePath }
         }, {
             log: LOG_MESSAGES.ERROR_PICKING_REPOSITORY,
-            expected: isPickerCancelled
+            expected: (failure) => isPickerCancelled(failure) || isUnsupportedLocation(failure)
         })
 
-        if (error) return isPickerCancelled(error) ? null : REPOSITORY_RESULTS.ERROR
+        if (error) {
+            if (isPickerCancelled(error)) return null
+            if (isUnsupportedLocation(error)) return REPOSITORY_RESULTS.UNSUPPORTED
+
+            return REPOSITORY_RESULTS.ERROR
+        }
 
         return value
     }), [

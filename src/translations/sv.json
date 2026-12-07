@@ -73,6 +73,7 @@
 		},
 		"pro_required": "Tillgängligt med Pro",
 		"already_added": "Det här förrådet har redan lagts till",
+		"unsupported_location": "Välj en mapp i enhetens lagring eller på SD-kortet",
 		"create_note": "Skapa anteckning här",
 		"add_subfolder": "Lägg till undermapp",
 		"edit_folder": "Redigera mapp",

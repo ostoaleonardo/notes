@@ -73,6 +73,7 @@
 		},
 		"pro_required": "Доступно в Pro",
 		"already_added": "Цей репозиторій уже додано",
+		"unsupported_location": "Виберіть папку в пам'яті пристрою або на SD-карті",
 		"create_note": "Створити нотатку тут",
 		"add_subfolder": "Додати вкладену папку",
 		"edit_folder": "Редагувати папку",

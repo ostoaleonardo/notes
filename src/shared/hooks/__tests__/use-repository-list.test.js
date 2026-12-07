@@ -102,6 +102,15 @@ describe('repository list', () => {
             expect(await api.addRepository()).toBeNull()
         })
 
+        test('returns unsupported when the location is not on device storage', async () => {
+            pickRepositoryDirectory.mockRejectedValue({
+                code: PICKER_ERROR_CODES.UNSUPPORTED_LOCATION
+            })
+            const { api } = await setup()
+
+            expect(await api.addRepository()).toBe(REPOSITORY_RESULTS.UNSUPPORTED)
+        })
+
         test('returns error when picking fails', async () => {
             pickRepositoryDirectory.mockRejectedValue(new Error('boom'))
             const { api } = await setup()

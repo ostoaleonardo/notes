@@ -73,6 +73,7 @@
 		},
 		"pro_required": "Beschikbaar met Pro",
 		"already_added": "Deze repository is al toegevoegd",
+		"unsupported_location": "Kies een map in de opslag van het apparaat of op de SD-kaart",
 		"create_note": "Hier een notitie maken",
 		"add_subfolder": "Submap toevoegen",
 		"edit_folder": "Map bewerken",

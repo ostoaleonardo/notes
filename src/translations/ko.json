@@ -73,6 +73,7 @@
 		},
 		"pro_required": "Pro에서 사용 가능",
 		"already_added": "이미 추가된 저장소입니다",
+		"unsupported_location": "기기 저장소 또는 SD 카드의 폴더를 선택하세요",
 		"create_note": "여기에 노트 만들기",
 		"add_subfolder": "하위 폴더 추가",
 		"edit_folder": "폴더 편집",
