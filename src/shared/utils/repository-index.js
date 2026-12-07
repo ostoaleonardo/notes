@@ -25,6 +25,8 @@ export const createRepositoryIndexSync = (fs) => {
 
         try {
             for (const folder of tree) {
+                if (!fs.entryInfo(folder.repositoryId, '')) return false
+
                 const stats = await fs.indexRepository(folder.repositoryId, folder.path)
 
                 bootMark(BOOT_MARKS.INDEX_SYNC, { folderPath: folder.path, ...stats })

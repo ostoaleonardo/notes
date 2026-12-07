@@ -11,6 +11,7 @@ jest.mock('repository-engine', () => ({
 }))
 
 const buildFs = () => ({
+    entryInfo: jest.fn(() => ({ isDirectory: true })),
     indexRepository: jest.fn(async () => ({}))
 })
 
@@ -32,6 +33,18 @@ describe('repository index sync', () => {
             ['root', ''],
             ['root', 'child']
         ])
+    })
+
+    test('skips indexing and reports no changes when the repository folder is gone', async () => {
+        const fs = buildFs()
+        fs.entryInfo.mockReturnValue(null)
+        const sync = createRepositoryIndexSync(fs)
+
+        const changed = await sync([root, child])
+
+        expect(changed).toBe(false)
+        expect(fs.indexRepository).not.toHaveBeenCalled()
+        expect(logError).not.toHaveBeenCalled()
     })
 
     test('logs the failure and stops without throwing', async () => {
