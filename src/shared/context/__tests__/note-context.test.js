@@ -90,6 +90,20 @@ describe('loading notes on mount', () => {
         expect(result.current.loading).toBe(false)
     })
 
+    test('loads notes when a root-only repository becomes active', async () => {
+        const root = { id: 'repo-1', uri: 'content://repo-1', path: '' }
+        mockLoadRepositoryData.mockResolvedValue({ notes: [], changed: false })
+
+        const { result, rerender } = await renderNoteContext()
+
+        mockActiveRepository = root
+        mockFolders = [root]
+        await rerender({})
+
+        await waitFor(() => expect(result.current.loading).toBe(false))
+        expect(mockLoadRepositoryData).toHaveBeenCalledTimes(1)
+    })
+
     test('stops loading and keeps prior state when loadRepositoryData throws', async () => {
         const root = { id: 'repo-1', uri: 'content://repo-1', path: '' }
         mockActiveRepository = root
