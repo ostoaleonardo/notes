@@ -161,7 +161,7 @@ export const NoteProvider = ({ children }) => {
 
     useEffect(() => {
         reloadForTree()
-    }, [treeKey])
+    }, [activeRepository?.id, treeKey])
 
     useOnForeground(() => {
         if (!loadRunRef.current.running) getNotesRef.current(false)
