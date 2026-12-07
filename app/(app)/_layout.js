@@ -12,6 +12,7 @@ import { useNotesLoading } from '@/shared/hooks/use-notes-loading'
 import { useSettings } from '@/shared/hooks/use-settings'
 import { useIndexingStatus } from '@/shared/hooks/use-indexing-status'
 import { useNavigationReadiness } from '@/shared/hooks/use-navigation-readiness'
+import { NavigationReadinessProvider } from '@/shared/context/navigation-readiness-context'
 import { useFolders } from '@/shared/hooks/use-folders'
 import { useFolderReconciliation } from '@/shared/hooks/use-folder-reconciliation'
 import { useImportMarkdown } from '@/shared/hooks/use-import-markdown'
@@ -20,6 +21,7 @@ import { getEditorPath } from '@/shared/utils/editor-path'
 import { pushOnce } from '@/shared/utils/navigation'
 import { bootMark } from '@/shared/utils/boot-mark'
 import { BOOT_MARKS } from '@/shared/constants/boot-marks'
+import { NAVIGATION_PHASES } from '@/shared/constants/navigation-phase'
 
 const useDevMenu = __DEV__ ? require('@/shared/hooks/use-dev-menu').useDevMenu : () => { }
 
@@ -29,9 +31,10 @@ export default function AppLayout() {
     const { t } = useTranslation()
     const { colors } = useTheme()
     const { importing } = useImportMarkdown()
+    const { loaded: settingsLoaded } = useSettings()
+
     const indexing = useIndexingStatus(isIndexing)
     const notesLoading = useNotesLoading()
-    const { loaded: settingsLoaded } = useSettings()
 
     const {
         loading,
@@ -43,23 +46,21 @@ export default function AppLayout() {
     useFolderReconciliation()
     useDevMenu()
 
-    const {
-        isReady,
-        needsGate,
-        showDrawer,
-        shouldRenderNothing
-    } = useNavigationReadiness({
+    const readiness = useNavigationReadiness({
         loading,
         activeRepository,
         notesLoading
     })
 
+    const booting = readiness.phase === NAVIGATION_PHASES.BOOTING
+    const showDrawer = readiness.phase === NAVIGATION_PHASES.READY
+
     useEffect(() => {
-        if (settingsLoaded && (isReady || needsGate || indexing)) {
+        if (settingsLoaded && (!booting || indexing)) {
             bootMark(BOOT_MARKS.SPLASH_HIDE)
             SplashScreen.hideAsync()
         }
-    }, [settingsLoaded, isReady, needsGate, indexing])
+    }, [settingsLoaded, booting, indexing])
 
     useEffect(() => {
         if (showDrawer && pendingWelcomeNoteId) {
@@ -72,7 +73,7 @@ export default function AppLayout() {
         clearPendingWelcomeNote
     ])
 
-    if (shouldRenderNothing) {
+    if (booting) {
         return indexing && (
             <>
                 <LoadingOverlay />
@@ -82,7 +83,7 @@ export default function AppLayout() {
     }
 
     return (
-        <>
+        <NavigationReadinessProvider readiness={readiness}>
             <Stack
                 screenOptions={{
                     headerShown: false,
@@ -146,6 +147,6 @@ export default function AppLayout() {
 
             {(showDrawer && notesLoading || importing) && <LoadingOverlay />}
             <IndexingNotice />
-        </>
+        </NavigationReadinessProvider>
     )
 }

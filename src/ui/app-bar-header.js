@@ -27,7 +27,7 @@ export const AppBarHeader = ({
                 heading
                 numberOfLines={1}
                 variant='titleLarge'
-                styleProps={styles.title}
+                styleProps={leading ? styles.title : styles.inset}
             >
                 {title}
             </Typography>
@@ -45,5 +45,9 @@ const styles = StyleSheet.create({
     },
     title: {
         flex: 1
+    },
+    inset: {
+        flex: 1,
+        paddingStart: SPACING.lg - SPACING.xxs
     }
 })

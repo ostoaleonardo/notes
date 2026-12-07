@@ -2,24 +2,23 @@ import { useEffect } from 'react'
 import { Redirect, router } from 'expo-router'
 
 import { useCurrentNote } from '@/shared/hooks/use-current-note'
-import { useNotesLoading } from '@/shared/hooks/use-notes-loading'
-import { useFolders } from '@/shared/hooks/use-folders'
+import { useNavigationState } from '@/shared/context/navigation-readiness-context'
 import { useSetting } from '@/shared/hooks/use-setting'
 import { useSettings } from '@/shared/hooks/use-settings'
 import { getStartupTarget } from '@/shared/utils/startup-target'
 import { pushOnce } from '@/shared/utils/navigation'
 
 import { ROUTES } from '@/shared/constants/routes'
+import { NAVIGATION_PHASES } from '@/shared/constants/navigation-phase'
 import { SETTING_KEYS } from '@/shared/constants/setting-keys'
 
 export default function App() {
-    const loading = useNotesLoading()
-    const { currentId } = useCurrentNote()
-    const { activeRepository } = useFolders()
     const { loaded } = useSettings()
+    const { currentId } = useCurrentNote()
+    const { phase, isReady: navigationReady } = useNavigationState()
     const [startupBehavior] = useSetting(SETTING_KEYS.STARTUP_BEHAVIOR)
 
-    const isReady = !!activeRepository && !loading && loaded
+    const isReady = navigationReady && loaded
 
     useEffect(() => {
         if (!isReady) return
@@ -35,6 +34,6 @@ export default function App() {
         startupBehavior
     ])
 
-    if (!isReady) return <Redirect href={ROUTES.REPOSITORY_GATE} />
+    if (phase !== NAVIGATION_PHASES.READY) return <Redirect href={ROUTES.REPOSITORY_GATE} />
     return <Redirect href={ROUTES.HOME} />
 }

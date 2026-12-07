@@ -17,6 +17,7 @@ import { useFileStorage } from '@/shared/hooks/use-file-storage'
 import { useOnForeground } from '@/shared/hooks/use-on-foreground'
 import { usePro } from '@/shared/hooks/use-pro'
 import { useFolders } from '@/shared/hooks/use-folders'
+import { useNavigationState } from '@/shared/context/navigation-readiness-context'
 import { useSingleFlight } from '@/shared/hooks/use-single-flight'
 import { getFolderNoteCounts } from '@/shared/utils/folder-note-counts'
 
@@ -24,6 +25,7 @@ import { Folder } from '@/icons/folder'
 import { logError } from '@/shared/utils/log-error'
 
 import { ROUTES } from '@/shared/constants/routes'
+import { NAVIGATION_PHASES } from '@/shared/constants/navigation-phase'
 import { FREE_REPOSITORIES_LIMIT } from '@/shared/constants/default-values'
 import { SPACING } from '@/shared/constants/theme'
 import { REPOSITORY_RESULTS } from '@/shared/constants/repository-results'
@@ -33,8 +35,9 @@ import { LOG_MESSAGES } from '@/shared/constants/log-messages'
 export const RepositoriesScreen = () => {
     const { t } = useTranslation()
     const { bottom } = useSafeAreaInsets()
-    const { pro } = usePro()
+    const { phase } = useNavigationState()
     const { scanMarkdownFiles } = useFileStorage()
+    const { pro } = usePro()
 
     const {
         repositories,
@@ -78,8 +81,8 @@ export const RepositoriesScreen = () => {
 
     const onOpen = useCallback((id) => {
         setActiveRepository(id)
-        router.replace(ROUTES.HOME)
-    }, [setActiveRepository])
+        if (phase === NAVIGATION_PHASES.READY) router.replace(ROUTES.HOME)
+    }, [setActiveRepository, phase])
 
     const keyExtractor = useCallback((repository) => repository.id, [])
     const onDismissRename = useCallback(() => setRenameId(''), [])

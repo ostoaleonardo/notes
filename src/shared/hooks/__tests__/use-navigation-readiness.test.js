@@ -1,161 +1,91 @@
 import { renderHook } from '@testing-library/react-native'
 
+import { NAVIGATION_PHASES } from '@/shared/constants/navigation-phase'
+
 import { useNavigationReadiness } from '../use-navigation-readiness'
 
+const settled = { loading: false, activeRepository: { id: 'r1' }, notesLoading: false }
+
+const renderReadiness = (initialProps) => renderHook(
+    (props) => useNavigationReadiness(props),
+    { initialProps }
+)
+
 describe('navigation readiness', () => {
-    test('renders nothing while folders are still loading', async () => {
-        const { result } = await renderHook(() => useNavigationReadiness({
+    test('is booting while folders are still loading', async () => {
+        const { result } = await renderReadiness({
             loading: true,
             activeRepository: null,
             notesLoading: true
-        }))
-
-        expect(result.current).toEqual({
-            isReady: false,
-            needsGate: false,
-            showDrawer: false,
-            shouldRenderNothing: true
         })
+
+        expect(result.current).toEqual({ phase: NAVIGATION_PHASES.BOOTING, isReady: false })
     })
 
-    test('needs the gate once settled with no active repository', async () => {
-        const { result } = await renderHook(() => useNavigationReadiness({
-            loading: false,
-            activeRepository: null,
-            notesLoading: false
-        }))
+    test('is booting while notes load for the first time', async () => {
+        const { result } = await renderReadiness({ ...settled, notesLoading: true })
 
-        expect(result.current).toEqual({
-            isReady: false,
-            needsGate: true,
-            showDrawer: false,
-            shouldRenderNothing: false
-        })
+        expect(result.current).toEqual({ phase: NAVIGATION_PHASES.BOOTING, isReady: false })
     })
 
-    test('is ready and shows the drawer once settled with notes loaded', async () => {
-        const { result } = await renderHook(() => useNavigationReadiness({
-            loading: false,
-            activeRepository: { id: 'r1' },
-            notesLoading: false
-        }))
+    test('shows the gate once settled with no active repository', async () => {
+        const { result } = await renderReadiness({ ...settled, activeRepository: null })
 
-        expect(result.current).toEqual({
-            isReady: true,
-            needsGate: false,
-            showDrawer: true,
-            shouldRenderNothing: false
-        })
+        expect(result.current).toEqual({ phase: NAVIGATION_PHASES.GATE, isReady: false })
     })
 
-    test('keeps showing the drawer while notes reload after being ready', async () => {
-        const { result, rerender } = await renderHook(
-            (props) => useNavigationReadiness(props),
-            {
-                initialProps: {
-                    loading: false,
-                    activeRepository: { id: 'r1' },
-                    notesLoading: false
-                }
-            }
-        )
+    test('is ready once settled with notes loaded', async () => {
+        const { result } = await renderReadiness(settled)
 
-        expect(result.current.showDrawer).toBe(true)
-
-        await rerender({
-            loading: false,
-            activeRepository: { id: 'r1' },
-            notesLoading: true
-        })
-
-        expect(result.current).toEqual({
-            isReady: false,
-            needsGate: false,
-            showDrawer: true,
-            shouldRenderNothing: false
-        })
+        expect(result.current).toEqual({ phase: NAVIGATION_PHASES.READY, isReady: true })
     })
 
-    test('goes back to the gate while a forgotten folder is replaced and its notes load', async () => {
-        const { result, rerender } = await renderHook(
-            (props) => useNavigationReadiness(props),
-            {
-                initialProps: {
-                    loading: false,
-                    activeRepository: { id: 'r1' },
-                    notesLoading: false
-                }
-            }
-        )
+    test('stays ready while notes reload after being ready', async () => {
+        const { result, rerender } = await renderReadiness(settled)
 
-        await rerender({
-            loading: false,
-            activeRepository: null,
-            notesLoading: false
-        })
-        await rerender({
-            loading: false,
-            activeRepository: { id: 'r2' },
-            notesLoading: true
-        })
+        await rerender({ ...settled, notesLoading: true })
 
-        expect(result.current.showDrawer).toBe(false)
-        expect(result.current.needsGate).toBe(false)
+        expect(result.current).toEqual({ phase: NAVIGATION_PHASES.READY, isReady: false })
     })
 
-    test('keeps showing something while switching away from the active repository', async () => {
-        const { result, rerender } = await renderHook(
-            (props) => useNavigationReadiness(props),
-            {
-                initialProps: {
-                    loading: false,
-                    activeRepository: { id: 'r1' },
-                    notesLoading: false
-                }
-            }
-        )
+    test('goes back to booting when folders reload after being ready', async () => {
+        const { result, rerender } = await renderReadiness(settled)
 
-        expect(result.current.isReady).toBe(true)
+        await rerender({ ...settled, loading: true })
 
-        await rerender({
-            loading: true,
-            activeRepository: { id: 'r1' },
-            notesLoading: false
-        })
-
-        expect(result.current).toEqual({
-            isReady: false,
-            needsGate: false,
-            showDrawer: true,
-            shouldRenderNothing: true
-        })
+        expect(result.current).toEqual({ phase: NAVIGATION_PHASES.BOOTING, isReady: false })
     })
 
-    test('avoids a blank screen when transitioning from the gate towards ready', async () => {
-        const { result, rerender } = await renderHook(
-            (props) => useNavigationReadiness(props),
-            {
-                initialProps: {
-                    loading: false,
-                    activeRepository: null,
-                    notesLoading: false
-                }
-            }
-        )
+    test('stays on the gate while the picked repository loads its notes', async () => {
+        const { result, rerender } = await renderReadiness({ ...settled, activeRepository: null })
 
-        expect(result.current.needsGate).toBe(true)
+        await rerender({ ...settled, notesLoading: true })
 
-        await rerender({
-            loading: false,
-            activeRepository: { id: 'r1' },
-            notesLoading: true
-        })
+        expect(result.current.phase).toBe(NAVIGATION_PHASES.GATE)
+    })
 
-        expect(result.current).toEqual({
-            isReady: false,
-            needsGate: false,
-            showDrawer: false,
-            shouldRenderNothing: false
-        })
+    test('moves from the gate to ready once the picked repository loads', async () => {
+        const { result, rerender } = await renderReadiness({ ...settled, activeRepository: null })
+
+        await rerender(settled)
+
+        expect(result.current).toEqual({ phase: NAVIGATION_PHASES.READY, isReady: true })
+    })
+
+    test('shows the gate when the active repository is cleared after being ready', async () => {
+        const { result, rerender } = await renderReadiness(settled)
+
+        await rerender({ ...settled, activeRepository: null })
+
+        expect(result.current).toEqual({ phase: NAVIGATION_PHASES.GATE, isReady: false })
+    })
+
+    test('stays on the gate while a replacement repository loads after being cleared', async () => {
+        const { result, rerender } = await renderReadiness(settled)
+
+        await rerender({ ...settled, activeRepository: null })
+        await rerender({ ...settled, activeRepository: { id: 'r2' }, notesLoading: true })
+
+        expect(result.current.phase).toBe(NAVIGATION_PHASES.GATE)
     })
 })

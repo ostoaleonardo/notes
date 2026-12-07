@@ -1,5 +1,7 @@
 import { useState } from 'react'
 
+import { NAVIGATION_PHASES } from '@/shared/constants/navigation-phase'
+
 export function useNavigationReadiness({
     loading,
     activeRepository,
@@ -16,13 +18,15 @@ export function useNavigationReadiness({
         setHistory({ neededGate, beenReady })
     }
 
-    const showDrawer = !needsGate && beenReady
-    const hasResolvedOnce = isReady || needsGate || neededGate || beenReady
+    const phase = resolvePhase({ loading, needsGate, beenReady, neededGate })
 
-    return {
-        isReady,
-        needsGate,
-        showDrawer,
-        shouldRenderNothing: loading || !hasResolvedOnce
-    }
+    return { phase, isReady }
+}
+
+const resolvePhase = ({ loading, needsGate, beenReady, neededGate }) => {
+    if (loading) return NAVIGATION_PHASES.BOOTING
+    if (needsGate) return NAVIGATION_PHASES.GATE
+    if (beenReady) return NAVIGATION_PHASES.READY
+
+    return neededGate ? NAVIGATION_PHASES.GATE : NAVIGATION_PHASES.BOOTING
 }

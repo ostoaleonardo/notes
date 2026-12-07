@@ -8,23 +8,25 @@ import NotFound from '../../../app/+not-found'
 import { NOT_FOUND_REDIRECT_DELAY } from '@/shared/constants/default-values'
 
 const mockState = {
-    loading: false,
-    activeRepository: { id: 'repo' },
+    phase: 'ready',
     dailyPath: null
 }
 
 const mockOpenDailyNote = jest.fn(() => Promise.resolve(mockState.dailyPath))
 
-jest.mock('@/shared/hooks/use-notes-loading', () => ({
-    useNotesLoading: () => mockState.loading
+jest.mock('@/shared/context/navigation-readiness-context', () => ({
+    useNavigationState: () => ({
+        phase: mockState.phase,
+        isReady: mockState.phase === 'ready'
+    })
+}))
+
+jest.mock('@/shared/hooks/use-folders', () => ({
+    useFolders: () => ({ activeRepository: { id: 'repo' } })
 }))
 
 jest.mock('@/shared/hooks/use-current-note', () => ({
     useCurrentNote: () => ({ currentId: null })
-}))
-
-jest.mock('@/shared/hooks/use-folders', () => ({
-    useFolders: () => ({ activeRepository: mockState.activeRepository })
 }))
 
 jest.mock('@/shared/hooks/use-settings', () => ({
@@ -48,14 +50,13 @@ const screens = {
 afterEach(() => jest.useRealTimers())
 
 beforeEach(() => {
-    mockState.loading = false
-    mockState.activeRepository = { id: 'repo' }
+    mockState.phase = 'ready'
     mockState.dailyPath = null
 })
 
 describe('startup route', () => {
-    test('shows the folder gate while there is no active repository', async () => {
-        mockState.activeRepository = null
+    test('shows the folder gate while the drawer is not reachable', async () => {
+        mockState.phase = 'gate'
 
         const app = await renderRouter({ index: App, ...screens })
 
