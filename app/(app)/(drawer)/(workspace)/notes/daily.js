@@ -5,6 +5,9 @@ import { useDailyNote } from '@/shared/hooks/use-daily-note'
 import { useNotesLoading } from '@/shared/hooks/use-notes-loading'
 import { useFolders } from '@/shared/hooks/use-folders'
 import { getEditorPath } from '@/shared/utils/editor-path'
+import { logError } from '@/shared/utils/log-error'
+import { ROUTES } from '@/shared/constants/routes'
+import { LOG_MESSAGES } from '@/shared/constants/log-messages'
 
 export default function DailyNote() {
     const loading = useNotesLoading()
@@ -17,9 +20,14 @@ export default function DailyNote() {
 
         handled.current = true
 
-        openDailyNote().then((path) => {
-            if (path) router.replace(getEditorPath(path))
-        })
+        openDailyNote()
+            .catch((error) => {
+                logError(LOG_MESSAGES.ERROR_OPENING_DAILY_NOTE, error)
+                return null
+            })
+            .then((path) => {
+                router.replace(path ? getEditorPath(path) : ROUTES.HOME)
+            })
     }, [loading, activeRepository, openDailyNote])
 
     return null

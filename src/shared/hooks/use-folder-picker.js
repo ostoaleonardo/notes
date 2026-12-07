@@ -4,6 +4,8 @@ import { repositoryEngine } from '@/shared/utils/repository-engine'
 import { registerFolderPicker } from '@/shared/utils/folder-picker'
 import { childPath, parentPath } from '@/shared/utils/folder-picker-path'
 import { sanitizeFilename } from '@/shared/utils/note-filename'
+import { logError } from '@/shared/utils/log-error'
+import { LOG_MESSAGES } from '@/shared/constants/log-messages'
 
 export function useFolderPicker() {
     const resolver = useRef(null)
@@ -31,9 +33,14 @@ export function useFolderPicker() {
 
         let active = true
 
-        repositoryEngine.listDirectories(current).then((names) => {
-            if (active) setFolders(names)
-        })
+        repositoryEngine.listDirectories(current)
+            .catch((error) => {
+                logError(LOG_MESSAGES.ERROR_LISTING_DIRECTORIES, error)
+                return []
+            })
+            .then((names) => {
+                if (active) setFolders(names)
+            })
 
         return () => {
             active = false

@@ -27,6 +27,15 @@ describe('templates list', () => {
         expect(result.current.folders).toEqual(['folder'])
     })
 
+    test('stops loading and keeps the previous lists when listing fails', async () => {
+        mockListTemplates.mockRejectedValue(new Error('disk error'))
+
+        const { result } = await renderHook(() => useTemplatesList())
+
+        expect(result.current.loading).toBe(false)
+        expect(result.current.templates).toEqual([])
+    })
+
     test('waits for a manual refresh when it is not immediate', async () => {
         const { result } = await renderHook(() => (
             useTemplatesList([], { immediate: false })

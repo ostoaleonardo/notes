@@ -3,6 +3,8 @@ import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react'
 import { useMemoByDeps } from './use-memo-by-deps'
 import { useTemplates } from './use-templates'
 import { subscribeTemplatesChanged } from '@/shared/utils/templates-events'
+import { logError } from '@/shared/utils/log-error'
+import { LOG_MESSAGES } from '@/shared/constants/log-messages'
 
 export function useTemplatesList(deps = [], { immediate = true } = {}) {
     const { listTemplates, listTemplateFolders } = useTemplates()
@@ -17,13 +19,21 @@ export function useTemplatesList(deps = [], { immediate = true } = {}) {
     }, [])
 
     const refresh = useCallback(() => (
-        Promise.all([listTemplates(), listTemplateFolders()]).then(([result, folderPaths]) => {
-            if (!mountedRef.current) return
+        Promise.all([listTemplates(), listTemplateFolders()])
+            .catch((error) => {
+                logError(LOG_MESSAGES.ERROR_LISTING_TEMPLATES, error)
+                return null
+            })
+            .then((listed) => {
+                if (!mountedRef.current) return
 
-            setTemplates(result)
-            setFolders(folderPaths)
-            setLoading(false)
-        })
+                if (listed) {
+                    setTemplates(listed[0])
+                    setFolders(listed[1])
+                }
+
+                setLoading(false)
+            })
     ), [listTemplates, listTemplateFolders])
 
     const refreshNow = useEffectEvent(() => refresh())

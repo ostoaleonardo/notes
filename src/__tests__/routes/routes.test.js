@@ -77,6 +77,19 @@ describe('daily note route', () => {
     })
 })
 
+describe('daily note route when opening fails', () => {
+    test('sends the user home instead of staying blank', async () => {
+        mockOpenDailyNote.mockRejectedValueOnce(new Error('disk error'))
+
+        const app = await renderRouter(
+            { index: () => null, 'notes/daily': DailyNote, ...screens },
+            { initialUrl: '/notes/daily' }
+        )
+
+        await waitFor(() => expect(app).toHavePathname('/home'))
+    })
+})
+
 describe('not found route', () => {
     test('sends the user home after the redirect delay', async () => {
         const app = await renderRouter(
