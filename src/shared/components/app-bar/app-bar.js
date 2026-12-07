@@ -29,7 +29,9 @@ export const AppBar = ({
     const goBack = () => (canGoBack ? router.back() : router.replace(ROUTES.HOME))
     const openDrawer = () => navigation.dispatch({ type: DRAWER_ACTIONS.OPEN })
 
-    const leading = mode === APP_BAR_MODES.BACK ? (canGoBack || phase === NAVIGATION_PHASES.READY) && (
+    const isReady = phase === NAVIGATION_PHASES.READY
+
+    const backButton = (canGoBack || isReady) && (
         <IconButton
             appearance={ICON_BUTTON.appBar}
             icon={ArrowBack}
@@ -37,7 +39,9 @@ export const AppBar = ({
             testID={TEST_IDS.APP_BAR_BACK}
             onPress={goBack}
         />
-    ) : (
+    )
+
+    const menuButton = isReady && (
         <IconButton
             appearance={ICON_BUTTON.appBar}
             icon={Menu}
@@ -46,6 +50,8 @@ export const AppBar = ({
             onPress={openDrawer}
         />
     )
+
+    const leading = mode === APP_BAR_MODES.BACK ? backButton : menuButton
 
     return (
         <AppBarHeader
