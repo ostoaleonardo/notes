@@ -1,4 +1,4 @@
-import { router, useNavigation } from 'expo-router'
+import { router, useCanGoBack, useNavigation } from 'expo-router'
 import { useTranslation } from 'react-i18next'
 
 import { useNavigationState } from '@/shared/context/navigation-readiness-context'
@@ -24,8 +24,8 @@ export const AppBar = ({
     const { t } = useTranslation()
     const { phase } = useNavigationState()
 
+    const canGoBack = useCanGoBack()
     const navigation = useNavigation()
-    const canGoBack = router.canGoBack()
     const goBack = () => (canGoBack ? router.back() : router.replace(ROUTES.HOME))
     const openDrawer = () => navigation.dispatch({ type: DRAWER_ACTIONS.OPEN })
 
