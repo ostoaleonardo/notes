@@ -351,7 +351,7 @@ fn saving_with_the_returned_stamp_never_conflicts_on_a_coarse_clock() {
 		.engine
 		.save_note("repo", &sink, "a.md", "one", None)
 		.unwrap();
-	let SaveOutcome::Saved(stamp) = first else {
+	let SaveOutcome::Saved(mut stamp) = first else {
 		panic!("the first save must succeed");
 	};
 
@@ -367,7 +367,10 @@ fn saving_with_the_returned_stamp_never_conflicts_on_a_coarse_clock() {
 			)
 			.unwrap();
 
-		assert!(matches!(outcome, SaveOutcome::Saved(_)), "round {round}");
+		let SaveOutcome::Saved(saved) = outcome else {
+			panic!("round {round} must not conflict");
+		};
+		stamp = saved;
 	}
 }
 
