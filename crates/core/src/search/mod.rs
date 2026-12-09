@@ -4,6 +4,7 @@ mod constants;
 mod ecmascript_regex;
 mod evaluate;
 mod js_values;
+mod parse;
 mod patterns;
 mod prefilter;
 mod query;
@@ -15,6 +16,7 @@ mod warm;
 
 pub use cache::BodyCache;
 pub use evaluate::{NoteView, frontmatter_joined};
+pub use parse::parse_query;
 pub use prefilter::{
 	NoteIdMatch, Requirement, Sort, candidates_sql, compile_note_id_match, requirement_of,
 };

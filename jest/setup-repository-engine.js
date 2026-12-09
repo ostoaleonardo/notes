@@ -149,6 +149,11 @@ jest.mock('repository-engine', () => {
                     propertiesJson: parts.properties == null ? null : JSON.stringify(parts.properties)
                 }
             },
+            parseSearchQuery: (source) => {
+                const { parseSearchQuery } = require('../jest/core-search-parser')
+
+                return JSON.stringify(parseSearchQuery(source))
+            },
             openRepository: jest.fn(),
             renameRepository: jest.fn(async () => ''),
             storageRoots: jest.fn(() => []),

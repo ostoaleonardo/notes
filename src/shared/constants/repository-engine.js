@@ -23,6 +23,7 @@ export const REPOSITORY_ENGINE_METHODS = [
     'moveNote',
     'noteModified',
     'openRepository',
+    'parseSearchQuery',
     'pathFromTreeUri',
     'queryIndex',
     'readNotes',

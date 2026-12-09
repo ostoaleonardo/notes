@@ -38,6 +38,7 @@
 - [Search](#search)
   - [`searchOpen` · async](#searchopenrepositoryid-rooturi-requestjson--async)
   - [`searchStep` · async](#searchstepid-size--async)
+  - [`parseSearchQuery` · sync](#parsesearchquerysource--sync)
   - [`searchClose` · sync](#searchcloseid--sync)
   - [`searchWarm` · async](#searchwarmrepositoryid-rooturi-folderpaths--async)
 - [Version history](#version-history)
@@ -287,6 +288,14 @@ const merged = RepositoryEngine.mergeNote(base, draft, onDisk)
 ```
 
 ## Search
+
+### `parseSearchQuery(source)` · sync
+
+Parses the search text into a query tree and returns it as a JSON string (`{ type, start, end, raw, ... }`, positions in UTF-16 units). It never throws: malformed input produces text nodes. Cheap enough to call on every keystroke.
+
+```js
+const ast = JSON.parse(RepositoryEngine.parseSearchQuery('tag:work "exact phrase" -draft'))
+```
 
 ### `searchOpen(repositoryId, requestJson)` · async
 

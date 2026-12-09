@@ -15,8 +15,6 @@ export const SEARCH_OPERATORS = {
     IS: 'is'
 }
 
-export const SEARCH_OPERATOR_NAMES = Object.values(SEARCH_OPERATORS)
-
 export const UNIT_OPERATORS = [
     SEARCH_OPERATORS.LINE,
     SEARCH_OPERATORS.BLOCK,
@@ -50,23 +48,7 @@ export const SEARCH_NODE_TYPES = {
     NULL: 'null'
 }
 
-export const COMPARISON_OPERATORS = ['>=', '<=', '>', '<']
-
-export const OPERATOR_PREFIX_REGEX = /^([a-z-]+):/i
-export const PROPERTY_BRACKETS = { OPEN: '[', CLOSE: ']' }
-export const GROUP_BRACKETS = { OPEN: '(', CLOSE: ')' }
-
-
-
-
 export const NEGATION_PREFIX = '-'
-export const OR_KEYWORD = 'OR'
-export const NULL_KEYWORD = 'null'
-export const REGEX_DELIMITER = '/'
-export const QUOTE_CHAR = '"'
-export const ESCAPE_CHAR = '\\'
-export const PROPERTY_SEPARATOR = ':'
-
 export const REGEX_FLAGS = { INSENSITIVE: 'i', SENSITIVE: '' }
 export const REGEX_GLOBAL_FLAG = 'g'
 

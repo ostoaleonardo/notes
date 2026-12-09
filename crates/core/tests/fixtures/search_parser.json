@@ -1,0 +1,3037 @@
+[
+	{
+		"query": "",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 0,
+			"raw": "",
+			"children": []
+		}
+	},
+	{
+		"query": " ",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 1,
+			"raw": " ",
+			"children": []
+		}
+	},
+	{
+		"query": "hello",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 5,
+			"raw": "hello",
+			"children": [
+				{
+					"type": "text",
+					"start": 0,
+					"end": 5,
+					"raw": "hello",
+					"value": "hello",
+					"phrase": false
+				}
+			]
+		}
+	},
+	{
+		"query": "hello world",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 11,
+			"raw": "hello world",
+			"children": [
+				{
+					"type": "text",
+					"start": 0,
+					"end": 5,
+					"raw": "hello",
+					"value": "hello",
+					"phrase": false
+				},
+				{
+					"type": "text",
+					"start": 6,
+					"end": 11,
+					"raw": "world",
+					"value": "world",
+					"phrase": false
+				}
+			]
+		}
+	},
+	{
+		"query": "\"exact phrase\"",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 14,
+			"raw": "\"exact phrase\"",
+			"children": [
+				{
+					"type": "text",
+					"start": 0,
+					"end": 14,
+					"raw": "\"exact phrase\"",
+					"value": "exact phrase",
+					"phrase": true
+				}
+			]
+		}
+	},
+	{
+		"query": "\"unterminated",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 13,
+			"raw": "\"unterminated",
+			"children": [
+				{
+					"type": "text",
+					"start": 0,
+					"end": 13,
+					"raw": "\"unterminated",
+					"value": "unterminated",
+					"phrase": true
+				}
+			]
+		}
+	},
+	{
+		"query": "\"esc \\\" quote\"",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 14,
+			"raw": "\"esc \\\" quote\"",
+			"children": [
+				{
+					"type": "text",
+					"start": 0,
+					"end": 14,
+					"raw": "\"esc \\\" quote\"",
+					"value": "esc \" quote",
+					"phrase": true
+				}
+			]
+		}
+	},
+	{
+		"query": "-excluded",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 9,
+			"raw": "-excluded",
+			"children": [
+				{
+					"type": "not",
+					"start": 0,
+					"end": 9,
+					"raw": "-excluded",
+					"child": {
+						"type": "text",
+						"start": 1,
+						"end": 9,
+						"raw": "excluded",
+						"value": "excluded",
+						"phrase": false
+					}
+				}
+			]
+		}
+	},
+	{
+		"query": "- spaced",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 8,
+			"raw": "- spaced",
+			"children": [
+				{
+					"type": "text",
+					"start": 0,
+					"end": 1,
+					"raw": "-",
+					"value": "-",
+					"phrase": false
+				},
+				{
+					"type": "text",
+					"start": 2,
+					"end": 8,
+					"raw": "spaced",
+					"value": "spaced",
+					"phrase": false
+				}
+			]
+		}
+	},
+	{
+		"query": "-(a b)",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 6,
+			"raw": "-(a b)",
+			"children": [
+				{
+					"type": "not",
+					"start": 0,
+					"end": 6,
+					"raw": "-(a b)",
+					"child": {
+						"type": "and",
+						"start": 1,
+						"end": 6,
+						"raw": "(a b)",
+						"children": [
+							{
+								"type": "text",
+								"start": 2,
+								"end": 3,
+								"raw": "a",
+								"value": "a",
+								"phrase": false
+							},
+							{
+								"type": "text",
+								"start": 4,
+								"end": 5,
+								"raw": "b",
+								"value": "b",
+								"phrase": false
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	{
+		"query": "a OR b",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 6,
+			"raw": "a OR b",
+			"children": [
+				{
+					"type": "or",
+					"start": 0,
+					"end": 6,
+					"raw": "a OR b",
+					"children": [
+						{
+							"type": "text",
+							"start": 0,
+							"end": 1,
+							"raw": "a",
+							"value": "a",
+							"phrase": false
+						},
+						{
+							"type": "text",
+							"start": 5,
+							"end": 6,
+							"raw": "b",
+							"value": "b",
+							"phrase": false
+						}
+					]
+				}
+			]
+		}
+	},
+	{
+		"query": "a OR b OR c",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 11,
+			"raw": "a OR b OR c",
+			"children": [
+				{
+					"type": "or",
+					"start": 0,
+					"end": 11,
+					"raw": "a OR b OR c",
+					"children": [
+						{
+							"type": "text",
+							"start": 0,
+							"end": 1,
+							"raw": "a",
+							"value": "a",
+							"phrase": false
+						},
+						{
+							"type": "text",
+							"start": 5,
+							"end": 6,
+							"raw": "b",
+							"value": "b",
+							"phrase": false
+						},
+						{
+							"type": "text",
+							"start": 10,
+							"end": 11,
+							"raw": "c",
+							"value": "c",
+							"phrase": false
+						}
+					]
+				}
+			]
+		}
+	},
+	{
+		"query": "a OR",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 4,
+			"raw": "a OR",
+			"children": [
+				{
+					"type": "text",
+					"start": 0,
+					"end": 1,
+					"raw": "a",
+					"value": "a",
+					"phrase": false
+				}
+			]
+		}
+	},
+	{
+		"query": "OR a",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 4,
+			"raw": "OR a",
+			"children": [
+				{
+					"type": "text",
+					"start": 3,
+					"end": 4,
+					"raw": "a",
+					"value": "a",
+					"phrase": false
+				}
+			]
+		}
+	},
+	{
+		"query": "(a OR b) c",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 10,
+			"raw": "(a OR b) c",
+			"children": [
+				{
+					"type": "or",
+					"start": 0,
+					"end": 8,
+					"raw": "(a OR b)",
+					"children": [
+						{
+							"type": "text",
+							"start": 1,
+							"end": 2,
+							"raw": "a",
+							"value": "a",
+							"phrase": false
+						},
+						{
+							"type": "text",
+							"start": 6,
+							"end": 7,
+							"raw": "b",
+							"value": "b",
+							"phrase": false
+						}
+					]
+				},
+				{
+					"type": "text",
+					"start": 9,
+					"end": 10,
+					"raw": "c",
+					"value": "c",
+					"phrase": false
+				}
+			]
+		}
+	},
+	{
+		"query": "(a b",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 4,
+			"raw": "(a b",
+			"children": [
+				{
+					"type": "text",
+					"start": 1,
+					"end": 2,
+					"raw": "a",
+					"value": "a",
+					"phrase": false
+				},
+				{
+					"type": "text",
+					"start": 3,
+					"end": 4,
+					"raw": "b",
+					"value": "b",
+					"phrase": false
+				}
+			]
+		}
+	},
+	{
+		"query": "a b)",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 4,
+			"raw": "a b)",
+			"children": [
+				{
+					"type": "text",
+					"start": 0,
+					"end": 1,
+					"raw": "a",
+					"value": "a",
+					"phrase": false
+				},
+				{
+					"type": "text",
+					"start": 2,
+					"end": 3,
+					"raw": "b",
+					"value": "b",
+					"phrase": false
+				}
+			]
+		}
+	},
+	{
+		"query": "()",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 2,
+			"raw": "()",
+			"children": []
+		}
+	},
+	{
+		"query": "(",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 1,
+			"raw": "(",
+			"children": []
+		}
+	},
+	{
+		"query": ")",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 1,
+			"raw": ")",
+			"children": []
+		}
+	},
+	{
+		"query": "a (b OR c) d",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 12,
+			"raw": "a (b OR c) d",
+			"children": [
+				{
+					"type": "text",
+					"start": 0,
+					"end": 1,
+					"raw": "a",
+					"value": "a",
+					"phrase": false
+				},
+				{
+					"type": "or",
+					"start": 2,
+					"end": 10,
+					"raw": "(b OR c)",
+					"children": [
+						{
+							"type": "text",
+							"start": 3,
+							"end": 4,
+							"raw": "b",
+							"value": "b",
+							"phrase": false
+						},
+						{
+							"type": "text",
+							"start": 8,
+							"end": 9,
+							"raw": "c",
+							"value": "c",
+							"phrase": false
+						}
+					]
+				},
+				{
+					"type": "text",
+					"start": 11,
+					"end": 12,
+					"raw": "d",
+					"value": "d",
+					"phrase": false
+				}
+			]
+		}
+	},
+	{
+		"query": "tag:work",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 8,
+			"raw": "tag:work",
+			"children": [
+				{
+					"type": "filter",
+					"start": 0,
+					"end": 8,
+					"raw": "tag:work",
+					"name": "tag",
+					"argument": {
+						"type": "text",
+						"start": 4,
+						"end": 8,
+						"raw": "work",
+						"value": "work",
+						"phrase": false
+					}
+				}
+			]
+		}
+	},
+	{
+		"query": "tag:#work",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 9,
+			"raw": "tag:#work",
+			"children": [
+				{
+					"type": "filter",
+					"start": 0,
+					"end": 9,
+					"raw": "tag:#work",
+					"name": "tag",
+					"argument": {
+						"type": "text",
+						"start": 4,
+						"end": 9,
+						"raw": "#work",
+						"value": "#work",
+						"phrase": false
+					}
+				}
+			]
+		}
+	},
+	{
+		"query": "tag:",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 4,
+			"raw": "tag:",
+			"children": [
+				{
+					"type": "text",
+					"start": 0,
+					"end": 4,
+					"raw": "tag:",
+					"value": "tag:",
+					"phrase": false
+				}
+			]
+		}
+	},
+	{
+		"query": "tag:\"two words\"",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 15,
+			"raw": "tag:\"two words\"",
+			"children": [
+				{
+					"type": "filter",
+					"start": 0,
+					"end": 15,
+					"raw": "tag:\"two words\"",
+					"name": "tag",
+					"argument": {
+						"type": "text",
+						"start": 4,
+						"end": 15,
+						"raw": "\"two words\"",
+						"value": "two words",
+						"phrase": true
+					}
+				}
+			]
+		}
+	},
+	{
+		"query": "TAG:Work",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 8,
+			"raw": "TAG:Work",
+			"children": [
+				{
+					"type": "filter",
+					"start": 0,
+					"end": 8,
+					"raw": "TAG:Work",
+					"name": "tag",
+					"argument": {
+						"type": "text",
+						"start": 4,
+						"end": 8,
+						"raw": "Work",
+						"value": "Work",
+						"phrase": false
+					}
+				}
+			]
+		}
+	},
+	{
+		"query": "tag:(a OR b)",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 12,
+			"raw": "tag:(a OR b)",
+			"children": [
+				{
+					"type": "text",
+					"start": 0,
+					"end": 4,
+					"raw": "tag:",
+					"value": "tag:",
+					"phrase": false
+				},
+				{
+					"type": "or",
+					"start": 4,
+					"end": 12,
+					"raw": "(a OR b)",
+					"children": [
+						{
+							"type": "text",
+							"start": 5,
+							"end": 6,
+							"raw": "a",
+							"value": "a",
+							"phrase": false
+						},
+						{
+							"type": "text",
+							"start": 10,
+							"end": 11,
+							"raw": "b",
+							"value": "b",
+							"phrase": false
+						}
+					]
+				}
+			]
+		}
+	},
+	{
+		"query": "file:notes",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 10,
+			"raw": "file:notes",
+			"children": [
+				{
+					"type": "filter",
+					"start": 0,
+					"end": 10,
+					"raw": "file:notes",
+					"name": "file",
+					"argument": {
+						"type": "text",
+						"start": 5,
+						"end": 10,
+						"raw": "notes",
+						"value": "notes",
+						"phrase": false
+					}
+				}
+			]
+		}
+	},
+	{
+		"query": "path:\"a b\"",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 10,
+			"raw": "path:\"a b\"",
+			"children": [
+				{
+					"type": "filter",
+					"start": 0,
+					"end": 10,
+					"raw": "path:\"a b\"",
+					"name": "path",
+					"argument": {
+						"type": "text",
+						"start": 5,
+						"end": 10,
+						"raw": "\"a b\"",
+						"value": "a b",
+						"phrase": true
+					}
+				}
+			]
+		}
+	},
+	{
+		"query": "content:foo",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 11,
+			"raw": "content:foo",
+			"children": [
+				{
+					"type": "filter",
+					"start": 0,
+					"end": 11,
+					"raw": "content:foo",
+					"name": "content",
+					"argument": {
+						"type": "text",
+						"start": 8,
+						"end": 11,
+						"raw": "foo",
+						"value": "foo",
+						"phrase": false
+					}
+				}
+			]
+		}
+	},
+	{
+		"query": "match-case:Foo",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 14,
+			"raw": "match-case:Foo",
+			"children": [
+				{
+					"type": "filter",
+					"start": 0,
+					"end": 14,
+					"raw": "match-case:Foo",
+					"name": "match-case",
+					"argument": {
+						"type": "text",
+						"start": 11,
+						"end": 14,
+						"raw": "Foo",
+						"value": "Foo",
+						"phrase": false
+					}
+				}
+			]
+		}
+	},
+	{
+		"query": "ignore-case:Foo",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 15,
+			"raw": "ignore-case:Foo",
+			"children": [
+				{
+					"type": "filter",
+					"start": 0,
+					"end": 15,
+					"raw": "ignore-case:Foo",
+					"name": "ignore-case",
+					"argument": {
+						"type": "text",
+						"start": 12,
+						"end": 15,
+						"raw": "Foo",
+						"value": "Foo",
+						"phrase": false
+					}
+				}
+			]
+		}
+	},
+	{
+		"query": "line:(a b)",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 10,
+			"raw": "line:(a b)",
+			"children": [
+				{
+					"type": "filter",
+					"start": 0,
+					"end": 10,
+					"raw": "line:(a b)",
+					"name": "line",
+					"argument": {
+						"type": "and",
+						"start": 6,
+						"end": 9,
+						"raw": "a b",
+						"children": [
+							{
+								"type": "text",
+								"start": 6,
+								"end": 7,
+								"raw": "a",
+								"value": "a",
+								"phrase": false
+							},
+							{
+								"type": "text",
+								"start": 8,
+								"end": 9,
+								"raw": "b",
+								"value": "b",
+								"phrase": false
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	{
+		"query": "block:(a OR b)",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 14,
+			"raw": "block:(a OR b)",
+			"children": [
+				{
+					"type": "filter",
+					"start": 0,
+					"end": 14,
+					"raw": "block:(a OR b)",
+					"name": "block",
+					"argument": {
+						"type": "or",
+						"start": 7,
+						"end": 13,
+						"raw": "a OR b",
+						"children": [
+							{
+								"type": "text",
+								"start": 7,
+								"end": 8,
+								"raw": "a",
+								"value": "a",
+								"phrase": false
+							},
+							{
+								"type": "text",
+								"start": 12,
+								"end": 13,
+								"raw": "b",
+								"value": "b",
+								"phrase": false
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	{
+		"query": "section:x",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 9,
+			"raw": "section:x",
+			"children": [
+				{
+					"type": "filter",
+					"start": 0,
+					"end": 9,
+					"raw": "section:x",
+					"name": "section",
+					"argument": {
+						"type": "text",
+						"start": 8,
+						"end": 9,
+						"raw": "x",
+						"value": "x",
+						"phrase": false
+					}
+				}
+			]
+		}
+	},
+	{
+		"query": "task:todo",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 9,
+			"raw": "task:todo",
+			"children": [
+				{
+					"type": "filter",
+					"start": 0,
+					"end": 9,
+					"raw": "task:todo",
+					"name": "task",
+					"argument": {
+						"type": "text",
+						"start": 5,
+						"end": 9,
+						"raw": "todo",
+						"value": "todo",
+						"phrase": false
+					}
+				}
+			]
+		}
+	},
+	{
+		"query": "task-todo:",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 10,
+			"raw": "task-todo:",
+			"children": [
+				{
+					"type": "filter",
+					"start": 0,
+					"end": 10,
+					"raw": "task-todo:",
+					"name": "task-todo",
+					"argument": null
+				}
+			]
+		}
+	},
+	{
+		"query": "task-done:fix",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 13,
+			"raw": "task-done:fix",
+			"children": [
+				{
+					"type": "filter",
+					"start": 0,
+					"end": 13,
+					"raw": "task-done:fix",
+					"name": "task-done",
+					"argument": {
+						"type": "text",
+						"start": 10,
+						"end": 13,
+						"raw": "fix",
+						"value": "fix",
+						"phrase": false
+					}
+				}
+			]
+		}
+	},
+	{
+		"query": "task:",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 5,
+			"raw": "task:",
+			"children": [
+				{
+					"type": "filter",
+					"start": 0,
+					"end": 5,
+					"raw": "task:",
+					"name": "task",
+					"argument": null
+				}
+			]
+		}
+	},
+	{
+		"query": "task-todo",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 9,
+			"raw": "task-todo",
+			"children": [
+				{
+					"type": "text",
+					"start": 0,
+					"end": 9,
+					"raw": "task-todo",
+					"value": "task-todo",
+					"phrase": false
+				}
+			]
+		}
+	},
+	{
+		"query": "has:images",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 10,
+			"raw": "has:images",
+			"children": [
+				{
+					"type": "filter",
+					"start": 0,
+					"end": 10,
+					"raw": "has:images",
+					"name": "has",
+					"argument": {
+						"type": "text",
+						"start": 4,
+						"end": 10,
+						"raw": "images",
+						"value": "images",
+						"phrase": false
+					}
+				}
+			]
+		}
+	},
+	{
+		"query": "has:files",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 9,
+			"raw": "has:files",
+			"children": [
+				{
+					"type": "filter",
+					"start": 0,
+					"end": 9,
+					"raw": "has:files",
+					"name": "has",
+					"argument": {
+						"type": "text",
+						"start": 4,
+						"end": 9,
+						"raw": "files",
+						"value": "files",
+						"phrase": false
+					}
+				}
+			]
+		}
+	},
+	{
+		"query": "has:video",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 9,
+			"raw": "has:video",
+			"children": [
+				{
+					"type": "text",
+					"start": 0,
+					"end": 9,
+					"raw": "has:video",
+					"value": "has:video",
+					"phrase": false
+				}
+			]
+		}
+	},
+	{
+		"query": "has:",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 4,
+			"raw": "has:",
+			"children": [
+				{
+					"type": "text",
+					"start": 0,
+					"end": 4,
+					"raw": "has:",
+					"value": "has:",
+					"phrase": false
+				}
+			]
+		}
+	},
+	{
+		"query": "is:pinned",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 9,
+			"raw": "is:pinned",
+			"children": [
+				{
+					"type": "filter",
+					"start": 0,
+					"end": 9,
+					"raw": "is:pinned",
+					"name": "is",
+					"argument": {
+						"type": "text",
+						"start": 3,
+						"end": 9,
+						"raw": "pinned",
+						"value": "pinned",
+						"phrase": false
+					}
+				}
+			]
+		}
+	},
+	{
+		"query": "is:other",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 8,
+			"raw": "is:other",
+			"children": [
+				{
+					"type": "text",
+					"start": 0,
+					"end": 8,
+					"raw": "is:other",
+					"value": "is:other",
+					"phrase": false
+				}
+			]
+		}
+	},
+	{
+		"query": "unknown:value",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 13,
+			"raw": "unknown:value",
+			"children": [
+				{
+					"type": "text",
+					"start": 0,
+					"end": 13,
+					"raw": "unknown:value",
+					"value": "unknown:value",
+					"phrase": false
+				}
+			]
+		}
+	},
+	{
+		"query": "a:b",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 3,
+			"raw": "a:b",
+			"children": [
+				{
+					"type": "text",
+					"start": 0,
+					"end": 3,
+					"raw": "a:b",
+					"value": "a:b",
+					"phrase": false
+				}
+			]
+		}
+	},
+	{
+		"query": "file:/re.x/",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 11,
+			"raw": "file:/re.x/",
+			"children": [
+				{
+					"type": "filter",
+					"start": 0,
+					"end": 11,
+					"raw": "file:/re.x/",
+					"name": "file",
+					"argument": {
+						"type": "regex",
+						"start": 5,
+						"end": 11,
+						"raw": "/re.x/",
+						"pattern": "re.x"
+					}
+				}
+			]
+		}
+	},
+	{
+		"query": "/regex/",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 7,
+			"raw": "/regex/",
+			"children": [
+				{
+					"type": "regex",
+					"start": 0,
+					"end": 7,
+					"raw": "/regex/",
+					"pattern": "regex"
+				}
+			]
+		}
+	},
+	{
+		"query": "/re gex/",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 8,
+			"raw": "/re gex/",
+			"children": [
+				{
+					"type": "regex",
+					"start": 0,
+					"end": 8,
+					"raw": "/re gex/",
+					"pattern": "re gex"
+				}
+			]
+		}
+	},
+	{
+		"query": "/a(/",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 4,
+			"raw": "/a(/",
+			"children": [
+				{
+					"type": "text",
+					"start": 0,
+					"end": 2,
+					"raw": "/a",
+					"value": "/a",
+					"phrase": false
+				},
+				{
+					"type": "text",
+					"start": 2,
+					"end": 4,
+					"raw": "(/",
+					"value": "/",
+					"phrase": false
+				}
+			]
+		}
+	},
+	{
+		"query": "//",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 2,
+			"raw": "//",
+			"children": [
+				{
+					"type": "text",
+					"start": 0,
+					"end": 2,
+					"raw": "//",
+					"value": "//",
+					"phrase": false
+				}
+			]
+		}
+	},
+	{
+		"query": "/a/b",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 4,
+			"raw": "/a/b",
+			"children": [
+				{
+					"type": "text",
+					"start": 0,
+					"end": 4,
+					"raw": "/a/b",
+					"value": "/a/b",
+					"phrase": false
+				}
+			]
+		}
+	},
+	{
+		"query": "/a/ b",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 5,
+			"raw": "/a/ b",
+			"children": [
+				{
+					"type": "regex",
+					"start": 0,
+					"end": 3,
+					"raw": "/a/",
+					"pattern": "a"
+				},
+				{
+					"type": "text",
+					"start": 4,
+					"end": 5,
+					"raw": "b",
+					"value": "b",
+					"phrase": false
+				}
+			]
+		}
+	},
+	{
+		"query": "(/a/)",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 5,
+			"raw": "(/a/)",
+			"children": [
+				{
+					"type": "regex",
+					"start": 0,
+					"end": 5,
+					"raw": "(/a/)",
+					"pattern": "a"
+				}
+			]
+		}
+	},
+	{
+		"query": "/a\\/b/",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 6,
+			"raw": "/a\\/b/",
+			"children": [
+				{
+					"type": "regex",
+					"start": 0,
+					"end": 6,
+					"raw": "/a\\/b/",
+					"pattern": "a\\/b"
+				}
+			]
+		}
+	},
+	{
+		"query": "/a\\/",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 4,
+			"raw": "/a\\/",
+			"children": [
+				{
+					"type": "text",
+					"start": 0,
+					"end": 4,
+					"raw": "/a\\/",
+					"value": "/a\\/",
+					"phrase": false
+				}
+			]
+		}
+	},
+	{
+		"query": "file:/x+/ y",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 11,
+			"raw": "file:/x+/ y",
+			"children": [
+				{
+					"type": "filter",
+					"start": 0,
+					"end": 9,
+					"raw": "file:/x+/",
+					"name": "file",
+					"argument": {
+						"type": "regex",
+						"start": 5,
+						"end": 9,
+						"raw": "/x+/",
+						"pattern": "x+"
+					}
+				},
+				{
+					"type": "text",
+					"start": 10,
+					"end": 11,
+					"raw": "y",
+					"value": "y",
+					"phrase": false
+				}
+			]
+		}
+	},
+	{
+		"query": "[prop]",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 6,
+			"raw": "[prop]",
+			"children": [
+				{
+					"type": "property",
+					"start": 0,
+					"end": 6,
+					"raw": "[prop]",
+					"key": "prop",
+					"expression": null
+				}
+			]
+		}
+	},
+	{
+		"query": "[prop:value]",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 12,
+			"raw": "[prop:value]",
+			"children": [
+				{
+					"type": "property",
+					"start": 0,
+					"end": 12,
+					"raw": "[prop:value]",
+					"key": "prop",
+					"expression": {
+						"type": "and",
+						"start": 0,
+						"end": 5,
+						"raw": "value",
+						"children": [
+							{
+								"type": "text",
+								"start": 0,
+								"end": 5,
+								"raw": "value",
+								"value": "value",
+								"phrase": false
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	{
+		"query": "[Prop: Value ]",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 14,
+			"raw": "[Prop: Value ]",
+			"children": [
+				{
+					"type": "property",
+					"start": 0,
+					"end": 14,
+					"raw": "[Prop: Value ]",
+					"key": "prop",
+					"expression": {
+						"type": "and",
+						"start": 0,
+						"end": 7,
+						"raw": " Value ",
+						"children": [
+							{
+								"type": "text",
+								"start": 1,
+								"end": 6,
+								"raw": "Value",
+								"value": "Value",
+								"phrase": false
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	{
+		"query": "[prop:>5]",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 9,
+			"raw": "[prop:>5]",
+			"children": [
+				{
+					"type": "property",
+					"start": 0,
+					"end": 9,
+					"raw": "[prop:>5]",
+					"key": "prop",
+					"expression": {
+						"type": "and",
+						"start": 0,
+						"end": 2,
+						"raw": ">5",
+						"children": [
+							{
+								"type": "compare",
+								"start": 0,
+								"end": 2,
+								"raw": ">5",
+								"operator": ">",
+								"value": "5"
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	{
+		"query": "[prop:<=5 OR >=9]",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 17,
+			"raw": "[prop:<=5 OR >=9]",
+			"children": [
+				{
+					"type": "property",
+					"start": 0,
+					"end": 17,
+					"raw": "[prop:<=5 OR >=9]",
+					"key": "prop",
+					"expression": {
+						"type": "and",
+						"start": 0,
+						"end": 10,
+						"raw": "<=5 OR >=9",
+						"children": [
+							{
+								"type": "or",
+								"start": 0,
+								"end": 10,
+								"raw": "<=5 OR >=9",
+								"children": [
+									{
+										"type": "compare",
+										"start": 0,
+										"end": 3,
+										"raw": "<=5",
+										"operator": "<=",
+										"value": "5"
+									},
+									{
+										"type": "compare",
+										"start": 7,
+										"end": 10,
+										"raw": ">=9",
+										"operator": ">=",
+										"value": "9"
+									}
+								]
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	{
+		"query": "[prop:null]",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 11,
+			"raw": "[prop:null]",
+			"children": [
+				{
+					"type": "property",
+					"start": 0,
+					"end": 11,
+					"raw": "[prop:null]",
+					"key": "prop",
+					"expression": {
+						"type": "and",
+						"start": 0,
+						"end": 4,
+						"raw": "null",
+						"children": [
+							{
+								"type": "null",
+								"start": 0,
+								"end": 4,
+								"raw": "null"
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	{
+		"query": "[prop:\"a b\"]",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 12,
+			"raw": "[prop:\"a b\"]",
+			"children": [
+				{
+					"type": "property",
+					"start": 0,
+					"end": 12,
+					"raw": "[prop:\"a b\"]",
+					"key": "prop",
+					"expression": {
+						"type": "and",
+						"start": 0,
+						"end": 5,
+						"raw": "\"a b\"",
+						"children": [
+							{
+								"type": "text",
+								"start": 0,
+								"end": 5,
+								"raw": "\"a b\"",
+								"value": "a b",
+								"phrase": true
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	{
+		"query": "[]",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 2,
+			"raw": "[]",
+			"children": [
+				{
+					"type": "text",
+					"start": 0,
+					"end": 2,
+					"raw": "[]",
+					"value": "[]",
+					"phrase": false
+				}
+			]
+		}
+	},
+	{
+		"query": "[:x]",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 4,
+			"raw": "[:x]",
+			"children": [
+				{
+					"type": "text",
+					"start": 0,
+					"end": 4,
+					"raw": "[:x]",
+					"value": "[:x]",
+					"phrase": false
+				}
+			]
+		}
+	},
+	{
+		"query": "[prop",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 5,
+			"raw": "[prop",
+			"children": [
+				{
+					"type": "property",
+					"start": 0,
+					"end": 5,
+					"raw": "[prop",
+					"key": "prop",
+					"expression": null
+				}
+			]
+		}
+	},
+	{
+		"query": "[prop:a[b]]",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 11,
+			"raw": "[prop:a[b]]",
+			"children": [
+				{
+					"type": "property",
+					"start": 0,
+					"end": 11,
+					"raw": "[prop:a[b]]",
+					"key": "prop",
+					"expression": {
+						"type": "and",
+						"start": 0,
+						"end": 4,
+						"raw": "a[b]",
+						"children": [
+							{
+								"type": "text",
+								"start": 0,
+								"end": 4,
+								"raw": "a[b]",
+								"value": "a[b]",
+								"phrase": false
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	{
+		"query": "[prop:\"]\"]",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 10,
+			"raw": "[prop:\"]\"]",
+			"children": [
+				{
+					"type": "property",
+					"start": 0,
+					"end": 10,
+					"raw": "[prop:\"]\"]",
+					"key": "prop",
+					"expression": {
+						"type": "and",
+						"start": 0,
+						"end": 3,
+						"raw": "\"]\"",
+						"children": [
+							{
+								"type": "text",
+								"start": 0,
+								"end": 3,
+								"raw": "\"]\"",
+								"value": "]",
+								"phrase": true
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	{
+		"query": "[a:b] [c:d]",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 11,
+			"raw": "[a:b] [c:d]",
+			"children": [
+				{
+					"type": "property",
+					"start": 0,
+					"end": 5,
+					"raw": "[a:b]",
+					"key": "a",
+					"expression": {
+						"type": "and",
+						"start": 0,
+						"end": 1,
+						"raw": "b",
+						"children": [
+							{
+								"type": "text",
+								"start": 0,
+								"end": 1,
+								"raw": "b",
+								"value": "b",
+								"phrase": false
+							}
+						]
+					}
+				},
+				{
+					"type": "property",
+					"start": 6,
+					"end": 11,
+					"raw": "[c:d]",
+					"key": "c",
+					"expression": {
+						"type": "and",
+						"start": 0,
+						"end": 1,
+						"raw": "d",
+						"children": [
+							{
+								"type": "text",
+								"start": 0,
+								"end": 1,
+								"raw": "d",
+								"value": "d",
+								"phrase": false
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	{
+		"query": "x [a:b] -y",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 10,
+			"raw": "x [a:b] -y",
+			"children": [
+				{
+					"type": "text",
+					"start": 0,
+					"end": 1,
+					"raw": "x",
+					"value": "x",
+					"phrase": false
+				},
+				{
+					"type": "property",
+					"start": 2,
+					"end": 7,
+					"raw": "[a:b]",
+					"key": "a",
+					"expression": {
+						"type": "and",
+						"start": 0,
+						"end": 1,
+						"raw": "b",
+						"children": [
+							{
+								"type": "text",
+								"start": 0,
+								"end": 1,
+								"raw": "b",
+								"value": "b",
+								"phrase": false
+							}
+						]
+					}
+				},
+				{
+					"type": "not",
+					"start": 8,
+					"end": 10,
+					"raw": "-y",
+					"child": {
+						"type": "text",
+						"start": 9,
+						"end": 10,
+						"raw": "y",
+						"value": "y",
+						"phrase": false
+					}
+				}
+			]
+		}
+	},
+	{
+		"query": "café niño",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 9,
+			"raw": "café niño",
+			"children": [
+				{
+					"type": "text",
+					"start": 0,
+					"end": 4,
+					"raw": "café",
+					"value": "café",
+					"phrase": false
+				},
+				{
+					"type": "text",
+					"start": 5,
+					"end": 9,
+					"raw": "niño",
+					"value": "niño",
+					"phrase": false
+				}
+			]
+		}
+	},
+	{
+		"query": "😀 emoji",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 8,
+			"raw": "😀 emoji",
+			"children": [
+				{
+					"type": "text",
+					"start": 0,
+					"end": 2,
+					"raw": "😀",
+					"value": "😀",
+					"phrase": false
+				},
+				{
+					"type": "text",
+					"start": 3,
+					"end": 8,
+					"raw": "emoji",
+					"value": "emoji",
+					"phrase": false
+				}
+			]
+		}
+	},
+	{
+		"query": "\"😀 q\" tag:é",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 12,
+			"raw": "\"😀 q\" tag:é",
+			"children": [
+				{
+					"type": "text",
+					"start": 0,
+					"end": 6,
+					"raw": "\"😀 q\"",
+					"value": "😀 q",
+					"phrase": true
+				},
+				{
+					"type": "filter",
+					"start": 7,
+					"end": 12,
+					"raw": "tag:é",
+					"name": "tag",
+					"argument": {
+						"type": "text",
+						"start": 11,
+						"end": 12,
+						"raw": "é",
+						"value": "é",
+						"phrase": false
+					}
+				}
+			]
+		}
+	},
+	{
+		"query": "a b",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 3,
+			"raw": "a b",
+			"children": [
+				{
+					"type": "text",
+					"start": 0,
+					"end": 1,
+					"raw": "a",
+					"value": "a",
+					"phrase": false
+				},
+				{
+					"type": "text",
+					"start": 2,
+					"end": 3,
+					"raw": "b",
+					"value": "b",
+					"phrase": false
+				}
+			]
+		}
+	},
+	{
+		"query": "a　b",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 3,
+			"raw": "a　b",
+			"children": [
+				{
+					"type": "text",
+					"start": 0,
+					"end": 1,
+					"raw": "a",
+					"value": "a",
+					"phrase": false
+				},
+				{
+					"type": "text",
+					"start": 2,
+					"end": 3,
+					"raw": "b",
+					"value": "b",
+					"phrase": false
+				}
+			]
+		}
+	},
+	{
+		"query": "tab\tsep",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 7,
+			"raw": "tab\tsep",
+			"children": [
+				{
+					"type": "text",
+					"start": 0,
+					"end": 3,
+					"raw": "tab",
+					"value": "tab",
+					"phrase": false
+				},
+				{
+					"type": "text",
+					"start": 4,
+					"end": 7,
+					"raw": "sep",
+					"value": "sep",
+					"phrase": false
+				}
+			]
+		}
+	},
+	{
+		"query": "x\ny",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 3,
+			"raw": "x\ny",
+			"children": [
+				{
+					"type": "text",
+					"start": 0,
+					"end": 1,
+					"raw": "x",
+					"value": "x",
+					"phrase": false
+				},
+				{
+					"type": "text",
+					"start": 2,
+					"end": 3,
+					"raw": "y",
+					"value": "y",
+					"phrase": false
+				}
+			]
+		}
+	},
+	{
+		"query": "[ünï:ä]",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 7,
+			"raw": "[ünï:ä]",
+			"children": [
+				{
+					"type": "property",
+					"start": 0,
+					"end": 7,
+					"raw": "[ünï:ä]",
+					"key": "ünï",
+					"expression": {
+						"type": "and",
+						"start": 0,
+						"end": 1,
+						"raw": "ä",
+						"children": [
+							{
+								"type": "text",
+								"start": 0,
+								"end": 1,
+								"raw": "ä",
+								"value": "ä",
+								"phrase": false
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	{
+		"query": "file:😀",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 7,
+			"raw": "file:😀",
+			"children": [
+				{
+					"type": "filter",
+					"start": 0,
+					"end": 7,
+					"raw": "file:😀",
+					"name": "file",
+					"argument": {
+						"type": "text",
+						"start": 5,
+						"end": 7,
+						"raw": "😀",
+						"value": "😀",
+						"phrase": false
+					}
+				}
+			]
+		}
+	},
+	{
+		"query": "path:(a) OR file:(b)",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 20,
+			"raw": "path:(a) OR file:(b)",
+			"children": [
+				{
+					"type": "or",
+					"start": 0,
+					"end": 20,
+					"raw": "path:(a) OR file:(b)",
+					"children": [
+						{
+							"type": "filter",
+							"start": 0,
+							"end": 8,
+							"raw": "path:(a)",
+							"name": "path",
+							"argument": {
+								"type": "text",
+								"start": 6,
+								"end": 7,
+								"raw": "a",
+								"value": "a",
+								"phrase": false
+							}
+						},
+						{
+							"type": "filter",
+							"start": 12,
+							"end": 20,
+							"raw": "file:(b)",
+							"name": "file",
+							"argument": {
+								"type": "text",
+								"start": 18,
+								"end": 19,
+								"raw": "b",
+								"value": "b",
+								"phrase": false
+							}
+						}
+					]
+				}
+			]
+		}
+	},
+	{
+		"query": "-tag:x",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 6,
+			"raw": "-tag:x",
+			"children": [
+				{
+					"type": "not",
+					"start": 0,
+					"end": 6,
+					"raw": "-tag:x",
+					"child": {
+						"type": "filter",
+						"start": 1,
+						"end": 6,
+						"raw": "tag:x",
+						"name": "tag",
+						"argument": {
+							"type": "text",
+							"start": 5,
+							"end": 6,
+							"raw": "x",
+							"value": "x",
+							"phrase": false
+						}
+					}
+				}
+			]
+		}
+	},
+	{
+		"query": "-file:\"a b\" c",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 13,
+			"raw": "-file:\"a b\" c",
+			"children": [
+				{
+					"type": "not",
+					"start": 0,
+					"end": 11,
+					"raw": "-file:\"a b\"",
+					"child": {
+						"type": "filter",
+						"start": 1,
+						"end": 11,
+						"raw": "file:\"a b\"",
+						"name": "file",
+						"argument": {
+							"type": "text",
+							"start": 6,
+							"end": 11,
+							"raw": "\"a b\"",
+							"value": "a b",
+							"phrase": true
+						}
+					}
+				},
+				{
+					"type": "text",
+					"start": 12,
+					"end": 13,
+					"raw": "c",
+					"value": "c",
+					"phrase": false
+				}
+			]
+		}
+	},
+	{
+		"query": "(-a) -(b)",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 9,
+			"raw": "(-a) -(b)",
+			"children": [
+				{
+					"type": "not",
+					"start": 0,
+					"end": 4,
+					"raw": "(-a)",
+					"child": {
+						"type": "text",
+						"start": 2,
+						"end": 3,
+						"raw": "a",
+						"value": "a",
+						"phrase": false
+					}
+				},
+				{
+					"type": "not",
+					"start": 5,
+					"end": 9,
+					"raw": "-(b)",
+					"child": {
+						"type": "text",
+						"start": 6,
+						"end": 9,
+						"raw": "(b)",
+						"value": "b",
+						"phrase": false
+					}
+				}
+			]
+		}
+	},
+	{
+		"query": "a OR (b c)",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 10,
+			"raw": "a OR (b c)",
+			"children": [
+				{
+					"type": "or",
+					"start": 0,
+					"end": 10,
+					"raw": "a OR (b c)",
+					"children": [
+						{
+							"type": "text",
+							"start": 0,
+							"end": 1,
+							"raw": "a",
+							"value": "a",
+							"phrase": false
+						},
+						{
+							"type": "and",
+							"start": 5,
+							"end": 10,
+							"raw": "(b c)",
+							"children": [
+								{
+									"type": "text",
+									"start": 6,
+									"end": 7,
+									"raw": "b",
+									"value": "b",
+									"phrase": false
+								},
+								{
+									"type": "text",
+									"start": 8,
+									"end": 9,
+									"raw": "c",
+									"value": "c",
+									"phrase": false
+								}
+							]
+						}
+					]
+				}
+			]
+		}
+	},
+	{
+		"query": "a OR (b OR c)",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 13,
+			"raw": "a OR (b OR c)",
+			"children": [
+				{
+					"type": "or",
+					"start": 0,
+					"end": 13,
+					"raw": "a OR (b OR c)",
+					"children": [
+						{
+							"type": "text",
+							"start": 0,
+							"end": 1,
+							"raw": "a",
+							"value": "a",
+							"phrase": false
+						},
+						{
+							"type": "or",
+							"start": 5,
+							"end": 13,
+							"raw": "(b OR c)",
+							"children": [
+								{
+									"type": "text",
+									"start": 6,
+									"end": 7,
+									"raw": "b",
+									"value": "b",
+									"phrase": false
+								},
+								{
+									"type": "text",
+									"start": 11,
+									"end": 12,
+									"raw": "c",
+									"value": "c",
+									"phrase": false
+								}
+							]
+						}
+					]
+				}
+			]
+		}
+	},
+	{
+		"query": "(a OR b) OR c",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 13,
+			"raw": "(a OR b) OR c",
+			"children": [
+				{
+					"type": "or",
+					"start": 0,
+					"end": 13,
+					"raw": "(a OR b) OR c",
+					"children": [
+						{
+							"type": "or",
+							"start": 0,
+							"end": 8,
+							"raw": "(a OR b)",
+							"children": [
+								{
+									"type": "text",
+									"start": 1,
+									"end": 2,
+									"raw": "a",
+									"value": "a",
+									"phrase": false
+								},
+								{
+									"type": "text",
+									"start": 6,
+									"end": 7,
+									"raw": "b",
+									"value": "b",
+									"phrase": false
+								}
+							]
+						},
+						{
+							"type": "text",
+							"start": 12,
+							"end": 13,
+							"raw": "c",
+							"value": "c",
+							"phrase": false
+						}
+					]
+				}
+			]
+		}
+	},
+	{
+		"query": "OR",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 2,
+			"raw": "OR",
+			"children": []
+		}
+	},
+	{
+		"query": "a OR OR b",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 9,
+			"raw": "a OR OR b",
+			"children": [
+				{
+					"type": "or",
+					"start": 0,
+					"end": 9,
+					"raw": "a OR OR b",
+					"children": [
+						{
+							"type": "text",
+							"start": 0,
+							"end": 1,
+							"raw": "a",
+							"value": "a",
+							"phrase": false
+						},
+						{
+							"type": "text",
+							"start": 8,
+							"end": 9,
+							"raw": "b",
+							"value": "b",
+							"phrase": false
+						}
+					]
+				}
+			]
+		}
+	},
+	{
+		"query": "a  OR  b",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 8,
+			"raw": "a  OR  b",
+			"children": [
+				{
+					"type": "or",
+					"start": 0,
+					"end": 8,
+					"raw": "a  OR  b",
+					"children": [
+						{
+							"type": "text",
+							"start": 0,
+							"end": 1,
+							"raw": "a",
+							"value": "a",
+							"phrase": false
+						},
+						{
+							"type": "text",
+							"start": 7,
+							"end": 8,
+							"raw": "b",
+							"value": "b",
+							"phrase": false
+						}
+					]
+				}
+			]
+		}
+	},
+	{
+		"query": "aOR b",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 5,
+			"raw": "aOR b",
+			"children": [
+				{
+					"type": "text",
+					"start": 0,
+					"end": 3,
+					"raw": "aOR",
+					"value": "aOR",
+					"phrase": false
+				},
+				{
+					"type": "text",
+					"start": 4,
+					"end": 5,
+					"raw": "b",
+					"value": "b",
+					"phrase": false
+				}
+			]
+		}
+	},
+	{
+		"query": "a ORb",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 5,
+			"raw": "a ORb",
+			"children": [
+				{
+					"type": "text",
+					"start": 0,
+					"end": 1,
+					"raw": "a",
+					"value": "a",
+					"phrase": false
+				},
+				{
+					"type": "text",
+					"start": 2,
+					"end": 5,
+					"raw": "ORb",
+					"value": "ORb",
+					"phrase": false
+				}
+			]
+		}
+	},
+	{
+		"query": "a OR(b)",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 7,
+			"raw": "a OR(b)",
+			"children": [
+				{
+					"type": "or",
+					"start": 0,
+					"end": 7,
+					"raw": "a OR(b)",
+					"children": [
+						{
+							"type": "text",
+							"start": 0,
+							"end": 1,
+							"raw": "a",
+							"value": "a",
+							"phrase": false
+						},
+						{
+							"type": "text",
+							"start": 4,
+							"end": 7,
+							"raw": "(b)",
+							"value": "b",
+							"phrase": false
+						}
+					]
+				}
+			]
+		}
+	},
+	{
+		"query": "tag:a tag:b",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 11,
+			"raw": "tag:a tag:b",
+			"children": [
+				{
+					"type": "filter",
+					"start": 0,
+					"end": 5,
+					"raw": "tag:a",
+					"name": "tag",
+					"argument": {
+						"type": "text",
+						"start": 4,
+						"end": 5,
+						"raw": "a",
+						"value": "a",
+						"phrase": false
+					}
+				},
+				{
+					"type": "filter",
+					"start": 6,
+					"end": 11,
+					"raw": "tag:b",
+					"name": "tag",
+					"argument": {
+						"type": "text",
+						"start": 10,
+						"end": 11,
+						"raw": "b",
+						"value": "b",
+						"phrase": false
+					}
+				}
+			]
+		}
+	},
+	{
+		"query": "\"a\" \"b\"",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 7,
+			"raw": "\"a\" \"b\"",
+			"children": [
+				{
+					"type": "text",
+					"start": 0,
+					"end": 3,
+					"raw": "\"a\"",
+					"value": "a",
+					"phrase": true
+				},
+				{
+					"type": "text",
+					"start": 4,
+					"end": 7,
+					"raw": "\"b\"",
+					"value": "b",
+					"phrase": true
+				}
+			]
+		}
+	},
+	{
+		"query": "file:\"unterminated",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 18,
+			"raw": "file:\"unterminated",
+			"children": [
+				{
+					"type": "filter",
+					"start": 0,
+					"end": 18,
+					"raw": "file:\"unterminated",
+					"name": "file",
+					"argument": {
+						"type": "text",
+						"start": 5,
+						"end": 18,
+						"raw": "\"unterminated",
+						"value": "unterminated",
+						"phrase": true
+					}
+				}
+			]
+		}
+	},
+	{
+		"query": "has:(images)",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 12,
+			"raw": "has:(images)",
+			"children": [
+				{
+					"type": "filter",
+					"start": 0,
+					"end": 12,
+					"raw": "has:(images)",
+					"name": "has",
+					"argument": {
+						"type": "text",
+						"start": 5,
+						"end": 11,
+						"raw": "images",
+						"value": "images",
+						"phrase": false
+					}
+				}
+			]
+		}
+	},
+	{
+		"query": "is:(pinned OR x)",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 16,
+			"raw": "is:(pinned OR x)",
+			"children": [
+				{
+					"type": "text",
+					"start": 0,
+					"end": 3,
+					"raw": "is:",
+					"value": "is:",
+					"phrase": false
+				},
+				{
+					"type": "or",
+					"start": 3,
+					"end": 16,
+					"raw": "(pinned OR x)",
+					"children": [
+						{
+							"type": "text",
+							"start": 4,
+							"end": 10,
+							"raw": "pinned",
+							"value": "pinned",
+							"phrase": false
+						},
+						{
+							"type": "text",
+							"start": 14,
+							"end": 15,
+							"raw": "x",
+							"value": "x",
+							"phrase": false
+						}
+					]
+				}
+			]
+		}
+	},
+	{
+		"query": "line:",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 5,
+			"raw": "line:",
+			"children": [
+				{
+					"type": "text",
+					"start": 0,
+					"end": 5,
+					"raw": "line:",
+					"value": "line:",
+					"phrase": false
+				}
+			]
+		}
+	},
+	{
+		"query": "block:/x/",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 9,
+			"raw": "block:/x/",
+			"children": [
+				{
+					"type": "filter",
+					"start": 0,
+					"end": 9,
+					"raw": "block:/x/",
+					"name": "block",
+					"argument": {
+						"type": "regex",
+						"start": 6,
+						"end": 9,
+						"raw": "/x/",
+						"pattern": "x"
+					}
+				}
+			]
+		}
+	},
+	{
+		"query": "-/x/",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 4,
+			"raw": "-/x/",
+			"children": [
+				{
+					"type": "not",
+					"start": 0,
+					"end": 4,
+					"raw": "-/x/",
+					"child": {
+						"type": "regex",
+						"start": 1,
+						"end": 4,
+						"raw": "/x/",
+						"pattern": "x"
+					}
+				}
+			]
+		}
+	},
+	{
+		"query": "-\"a b\"",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 6,
+			"raw": "-\"a b\"",
+			"children": [
+				{
+					"type": "not",
+					"start": 0,
+					"end": 6,
+					"raw": "-\"a b\"",
+					"child": {
+						"type": "text",
+						"start": 1,
+						"end": 6,
+						"raw": "\"a b\"",
+						"value": "a b",
+						"phrase": true
+					}
+				}
+			]
+		}
+	},
+	{
+		"query": "\"-a\"",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 4,
+			"raw": "\"-a\"",
+			"children": [
+				{
+					"type": "text",
+					"start": 0,
+					"end": 4,
+					"raw": "\"-a\"",
+					"value": "-a",
+					"phrase": true
+				}
+			]
+		}
+	},
+	{
+		"query": "#tag",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 4,
+			"raw": "#tag",
+			"children": [
+				{
+					"type": "text",
+					"start": 0,
+					"end": 4,
+					"raw": "#tag",
+					"value": "#tag",
+					"phrase": false
+				}
+			]
+		}
+	},
+	{
+		"query": "/a/)",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 4,
+			"raw": "/a/)",
+			"children": [
+				{
+					"type": "regex",
+					"start": 0,
+					"end": 3,
+					"raw": "/a/",
+					"pattern": "a"
+				}
+			]
+		}
+	},
+	{
+		"query": "(file:a)",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 8,
+			"raw": "(file:a)",
+			"children": [
+				{
+					"type": "filter",
+					"start": 0,
+					"end": 8,
+					"raw": "(file:a)",
+					"name": "file",
+					"argument": {
+						"type": "text",
+						"start": 6,
+						"end": 7,
+						"raw": "a",
+						"value": "a",
+						"phrase": false
+					}
+				}
+			]
+		}
+	},
+	{
+		"query": "Ünïcode LOWER",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 13,
+			"raw": "Ünïcode LOWER",
+			"children": [
+				{
+					"type": "text",
+					"start": 0,
+					"end": 7,
+					"raw": "Ünïcode",
+					"value": "Ünïcode",
+					"phrase": false
+				},
+				{
+					"type": "text",
+					"start": 8,
+					"end": 13,
+					"raw": "LOWER",
+					"value": "LOWER",
+					"phrase": false
+				}
+			]
+		}
+	},
+	{
+		"query": "ΣΑΣ",
+		"ast": {
+			"type": "and",
+			"start": 0,
+			"end": 3,
+			"raw": "ΣΑΣ",
+			"children": [
+				{
+					"type": "text",
+					"start": 0,
+					"end": 3,
+					"raw": "ΣΑΣ",
+					"value": "ΣΑΣ",
+					"phrase": false
+				}
+			]
+		}
+	}
+]

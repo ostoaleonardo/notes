@@ -81,3 +81,37 @@ pub const COLUMN_CONTENT: &str = "content";
 
 pub const CACHE_MAX_BYTES: usize = 64 * 1024 * 1024;
 pub const CACHE_EVICT_TO_PERCENT: usize = 75;
+
+pub const HAS_FILES: &str = "files";
+
+pub const QUERY_OPERATOR_NAMES: [&str; 14] = [
+	"file",
+	"path",
+	"content",
+	"match-case",
+	"ignore-case",
+	"tag",
+	"line",
+	"block",
+	"section",
+	"task",
+	"task-todo",
+	"task-done",
+	"has",
+	"is",
+];
+pub const QUERY_TASK_OPERATORS: [&str; 3] = ["task", "task-todo", "task-done"];
+pub const QUERY_COMPARISON_OPERATORS: [&str; 4] = [">=", "<=", ">", "<"];
+pub const QUERY_OPERATOR_SEPARATOR: char = ':';
+pub const QUERY_OR_KEYWORD: &str = "OR";
+pub const QUERY_NULL_KEYWORD: &str = "null";
+pub const QUERY_NEGATION: char = '-';
+pub const QUERY_QUOTE: char = '"';
+pub const QUERY_ESCAPE: char = '\\';
+pub const QUERY_REGEX_DELIMITER: char = '/';
+pub const QUERY_GROUP_OPEN: char = '(';
+pub const QUERY_GROUP_CLOSE: char = ')';
+pub const QUERY_PROPERTY_OPEN: char = '[';
+pub const QUERY_PROPERTY_CLOSE: char = ']';
+pub const QUERY_PROPERTY_SEPARATOR: char = ':';
+pub const QUERY_OPERATOR_NAME_EXTRA: char = '-';

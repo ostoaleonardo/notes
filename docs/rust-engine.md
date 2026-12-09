@@ -49,6 +49,7 @@
 - [Links: `links`](#links-links)
 - [History: `versions`](#history-versions)
 - [Search: `search`](#search-search)
+  - [`parse_query`](#parse_querysource)
   - [`Query::compile(node)` and `Query::matches(note, match_case)`](#querycompilenode-and-querymatchesnote-match_case)
   - [`requirement_of`](#requirement_ofquery-folders)
   - [`Engine::search(request, source)`](#enginesearchrequest-source)
@@ -359,7 +360,11 @@ Each note has one JSON file in `.notes/`, named with its percent-encoded note pa
 
 ## Search: `search`
 
-The query is parsed in JS (the interface needs positions for chips and highlights) and sent as a JSON tree (`Node`). Rust compiles it once and evaluates it per note.
+The core parses the query text and evaluates the resulting tree. The interface needs the positions of every node for chips and highlights, so parsing and evaluating use two shapes of the same tree.
+
+### `parse_query(source)`
+
+Parses the text a user types into a JSON tree. Every node has `type`, `start`, `end` (UTF-16 positions, as JavaScript strings are indexed) and `raw`, plus its own fields: `value` and `phrase` (text), `pattern` (regex), `name` and `argument` (filter), `key` and `expression` (property), `operator` and `value` (compare), `child` (not) and `children` (and, or). The root is always an `and`. Malformed input never fails: an unclosed quote or group ends at the end of the text, an unknown operator or invalid regex becomes plain text. A regex is valid when the evaluator can compile it. The recorded queries in `tests/fixtures/search_parser.json` (generated from the previous JavaScript parser) pin this behavior.
 
 ### `Query::compile(node)` and `Query::matches(note, match_case)`
 

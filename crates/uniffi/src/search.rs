@@ -104,3 +104,8 @@ impl Engine {
 		warm(&self.inner, folder_paths, reader)
 	}
 }
+
+#[uniffi::export]
+pub fn parse_search_query(source: String) -> String {
+	engine::search::parse_query(&source).to_string()
+}
