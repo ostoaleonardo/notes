@@ -87,7 +87,7 @@ export const NoteSearch = ({ onClose, initialQuery = '' }) => {
     const visibleResults = pending ? NO_RESULTS : results
 
     const showProgress = useIndicatorFlag(
-        pending || scanning,
+        loading || scanning,
         SEARCH_PROGRESS_DELAY_MS,
         SEARCH_PROGRESS_MIN_MS
     )
