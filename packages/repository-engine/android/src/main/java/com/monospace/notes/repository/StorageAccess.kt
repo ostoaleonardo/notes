@@ -13,8 +13,8 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import uniffi.engine.validateRelativePath
 import java.io.File
-import java.io.IOException
 
 internal fun revokePermissions(context: Context) {
     val resolver = context.contentResolver
@@ -54,9 +54,7 @@ internal var hasDirectAccess: () -> Boolean = {
 }
 
 internal fun rootFile(rootPath: String, path: String = ""): File {
-    val escapes = path.split(PATH_SEPARATOR.single(), BACKSLASH).contains(PARENT_SEGMENT)
-
-    if (escapes) throw IOException("path leaves the repository: $path")
+    validateRelativePath(path)
 
     return if (path.isEmpty()) File(rootPath) else File(rootPath, path)
 }

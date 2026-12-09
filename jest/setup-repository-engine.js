@@ -131,7 +131,7 @@ jest.mock('repository-engine', () => {
                 return renameLinksInBodies(...args)
             },
             composeNote: (tags, propertiesJson, invalidFrontmatter, rawFrontmatter, body) => {
-                const { buildNoteFileContent } = require('@/shared/utils/frontmatter')
+                const { buildNoteFileContent } = require('../jest/core-compose')
 
                 return buildNoteFileContent({
                     tags,
@@ -141,7 +141,7 @@ jest.mock('repository-engine', () => {
                 }, body)
             },
             decomposeNote: (content) => {
-                const { decomposeNoteFileContent } = require('@/shared/utils/frontmatter')
+                const { decomposeNoteFileContent } = require('../jest/core-compose')
                 const parts = decomposeNoteFileContent(content)
 
                 return {

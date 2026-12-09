@@ -1,6 +1,7 @@
 use engine::error::Error;
 use engine::repository::{
 	DirEntry, FsRepository, MoveResult, RepositoryFiles, RepositoryOps, validate_name,
+	validate_relative_path,
 };
 use std::fs;
 use std::time::{Duration, UNIX_EPOCH};
@@ -167,6 +168,23 @@ fn names_with_separators_or_dots_are_invalid() {
 
 	for name in ["note", "with space", "é日本", ".hidden", "a.b"] {
 		assert!(validate_name(name).is_ok(), "{name:?} must be valid");
+	}
+}
+
+#[test]
+fn paths_that_climb_out_of_the_repository_are_invalid() {
+	for path in ["..", "../a", "a/../b", "a/..", "a\\..\\b", "a\0b"] {
+		assert!(
+			matches!(validate_relative_path(path), Err(Error::InvalidName(_))),
+			"{path:?} must be invalid"
+		);
+	}
+
+	for path in ["", "a", "a/b.md", ".hidden/x", "a..b", "é日本/n.md"] {
+		assert!(
+			validate_relative_path(path).is_ok(),
+			"{path:?} must be valid"
+		);
 	}
 }
 

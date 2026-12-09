@@ -13,6 +13,11 @@ pub fn decompose_note(content: String) -> DecomposeReport {
 }
 
 #[uniffi::export]
+pub fn validate_relative_path(path: String) -> Result<(), EngineError> {
+	Ok(engine::repository::validate_relative_path(&path)?)
+}
+
+#[uniffi::export]
 pub fn sanitize_filename(title: String, extension: String) -> String {
 	engine::names::sanitize_filename(&title, &extension)
 }

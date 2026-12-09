@@ -12,7 +12,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.io.File
-import java.io.IOException
 
 private const val EXTERNAL_AUTHORITY = "com.android.externalstorage.documents"
 
@@ -64,22 +63,5 @@ class StorageAccessTest {
         val texts = readAll(listOf(note, File(folder.root, "gone.md")), Dispatchers.IO) { it }
 
         assertEquals(listOf("text", null), texts)
-    }
-
-    @Test
-    fun `a folder path joins under the repository root`() {
-        assertEquals(File("/root/a/b"), rootFile("/root", "a/b"))
-        assertEquals(File("/root"), rootFile("/root"))
-    }
-
-    @Test
-    fun `a path that climbs out of the repository is rejected`() {
-        val root = folder.newFolder("repo").path
-
-        listOf("../secret.md", "inner/../../secret.md", "inner\\..\\x", "..").forEach { path ->
-            val failure = runCatching { rootFile(root, path) }.exceptionOrNull()
-
-            assertTrue(path, failure is IOException)
-        }
     }
 }
