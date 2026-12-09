@@ -91,6 +91,10 @@ export const resolveWikiLink = (linkText, notes, folderPathByNote, selfPath) => 
     return { note, ...split }
 }
 
+export const resolveWikiLinks = (linkTexts, notes, folderPathByNote, selfPath) => new Map(
+    [...new Set(linkTexts)].map((text) => [text, resolveWikiLink(text, notes, folderPathByNote, selfPath)])
+)
+
 export const isSameNoteTarget = (linkText) => linkText.trim().startsWith(WIKI_LINK_ANCHOR_SEPARATOR)
 
 export const resolveWikiLinkTarget = (linkText, notes, folderPathByNote = new Map()) => (

@@ -1,7 +1,7 @@
 const { createLinkIndex } = jest.requireActual('@/shared/utils/link-index')
 const { findBacklinkPaths } = require('./core-links')
 const { findUnlinkedMentions, linkMentions } = require('./core-mentions')
-const { getAliases } = require('@/shared/utils/wiki-links')
+const { getAliases, resolveWikiLink } = require('@/shared/utils/wiki-links')
 const { bodyOf } = require('@/shared/utils/note-body-of')
 
 const folderOf = (path) => path.split('/').slice(0, -1).join('/')
@@ -25,6 +25,15 @@ module.exports = {
             const linked = new Set(backlinkPaths(overlay, targetPath))
 
             return findUnlinkedMentions(target, overlay, { linked }).map((note) => note.path)
+        },
+        resolveLinkTexts: async (repositoryId, overlay, selfPath, texts) => {
+            const folders = new Map(overlay.map((note) => [note.path, folderOf(note.path)]))
+
+            return texts.map((text) => {
+                const { note, target, anchor } = resolveWikiLink(text, overlay, folders, selfPath)
+
+                return { path: note ? note.path : null, target, anchor }
+            })
         },
         linkMentions: async (text, target) => linkMentions(text, target)
     })

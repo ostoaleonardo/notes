@@ -33,6 +33,7 @@ export const REPOSITORY_ENGINE_METHODS = [
     'renameRepository',
     'renameNote',
     'requestDirectAccess',
+    'resolveLinks',
     'revokePermissions',
     'sanitizeFilename',
     'saveNote',

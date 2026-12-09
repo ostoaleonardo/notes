@@ -1,15 +1,13 @@
 import { extractEmbedSource } from './embed-source'
-import { resolveWikiLink } from '@/shared/utils/wiki-links'
+import { linkIndex } from '@/shared/utils/link-index'
 import { bodyOf } from '@/shared/utils/note-body-of'
 
 export const loadEmbedNotes = async (
     targets,
-    { notes, folderPathByNote, selfPath, loadBodies = async () => undefined }
+    { notes, repositoryId, selfPath, loadBodies = async () => undefined }
 ) => {
-    const resolved = targets.map((request) => ({
-        request,
-        ...resolveWikiLink(request, notes, folderPathByNote, selfPath)
-    }))
+    const links = await linkIndex.resolveLinks(targets, notes, repositoryId, selfPath)
+    const resolved = targets.map((request) => ({ request, ...links.get(request) }))
     const embedded = resolved.filter(({ note }) => note && note.path !== selfPath)
     const bodies = await loadBodies(embedded.map(({ note }) => note))
 

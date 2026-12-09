@@ -8,9 +8,18 @@ import {
     planHeadingRenames,
     renameHeadingLinks
 } from '../headings'
+import { extractWikiLinkTexts } from '../note-links'
+import { resolveWikiLinks } from '../wiki-links'
 
 const target = { path: 'target', title: 'Plan' }
 const notes = [target]
+
+const rename = (content, renames) => renameHeadingLinks(
+    content,
+    'target',
+    renames,
+    resolveWikiLinks(extractWikiLinkTexts(content), notes, new Map(), 'target')
+)
 
 describe('find headings', () => {
     test('returns level, text and offset of each heading', () => {
@@ -59,13 +68,13 @@ describe('rename heading links', () => {
     const renames = [{ from: 'Old', to: 'New' }]
 
     test('rewrites links to the renamed heading of the target note', () => {
-        const result = renameHeadingLinks('See [[Plan#Old]] now', 'target', renames, notes)
+        const result = rename('See [[Plan#Old]] now', renames)
 
         expect(result).toBe('See [[Plan#New]] now')
     })
 
     test('keeps the alias', () => {
-        const result = renameHeadingLinks('[[Plan#old|the old one]]', 'target', renames, notes)
+        const result = rename('[[Plan#old|the old one]]', renames)
 
         expect(result).toBe('[[Plan#New|the old one]]')
     })
@@ -73,17 +82,17 @@ describe('rename heading links', () => {
     test('leaves links to other headings, blocks and notes untouched', () => {
         const content = '[[Plan#Other]] [[Plan#^old]] [[Elsewhere#Old]] [[Plan]]'
 
-        expect(renameHeadingLinks(content, 'target', renames, notes)).toBe(content)
+        expect(rename(content, renames)).toBe(content)
     })
 
     test('leaves links inside code untouched', () => {
         const content = '`[[Plan#Old]]`'
 
-        expect(renameHeadingLinks(content, 'target', renames, notes)).toBe(content)
+        expect(rename(content, renames)).toBe(content)
     })
 
     test('renames links to a heading of the same note', () => {
-        const result = renameHeadingLinks('[[#Old]] and ![[#old|alias]]', 'target', renames, notes)
+        const result = rename('[[#Old]] and ![[#old|alias]]', renames)
 
         expect(result).toBe('[[#New]] and ![[#New|alias]]')
     })
@@ -91,7 +100,7 @@ describe('rename heading links', () => {
     test('leaves same-note links to other headings and blocks untouched', () => {
         const content = '[[#Other]] [[#^old]]'
 
-        expect(renameHeadingLinks(content, 'target', renames, notes)).toBe(content)
+        expect(rename(content, renames)).toBe(content)
     })
 })
 

@@ -39,6 +39,24 @@ internal fun ModuleDefinitionBuilder.defineLinks(runtime: RepositoryRuntime) = w
             }
         }
 
+    AsyncFunction("resolveLinks") Coroutine
+        {
+                repositoryId: String,
+                titles: List<String>,
+                aliases: List<List<String>>,
+                paths: List<String>,
+                selfPath: String?,
+                texts: List<String>
+            ->
+            withContext(Dispatchers.IO) {
+                val overlay = paths.indices.map { LinkNote(paths[it], titles[it], aliases[it]) }
+
+                engine(repositoryId).resolveLinks(overlay, selfPath, texts).map {
+                    mapOf("path" to it.path, "target" to it.target, "anchor" to it.anchor)
+                }
+            }
+        }
+
     AsyncFunction("linkMentions") Coroutine { text: String, title: String, aliases: List<String> ->
         withContext(Dispatchers.Default) { linkNoteMentions(text, LinkNote("", title, aliases)) }
     }

@@ -5,7 +5,8 @@ import { LINE_BREAK_PATTERN, WHITESPACE_RUN_PATTERN } from '@/shared/constants/m
 
 import { getCodeRanges, isInsideRanges, mapOutsideCode } from '@/shared/utils/outside-code'
 import { getVisibleTree, markChildren } from '@/shared/utils/collapsible-tree'
-import { resolveWikiLink } from '@/shared/utils/wiki-links'
+import { extractWikiLinkTexts } from '@/shared/utils/note-links'
+import { resolveWikiLinks } from '@/shared/utils/wiki-links'
 import { splitLines } from '@/shared/utils/split-lines'
 
 export const normalizeHeading = (text) => (
@@ -69,13 +70,13 @@ export const findHeadingRenames = (previous, next) => {
     })
 }
 
-export const renameHeadingLinks = (content, targetPath, renames, notes, folderPathByNote = new Map()) => {
+export const renameHeadingLinks = (content, targetPath, renames, resolved) => {
     if (!content || !renames.length) return content
 
     const targets = new Map(renames.map(({ from, to }) => [normalizeHeading(from), to]))
 
     return mapOutsideCode(content, (segment) => segment.replace(WIKI_LINK_PATTERN, (match, linkText, alias) => {
-        const { note, target, anchor } = resolveWikiLink(linkText, notes, folderPathByNote, targetPath)
+        const { note, target, anchor } = resolved.get(linkText)
         if (note?.path !== targetPath || !anchor || anchor.startsWith(BLOCK_ANCHOR_PREFIX)) return match
 
         const renamed = targets.get(normalizeHeading(anchor))
@@ -90,7 +91,8 @@ export const planHeadingRenames = ({ previous, next, path, notes, folderPathByNo
     const renames = findHeadingRenames(previous || '', next || '')
     if (!renames.length) return { renames, rewritten: null }
 
-    const rewritten = renameHeadingLinks(next, path, renames, notes, folderPathByNote)
+    const resolved = resolveWikiLinks(extractWikiLinkTexts(next), notes, folderPathByNote, path)
+    const rewritten = renameHeadingLinks(next, path, renames, resolved)
 
     return { renames, rewritten: rewritten === next ? null : rewritten }
 }

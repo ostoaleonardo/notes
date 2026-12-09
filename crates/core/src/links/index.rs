@@ -18,6 +18,13 @@ pub struct Resolution {
 	pub anchor: String,
 }
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ResolvedLink {
+	pub path: Option<String>,
+	pub target: String,
+	pub anchor: String,
+}
+
 pub struct NoteIndex<'a> {
 	notes: &'a [LinkNote],
 	by_title: HashMap<String, Vec<usize>>,

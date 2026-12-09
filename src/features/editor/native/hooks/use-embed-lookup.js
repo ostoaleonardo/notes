@@ -1,6 +1,7 @@
 import { useRef } from 'react'
 
 import { useMediaUris } from './use-media-uris'
+import { useFolders } from '@/shared/hooks/use-folders'
 import { useNotes } from '@/shared/hooks/use-notes'
 import { usePdfEmbed } from './use-pdf-embed'
 import { useStableCallback } from './use-stable-callback'
@@ -13,7 +14,8 @@ import { noteBodies } from '@/shared/utils/note-body'
 export function useEmbedLookup(selfId) {
     const pdf = usePdfEmbed()
     const listMediaUris = useMediaUris()
-    const { notes, folderPathByNote } = useNotes()
+    const { notes } = useNotes()
+    const { activeRepository } = useFolders()
 
     const mediaCacheRef = useRef(new Map())
     const localCacheRef = useRef(new Map())
@@ -35,7 +37,7 @@ export function useEmbedLookup(selfId) {
     const onLoadEmbeds = useStableCallback(async (targets) => (
         loadEmbedNotes(targets, {
             notes,
-            folderPathByNote,
+            repositoryId: activeRepository.id,
             selfPath: selfId,
             loadBodies: noteBodies.load
         })

@@ -120,3 +120,75 @@ fn finds_markdown_links_to_the_target_path() {
 
 	assert_eq!(vault.backlinks("Target.md", &[]), ["Md.md"]);
 }
+
+fn resolve(
+	vault: &Vault,
+	self_path: Option<&str>,
+	overlay: &[LinkNote],
+	texts: &[&str],
+) -> Vec<(Option<String>, String, String)> {
+	let texts: Vec<String> = texts.iter().map(|text| text.to_string()).collect();
+
+	vault
+		.engine
+		.resolve_links(overlay, self_path, &texts)
+		.unwrap()
+		.into_iter()
+		.map(|link| (link.path, link.target, link.anchor))
+		.collect()
+}
+
+#[test]
+fn resolves_titles_aliases_anchors_and_missing_links() {
+	let vault = vault(&[
+		("", "Target.md", "---\naliases: [Goal]\n---\nbody"),
+		("", "Other.md", "x"),
+	]);
+
+	assert_eq!(
+		resolve(
+			&vault,
+			Some("Other.md"),
+			&[],
+			&["target", "Goal", "Target#Part", "#Local", "Nope"]
+		),
+		[
+			(Some("Target.md".into()), "target".into(), "".into()),
+			(Some("Target.md".into()), "Goal".into(), "".into()),
+			(Some("Target.md".into()), "Target".into(), "Part".into()),
+			(Some("Other.md".into()), "".into(), "Local".into()),
+			(None, "Nope".into(), "".into()),
+		]
+	);
+}
+
+#[test]
+fn resolves_duplicate_titles_by_the_link_folder() {
+	let vault = vault(&[("a", "Same.md", "x"), ("b", "Same.md", "y")]);
+
+	assert_eq!(
+		resolve(&vault, None, &[], &["b/Same", "Same"])
+			.into_iter()
+			.map(|(path, _, _)| path)
+			.collect::<Vec<_>>(),
+		[Some("b/Same.md".into()), Some("a/Same.md".into())]
+	);
+}
+
+#[test]
+fn resolves_against_the_overlay_before_the_index_catches_up() {
+	let vault = vault(&[("", "Old.md", "x")]);
+	let renamed = LinkNote {
+		path: "Old.md".into(),
+		title: "Fresh".into(),
+		aliases: vec![],
+	};
+
+	assert_eq!(
+		resolve(&vault, None, &[renamed], &["Fresh", "Old"])
+			.into_iter()
+			.map(|(path, _, _)| path)
+			.collect::<Vec<_>>(),
+		[Some("Old.md".into()), None]
+	);
+}

@@ -1,11 +1,13 @@
 import { loadEmbedNotes } from '../note-embeds'
 
+jest.mock('@/shared/utils/link-index', () => require('../../../../../../jest/fake-link-index'))
+
 const notes = [
     { path: 'a.md', title: 'Alpha', note: '# Intro\ntext\n\n## Part\nbody ^blk' },
     { path: 'self.md', title: 'Self', note: 'me' }
 ]
 
-const context = { notes, folderPathByNote: new Map(), selfPath: 'self.md' }
+const context = { notes, repositoryId: 'repo', selfPath: 'self.md' }
 
 describe('load embed notes', () => {
     test('returns the whole text for a plain target', async () => {
@@ -42,7 +44,6 @@ describe('load embed notes', () => {
 
         const result = await loadEmbedNotes(['Alpha'], {
             notes: [bodyless],
-            folderPathByNote: new Map(),
             selfPath: 'self',
             loadBodies
         })

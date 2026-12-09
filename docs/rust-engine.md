@@ -15,6 +15,7 @@
   - [`list_notes`](#list_notesfolder_paths)
   - [`backlink_candidates`](#backlink_candidatesnames-markdown_target)
   - [`backlinks`](#backlinkstarget_path-overlay-reader)
+  - [`resolve_links`](#resolve_linksoverlay-self_path-texts)
   - [`mentions`](#mentionstarget_path-overlay-reader)
   - [`mention_candidates`](#mention_candidatesterms)
   - [`delete_folder`](#delete_folderfolder_path)
@@ -140,6 +141,10 @@ Notes whose indexed links point at any of `names` (normalized titles and aliases
 ### `backlinks(target_path, overlay, reader)`
 
 Paths of the notes that link to `target_path`. Loads every indexed note (path, title, aliases) and applies `overlay` on top: the notes the index does not reflect yet, and the target when its title differs. Then it selects candidates with `backlink_candidates` plus the overlay notes, reads their bodies (without frontmatter) through `reader`, and confirms them with `find_backlinks`. `RootReader` is the filesystem reader for a repository root.
+
+### `resolve_links(overlay, self_path, texts)`
+
+Resolves wiki link texts with `NoteIndex::resolve` over the indexed notes plus `overlay`: for each text, the path of the note it points at (or `None`), the link target and the anchor. `self_path` is the note a bare `#Heading` refers to.
 
 ### `mentions(target_path, overlay, reader)`
 

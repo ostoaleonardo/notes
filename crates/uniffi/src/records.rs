@@ -1,6 +1,6 @@
 use crate::constants::ERROR_PROPERTIES_NOT_OBJECT;
 use engine::error::ErrorCode;
-use engine::links::LinkNote;
+use engine::links::{LinkNote, ResolvedLink};
 use engine::merge::{NoteMerge, NoteParts};
 use engine::model::{self, FileStamp, IndexedNotes, SaveRequest, SourceFile, SyncStats};
 use engine::repository::{DirEntry, MoveResult};
@@ -197,6 +197,13 @@ impl From<engine::ops::MoveOutcome> for MoveReport {
 			engine::ops::MoveOutcome::SourceMissing => Self::SourceMissing,
 		}
 	}
+}
+
+#[uniffi::remote(Record)]
+pub struct ResolvedLink {
+	pub path: Option<String>,
+	pub target: String,
+	pub anchor: String,
 }
 
 #[uniffi::remote(Record)]

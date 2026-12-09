@@ -10,6 +10,7 @@ export const createLinkIndex = ({
     coverage,
     findBacklinkPaths,
     findMentionPaths,
+    resolveLinkTexts,
     linkMentions
 }) => {
     const overlayOf = (target, notes) => {
@@ -21,6 +22,21 @@ export const createLinkIndex = ({
         if (named && !overlay.includes(target)) overlay.push(target)
 
         return overlay
+    }
+
+    const resolveLinks = async (texts, notes, repositoryId, selfPath) => {
+        const unique = [...new Set(texts)]
+        if (!unique.length) return new Map()
+
+        const overlay = notes.filter((note) => !coverage.isCovered(note))
+        const byPath = new Map(notes.map((note) => [note.path, note]))
+        const resolved = await resolveLinkTexts(repositoryId, overlay, selfPath, unique)
+
+        return new Map(unique.map((text, index) => {
+            const { path, target, anchor } = resolved[index]
+
+            return [text, { note: path ? byPath.get(path) : undefined, target, anchor }]
+        }))
     }
 
     const findMentions = async (target, notes, repositoryId) => {
@@ -46,7 +62,7 @@ export const createLinkIndex = ({
         return backlinks
     }
 
-    return { findBacklinks, findMentions, linkMentions }
+    return { findBacklinks, findMentions, resolveLinks, linkMentions }
 }
 
 export const linkIndex = createLinkIndex({
@@ -64,6 +80,14 @@ export const linkIndex = createLinkIndex({
         overlay.map(getAliases),
         overlay.map((note) => note.path),
         targetPath
+    ),
+    resolveLinkTexts: (repositoryId, overlay, selfPath, texts) => repositoryEngine.resolveLinks(
+        repositoryId,
+        overlay.map((note) => note.title || ''),
+        overlay.map(getAliases),
+        overlay.map((note) => note.path),
+        selfPath ?? null,
+        texts
     ),
     linkMentions: (text, target) => repositoryEngine.linkMentions(
         text,

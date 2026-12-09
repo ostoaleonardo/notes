@@ -33,6 +33,7 @@
   - [`findBacklinks` · async](#findbacklinksrepositoryid-titles-aliases-paths-targetpath--async)
   - [`findMentions` · async](#findmentionsrepositoryid-titles-aliases-paths-targetpath--async)
   - [`linkMentions` · async](#linkmentionstext-title-aliases--async)
+  - [`resolveLinks` · async](#resolvelinksrepositoryid-titles-aliases-paths-selfpath-texts--async)
   - [`renameLinksInBodies` · async](#renamelinksinbodiestitles-aliases-paths-folders-resolvefolders-targetpath-newtitle-bodies--async)
 - [Search](#search)
   - [`searchOpen` · async](#searchopenrepositoryid-rooturi-requestjson--async)
@@ -252,6 +253,14 @@ await RepositoryEngine.findMentions(id, ['Plan'], [['Roadmap']], ['Work/Plan.md'
 ### `linkMentions(text, title, aliases)` · async
 
 Turns the plain mentions of `title` and `aliases` in `text` into wiki links (`[[Title]]`, or `[[Title|original]]` when the match differs). Links and code are left untouched.
+
+### `resolveLinks(repositoryId, titles, aliases, paths, selfPath, texts)` · async
+
+Resolves wiki link texts (`Folder/Title`, `Title#Heading`, `#Heading`) against the index, one `{ path, target, anchor }` per text, in order. `path` is `null` when no note matches. Matching follows the core rules: title before alias, NFC and case insensitive, the folder in the text breaks ties between duplicate titles, and `#Heading` alone points at `selfPath`. `titles`, `aliases` and `paths` are the overlay of notes the index may not reflect yet, as in `findBacklinks`.
+
+```js
+await RepositoryEngine.resolveLinks(id, [], [], [], 'Work/Plan.md', ['Roadmap#Q3', '#Goals'])
+```
 
 ### `renameLinksInBodies(titles, aliases, paths, folders, resolveFolders, targetPath, newTitle, bodies)` · async
 

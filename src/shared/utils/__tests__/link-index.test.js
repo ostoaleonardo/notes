@@ -11,18 +11,20 @@ const buildNote = (name, body = '', updatedAt = 1) => ({
     updatedAt
 })
 
-const build = ({ covered = () => true, linking = [], mentioning = [] } = {}) => {
+const build = ({ covered = () => true, linking = [], mentioning = [], resolved = [] } = {}) => {
     const findBacklinkPaths = jest.fn(async () => linking.map((note) => note.path))
     const findMentionPaths = jest.fn(async () => mentioning.map((note) => note.path))
+    const resolveLinkTexts = jest.fn(async () => resolved)
     const linkMentions = jest.fn()
     const index = createLinkIndex({
         coverage: { isCovered: covered },
         findBacklinkPaths,
         findMentionPaths,
+        resolveLinkTexts,
         linkMentions
     })
 
-    return { index, findBacklinkPaths, findMentionPaths, linkMentions }
+    return { index, findBacklinkPaths, findMentionPaths, resolveLinkTexts, linkMentions }
 }
 
 describe('find backlinks through the native index', () => {
@@ -90,6 +92,43 @@ describe('find unlinked mentions through the native index', () => {
         await index.findMentions(target, [target, mentioner, other], 'repo')
 
         expect(findMentionPaths).toHaveBeenCalledWith('repo', [target, other], target.path)
+    })
+})
+
+describe('resolve links through the core', () => {
+    const target = buildNote('Target')
+    const other = buildNote('Other')
+
+    test('returns each text with the note the core resolved', async () => {
+        const { index } = build({
+            resolved: [
+                { path: target.path, target: 'Target', anchor: 'Part' },
+                { path: null, target: 'Nope', anchor: '' }
+            ]
+        })
+
+        const links = await index.resolveLinks(['Target#Part', 'Nope'], [target, other], 'repo', 'x')
+
+        expect(links.get('Target#Part')).toEqual({ note: target, target: 'Target', anchor: 'Part' })
+        expect(links.get('Nope')).toEqual({ note: undefined, target: 'Nope', anchor: '' })
+    })
+
+    test('asks once per distinct text and sends only the uncovered notes', async () => {
+        const { index, resolveLinkTexts } = build({
+            covered: (note) => note !== other,
+            resolved: [{ path: null, target: 'A', anchor: '' }]
+        })
+
+        await index.resolveLinks(['A', 'A'], [target, other], 'repo', 'self.md')
+
+        expect(resolveLinkTexts).toHaveBeenCalledWith('repo', [other], 'self.md', ['A'])
+    })
+
+    test('does not call the core when there is nothing to resolve', async () => {
+        const { index, resolveLinkTexts } = build()
+
+        expect((await index.resolveLinks([], [target], 'repo', 'x')).size).toBe(0)
+        expect(resolveLinkTexts).not.toHaveBeenCalled()
     })
 })
 

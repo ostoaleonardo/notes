@@ -4,7 +4,7 @@ use crate::convert::{count_u32, millis_u64};
 use crate::error::Result;
 use crate::index::{Candidate, Facets, Index};
 use crate::links::{
-	Candidate as LinkCandidate, FolderPathByNote, LinkNote, NoteIndex, apply_overlay,
+	Candidate as LinkCandidate, FolderPathByNote, LinkNote, NoteIndex, ResolvedLink, apply_overlay,
 	find_backlinks, find_mentions, link_names, mention_names,
 };
 use crate::model::{
@@ -149,6 +149,30 @@ impl Engine {
 				.map(str::to_string)
 				.collect(),
 		)
+	}
+
+	pub fn resolve_links(
+		&self,
+		overlay: &[LinkNote],
+		self_path: Option<&str>,
+		texts: &[String],
+	) -> Result<Vec<ResolvedLink>> {
+		let index = self.open()?;
+		let (notes, folders) = linked_notes(&index, overlay)?;
+		let resolver = NoteIndex::new(&notes);
+
+		Ok(texts
+			.iter()
+			.map(|text| {
+				let found = resolver.resolve(text, &folders, self_path);
+
+				ResolvedLink {
+					path: found.note.map(|position| notes[position].path.clone()),
+					target: found.target,
+					anchor: found.anchor,
+				}
+			})
+			.collect())
 	}
 
 	pub fn mentions(
