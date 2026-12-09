@@ -45,6 +45,7 @@ export const LOG_MESSAGES = {
     ERROR_LOADING_NOTE_BODIES: 'error loading note bodies',
     ERROR_LOADING_TEMPLATE: 'error loading template',
     ERROR_LOADING_VERSIONS: 'error loading note versions',
+    ERROR_COMMITTING_VERSION: 'error committing note version',
     ERROR_OPENING_LINK: 'error opening link',
     ERROR_READING_CAMERA_PERMISSION: 'error reading camera permission',
     ERROR_READING_INITIAL_URL: 'error reading the launch url',

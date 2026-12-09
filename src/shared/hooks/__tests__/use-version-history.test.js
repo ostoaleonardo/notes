@@ -123,6 +123,24 @@ describe('commit on unmount', () => {
     })
 })
 
+describe('failed commit', () => {
+    test('logs the failure instead of leaving the rejection unhandled', async () => {
+        const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
+        const failure = new Error('path leaves the repository')
+        mockCommitVersion.mockRejectedValueOnce(failure)
+        const latestContent = { current: { filename: 'note-1', title: 'Title', content: 'Content' } }
+
+        await renderHook(() => useVersionHistory({ location: LOCATION, latestContent }))
+
+        await act(async () => {
+            jest.advanceTimersByTime(DEFAULT_INTERVAL)
+        })
+
+        expect(warn).toHaveBeenCalledWith('error committing note version', failure)
+        warn.mockRestore()
+    })
+})
+
 describe('periodic snapshot', () => {
     test('commits again after the snapshot interval elapses', async () => {
         const latestContent = { current: { filename: 'note-1', title: 'Title', content: 'Content' } }
