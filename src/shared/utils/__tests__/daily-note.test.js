@@ -14,8 +14,8 @@ test('pads single-digit months and days', () => {
 })
 
 describe('plan daily note', () => {
-    const root = { path: '', uri: 'uri-root' }
-    const child = { path: 'child', uri: 'uri-child' }
+    const root = { path: '', repositoryId: 'repo' }
+    const child = { path: 'child', repositoryId: 'repo' }
     const title = '2026-01-05'
     const allExist = () => true
 
@@ -40,9 +40,16 @@ describe('plan daily note', () => {
     })
 
     test('falls back to the repository root when the selected folder is missing on disk', () => {
-        const folderExists = (repositoryId, path) => path !== child.path
-
+        const folderExists = (_, path) => path !== child.path
         expect(plan({ folderPath: 'child' }, folderExists).folder).toBe(root)
+    })
+
+    test('checks the folders of the repository that owns them', () => {
+        const folderExists = jest.fn(() => true)
+
+        plan({ folderPath: 'child' }, folderExists)
+
+        expect(folderExists).toHaveBeenCalledWith('repo', 'child')
     })
 
     test('returns null when no target folder exists on disk', () => {
