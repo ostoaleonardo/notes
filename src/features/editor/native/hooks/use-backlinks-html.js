@@ -55,7 +55,6 @@ export function useBacklinksHtml(id, enabled) {
             const backlinks = await linkIndex.findBacklinks(
                 target || { path: id },
                 notes,
-                folderPathByNote,
                 activeRepository.id
             )
             if (cancelled) return

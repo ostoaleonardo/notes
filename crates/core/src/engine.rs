@@ -1,17 +1,20 @@
 use crate::collation::SortKeys;
-use crate::constants::FACET_CHUNK;
+use crate::constants::{FACET_CHUNK, NOTE_PATH_SEPARATOR};
 use crate::convert::{count_u32, millis_u64};
 use crate::error::Result;
 use crate::index::{Candidate, Facets, Index};
+use crate::links::{
+	Candidate as LinkCandidate, LinkNote, NoteIndex, apply_overlay, find_backlinks, link_names,
+};
 use crate::model::{
-	BatchStats, IndexedNote, IndexedNotes, NoteInput, NoteRef, QueryResult, ReconcilePlan,
-	ScannedFile, Value,
+	BatchStats, IndexedNote, IndexedNotes, NoteFile, NoteInput, NoteRef, QueryResult,
+	ReconcilePlan, ScannedFile, Value, note_path,
 };
 use crate::pool::{Lease, Pool};
 use crate::reconcile;
 use crate::search::{self, BodyCache, Combined, SearchRequest, SearchSession, Warmup};
 use crate::source::NoteReader;
-use crate::syntax::parse_note;
+use crate::syntax::{body_of, parse_note};
 use rayon::prelude::*;
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -120,6 +123,55 @@ impl Engine {
 		self.open()?.backlink_candidates(names, markdown_target)
 	}
 
+	pub fn backlinks(
+		&self,
+		target_path: &str,
+		overlay: &[LinkNote],
+		reader: &dyn NoteReader,
+	) -> Result<Vec<String>> {
+		let index = self.open()?;
+		let loaded = index.link_notes()?;
+		let (mut notes, mut folders) = (loaded.notes, loaded.folders);
+
+		apply_overlay(&mut notes, &mut folders, overlay);
+
+		let names = notes
+			.iter()
+			.find(|note| note.path == target_path)
+			.map(link_names)
+			.unwrap_or_default();
+		let mut paths: Vec<String> = index
+			.backlink_candidates(&names, target_path)?
+			.into_iter()
+			.map(|found| note_path(&found.folder_path, &found.filename))
+			.chain(overlay.iter().map(|note| note.path.clone()))
+			.filter(|path| path != target_path)
+			.collect();
+
+		paths.sort_unstable();
+		paths.dedup();
+
+		let files: Vec<NoteFile> = paths.iter().map(|path| note_file(path)).collect();
+		let refs: Vec<&NoteFile> = files.iter().collect();
+		let texts = reader.read(&refs)?;
+		let bodies: Vec<&str> = texts
+			.iter()
+			.map(|text| text.as_deref().map_or("", body_of))
+			.collect();
+		let candidates: Vec<LinkCandidate<'_>> = paths
+			.iter()
+			.zip(&bodies)
+			.map(|(path, body)| LinkCandidate { path, body })
+			.collect();
+
+		Ok(
+			find_backlinks(target_path, &NoteIndex::new(&notes), &folders, &candidates)
+				.into_iter()
+				.map(str::to_string)
+				.collect(),
+		)
+	}
+
 	pub fn mention_candidates(&self, terms: &[String]) -> Result<Option<Vec<NoteRef>>> {
 		self.open()?.mention_candidates(terms)
 	}
@@ -160,4 +212,15 @@ fn load_indexed_facets(index: &Index, candidates: &[Candidate], facets: &mut Fac
 	}
 
 	Ok(())
+}
+
+fn note_file(path: &str) -> NoteFile {
+	let (folder_path, filename) = path.rsplit_once(NOTE_PATH_SEPARATOR).unwrap_or(("", path));
+
+	NoteFile {
+		folder_path: folder_path.to_string(),
+		filename: filename.to_string(),
+		modified: 0,
+		size: 0,
+	}
 }

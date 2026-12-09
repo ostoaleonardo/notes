@@ -40,7 +40,7 @@ export function useWikiLinkRenameConfirm() {
         if (!titleChanged) return { savedNote, path, filename, createdAt, updatedAt }
 
         const previous = notes.find((entry) => entry.path === note.path)
-        const backlinks = previous ? await linkIndex.findBacklinks(previous, notes, folderPathByNote, activeRepository.id) : []
+        const backlinks = previous ? await linkIndex.findBacklinks(previous, notes, activeRepository.id) : []
         if (!backlinks.length) return { savedNote, path, filename, createdAt, updatedAt }
 
         if (alwaysUpdate) {

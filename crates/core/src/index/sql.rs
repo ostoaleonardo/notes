@@ -169,6 +169,9 @@ pub const BACKLINK_BY_MARKDOWN: &str = "SELECT DISTINCT p.path, n.filename
 	FROM markdown_links m JOIN notes n ON n.note_id = m.note_id
 	JOIN folder_paths p ON p.folder_id = n.folder_id
 	WHERE m.target = ?1";
+pub const LINK_NOTES: &str = "SELECT p.path, n.filename, n.title, a.value
+	FROM notes n JOIN folder_paths p ON p.folder_id = n.folder_id
+	LEFT JOIN properties a ON a.note_id = n.note_id AND a.key = 'aliases'";
 pub const MENTION_CANDIDATES: &str = "SELECT p.path, n.filename
 	FROM note_fts JOIN notes n ON n.note_id = note_fts.rowid
 	JOIN folder_paths p ON p.folder_id = n.folder_id
@@ -180,6 +183,13 @@ pub const FTS_QUOTE: &str = "\"";
 pub const FTS_ESCAPED_QUOTE: &str = "\"\"";
 pub const FTS_OR: &str = " OR ";
 pub const MIN_TRIGRAM_LENGTH: usize = 3;
+
+pub mod link_note_column {
+	pub const FOLDER_PATH: usize = 0;
+	pub const FILENAME: usize = 1;
+	pub const TITLE: usize = 2;
+	pub const ALIASES: usize = 3;
+}
 
 pub mod ref_column {
 	pub const FOLDER_PATH: usize = 0;

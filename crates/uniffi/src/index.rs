@@ -17,17 +17,6 @@ impl Engine {
 		Ok(self.inner.list_notes(&folder_paths)?)
 	}
 
-	pub fn backlink_candidates(
-		&self,
-		names: Vec<String>,
-		markdown_target: String,
-	) -> Result<NoteRefsReport, EngineError> {
-		Ok(self
-			.inner
-			.backlink_candidates(&names, &markdown_target)?
-			.into())
-	}
-
 	pub fn mention_candidates(
 		&self,
 		terms: Vec<String>,

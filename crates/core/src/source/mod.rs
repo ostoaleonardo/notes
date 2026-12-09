@@ -4,7 +4,7 @@ mod fs_sink;
 pub(crate) mod percent;
 mod sink;
 
-pub use fs::FsSource;
+pub use fs::{FsSource, RootReader};
 pub use fs_sink::FsSink;
 pub use sink::NoteSink;
 

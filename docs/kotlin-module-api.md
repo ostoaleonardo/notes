@@ -9,7 +9,6 @@
   - [`listIndexedNotes` · async](#listindexednotesrepositoryid--async)
   - [`listNoteMetadata` · async](#listnotemetadatarepositoryid-folderpaths--async)
   - [`queryIndex` · async](#queryindexrepositoryid-sql-params--async)
-  - [`findBacklinkCandidates` · async](#findbacklinkcandidatesrepositoryid-names-markdowntarget--async)
   - [`findMentionCandidates` · async](#findmentioncandidatesrepositoryid-terms--async)
   - [`markNotesStale` · async](#marknotesstalerepositoryid-folderpath-limit--async)
   - [`deleteFolderIndex` · async](#deletefolderindexrepositoryid-folderpath--async)
@@ -32,7 +31,7 @@
   - [`titleTaken` · sync](#titletakenexisting-title-current--sync)
   - [`hasLinkBreakingChars` · sync](#haslinkbreakingcharstitle--sync)
   - [`mergeNote` · sync](#mergenotebase-mine-theirs--sync)
-  - [`findBacklinkPaths` · async](#findbacklinkpathstitles-aliases-paths-folders-targetpath-candidatepaths-candidatebodies--async)
+  - [`findBacklinks` · async](#findbacklinksrepositoryid-titles-aliases-paths-targetpath--async)
   - [`renameLinksInBodies` · async](#renamelinksinbodiestitles-aliases-paths-folders-resolvefolders-targetpath-newtitle-bodies--async)
 - [Search](#search)
   - [`searchOpen` · async](#searchopenrepositoryid-rooturi-requestjson--async)
@@ -105,14 +104,6 @@ const { columns, values } = await RepositoryEngine.queryIndex(
   'SELECT title FROM notes WHERE sort_key > ? LIMIT 10',
   ['41']
 )
-```
-
-### `findBacklinkCandidates(repositoryId, names, markdownTarget)` · async
-
-Notes that might link to a note. `names` are the normalized titles and aliases of the target; `markdownTarget` is its markdown link form. Returns `{ folderPaths, filenames }`. These are candidates only: confirm with `findBacklinkPaths`.
-
-```js
-const candidates = await RepositoryEngine.findBacklinkCandidates(id, ['plan'], 'Work/2026/Plan.md')
 ```
 
 ### `findMentionCandidates(repositoryId, terms)` · async
@@ -245,9 +236,13 @@ RepositoryEngine.uniqueFilename(['Plan.md'], 'Plan', '.md', null) // 'Plan (2).m
 RepositoryEngine.uniqueFilename(['Plan'], 'plan', '', null)       // 'plan (2)'
 ```
 
-### `findBacklinkPaths(titles, aliases, paths, folders, targetPath, candidatePaths, candidateBodies)` · async
+### `findBacklinks(repositoryId, titles, aliases, paths, targetPath)` · async
 
-Confirms which candidates really link to `targetPath`. `titles`, `aliases` (a list per note) and `paths` describe every note and line up by position; `folders` maps each note path to its folder path; `candidatePaths` and `candidateBodies` are the notes to check and their text. Returns the paths that link to the target.
+Paths of the notes that link to `targetPath`, computed entirely natively: the index resolves every link target and narrows the candidates, and the core reads their bodies in parallel. `titles`, `aliases` (a list per note) and `paths` line up by position and describe only the notes the index may not reflect yet (new, edited or renamed), plus the target when its title in memory differs from the index; they override the indexed entries and are always checked as candidates.
+
+```js
+await RepositoryEngine.findBacklinks(id, ['Plan'], [['Roadmap']], ['Work/Plan.md'], 'Work/Plan.md')
+```
 
 ### `renameLinksInBodies(titles, aliases, paths, folders, resolveFolders, targetPath, newTitle, bodies)` · async
 

@@ -11,145 +11,71 @@ const buildNote = (name, body = '', updatedAt = 1) => ({
     updatedAt
 })
 
-const FILLER = Array.from({ length: 1000 }, (_, index) => buildNote(`filler${index}`, 'nothing'))
-const FOLDER_PATH_BY_NOTE = new Map()
-
 const refs = (...notes) => ({
     folderPaths: notes.map(() => ''),
     filenames: notes.map((note) => note.filename)
 })
 
-const linkingTargets = ({ candidates, bodies }) => candidates
-    .filter((note) => (bodies?.get(note.path) ?? note.note).includes('[[Target]]'))
-    .map((note) => note.path)
-
-const build = ({
-    covered = () => true,
-    backlinks = refs(),
-    mentions = refs(),
-    loadBodies
-} = {}) => {
-    const backlinkCandidates = jest.fn(async () => backlinks)
+const build = ({ covered = () => true, linking = [], mentions = refs() } = {}) => {
     const mentionCandidates = jest.fn(async () => mentions)
-    const verifyBacklinks = jest.fn(async (request) => linkingTargets(request))
+    const findBacklinkPaths = jest.fn(async () => linking.map((note) => note.path))
     const index = createLinkIndex({
         coverage: { isCovered: covered },
-        backlinkCandidates,
         mentionCandidates,
-        verifyBacklinks,
-        loadBodies
+        findBacklinkPaths
     })
 
-    return { index, backlinkCandidates, mentionCandidates, verifyBacklinks }
+    return { index, mentionCandidates, findBacklinkPaths }
 }
 
-describe('find backlinks through the index', () => {
+describe('find backlinks through the native index', () => {
     const target = buildNote('Target')
-    const linker = buildNote('Linker', 'see [[Target]]')
-    const hidden = buildNote('Hidden', 'see [[Target]]')
+    const linker = buildNote('Linker')
+    const other = buildNote('Other')
 
-    test('verifies only the notes returned by the index', async () => {
-        const { index, backlinkCandidates } = build({ backlinks: refs(linker) })
-        const notes = [target, linker, hidden, ...FILLER]
+    test('returns the notes the core reports as linking', async () => {
+        const { index } = build({ linking: [linker] })
 
-        const found = await index.findBacklinks(target, notes, FOLDER_PATH_BY_NOTE, 'repo')
-
-        expect(found).toEqual([linker])
-        expect(backlinkCandidates).toHaveBeenCalledWith('repo', ['Target'], target.path)
-    })
-
-    test('always checks notes that the index has not covered yet', async () => {
-        const { index } = build({ covered: (note) => note !== hidden, backlinks: refs() })
-        const notes = [target, linker, hidden, ...FILLER]
-
-        const found = await index.findBacklinks(target, notes, FOLDER_PATH_BY_NOTE, 'repo')
-
-        expect(found).toEqual([hidden])
-    })
-
-    test('keeps only the candidates the core confirms', async () => {
-        const decoy = buildNote('Decoy', 'see [[Other]]')
-        const { index, verifyBacklinks } = build({ backlinks: refs(decoy, linker) })
-        const notes = [target, decoy, linker, ...FILLER]
-
-        const found = await index.findBacklinks(target, notes, FOLDER_PATH_BY_NOTE, 'repo')
-
-        expect(found).toEqual([linker])
-        expect(verifyBacklinks).toHaveBeenCalledWith(expect.objectContaining({
-            target,
-            notes,
-            candidates: [decoy, linker]
-        }))
-    })
-
-    test('scans every note when the collection is small', async () => {
-        const { index, backlinkCandidates } = build()
-
-        const found = await index.findBacklinks(target, [target, linker], FOLDER_PATH_BY_NOTE, 'repo')
-
-        expect(found).toEqual([linker])
-        expect(backlinkCandidates).not.toHaveBeenCalled()
-    })
-
-    test('scans every note when too many notes are not covered', async () => {
-        const { index, backlinkCandidates } = build({ covered: () => false })
-
-        const found = await index.findBacklinks(target, [target, linker, ...FILLER], FOLDER_PATH_BY_NOTE, 'repo')
-
-        expect(found).toEqual([linker])
-        expect(backlinkCandidates).not.toHaveBeenCalled()
-    })
-
-    test('falls back to a full scan when the index query fails', async () => {
-        const { index, backlinkCandidates } = build()
-        backlinkCandidates.mockRejectedValue(new Error('index unavailable'))
-
-        const found = await index.findBacklinks(target, [target, linker, ...FILLER], FOLDER_PATH_BY_NOTE, 'repo')
+        const found = await index.findBacklinks(target, [target, linker, other], 'repo')
 
         expect(found).toEqual([linker])
     })
 
-    test('passes the aliases of the target to the index', async () => {
-        const aliased = { ...buildNote('Real'), properties: { aliases: ['Nick'] } }
-        const { index, backlinkCandidates } = build()
+    test('keeps the order of the notes in memory', async () => {
+        const { index } = build({ linking: [other, linker] })
 
-        await index.findBacklinks(aliased, [aliased, ...FILLER], FOLDER_PATH_BY_NOTE, 'repo')
+        const found = await index.findBacklinks(target, [target, linker, other], 'repo')
 
-        expect(backlinkCandidates).toHaveBeenCalledWith('repo', ['Real', 'Nick'], aliased.path)
+        expect(found).toEqual([linker, other])
     })
 
-    test('scans every note when the target has no known names', async () => {
-        const { index, backlinkCandidates } = build()
+    test('sends the target state and no covered note', async () => {
+        const { index, findBacklinkPaths } = build()
 
-        await index.findBacklinks({ path: 'missing' }, [target, ...FILLER], FOLDER_PATH_BY_NOTE, 'repo')
+        await index.findBacklinks(target, [target, linker, other], 'repo')
 
-        expect(backlinkCandidates).not.toHaveBeenCalled()
-    })
-})
-
-describe('find backlinks for notes without a body in memory', () => {
-    const target = buildNote('Target')
-    const linker = { ...buildNote('Linker'), note: undefined }
-
-    test('loads the body of the candidates and verifies their links', async () => {
-        const loadBodies = jest.fn(async () => new Map([[linker.path, 'see [[Target]]']]))
-        const { index } = build({ backlinks: refs(linker), loadBodies })
-
-        const found = await index.findBacklinks(target, [target, linker, ...FILLER], FOLDER_PATH_BY_NOTE, 'repo')
-
-        expect(loadBodies).toHaveBeenCalledWith([linker])
-        expect(found).toEqual([linker])
+        expect(findBacklinkPaths).toHaveBeenCalledWith('repo', [target], target.path)
     })
 
-    test('does not count a candidate whose loaded body has no link', async () => {
-        const loadBodies = async () => new Map([[linker.path, 'nothing here']])
-        const { index } = build({ backlinks: refs(linker), loadBodies })
+    test('sends the notes the index has not covered yet', async () => {
+        const { index, findBacklinkPaths } = build({ covered: (note) => note !== other })
 
-        expect(await index.findBacklinks(target, [target, linker, ...FILLER], FOLDER_PATH_BY_NOTE, 'repo')).toEqual([])
+        await index.findBacklinks(target, [target, linker, other], 'repo')
+
+        expect(findBacklinkPaths).toHaveBeenCalledWith('repo', [target, other], target.path)
+    })
+
+    test('lets the index name a target that has no title in memory', async () => {
+        const { index, findBacklinkPaths } = build()
+
+        await index.findBacklinks({ path: 'missing.md' }, [linker], 'repo')
+
+        expect(findBacklinkPaths).toHaveBeenCalledWith('repo', [], 'missing.md')
     })
 })
 
 describe('select the candidate pool for mentions', () => {
+    const FILLER = Array.from({ length: 1000 }, (_, index) => buildNote(`filler${index}`, 'nothing'))
     const notes = [buildNote('A'), buildNote('B'), ...FILLER]
 
     test('returns the paths from the index plus the uncovered notes', async () => {

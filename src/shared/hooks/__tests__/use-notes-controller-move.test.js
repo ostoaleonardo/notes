@@ -5,6 +5,8 @@ import { useNotesController } from '../use-notes-controller'
 import { NoteContext } from '@/shared/context/note-context'
 import { parseFrontmatter } from '@/shared/utils/frontmatter'
 
+jest.mock('@/shared/utils/link-index', () => require('../../../../jest/fake-link-index'))
+
 const FOLDERS = [
     { repositoryId: 'root', path: '', uri: '/root' },
     { repositoryId: 'root', path: 'Child', uri: '/root/Child' }

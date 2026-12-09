@@ -18,10 +18,10 @@ export const createLinkPropagation = ({ latest, setNotes, fileStorage }) => {
         }))
     }
 
-    const loadLinkingBodies = async (targetPath, notes, folderPathByNote) => {
+    const loadLinkingBodies = async (targetPath, notes) => {
         const target = notes.find((note) => note.path === targetPath)
         const linking = target
-            ? await linkIndex.findBacklinks(target, notes, folderPathByNote, latest().folders[0]?.repositoryId)
+            ? await linkIndex.findBacklinks(target, notes, latest().folders[0]?.repositoryId)
             : notes
 
         return noteBodies.load(linking)
@@ -34,7 +34,7 @@ export const createLinkPropagation = ({ latest, setNotes, fileStorage }) => {
             notes,
             folderPathByNote,
             currentNotes: latest().notes,
-            bodies: await loadLinkingBodies(targetPath, notes, folderPathByNote)
+            bodies: await loadLinkingBodies(targetPath, notes)
         }))
     )
 
@@ -44,7 +44,7 @@ export const createLinkPropagation = ({ latest, setNotes, fileStorage }) => {
             notes,
             folderPathByNote,
             currentNotes: latest().notes,
-            bodies: await loadLinkingBodies(targetPath, notes, folderPathByNote),
+            bodies: await loadLinkingBodies(targetPath, notes),
             rewriteBodies: async (texts) => texts.map((content) => (
                 renameHeadingLinks(content, targetPath, renames, notes, folderPathByNote)
             ))
@@ -60,7 +60,7 @@ export const createLinkPropagation = ({ latest, setNotes, fileStorage }) => {
             notes,
             folderPathByNote,
             currentNotes: notes,
-            bodies: await loadLinkingBodies(note.path, notes, folderPathByNote)
+            bodies: await loadLinkingBodies(note.path, notes)
         }))
     }
 

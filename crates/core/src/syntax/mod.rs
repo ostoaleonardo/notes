@@ -61,6 +61,10 @@ pub fn search_text(text: &str) -> String {
 	}
 }
 
+pub fn body_of(text: &str) -> &str {
+	frontmatter::split(text).body
+}
+
 pub fn inline_tags(text: &str) -> Vec<String> {
 	tags::inline_tags(frontmatter::split(text).body)
 }

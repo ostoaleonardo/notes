@@ -91,18 +91,18 @@ jest.mock('repository-engine', () => {
                 path: newName,
                 uri: `${repositoryId}/${newName}/`
             })),
-            removeFolder: jest.fn(async () => {}),
+            removeFolder: jest.fn(async () => { }),
             trashNote: jest.fn(async (repositoryId, folderPath, filename) => filename),
             moveNote: jest.fn(async () => ({ status: 'moved', uri: null, modified: 0 })),
             stateRead: jest.fn(async () => null),
-            stateWrite: jest.fn(async () => {}),
-            stateDelete: jest.fn(async () => {}),
+            stateWrite: jest.fn(async () => { }),
+            stateDelete: jest.fn(async () => { }),
             versionsRead: jest.fn(async () => null),
-            versionsWrite: jest.fn(async () => {}),
-            versionsDelete: jest.fn(async () => {}),
+            versionsWrite: jest.fn(async () => { }),
+            versionsDelete: jest.fn(async () => { }),
             versionsCommit: jest.fn(async () => true),
-            versionsRename: jest.fn(async () => {}),
-            versionsMigrateLegacy: jest.fn(async () => {}),
+            versionsRename: jest.fn(async () => { }),
+            versionsMigrateLegacy: jest.fn(async () => { }),
             sanitizeFilename: (title, extension) => {
                 const { sanitizeFilename } = require('../jest/core-names')
 
@@ -124,11 +124,6 @@ jest.mock('repository-engine', () => {
                 const { mergeNote } = require('../jest/core-merge')
 
                 return mergeNote(base, mine, theirs)
-            },
-            findBacklinkPaths: async (...args) => {
-                const { findBacklinkPaths } = require('../jest/core-links')
-
-                return findBacklinkPaths(...args)
             },
             renameLinksInBodies: async (...args) => {
                 const { renameLinksInBodies } = require('../jest/core-links')
@@ -158,9 +153,9 @@ jest.mock('repository-engine', () => {
             renameRepository: jest.fn(async () => ''),
             storageRoots: jest.fn(() => []),
             indexRepository: async () => ({}),
-            removeRepositoryIndex: jest.fn(async () => {}),
+            removeRepositoryIndex: jest.fn(async () => { }),
             addListener: jest.fn(() => ({ remove: jest.fn() })),
-            deleteFolderIndex: jest.fn(async () => {}),
+            deleteFolderIndex: jest.fn(async () => { }),
             listAttachments: async (uri) => {
                 const { Directory, File } = require('expo-file-system')
                 const found = []
@@ -185,8 +180,8 @@ jest.mock('repository-engine', () => {
                 }
             },
             hasDirectAccess: () => false,
-            requestDirectAccess: () => {},
-            revokePermissions: () => {}
+            requestDirectAccess: () => { },
+            revokePermissions: () => { }
         }
     }
 })

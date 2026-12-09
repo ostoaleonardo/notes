@@ -4,21 +4,15 @@ import { bootMark } from '@/shared/utils/boot-mark'
 import { indexCoverage } from '@/shared/utils/index-coverage'
 import { noteBodies } from '@/shared/utils/note-body'
 import { joinPath } from '@/shared/utils/note-path'
-import { bodyOf } from '@/shared/utils/note-body-of'
 import { getAliases } from '@/shared/utils/wiki-links'
 
 import { BOOT_MARKS } from '@/shared/constants/boot-marks'
 import { LINK_INDEX_MIN_NOTES, LINK_INDEX_UNCOVERED_RATIO } from '@/shared/constants/link-index'
 
-const getNames = (target) => (
-    [target.title, ...getAliases(target)].filter((name) => typeof name === 'string' && name.trim())
-)
-
 export const createLinkIndex = ({
     coverage,
-    backlinkCandidates,
     mentionCandidates,
-    verifyBacklinks,
+    findBacklinkPaths,
     loadBodies = async () => undefined
 }) => {
     const selectPool = async (notes, fetchRefs) => {
@@ -45,20 +39,20 @@ export const createLinkIndex = ({
         return pool
     }
 
-    const findBacklinks = async (target, notes, folderPathByNote, repositoryId) => {
+    const findBacklinks = async (target, notes, repositoryId) => {
         const startedAt = Date.now()
-        const names = getNames(target)
-        const pool = names.length
-            ? await selectPool(notes, () => backlinkCandidates(repositoryId, names, target.path))
-            : null
-        const candidates = pool ? notes.filter((note) => pool.has(note.path)) : notes
+        const named = target.title !== undefined
+        const overlay = notes
+            .filter((note) => (note.path === target.path ? named : !coverage.isCovered(note)))
+            .map((note) => (note.path === target.path ? target : note))
 
-        const bodies = await loadBodies(candidates)
-        const linking = new Set(await verifyBacklinks({ target, notes, folderPathByNote, candidates, bodies }))
-        const backlinks = candidates.filter((note) => linking.has(note.path))
+        if (named && !overlay.includes(target)) overlay.push(target)
+
+        const linking = new Set(await findBacklinkPaths(repositoryId, overlay, target.path))
+        const backlinks = notes.filter((note) => linking.has(note.path))
 
         bootMark(BOOT_MARKS.BACKLINKS, {
-            candidates: candidates.length,
+            overlay: overlay.length,
             backlinks: backlinks.length,
             ms: Date.now() - startedAt
         })
@@ -69,24 +63,15 @@ export const createLinkIndex = ({
     return { findBacklinks, selectPool, mentionCandidates, loadBodies }
 }
 
-const verifyBacklinksNatively = ({ target, notes, folderPathByNote, candidates, bodies }) => (
-    repositoryEngine.findBacklinkPaths(
-        notes.map((note) => note.title || ''),
-        notes.map(getAliases),
-        notes.map((note) => note.path),
-        Object.fromEntries(folderPathByNote),
-        target.path,
-        candidates.map((note) => note.path),
-        candidates.map((note) => bodyOf(note, bodies))
-    )
-)
-
 export const linkIndex = createLinkIndex({
     coverage: indexCoverage,
-    backlinkCandidates: (repositoryId, names, path) => (
-        repositoryEngine.findBacklinkCandidates(repositoryId, names, path)
-    ),
     mentionCandidates: (repositoryId, terms) => repositoryEngine.findMentionCandidates(repositoryId, terms),
-    verifyBacklinks: verifyBacklinksNatively,
+    findBacklinkPaths: (repositoryId, overlay, targetPath) => repositoryEngine.findBacklinks(
+        repositoryId,
+        overlay.map((note) => note.title || ''),
+        overlay.map(getAliases),
+        overlay.map((note) => note.path),
+        targetPath
+    ),
     loadBodies: noteBodies.load
 })

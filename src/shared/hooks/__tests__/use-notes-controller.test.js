@@ -15,6 +15,8 @@ import {
 import { NoteContext } from '@/shared/context/note-context'
 import { parseFrontmatter } from '@/shared/utils/frontmatter'
 
+jest.mock('@/shared/utils/link-index', () => require('../../../../jest/fake-link-index'))
+
 const mockFileStorage = {
     fileExists: jest.fn(),
     scanMarkdownFiles: jest.fn(() => []),

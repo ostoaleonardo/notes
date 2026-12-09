@@ -2,6 +2,8 @@ import { act, renderHook } from '@testing-library/react-native'
 
 import { useWikiLinkRenameConfirm } from '../use-wiki-link-rename-confirm'
 
+jest.mock('@/shared/utils/link-index', () => require('../../../../jest/fake-link-index'))
+
 const mockUpdateNote = jest.fn(async (note) => ({ path: note.path }))
 const mockPropagateWikiLinkRename = jest.fn()
 let mockNotes = []

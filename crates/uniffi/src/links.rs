@@ -1,29 +1,21 @@
-use engine::links::{
-	Candidate, FolderPathByNote, LinkNote, NoteIndex, find_backlinks, rename_links,
-};
+use crate::Engine;
+use crate::records::EngineError;
+use engine::links::{LinkNote, NoteIndex, rename_links};
+use engine::source::RootReader;
 use std::collections::HashMap;
 
 #[uniffi::export]
-pub fn find_backlink_paths(
-	notes: Vec<LinkNote>,
-	folders: HashMap<String, String>,
-	target_path: String,
-	candidate_paths: Vec<String>,
-	candidate_bodies: Vec<String>,
-) -> Vec<String> {
-	let index = NoteIndex::new(&notes);
-	let folders: FolderPathByNote = folders;
-
-	let candidates: Vec<Candidate<'_>> = candidate_paths
-		.iter()
-		.zip(&candidate_bodies)
-		.map(|(path, body)| Candidate { path, body })
-		.collect();
-
-	find_backlinks(&target_path, &index, &folders, &candidates)
-		.into_iter()
-		.map(str::to_string)
-		.collect()
+impl Engine {
+	pub fn backlinks(
+		&self,
+		root_path: String,
+		target_path: String,
+		overlay: Vec<LinkNote>,
+	) -> Result<Vec<String>, EngineError> {
+		Ok(self
+			.inner
+			.backlinks(&target_path, &overlay, &RootReader::new(root_path))?)
+	}
 }
 
 #[uniffi::export]

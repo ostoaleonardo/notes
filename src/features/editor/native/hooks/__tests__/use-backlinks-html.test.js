@@ -2,6 +2,8 @@ import { act, renderHook } from '@testing-library/react-native'
 
 import { useBacklinksHtml } from '../use-backlinks-html'
 
+jest.mock('@/shared/utils/link-index', () => require('../../../../../../jest/fake-link-index'))
+
 const mockNotes = [
     { path: 'r/Target.md', title: 'Target', note: '' },
     { path: 'r/Source.md', title: 'Source', note: 'see [[Target]]' },

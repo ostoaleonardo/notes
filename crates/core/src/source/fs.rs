@@ -84,3 +84,26 @@ fn is_note(name: &str) -> bool {
 		&& name.is_char_boundary(name.len() - NOTE_EXTENSION.len())
 		&& name[name.len() - NOTE_EXTENSION.len()..].eq_ignore_ascii_case(NOTE_EXTENSION)
 }
+
+pub struct RootReader {
+	root: PathBuf,
+}
+
+impl RootReader {
+	pub fn new(root: impl Into<PathBuf>) -> Self {
+		Self { root: root.into() }
+	}
+}
+
+impl NoteReader for RootReader {
+	fn read(&self, files: &[&NoteFile]) -> Result<Vec<Option<String>>> {
+		Ok(files
+			.par_iter()
+			.map(|file| {
+				fs::read(self.root.join(file.path()))
+					.ok()
+					.map(|bytes| String::from_utf8_lossy(&bytes).into_owned())
+			})
+			.collect())
+	}
+}

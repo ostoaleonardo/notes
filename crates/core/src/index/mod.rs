@@ -1,6 +1,7 @@
 mod candidates;
 mod constants;
 mod folders;
+mod link_notes;
 mod notes_json;
 mod reader;
 mod schema;
@@ -15,6 +16,7 @@ use rusqlite::{Connection, TransactionBehavior};
 use std::collections::HashMap;
 use std::path::Path;
 
+pub use link_notes::LinkNotes;
 pub use search::{Candidate, Facets};
 
 pub const FOLDER_PATHS_CTE: &str = sql::FOLDER_PATHS_CTE;
@@ -60,6 +62,10 @@ impl Index {
 		markdown_target: &str,
 	) -> Result<Vec<NoteRef>> {
 		candidates::backlinks(&self.connection, names, markdown_target)
+	}
+
+	pub fn link_notes(&self) -> Result<LinkNotes> {
+		link_notes::load(&self.connection)
 	}
 
 	pub fn mention_candidates(&self, terms: &[String]) -> Result<Option<Vec<NoteRef>>> {
