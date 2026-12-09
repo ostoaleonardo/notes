@@ -3,8 +3,6 @@ import {
     buildNoteEntries,
     filterBlockSuggestions,
     getNoteBlocks,
-    resolveBlockTarget,
-    resolveLinkTargets,
     searchNoteEntries
 } from '../note-entries'
 
@@ -99,26 +97,6 @@ describe('build note entries', () => {
     })
 })
 
-describe('block target resolution', () => {
-    const entries = [
-        entry({ id: 'r/A.md', title: 'Alpha', aliases: ['Al'] }),
-        entry({ id: 'r/B.md', title: 'Beta' })
-    ]
-
-    test('resolves the target by title', () => {
-        expect(resolveBlockTarget(entries, 'Alpha')).toBe('r/A.md')
-    })
-
-    test('resolves the target through aliases', () => {
-        expect(resolveBlockTarget(entries, 'Al')).toBe('r/A.md')
-    })
-
-    test('returns nothing for an unknown or empty target', () => {
-        expect(resolveBlockTarget(entries, 'Missing')).toBeNull()
-        expect(resolveBlockTarget(entries, '')).toBeNull()
-    })
-})
-
 describe('block suggestions', () => {
     const blocks = {
         labeled: [
@@ -150,14 +128,6 @@ describe('block suggestions', () => {
         expect(filterBlockSuggestions('r/A.md', blocks, 'milk').map(({ id }) => id)).toEqual(
             ['todo']
         )
-    })
-})
-
-describe('link target resolution', () => {
-    test('marks each target as resolved or missing', () => {
-        const entries = [entry({ id: 'r/Alpha.md', title: 'Alpha', aliases: [] })]
-
-        expect(resolveLinkTargets(entries, ['Alpha', 'Nope'])).toEqual({ Alpha: true, Nope: false })
     })
 })
 

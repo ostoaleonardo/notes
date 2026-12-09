@@ -1,11 +1,10 @@
 import { findAllBlocks, getBlockPreview } from '@/features/editor/shared/utils/block-refs'
-import { getAliases, resolveWikiLinkDetails, resolveWikiLinkTarget } from '@/shared/utils/wiki-links'
+import { getAliases } from '@/shared/utils/wiki-links'
 import { bodyOf } from '@/shared/utils/note-body-of'
 
 import { WIKI_LINK_SUGGESTION_LIMIT } from '@/shared/constants/wiki-links'
 
 const blocksByPath = new Map()
-const resolverInputsByEntries = new WeakMap()
 const titleCountsByEntries = new WeakMap()
 
 const areEntriesEqual = (a, b) => (
@@ -47,23 +46,6 @@ export const buildNoteEntries = (notes, folderPathByNote) => (
         }))
 )
 
-const getEntryResolverInputs = (entries) => {
-    if (!resolverInputsByEntries.has(entries)) {
-        resolverInputsByEntries.set(entries, {
-            notes: entries.map(({ id, title, aliases }) => ({ path: id, title, properties: { aliases } })),
-            folderPathByNote: new Map(entries.map(({ id, path }) => [id, path]))
-        })
-    }
-
-    return resolverInputsByEntries.get(entries)
-}
-
-export const resolveBlockTarget = (entries, linkTarget) => {
-    const { notes, folderPathByNote } = getEntryResolverInputs(entries)
-
-    return resolveWikiLinkTarget(linkTarget, notes, folderPathByNote)?.path || null
-}
-
 export const filterBlockSuggestions = (path, blocks, query) => {
     const normalizedQuery = query.toLowerCase()
 
@@ -75,22 +57,6 @@ export const filterBlockSuggestions = (path, blocks, query) => {
         .filter(({ preview }) => preview.toLowerCase().includes(normalizedQuery))
 
     return [...labeled, ...unlabeled]
-}
-
-export const resolveLinkTargets = (entries, targets) => {
-    const { notes, folderPathByNote } = getEntryResolverInputs(entries)
-
-    return Object.fromEntries(targets.map((target) => (
-        [target, !!resolveWikiLinkTarget(target, notes, folderPathByNote)]
-    )))
-}
-
-export const resolveLinkDetails = (entries, targets, selfPath) => {
-    const { notes, folderPathByNote } = getEntryResolverInputs(entries)
-
-    return Object.fromEntries(targets.map((target) => (
-        [target, resolveWikiLinkDetails(target, notes, folderPathByNote, selfPath)]
-    )))
 }
 
 const getTitleCounts = (entries) => {

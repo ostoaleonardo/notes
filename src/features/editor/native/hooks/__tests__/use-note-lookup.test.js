@@ -2,6 +2,12 @@ import { renderHook } from '@testing-library/react-native'
 
 import { useNoteLookup } from '../use-note-lookup'
 
+jest.mock('@/shared/utils/link-index', () => require('../../../../../../jest/fake-link-index'))
+
+jest.mock('@/shared/hooks/use-folders', () => ({
+    useFolders: () => ({ activeRepository: { id: 'r' } })
+}))
+
 let mockNotes = []
 
 jest.mock('@/shared/hooks/use-notes', () => ({

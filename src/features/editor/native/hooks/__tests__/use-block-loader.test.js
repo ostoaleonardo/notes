@@ -6,7 +6,15 @@ const mockNotes = new Map([
     ['r/A.md', { path: 'r/A.md', title: 'A', note: 'Key idea ^idea\n\nPlain paragraph' }]
 ])
 
-const ENTRIES = [{ id: 'r/A.md', title: 'A', aliases: [], path: '' }]
+jest.mock('@/shared/utils/link-index', () => require('../../../../../../jest/fake-link-index'))
+
+jest.mock('@/shared/hooks/use-folders', () => ({
+    useFolders: () => ({ activeRepository: { id: 'r' } })
+}))
+
+jest.mock('@/shared/hooks/use-notes', () => ({
+    useNotes: () => ({ notes: [...mockNotes.values()] })
+}))
 
 jest.mock('@/shared/hooks/use-note-actions', () => ({
     useNoteActions: () => ({ getNote: (path) => mockNotes.get(path) || {} })
@@ -14,7 +22,7 @@ jest.mock('@/shared/hooks/use-note-actions', () => ({
 
 describe('block loader', () => {
     test('loads the blocks of the note a link target points to', async () => {
-        const { result } = await renderHook(() => useBlockLoader('r/B.md', ENTRIES))
+        const { result } = await renderHook(() => useBlockLoader('r/B.md'))
 
         expect(await result.current('A')).toEqual({
             path: 'r/A.md',
@@ -24,13 +32,13 @@ describe('block loader', () => {
     })
 
     test('hides the unlabeled blocks of the note being edited', async () => {
-        const { result } = await renderHook(() => useBlockLoader('r/A.md', ENTRIES))
+        const { result } = await renderHook(() => useBlockLoader('r/A.md'))
 
         expect((await result.current('A')).unlabeled).toEqual([])
     })
 
     test('returns nothing for a target that matches no note', async () => {
-        const { result } = await renderHook(() => useBlockLoader('r/B.md', ENTRIES))
+        const { result } = await renderHook(() => useBlockLoader('r/B.md'))
 
         expect(await result.current('Missing')).toBeNull()
     })
