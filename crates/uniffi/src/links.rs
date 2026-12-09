@@ -1,6 +1,6 @@
 use crate::Engine;
 use crate::records::EngineError;
-use engine::links::{LinkNote, NoteIndex, rename_links};
+use engine::links::{LinkNote, NoteIndex, link_mentions, rename_links};
 use engine::source::RootReader;
 use std::collections::HashMap;
 
@@ -16,6 +16,22 @@ impl Engine {
 			.inner
 			.backlinks(&target_path, &overlay, &RootReader::new(root_path))?)
 	}
+
+	pub fn mentions(
+		&self,
+		root_path: String,
+		target_path: String,
+		overlay: Vec<LinkNote>,
+	) -> Result<Vec<String>, EngineError> {
+		Ok(self
+			.inner
+			.mentions(&target_path, &overlay, &RootReader::new(root_path))?)
+	}
+}
+
+#[uniffi::export]
+pub fn link_note_mentions(text: String, note: LinkNote) -> String {
+	link_mentions(&text, &note)
 }
 
 #[uniffi::export]

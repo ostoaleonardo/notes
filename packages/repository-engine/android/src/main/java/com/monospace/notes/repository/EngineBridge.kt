@@ -2,7 +2,6 @@ package com.monospace.notes.repository
 
 import android.content.Context
 import uniffi.engine.Engine
-import uniffi.engine.NoteRefsReport
 import uniffi.engine.Value
 import java.io.File
 import java.util.Locale
@@ -59,7 +58,3 @@ fun listIndexed(engine: Engine): Map<String, List<Any>> {
     )
 }
 
-fun toRefs(report: NoteRefsReport): Map<String, List<String>> = mapOf(
-    IndexedKeys.FOLDER_PATHS to report.folderPaths,
-    IndexedKeys.FILENAMES to report.filenames
-)

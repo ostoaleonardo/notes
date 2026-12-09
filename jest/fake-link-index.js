@@ -1,24 +1,31 @@
 const { createLinkIndex } = jest.requireActual('@/shared/utils/link-index')
 const { findBacklinkPaths } = require('./core-links')
+const { findUnlinkedMentions, linkMentions } = require('./core-mentions')
 const { getAliases } = require('@/shared/utils/wiki-links')
 const { bodyOf } = require('@/shared/utils/note-body-of')
-const { noteBodies } = require('@/shared/utils/note-body')
 
 const folderOf = (path) => path.split('/').slice(0, -1).join('/')
+
+const backlinkPaths = (overlay, targetPath) => findBacklinkPaths(
+    overlay.map((note) => note.title || ''),
+    overlay.map(getAliases),
+    overlay.map((note) => note.path),
+    Object.fromEntries(overlay.map((note) => [note.path, folderOf(note.path)])),
+    targetPath,
+    overlay.map((note) => note.path),
+    overlay.map((note) => bodyOf(note))
+)
 
 module.exports = {
     linkIndex: createLinkIndex({
         coverage: { isCovered: () => false },
-        mentionCandidates: async () => null,
-        findBacklinkPaths: async (repositoryId, overlay, targetPath) => findBacklinkPaths(
-            overlay.map((note) => note.title || ''),
-            overlay.map(getAliases),
-            overlay.map((note) => note.path),
-            Object.fromEntries(overlay.map((note) => [note.path, folderOf(note.path)])),
-            targetPath,
-            overlay.map((note) => note.path),
-            overlay.map((note) => bodyOf(note))
-        ),
-        loadBodies: noteBodies.load
+        findBacklinkPaths: async (repositoryId, overlay, targetPath) => backlinkPaths(overlay, targetPath),
+        findMentionPaths: async (repositoryId, overlay, targetPath) => {
+            const target = overlay.find((note) => note.path === targetPath)
+            const linked = new Set(backlinkPaths(overlay, targetPath))
+
+            return findUnlinkedMentions(target, overlay, { linked }).map((note) => note.path)
+        },
+        linkMentions: async (text, target) => linkMentions(text, target)
     })
 }

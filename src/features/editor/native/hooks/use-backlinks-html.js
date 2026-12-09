@@ -5,11 +5,7 @@ import { useNotes } from '@/shared/hooks/use-notes'
 import { useFolders } from '@/shared/hooks/use-folders'
 import { buildBacklinksHtml } from '@/shared/utils/wiki-links'
 import { linkIndex } from '@/shared/utils/link-index'
-import {
-    buildUnlinkedMentionsHtml,
-    findUnlinkedMentions,
-    getMentionNames
-} from '@/features/editor/native/utils/unlinked-mentions'
+import { buildUnlinkedMentionsHtml } from '@/features/editor/native/utils/unlinked-mentions'
 
 const EMPTY_HTML = { id: null, backlinks: '', mentions: '' }
 
@@ -26,19 +22,10 @@ export function useBacklinksHtml(id, enabled) {
         let task = null
         const target = notes.find((note) => note.path === id)
 
-        const findMentions = async (backlinks) => {
-            const linked = new Set(backlinks.map((note) => note.path))
-            const pool = await linkIndex.selectPool(
-                notes,
-                () => linkIndex.mentionCandidates(activeRepository.id, getMentionNames(target))
-            )
-
-            const poolNotes = pool ? notes.filter((note) => pool.has(note.path)) : notes
-            const bodies = await linkIndex.loadBodies(poolNotes)
+        const findMentions = async () => {
+            const mentions = await linkIndex.findMentions(target, notes, activeRepository.id)
 
             if (cancelled) return
-
-            const mentions = findUnlinkedMentions(target, notes, { linked, pool, bodies })
 
             setHtml((current) => ({
                 ...current,
@@ -65,7 +52,7 @@ export function useBacklinksHtml(id, enabled) {
                 mentions: ''
             })
 
-            if (target) task = requestIdleCallback(() => findMentions(backlinks))
+            if (target) task = requestIdleCallback(findMentions)
         }
 
         load()

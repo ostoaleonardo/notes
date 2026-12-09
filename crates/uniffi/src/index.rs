@@ -1,5 +1,5 @@
 use crate::Engine;
-use crate::records::{EngineError, NoteRefsReport, QueryReport, Value};
+use crate::records::{EngineError, QueryReport, Value};
 use engine::model::IndexedNotes;
 
 #[uniffi::export]
@@ -15,13 +15,6 @@ impl Engine {
 
 	pub fn list_notes(&self, folder_paths: Vec<String>) -> Result<String, EngineError> {
 		Ok(self.inner.list_notes(&folder_paths)?)
-	}
-
-	pub fn mention_candidates(
-		&self,
-		terms: Vec<String>,
-	) -> Result<Option<NoteRefsReport>, EngineError> {
-		Ok(self.inner.mention_candidates(&terms)?.map(Into::into))
 	}
 
 	pub fn delete_folder(&self, folder_path: String) -> Result<(), EngineError> {

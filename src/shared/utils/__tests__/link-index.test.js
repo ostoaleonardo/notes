@@ -11,21 +11,18 @@ const buildNote = (name, body = '', updatedAt = 1) => ({
     updatedAt
 })
 
-const refs = (...notes) => ({
-    folderPaths: notes.map(() => ''),
-    filenames: notes.map((note) => note.filename)
-})
-
-const build = ({ covered = () => true, linking = [], mentions = refs() } = {}) => {
-    const mentionCandidates = jest.fn(async () => mentions)
+const build = ({ covered = () => true, linking = [], mentioning = [] } = {}) => {
     const findBacklinkPaths = jest.fn(async () => linking.map((note) => note.path))
+    const findMentionPaths = jest.fn(async () => mentioning.map((note) => note.path))
+    const linkMentions = jest.fn()
     const index = createLinkIndex({
         coverage: { isCovered: covered },
-        mentionCandidates,
-        findBacklinkPaths
+        findBacklinkPaths,
+        findMentionPaths,
+        linkMentions
     })
 
-    return { index, mentionCandidates, findBacklinkPaths }
+    return { index, findBacklinkPaths, findMentionPaths, linkMentions }
 }
 
 describe('find backlinks through the native index', () => {
@@ -74,21 +71,35 @@ describe('find backlinks through the native index', () => {
     })
 })
 
-describe('select the candidate pool for mentions', () => {
-    const FILLER = Array.from({ length: 1000 }, (_, index) => buildNote(`filler${index}`, 'nothing'))
-    const notes = [buildNote('A'), buildNote('B'), ...FILLER]
+describe('find unlinked mentions through the native index', () => {
+    const target = buildNote('Target')
+    const mentioner = buildNote('Mentioner')
+    const other = buildNote('Other')
 
-    test('returns the paths from the index plus the uncovered notes', async () => {
-        const { index } = build({ covered: (note) => note !== notes[1] })
+    test('returns the notes the core reports as mentioning', async () => {
+        const { index } = build({ mentioning: [other] })
 
-        const pool = await index.selectPool(notes, async () => refs(notes[0]))
+        const found = await index.findMentions(target, [target, mentioner, other], 'repo')
 
-        expect([...pool]).toEqual([notes[1].path, notes[0].path])
+        expect(found).toEqual([other])
     })
 
-    test('returns null when the index asks for a full scan', async () => {
-        const { index } = build()
+    test('sends the same overlay as the backlinks query', async () => {
+        const { index, findMentionPaths } = build({ covered: (note) => note !== other })
 
-        expect(await index.selectPool(notes, async () => null)).toBeNull()
+        await index.findMentions(target, [target, mentioner, other], 'repo')
+
+        expect(findMentionPaths).toHaveBeenCalledWith('repo', [target, other], target.path)
+    })
+})
+
+describe('link mentions through the core', () => {
+    test('returns the text the core produces', async () => {
+        const { index, linkMentions } = build()
+        linkMentions.mockResolvedValue('see [[Target]]')
+
+        const text = await index.linkMentions('see Target', buildNote('Target'))
+
+        expect(text).toBe('see [[Target]]')
     })
 })

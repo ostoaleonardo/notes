@@ -53,12 +53,6 @@ internal fun ModuleDefinitionBuilder.defineIndex(runtime: RepositoryRuntime) = w
         withContext(Dispatchers.IO) { runQuery(engine(repositoryId), sql, params) }
     }
 
-    AsyncFunction("findMentionCandidates") Coroutine { repositoryId: String, terms: List<String> ->
-        withContext(Dispatchers.IO) {
-            engine(repositoryId).mentionCandidates(terms)?.let(::toRefs)
-        }
-    }
-
     AsyncFunction("listNoteMetadata") Coroutine { repositoryId: String, folderPaths: List<String> ->
         withContext(Dispatchers.IO) { engine(repositoryId).listNotes(folderPaths) }
     }

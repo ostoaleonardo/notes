@@ -32,12 +32,6 @@ pub struct DecomposeReport {
 }
 
 #[derive(uniffi::Record)]
-pub struct NoteRefsReport {
-	pub folder_paths: Vec<String>,
-	pub filenames: Vec<String>,
-}
-
-#[derive(uniffi::Record)]
 pub struct QueryReport {
 	pub columns: Vec<String>,
 	pub rows: Vec<Vec<Value>>,
@@ -117,20 +111,6 @@ impl From<Value> for model::Value {
 			Value::Integer { value } => Self::Integer(value),
 			Value::Real { value } => Self::Real(value),
 			Value::Text { value } => Self::Text(value),
-		}
-	}
-}
-
-impl From<Vec<model::NoteRef>> for NoteRefsReport {
-	fn from(notes: Vec<model::NoteRef>) -> Self {
-		let (folder_paths, filenames) = notes
-			.into_iter()
-			.map(|note| (note.folder_path, note.filename))
-			.unzip();
-
-		Self {
-			folder_paths,
-			filenames,
 		}
 	}
 }

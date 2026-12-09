@@ -10,8 +10,8 @@ jest.mock('@/shared/hooks/use-note-actions', () => ({
     useNoteActions: () => ({ getNote: mockGetNote, updateNote: mockUpdateNote })
 }))
 
-jest.mock('@/features/editor/native/utils/unlinked-mentions', () => ({
-    linkMentions: (...args) => mockLinkMentions(...args)
+jest.mock('@/shared/utils/link-index', () => ({
+    linkIndex: { linkMentions: (...args) => mockLinkMentions(...args) }
 }))
 
 const target = { path: 'target', title: 'Target' }
@@ -31,7 +31,7 @@ describe('mention linker', () => {
     })
 
     test('rewrites the source note with the linked text', async () => {
-        mockLinkMentions.mockReturnValue('mention [[Target]]')
+        mockLinkMentions.mockResolvedValue('mention [[Target]]')
         const { result } = await setup()
 
         await result.current('source')
@@ -44,7 +44,7 @@ describe('mention linker', () => {
     })
 
     test('does not update when nothing changed', async () => {
-        mockLinkMentions.mockReturnValue('mention Target')
+        mockLinkMentions.mockResolvedValue('mention Target')
         const { result } = await setup()
 
         await result.current('source')

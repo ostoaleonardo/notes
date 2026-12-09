@@ -60,7 +60,6 @@ export const WHITESPACE_PATTERN = /\s/
 export const NON_WHITESPACE_PATTERN = /\S/
 export const NEWLINE_PATTERN = /\n/g
 export const LEADING_WHITESPACE_PATTERN = /^\s*/
-export const REGEXP_SPECIAL_CHARS_PATTERN = /[.*+?^${}()|[\]\\]/g
 export const ORDERED_MARKER_PATTERN = /^\d+\.$/
 export const MARKDOWN_FILE_NAME_PATTERN = /^(.+)\.(md|markdown)$/i
 export const TEMPLATE_FILE_EXTENSION_PATTERN = /\.(md|markdown|txt)$/i

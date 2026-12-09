@@ -15,6 +15,7 @@
   - [`list_notes`](#list_notesfolder_paths)
   - [`backlink_candidates`](#backlink_candidatesnames-markdown_target)
   - [`backlinks`](#backlinkstarget_path-overlay-reader)
+  - [`mentions`](#mentionstarget_path-overlay-reader)
   - [`mention_candidates`](#mention_candidatesterms)
   - [`delete_folder`](#delete_folderfolder_path)
   - [`rename_folder_index`](#rename_folder_indexfolder_path-new_name)
@@ -139,6 +140,10 @@ Notes whose indexed links point at any of `names` (normalized titles and aliases
 ### `backlinks(target_path, overlay, reader)`
 
 Paths of the notes that link to `target_path`. Loads every indexed note (path, title, aliases) and applies `overlay` on top: the notes the index does not reflect yet, and the target when its title differs. Then it selects candidates with `backlink_candidates` plus the overlay notes, reads their bodies (without frontmatter) through `reader`, and confirms them with `find_backlinks`. `RootReader` is the filesystem reader for a repository root.
+
+### `mentions(target_path, overlay, reader)`
+
+Paths of the notes that mention the title or an alias of `target_path` in plain text. Same inputs and candidate selection as `backlinks` (the trigram `mention_candidates`, or every note when a name is too short), then keeps the notes that do not already link to the target and whose body, outside links, code and tags, contains a name on word boundaries. `link_mentions(text, note)` rewrites those mentions as wiki links.
 
 ### `mention_candidates(terms)`
 

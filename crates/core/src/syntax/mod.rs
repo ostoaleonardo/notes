@@ -8,6 +8,7 @@ pub(crate) mod patterns;
 mod tags;
 mod yaml_emit;
 
+pub(crate) use code::code_segments;
 pub use compose::{Decomposed, NoteFields, compose, decompose};
 pub use link_name::normalize;
 

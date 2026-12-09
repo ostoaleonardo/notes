@@ -4,7 +4,8 @@ use crate::convert::{count_u32, millis_u64};
 use crate::error::Result;
 use crate::index::{Candidate, Facets, Index};
 use crate::links::{
-	Candidate as LinkCandidate, LinkNote, NoteIndex, apply_overlay, find_backlinks, link_names,
+	Candidate as LinkCandidate, FolderPathByNote, LinkNote, NoteIndex, apply_overlay,
+	find_backlinks, find_mentions, link_names, mention_names,
 };
 use crate::model::{
 	BatchStats, IndexedNote, IndexedNotes, NoteFile, NoteInput, NoteRef, QueryResult,
@@ -16,6 +17,7 @@ use crate::search::{self, BodyCache, Combined, SearchRequest, SearchSession, War
 use crate::source::NoteReader;
 use crate::syntax::{body_of, parse_note};
 use rayon::prelude::*;
+use std::collections::HashSet;
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::Instant;
@@ -130,39 +132,16 @@ impl Engine {
 		reader: &dyn NoteReader,
 	) -> Result<Vec<String>> {
 		let index = self.open()?;
-		let loaded = index.link_notes()?;
-		let (mut notes, mut folders) = (loaded.notes, loaded.folders);
-
-		apply_overlay(&mut notes, &mut folders, overlay);
-
+		let (notes, folders) = linked_notes(&index, overlay)?;
 		let names = notes
 			.iter()
 			.find(|note| note.path == target_path)
 			.map(link_names)
 			.unwrap_or_default();
-		let mut paths: Vec<String> = index
-			.backlink_candidates(&names, target_path)?
-			.into_iter()
-			.map(|found| note_path(&found.folder_path, &found.filename))
-			.chain(overlay.iter().map(|note| note.path.clone()))
-			.filter(|path| path != target_path)
-			.collect();
-
-		paths.sort_unstable();
-		paths.dedup();
-
-		let files: Vec<NoteFile> = paths.iter().map(|path| note_file(path)).collect();
-		let refs: Vec<&NoteFile> = files.iter().collect();
-		let texts = reader.read(&refs)?;
-		let bodies: Vec<&str> = texts
-			.iter()
-			.map(|text| text.as_deref().map_or("", body_of))
-			.collect();
-		let candidates: Vec<LinkCandidate<'_>> = paths
-			.iter()
-			.zip(&bodies)
-			.map(|(path, body)| LinkCandidate { path, body })
-			.collect();
+		let refs = index.backlink_candidates(&names, target_path)?;
+		let paths = candidate_paths(refs, overlay, target_path);
+		let texts = read_bodies(reader, &paths)?;
+		let candidates = candidates_of(&paths, &texts);
 
 		Ok(
 			find_backlinks(target_path, &NoteIndex::new(&notes), &folders, &candidates)
@@ -170,6 +149,42 @@ impl Engine {
 				.map(str::to_string)
 				.collect(),
 		)
+	}
+
+	pub fn mentions(
+		&self,
+		target_path: &str,
+		overlay: &[LinkNote],
+		reader: &dyn NoteReader,
+	) -> Result<Vec<String>> {
+		let index = self.open()?;
+		let (notes, folders) = linked_notes(&index, overlay)?;
+		let names = notes
+			.iter()
+			.find(|note| note.path == target_path)
+			.map(mention_names)
+			.unwrap_or_default();
+
+		if names.is_empty() {
+			return Ok(Vec::new());
+		}
+
+		let refs = match index.mention_candidates(&names)? {
+			Some(found) => found,
+			None => notes.iter().map(|note| note_ref(&note.path)).collect(),
+		};
+		let paths = candidate_paths(refs, overlay, target_path);
+		let texts = read_bodies(reader, &paths)?;
+		let candidates = candidates_of(&paths, &texts);
+		let linking: HashSet<&str> =
+			find_backlinks(target_path, &NoteIndex::new(&notes), &folders, &candidates)
+				.into_iter()
+				.collect();
+
+		Ok(find_mentions(target_path, &names, &linking, &candidates)
+			.into_iter()
+			.map(str::to_string)
+			.collect())
 	}
 
 	pub fn mention_candidates(&self, terms: &[String]) -> Result<Option<Vec<NoteRef>>> {
@@ -222,5 +237,58 @@ fn note_file(path: &str) -> NoteFile {
 		filename: filename.to_string(),
 		modified: 0,
 		size: 0,
+	}
+}
+
+fn linked_notes(index: &Index, overlay: &[LinkNote]) -> Result<(Vec<LinkNote>, FolderPathByNote)> {
+	let loaded = index.link_notes()?;
+	let (mut notes, mut folders) = (loaded.notes, loaded.folders);
+
+	apply_overlay(&mut notes, &mut folders, overlay);
+
+	Ok((notes, folders))
+}
+
+fn candidate_paths(refs: Vec<NoteRef>, overlay: &[LinkNote], target_path: &str) -> Vec<String> {
+	let mut paths: Vec<String> = refs
+		.into_iter()
+		.map(|found| note_path(&found.folder_path, &found.filename))
+		.chain(overlay.iter().map(|note| note.path.clone()))
+		.filter(|path| path != target_path)
+		.collect();
+
+	paths.sort_unstable();
+	paths.dedup();
+	paths
+}
+
+fn read_bodies(reader: &dyn NoteReader, paths: &[String]) -> Result<Vec<String>> {
+	let files: Vec<NoteFile> = paths.iter().map(|path| note_file(path)).collect();
+	let refs: Vec<&NoteFile> = files.iter().collect();
+
+	Ok(reader
+		.read(&refs)?
+		.into_iter()
+		.map(|text| {
+			text.as_deref()
+				.map_or_else(String::new, |t| body_of(t).to_string())
+		})
+		.collect())
+}
+
+fn candidates_of<'a>(paths: &'a [String], bodies: &'a [String]) -> Vec<LinkCandidate<'a>> {
+	paths
+		.iter()
+		.zip(bodies)
+		.map(|(path, body)| LinkCandidate { path, body })
+		.collect()
+}
+
+fn note_ref(path: &str) -> NoteRef {
+	let (folder_path, filename) = path.rsplit_once(NOTE_PATH_SEPARATOR).unwrap_or(("", path));
+
+	NoteRef {
+		folder_path: folder_path.to_string(),
+		filename: filename.to_string(),
 	}
 }

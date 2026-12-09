@@ -2,7 +2,7 @@ import { useCallback } from 'react'
 
 import { useLatestRef } from '@/ui/hooks/use-latest-ref'
 import { useNoteActions } from '@/shared/hooks/use-note-actions'
-import { linkMentions } from '@/features/editor/native/utils/unlinked-mentions'
+import { linkIndex } from '@/shared/utils/link-index'
 import { noteBodies } from '@/shared/utils/note-body'
 
 export function useMentionLinker(targetPath) {
@@ -14,7 +14,7 @@ export function useMentionLinker(targetPath) {
         if (!target.path || !source.path) return
 
         const body = await noteBodies.get(source)
-        const text = linkMentions(body, target)
+        const text = await linkIndex.linkMentions(body, target)
         if (text !== body) await updateNote({ ...source, note: text })
     }
 

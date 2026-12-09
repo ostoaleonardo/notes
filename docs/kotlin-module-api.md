@@ -9,7 +9,6 @@
   - [`listIndexedNotes` · async](#listindexednotesrepositoryid--async)
   - [`listNoteMetadata` · async](#listnotemetadatarepositoryid-folderpaths--async)
   - [`queryIndex` · async](#queryindexrepositoryid-sql-params--async)
-  - [`findMentionCandidates` · async](#findmentioncandidatesrepositoryid-terms--async)
   - [`markNotesStale` · async](#marknotesstalerepositoryid-folderpath-limit--async)
   - [`deleteFolderIndex` · async](#deletefolderindexrepositoryid-folderpath--async)
   - [`removeRepositoryIndex` · async](#removerepositoryindexrepositoryid--async)
@@ -32,6 +31,8 @@
   - [`hasLinkBreakingChars` · sync](#haslinkbreakingcharstitle--sync)
   - [`mergeNote` · sync](#mergenotebase-mine-theirs--sync)
   - [`findBacklinks` · async](#findbacklinksrepositoryid-titles-aliases-paths-targetpath--async)
+  - [`findMentions` · async](#findmentionsrepositoryid-titles-aliases-paths-targetpath--async)
+  - [`linkMentions` · async](#linkmentionstext-title-aliases--async)
   - [`renameLinksInBodies` · async](#renamelinksinbodiestitles-aliases-paths-folders-resolvefolders-targetpath-newtitle-bodies--async)
 - [Search](#search)
   - [`searchOpen` · async](#searchopenrepositoryid-rooturi-requestjson--async)
@@ -105,10 +106,6 @@ const { columns, values } = await RepositoryEngine.queryIndex(
   ['41']
 )
 ```
-
-### `findMentionCandidates(repositoryId, terms)` · async
-
-Notes whose text may contain any of the terms (plain mentions without a link). Returns `null` when a term is shorter than 3 characters: then scan the notes yourself.
 
 ### `markNotesStale(repositoryId, folderPath, limit)` · async
 
@@ -243,6 +240,18 @@ Paths of the notes that link to `targetPath`, computed entirely natively: the in
 ```js
 await RepositoryEngine.findBacklinks(id, ['Plan'], [['Roadmap']], ['Work/Plan.md'], 'Work/Plan.md')
 ```
+
+### `findMentions(repositoryId, titles, aliases, paths, targetPath)` · async
+
+Paths of the notes that mention the title or an alias of `targetPath` in plain text (outside links, code and tags, on word boundaries), computed natively like `findBacklinks` and with the same arguments. Notes that already link to the target are excluded.
+
+```js
+await RepositoryEngine.findMentions(id, ['Plan'], [['Roadmap']], ['Work/Plan.md'], 'Work/Plan.md')
+```
+
+### `linkMentions(text, title, aliases)` · async
+
+Turns the plain mentions of `title` and `aliases` in `text` into wiki links (`[[Title]]`, or `[[Title|original]]` when the match differs). Links and code are left untouched.
 
 ### `renameLinksInBodies(titles, aliases, paths, folders, resolveFolders, targetPath, newTitle, bodies)` · async
 

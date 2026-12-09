@@ -5,6 +5,7 @@ import expo.modules.kotlin.modules.ModuleDefinitionBuilder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import uniffi.engine.LinkNote
+import uniffi.engine.linkNoteMentions
 import uniffi.engine.renameLinksInBodies
 
 internal fun ModuleDefinitionBuilder.defineLinks(runtime: RepositoryRuntime) = with(runtime) {
@@ -22,6 +23,25 @@ internal fun ModuleDefinitionBuilder.defineLinks(runtime: RepositoryRuntime) = w
                 engine(repositoryId).backlinks(rootOf(repositoryId), targetPath, overlay)
             }
         }
+
+    AsyncFunction("findMentions") Coroutine
+        {
+                repositoryId: String,
+                titles: List<String>,
+                aliases: List<List<String>>,
+                paths: List<String>,
+                targetPath: String
+            ->
+            withContext(Dispatchers.IO) {
+                val overlay = paths.indices.map { LinkNote(paths[it], titles[it], aliases[it]) }
+
+                engine(repositoryId).mentions(rootOf(repositoryId), targetPath, overlay)
+            }
+        }
+
+    AsyncFunction("linkMentions") Coroutine { text: String, title: String, aliases: List<String> ->
+        withContext(Dispatchers.Default) { linkNoteMentions(text, LinkNote("", title, aliases)) }
+    }
 
     AsyncFunction("renameLinksInBodies") Coroutine
         {
