@@ -57,6 +57,28 @@ internal object DecomposedKeys {
     const val RAW_FRONTMATTER = "rawFrontmatter"
 }
 
+internal object LifecycleKeys {
+    const val STATUS = "status"
+    const val PLANNED = "planned"
+    const val DUPLICATE_TITLE = "duplicateTitle"
+    const val FILENAME = "filename"
+    const val RENAMED = "renamed"
+    const val MODIFIED = "modified"
+    const val SAVED = "saved"
+    const val MERGED = "merged"
+    const val KEPT_VERSION_FAILED = "keptVersionFailed"
+    const val FOLDER_PATH = "folderPath"
+    const val PREVIOUS_FILENAME = "previousFilename"
+    const val PREVIOUS_TITLE = "previousTitle"
+    const val KNOWN_MODIFIED = "knownModified"
+    const val PLAN = "plan"
+    const val DRAFT = "draft"
+    const val ORIGINAL = "original"
+    const val HAS_BASE = "hasBase"
+    const val MAX_VERSIONS = "maxVersions"
+    const val MAX_AGE_MS = "maxAgeMs"
+}
+
 internal object MergeKeys {
     const val LOST_TEXT = "lostText"
 }

@@ -72,6 +72,7 @@ Reference for developers: the functions of the Rust engine (`crates/core`) with 
 | `sync`, `reconcile` | Find what changed on disk and update the index |
 | `source` | Read notes and write them atomically |
 | `save` | Save, rename and delete a note with conflict detection |
+| `lifecycle` | Create and update a note: pick its name, merge outside edits, save or rename |
 | `ops` | Folder and move operations that keep files, index and history consistent |
 | `syntax` | Understand note text: frontmatter, tags, links, compose and decompose |
 | `links` | Resolve wiki links, find backlinks, rewrite links on rename |
@@ -242,6 +243,27 @@ let outcome = engine.move_note(&repository, &request, &archive_sink)?;
 ```
 
 Not covered: deleting a repository root. On Android its tree root cannot be removed like a subdirectory, so JS handles that case.
+
+## Note lifecycle: `lifecycle`
+
+Three operations that compose the primitives above so every platform shares one flow. The UI stays two-phase: plan first (to update the screen at once), then persist.
+
+### `plan_note_update(repository, sink, request)`
+
+`request` is `PlanRequest { folder_path, previous_filename, previous_title, title }`. If the title did not change and the file exists, the note keeps its name. Otherwise it lists the folder's `.md` files: a title owned by another note returns `DuplicateTitle`, else the name becomes `unique_name(...)`. Returns `Planned(UpdatePlan { filename, renamed, modified })`; `modified` is `None` when the file is gone.
+
+### `create_note(repository, sink, folder_path, title, note)`
+
+Picks a free file name for `title`, composes `note` (`NoteParts`) and saves it. Returns `CreateOutcome { filename, saved }`.
+
+### `update_note(repository, sink, request)`
+
+`request` is `UpdateRequest` with the plan, the `draft`, the `original` (the text the user opened) and `has_base`. When the file changed on disk since `known_modified`, it reads it and: keeps the disk text as a history version if there is no base, takes the disk text if the draft is untouched, or merges (`merge_note`) and keeps the disk text as a version when part of it was lost. Then it composes the file (reusing the previous raw frontmatter) and saves it, or renames it with its history when the plan says so. Returns `UpdateOutcome { saved, merged, kept_version_failed }`.
+
+```rust
+let PlanOutcome::Planned(plan) = engine.plan_note_update(&ops, &sink, &request)? else { return };
+let outcome = engine.update_note(&repository, &sink, &update_request)?;
+```
 
 ## File names: `names`
 

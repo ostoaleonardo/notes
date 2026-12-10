@@ -8,6 +8,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.IOException
+import uniffi.engine.attachmentFilename
 
 internal fun ModuleDefinitionBuilder.defineFiles(runtime: RepositoryRuntime) = with(runtime) {
     Function("entryInfo") { repositoryId: String, path: String ->
@@ -29,6 +30,13 @@ internal fun ModuleDefinitionBuilder.defineFiles(runtime: RepositoryRuntime) = w
     AsyncFunction("copyFileIntoFolder") Coroutine { uri: String, id: String, folder: String, name: String ->
         withContext(Dispatchers.IO) { copyIntoFolder(context, uri, rootOf(id), folder, name) }
     }
+
+    AsyncFunction("importAttachment") Coroutine
+        { uri: String, id: String, folder: String, mimeType: String? ->
+            withContext(Dispatchers.IO) {
+                copyIntoFolder(context, uri, rootOf(id), folder, attachmentFilename(mimeType, uri))
+            }
+        }
 
     Function("deleteFolder") { repositoryId: String, path: String ->
         filesOf(repositoryId).removeDir(path)

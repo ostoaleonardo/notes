@@ -154,4 +154,57 @@ internal fun ModuleDefinitionBuilder.defineNotes(runtime: RepositoryRuntime) = w
                 }
             }
         }
+
+    AsyncFunction("planNoteUpdate") Coroutine
+        {
+                repositoryId: String,
+                folderPath: String,
+                previousFilename: String,
+                previousTitle: String,
+                title: String
+            ->
+            withContext(Dispatchers.IO) {
+                planReportToMap(
+                    engine(repositoryId).planNoteUpdate(
+                        filesOf(repositoryId),
+                        sinkOf(repositoryId, folderPath),
+                        folderPath,
+                        previousFilename,
+                        previousTitle,
+                        title
+                    )
+                )
+            }
+        }
+
+    AsyncFunction("createNote") Coroutine
+        { repositoryId: String, folderPath: String, title: String, note: Map<String, Any?> ->
+            withContext(Dispatchers.IO) {
+                createReportToMap(
+                    engine(repositoryId).createNote(
+                        filesOf(repositoryId),
+                        sinkOf(repositoryId, folderPath),
+                        folderPath,
+                        title,
+                        notePartsOf(note)
+                    )
+                )
+            }
+        }
+
+    AsyncFunction("updateNote") Coroutine
+        { repositoryId: String, request: String ->
+            withContext(Dispatchers.IO) {
+                val parsed = updateRequestOf(request)
+
+                updateReportToMap(
+                    engine(repositoryId).updateNote(
+                        filesOf(repositoryId),
+                        versionsFor(repositoryId),
+                        sinkOf(repositoryId, parsed.folderPath),
+                        parsed
+                    )
+                )
+            }
+        }
 }

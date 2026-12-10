@@ -1,5 +1,3 @@
-import { randomUUID } from 'expo-crypto'
-
 import { getNoteKey } from '@/shared/utils/note-key'
 import { getUniqueFilename } from '@/shared/utils/note-filename'
 import { ROOT_FOLDER_PATH } from '@/shared/utils/folder-paths'
@@ -9,7 +7,6 @@ import { buildLegacyNoteBody } from '@/shared/utils/legacy-note-body'
 import { LEGACY_ALL_TAG_ID } from '@/shared/constants/default-values'
 import { STORAGE_KEYS } from '@/shared/constants/storage-keys'
 import { IMAGES_FOLDER_NAME, TEMPLATES_FOLDER_NAME } from '@/shared/constants/file-storage'
-import { DEFAULT_IMAGE_EXTENSION, IMAGE_EXTENSION_PATTERN } from '@/shared/constants/image'
 import { NOTE_KEY_PREFIX } from '@/shared/constants/note-key'
 import { LOG_MESSAGES } from '@/shared/constants/log-messages'
 import { logError } from '@/shared/utils/log-error'
@@ -29,13 +26,11 @@ const migrateLegacyImages = async (images, repositoryId, fileStorage) => {
 
     for (const uri of images) {
         try {
-            const extension = (uri.match(IMAGE_EXTENSION_PATTERN) || [])[1] || DEFAULT_IMAGE_EXTENSION
-            const file = await fileStorage.copyImageFile(
+            const file = await fileStorage.importImageFile({
                 repositoryId,
-                IMAGES_FOLDER_NAME,
-                `${randomUUID()}.${extension}`,
-                uri
-            )
+                folderPath: IMAGES_FOLDER_NAME,
+                sourceUri: uri
+            })
             migrated.push(file.uri)
         } catch (error) {
             logError(LOG_MESSAGES.ERROR_MIGRATING_LEGACY_NOTE_IMAGE, error)

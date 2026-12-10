@@ -1,6 +1,5 @@
 import fs from 'fs'
 import path from 'path'
-import { randomUUID } from 'expo-crypto'
 
 import { loadRepositoryData as loadWithIndex } from '../load-repository-data'
 import { parseFrontmatter } from '../frontmatter'
@@ -48,7 +47,6 @@ const loadRepositoryData = (tree, root, storage, fileStorage, previousNotes = []
     )
 )
 
-jest.mock('expo-crypto', () => ({ randomUUID: jest.fn() }))
 
 const createFakeStorage = (seed = {}) => {
     const data = new Map(Object.entries(seed))
@@ -112,11 +110,12 @@ const createFakeFileStorage = (deviceCache = new Map()) => {
         migrateLegacyVersions: jest.fn(async () => {}),
         folderExists: jest.fn(() => false),
         ensureFolder: (repositoryId, folderPath) => ({ uri: `${repositoryId}/${folderPath}` }),
-        copyImageFile: async (repositoryId, folderPath, filename, sourceUri) => {
+        importImageFile: async ({ repositoryId, folderPath, sourceUri }) => {
             if (!deviceCache.has(sourceUri)) {
                 throw new Error('source no longer exists on device', sourceUri)
             }
             const directoryUri = locate(repositoryId, folderPath)
+            const filename = `imported-${filesFor(directoryUri).size}.jpg`
 
             filesFor(directoryUri).set(filename, deviceCache.get(sourceUri))
             return { uri: `${directoryUri}/${filename}` }
@@ -143,11 +142,6 @@ const seedLegacyStorage = () => createFakeStorage({
 })
 
 const IMAGE_BYTES = 'image-bytes'
-
-beforeEach(() => {
-    let counter = 0
-    randomUUID.mockImplementation(() => `uuid-${++counter}`)
-})
 
 describeLegacyFixtures('legacy AsyncStorage migration', () => {
     test('migrates every legacy note into a .md file with matching content', async () => {
@@ -262,7 +256,7 @@ describe('legacy blob note content', () => {
             new Map([['file:///cache/a.png', IMAGE_BYTES]])
         )
 
-        expect(body).toBe('text\n\n![](content://fake/repo/images/uuid-1.png)')
+        expect(body).toBe('text\n\n![](content://fake/repo/images/imported-0.jpg)')
     })
 
     test('leaves out images that no longer exist on the device', async () => {

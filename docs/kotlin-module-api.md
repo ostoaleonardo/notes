@@ -20,6 +20,9 @@
   - [`deleteNote` · async](#deletenoterepositoryid-rooturi-folderpath-filename--async)
   - [`trashNote` · async](#trashnoterepositoryid-rooturi-folderpath-filename-trashpath--async)
   - [`moveNote` · async](#movenoterepositoryid-rooturi-filename-frompath-topath--async)
+  - [`planNoteUpdate` · async](#plannoteupdaterepositoryid-folderpath-previousfilename-previoustitle-title--async)
+  - [`createNote` · async](#createnoterepositoryid-folderpath-title-note--async)
+  - [`updateNote` · async](#updatenoterepositoryid-request--async)
   - [`renameFolder` · async](#renamefolderrepositoryid-rooturi-path-newname--async)
   - [`removeFolder` · async](#removefolderrepositoryid-rooturi-path-dropversions--async)
 - [Notes: text, names and links](#notes-text-names-and-links)
@@ -190,6 +193,18 @@ Moves a note to another folder of the same repository. `fromPath` and `toPath` a
 ```js
 const r = await RepositoryEngine.moveNote(id, 'Plan.md', 'Work', 'Archive')
 ```
+
+### `planNoteUpdate(repositoryId, folderPath, previousFilename, previousTitle, title)` · async
+
+Decides the file name for an edited note. Returns `{ status: 'planned', filename, renamed, modified }` (`modified` is `null` if the file is gone) or `{ status: 'duplicateTitle' }` when another note owns the title.
+
+### `createNote(repositoryId, folderPath, title, note)` · async
+
+Creates a note with a free file name. `note` is `{ body, tags, propertiesJson, rawFrontmatter, invalidFrontmatter }`. Returns `{ filename, saved }` with `saved` shaped like the `saveNote` result.
+
+### `updateNote(repositoryId, request)` · async
+
+Saves an edited note, merging outside edits first. `request` is a JSON string (Expo cannot pass nulls inside nested objects) with `folderPath`, `previousFilename`, `previousTitle`, `knownModified`, `plan` (`{ filename, renamed, modified }`), `draft` and `original` (note parts), `hasBase`, and the history limits (`maxVersions`, `maxAgeMs`); the id and time of the history entry for kept text are generated natively. Returns `{ saved, merged, keptVersionFailed }`; `merged` is the note parts that were written when the disk text was merged, else `null`.
 
 ### `renameFolder(repositoryId, path, newName)` · async
 

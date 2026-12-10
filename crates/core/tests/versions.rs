@@ -325,6 +325,25 @@ mod repository {
 	}
 
 	#[test]
+	fn commit_text_generates_the_id_and_the_time() {
+		let (_directory, repository) = setup();
+		let versions = RepositoryVersions::new(repository);
+
+		assert!(
+			versions
+				.commit_text("a.md", "Title", "body", (10, 0))
+				.unwrap()
+		);
+
+		let stored: Value = serde_json::from_str(&versions.read("a.md").unwrap().unwrap()).unwrap();
+		let entry = &stored["entries"][0];
+
+		assert_eq!(entry["title"], "Title");
+		assert!(entry["id"].as_str().is_some_and(|id| !id.is_empty()));
+		assert!(entry["createdAt"].as_i64().is_some_and(|time| time > 0));
+	}
+
+	#[test]
 	fn commits_and_reads_versions_back() {
 		let (_directory, repository) = setup();
 		let versions = RepositoryVersions::new(repository);

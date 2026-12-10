@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import { Image } from 'expo-image'
-import { randomUUID } from 'expo-crypto'
 import { useTranslation } from 'react-i18next'
 import { Linking, StyleSheet, View } from 'react-native'
 
@@ -22,7 +21,7 @@ import { Camera } from '@/icons/camera'
 import { Picture } from '@/icons/picture'
 
 import { RADIUS, SPACING } from '@/shared/constants/theme'
-import { IMAGE_EXTENSION_BY_MIME_TYPE, IMAGE_SOURCES } from '@/shared/constants/image'
+import { IMAGE_SOURCES } from '@/shared/constants/image'
 import { PICKER_ERROR_CODES } from '@/shared/constants/picker-errors'
 import { LOG_MESSAGES } from '@/shared/constants/log-messages'
 import { INPUT_EXAMPLES } from '@/features/editor/native/constants/input-examples'
@@ -37,7 +36,7 @@ export const ImageMarkdown = ({
     folderPath
 }) => {
     const { t } = useTranslation()
-    const { copyImageFile } = useFileStorage()
+    const { importImageFile } = useFileStorage()
     const { settings: repositorySettings } = useRepositorySettings()
     const { folders, activeRepository, ensureAttachmentsFolder } = useFolders()
     const { colors } = useTheme()
@@ -90,13 +89,12 @@ export const ImageMarkdown = ({
             const folder = folders.find((item) => item.path === folderPath) || folders[0]
             const settings = decodeAttachmentPath(repositorySettings.attachmentFolderPath)
             const attachmentsPath = ensureAttachmentsFolder(activeRepository, folder.path, settings)
-            const extension = IMAGE_EXTENSION_BY_MIME_TYPE[asset.mimeType] || 'jpg'
-            const file = await copyImageFile(
-                activeRepository.id,
-                attachmentsPath,
-                `${randomUUID()}.${extension}`,
-                asset.uri
-            )
+            const file = await importImageFile({
+                repositoryId: activeRepository.id,
+                folderPath: attachmentsPath,
+                sourceUri: asset.uri,
+                mimeType: asset.mimeType
+            })
 
             setUrl(file.uri)
             setDeviceImageName(file.name)

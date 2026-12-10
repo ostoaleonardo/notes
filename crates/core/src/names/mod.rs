@@ -1,13 +1,15 @@
 mod constants;
 
 use constants::{
-	BYTE_ORDER_MARK, DEFAULT_FILENAME, FILENAME_MAX_BYTES, FIRST_COPY_NUMBER, ILLEGAL_CHARS,
-	LAST_CONTROL_CHAR, LINK_BREAKING_CHARS, NOTE_EXTENSION, NUMBERED_DEVICE_DIGITS,
-	NUMBERED_DEVICES, PIPE_CHAR, REPLACEMENT_CHAR, RESERVED_DEVICES, RESERVED_SUFFIX, STEM_END,
-	TRAILING_TRIMMED, UNIQUE_SUFFIX_RESERVE_BYTES,
+	ATTACHMENT_EXTENSIONS_BY_MIME, BYTE_ORDER_MARK, DEFAULT_ATTACHMENT_EXTENSION, DEFAULT_FILENAME,
+	EXTENSION_SEPARATOR, FILENAME_MAX_BYTES, FIRST_COPY_NUMBER, ILLEGAL_CHARS, LAST_CONTROL_CHAR,
+	LINK_BREAKING_CHARS, NOTE_EXTENSION, NUMBERED_DEVICE_DIGITS, NUMBERED_DEVICES, PIPE_CHAR,
+	REPLACEMENT_CHAR, RESERVED_DEVICES, RESERVED_SUFFIX, STEM_END, TRAILING_TRIMMED,
+	UNIQUE_SUFFIX_RESERVE_BYTES,
 };
 use icu_normalizer::ComposingNormalizerBorrowed;
 use std::collections::HashSet;
+use uuid::Uuid;
 
 pub(crate) fn nfc(text: &str) -> String {
 	ComposingNormalizerBorrowed::new_nfc()
@@ -100,6 +102,29 @@ pub fn names_collide(first: &str, second: &str) -> bool {
 
 pub fn has_link_breaking_chars(title: &str) -> bool {
 	title.contains(LINK_BREAKING_CHARS)
+}
+
+pub fn attachment_filename(mime_type: Option<&str>, source: &str) -> String {
+	let from_mime = ATTACHMENT_EXTENSIONS_BY_MIME
+		.iter()
+		.find(|(mime, _)| Some(*mime) == mime_type)
+		.map(|(_, extension)| *extension);
+
+	let from_source = source
+		.rsplit_once(EXTENSION_SEPARATOR)
+		.map(|(_, extension)| extension)
+		.filter(|extension| {
+			!extension.is_empty()
+				&& extension
+					.chars()
+					.all(|character| character.is_ascii_alphanumeric() || character == '_')
+		});
+
+	let extension = from_mime
+		.or(from_source)
+		.unwrap_or(DEFAULT_ATTACHMENT_EXTENSION);
+
+	format!("{}{EXTENSION_SEPARATOR}{extension}", Uuid::new_v4())
 }
 
 pub fn title_taken(existing: &[String], title: &str, current: Option<&str>) -> bool {

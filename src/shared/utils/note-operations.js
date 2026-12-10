@@ -1,23 +1,18 @@
-import { getUniqueFilename, isTitleTaken } from '@/shared/utils/note-filename'
 import { logError } from '@/shared/utils/log-error'
 import { joinPath } from '@/shared/utils/note-path'
-import { composeNoteFile, decomposeNoteFile } from '@/shared/utils/note-file-content'
-import { commitNoteVersion } from '@/shared/utils/note-versions'
-import { planExternalSync, toSyncShape } from '@/shared/utils/external-note-sync'
+import { composeNoteFile } from '@/shared/utils/note-file-content'
+import { toNoteParts, fromNoteParts } from '@/shared/utils/note-parts'
+import { DEFAULT_HISTORY_SETTINGS } from '@/shared/utils/history-settings'
 import { renameLinksInBodies } from '@/shared/utils/link-rewrite'
 import { noteBodies } from '@/shared/utils/note-body'
 import { bodyOf } from '@/shared/utils/note-body-of'
 import { getVersionLocation } from '@/shared/utils/note-version-location'
 
-import { DUPLICATE_TITLE_ERROR, MOVE_STATUS } from '@/shared/constants/note-errors'
+import { DUPLICATE_TITLE_ERROR, MOVE_STATUS, PLAN_STATUS } from '@/shared/constants/note-errors'
 import { LOG_MESSAGES } from '@/shared/constants/log-messages'
 
 
 export const buildFileContent = (note, body = note.note) => composeNoteFile(note, body)
-
-const noteNamesIn = async (fileStorage, repositoryId, folderPath) => (
-    (await fileStorage.scanMarkdownFiles(repositoryId, folderPath)).map((entry) => entry.name)
-)
 
 export const withOptimisticUpdate = async (setNotes, { apply, rollback }, persist) => {
     setNotes(apply)
@@ -38,15 +33,14 @@ export const createNote = async ({ note, folderPath, location }, fileStorage) =>
         }
     }
 
-    const filename = getUniqueFilename(await noteNamesIn(fileStorage, location.repositoryId, folderPath), note.title, null)
-    const path = joinPath(folderPath, filename)
-    const saved = await fileStorage.saveNoteFile({
+    const { filename, updatedAt } = await fileStorage.createNoteFile({
         repositoryId: location.repositoryId,
         folderPath,
-        filename,
-        content: buildFileContent(note)
+        title: note.title,
+        parts: toNoteParts(note)
     })
-    const times = { createdAt: saved.updatedAt, updatedAt: saved.updatedAt }
+    const path = joinPath(folderPath, filename)
+    const times = { createdAt: updatedAt, updatedAt }
 
     return {
         record: { ...note, folderPath, filename, path, ...times },
@@ -54,119 +48,61 @@ export const createNote = async ({ note, folderPath, location }, fileStorage) =>
     }
 }
 
-const modifiedOf = async (fileStorage, location, previous) => (
-    await fileStorage.noteModified(location.repositoryId, previous.folderPath, previous.filename) ?? null
-)
-
-const planInPlaceUpdate = async (previous, location, fileStorage) => {
-    const modified = await modifiedOf(fileStorage, location, previous)
-    if (modified === null) return null
-
-    return {
-        filename: previous.filename,
-        path: previous.path,
-        renamed: false,
-        modified
-    }
-}
-
 export const planNoteUpdate = async ({ note, previous, location }, fileStorage) => {
-    if (note.title === previous.title) {
-        const inPlace = await planInPlaceUpdate(previous, location, fileStorage)
-        if (inPlace) return inPlace
-    }
+    const plan = await fileStorage.planNoteUpdateFile({
+        repositoryId: location.repositoryId,
+        folderPath: note.folderPath,
+        previousFilename: previous.filename,
+        previousTitle: previous.title,
+        title: note.title
+    })
 
-    const names = await noteNamesIn(fileStorage, location.repositoryId, note.folderPath)
-
-    if (note.title !== previous.title && isTitleTaken(names, note.title, previous.filename)) {
+    if (plan.status === PLAN_STATUS.DUPLICATE_TITLE) {
         const error = new Error('A note with this title already exists')
         error.code = DUPLICATE_TITLE_ERROR
         throw error
     }
 
-    const filename = getUniqueFilename(names, note.title, previous.filename)
-
     return {
-        filename,
-        path: joinPath(note.folderPath, filename),
-        renamed: filename !== previous.filename,
-        modified: await modifiedOf(fileStorage, location, previous)
+        filename: plan.filename,
+        path: joinPath(note.folderPath, plan.filename),
+        renamed: plan.renamed,
+        modified: plan.modified
     }
-}
-
-const readDiskNote = async ({ previous, location }, fileStorage) => {
-    const [text] = await fileStorage.readNotes(location.repositoryId, [previous.path])
-    const { body, ...fields } = decomposeNoteFile(text ?? '')
-    return toSyncShape({ note: body, ...fields })
-}
-
-const keepExternalText = async ({ previous, text, folders, folderPath }, fileStorage) => {
-    try {
-        const location = getVersionLocation(folders, folderPath)
-        await commitNoteVersion(fileStorage, location, previous.filename, previous.title, text)
-    } catch (error) {
-        logError(LOG_MESSAGES.KEEPING_EXTERNAL_TEXT_OF(previous.filename), error)
-    }
-}
-
-const mergeExternalEdits = async ({ note, previous, modified, location, folders }, fileStorage) => {
-    if (modified === null || modified === previous.updatedAt) return null
-
-    const incoming = await readDiskNote({ previous, location }, fileStorage)
-    const base = noteBodies.peek(previous)
-
-    if (base === undefined) {
-        await keepExternalText(
-            { previous, text: incoming.note, folders, folderPath: note.folderPath },
-            fileStorage
-        )
-
-        return null
-    }
-
-    const original = toSyncShape(previous, base)
-    const plan = planExternalSync({ draft: toSyncShape(note), original, incoming })
-    if (!plan) return null
-
-    if (plan.lostExternalText) {
-        await keepExternalText(
-            { previous, text: incoming.note, folders, folderPath: note.folderPath },
-            fileStorage
-        )
-    }
-
-    return plan.draft
 }
 
 export const persistNoteUpdate = async ({ note, previous, plan, folders }, fileStorage) => {
-    const { filename, renamed, modified } = plan
     const location = getVersionLocation(folders, note.folderPath)
+    const base = noteBodies.peek(previous)
+    const { maxVersions, maxAgeMs } = DEFAULT_HISTORY_SETTINGS
 
-    const merged = await mergeExternalEdits({ note, previous, modified, location, folders }, fileStorage)
-
-    const content = buildFileContent({
-        ...note,
-        ...merged,
-        rawFrontmatter: merged ? merged.rawFrontmatter : note.rawFrontmatter ?? previous.rawFrontmatter
+    const { updatedAt, merged, keptVersionFailed } = await fileStorage.updateNoteFile({
+        repositoryId: location.repositoryId,
+        request: {
+            folderPath: note.folderPath,
+            previousFilename: previous.filename,
+            previousTitle: previous.title,
+            knownModified: previous.updatedAt ?? null,
+            plan: {
+                filename: plan.filename,
+                renamed: plan.renamed,
+                modified: plan.modified
+            },
+            draft: toNoteParts(note),
+            original: toNoteParts(previous, base ?? ''),
+            hasBase: base !== undefined,
+            maxVersions,
+            maxAgeMs
+        }
     })
 
-    const saved = renamed
-        ? await fileStorage.saveRenamedNoteFile({
-            repositoryId: location.repositoryId,
-            folderPath: note.folderPath,
-            from: previous.filename,
-            to: filename,
-            content
-        })
-        : await fileStorage.saveNoteFile({
-            repositoryId: location.repositoryId,
-            folderPath: note.folderPath,
-            filename,
-            content,
-            expectedModified: modified
-        })
+    if (keptVersionFailed) logError(LOG_MESSAGES.KEEPING_EXTERNAL_TEXT_OF(previous.filename))
 
-    return { ...saved, createdAt: previous.createdAt, merged }
+    return {
+        updatedAt,
+        createdAt: previous.createdAt,
+        merged: merged ? fromNoteParts(merged) : null
+    }
 }
 
 export const planWikiLinkRename = async ({

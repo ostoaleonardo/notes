@@ -326,10 +326,7 @@ describe('note versions', () => {
     test('commits a version with the version cap', async () => {
         await fileStorage.commitVersion(ROOT, 'work/a.md', 'Title', 'body')
 
-        const [root, key, title, body, , createdAt, cap, maxAge] = native.versionsCommit.mock.calls[0]
-
-        expect([root, key, title, body, cap, maxAge]).toEqual([ROOT, 'work/a.md', 'Title', 'body', 200, 0])
-        expect(createdAt).toEqual(expect.any(Number))
+        expect(native.versionsCommit).toHaveBeenCalledWith(ROOT, 'work/a.md', 'Title', 'body', 200, 0)
     })
 
     test('commits a version with the limits chosen in the settings', async () => {
@@ -341,7 +338,7 @@ describe('note versions', () => {
             { maxVersions: 25, maxAgeMs: 604800000 }
         )
 
-        const [, , , , , , cap, maxAge] = native.versionsCommit.mock.calls[0]
+        const [, , , , cap, maxAge] = native.versionsCommit.mock.calls[0]
 
         expect([cap, maxAge]).toEqual([25, 604800000])
     })
@@ -445,6 +442,38 @@ describe('copying images', () => {
         await fileStorage.copyImageFile(ROOT, 'images', 'p.jpg', 'picked/photo')
 
         expect(mockFs.get(`${ROOT}/images/p.jpg`).mime).toBe(MIME_TYPES.JPEG)
+    })
+
+    test('lets the native module choose the name of an imported image', async () => {
+        const file = await fileStorage.importImageFile({
+            repositoryId: ROOT,
+            folderPath: 'images',
+            sourceUri: 'picked/photo.png',
+            mimeType: MIME_TYPES.PNG
+        })
+
+        expect(RepositoryEngine.importAttachment).toHaveBeenCalledWith(
+            'picked/photo.png',
+            ROOT,
+            'images',
+            MIME_TYPES.PNG
+        )
+        expect(file.name).toBe('imported.jpg')
+    })
+
+    test('sends no mime type when the picker gave none', async () => {
+        await fileStorage.importImageFile({
+            repositoryId: ROOT,
+            folderPath: 'images',
+            sourceUri: 'picked/photo'
+        })
+
+        expect(RepositoryEngine.importAttachment).toHaveBeenLastCalledWith(
+            'picked/photo',
+            ROOT,
+            'images',
+            null
+        )
     })
 })
 

@@ -4,6 +4,7 @@ mod convert;
 pub mod engine;
 pub mod error;
 pub mod index;
+pub mod lifecycle;
 pub mod links;
 pub mod merge;
 pub mod model;

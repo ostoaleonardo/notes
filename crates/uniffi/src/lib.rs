@@ -2,6 +2,7 @@ uniffi::setup_scaffolding!("engine");
 
 mod constants;
 mod index;
+mod lifecycle;
 mod links;
 mod names;
 mod notes;

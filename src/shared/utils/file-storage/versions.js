@@ -1,5 +1,3 @@
-import { randomUUID } from 'expo-crypto'
-
 import { repositoryEngine } from '@/shared/utils/repository-engine'
 import { DEFAULT_HISTORY_SETTINGS } from '@/shared/utils/history-settings'
 
@@ -21,8 +19,6 @@ export const commitVersion = (repositoryId, notePath, title, content, limits = D
         notePath,
         title,
         content,
-        randomUUID(),
-        Date.now(),
         limits.maxVersions,
         limits.maxAgeMs
     )

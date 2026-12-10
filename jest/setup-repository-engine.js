@@ -60,6 +60,10 @@ jest.mock('repository-engine', () => {
 
                 return { uri: file.uri, name: file.name }
             },
+            importAttachment: jest.fn(async (sourceUri, repositoryId, folderPath) => ({
+                uri: `${repositoryId}/${folderPath}/imported.jpg`,
+                name: 'imported.jpg'
+            })),
             deleteFolder: (repositoryId, path) => {
                 const { Directory } = require('expo-file-system')
                 const directory = new Directory(joinSegments(repositoryId, path))

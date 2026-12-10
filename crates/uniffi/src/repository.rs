@@ -5,7 +5,7 @@ use engine::repository::{
 	RepositoryOps as CoreRepositoryOps,
 };
 use engine::state::RepositoryState;
-use engine::versions::{NewVersion, RepositoryVersions};
+use engine::versions::RepositoryVersions;
 use std::sync::Arc;
 
 #[uniffi::export(with_foreign)]
@@ -173,16 +173,11 @@ impl VersionsHandle {
 	}
 
 	pub fn commit(&self, note_path: String, version: VersionRequest) -> Result<bool, EngineError> {
-		Ok(self.inner.commit(
+		Ok(self.inner.commit_text(
 			&note_path,
-			&NewVersion {
-				id: &version.id,
-				title: &version.title,
-				created_at: version.created_at,
-				content: &version.content,
-				max_versions: version.max_versions as usize,
-				max_age_ms: version.max_age_ms,
-			},
+			&version.title,
+			&version.content,
+			(version.max_versions as usize, version.max_age_ms),
 		)?)
 	}
 

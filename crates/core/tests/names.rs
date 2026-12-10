@@ -1,5 +1,6 @@
 use engine::names::{
-	has_link_breaking_chars, name_key, names_collide, sanitize_filename, unique_name,
+	attachment_filename, has_link_breaking_chars, name_key, names_collide, sanitize_filename,
+	unique_name,
 };
 use proptest::prelude::*;
 use serde_json::Value;
@@ -185,5 +186,39 @@ proptest! {
 		let chosen = unique_name(&existing, "a", EXTENSION, None);
 
 		prop_assert!(!existing.iter().any(|name| names_collide(name, &chosen)));
+	}
+}
+
+mod attachment_filename {
+	use super::attachment_filename;
+
+	#[test]
+	fn uses_the_extension_of_the_mime_type() {
+		assert!(attachment_filename(Some("image/png"), "content://media/1").ends_with(".png"));
+	}
+
+	#[test]
+	fn falls_back_to_the_extension_of_the_source() {
+		assert!(attachment_filename(None, "file:///cache/photo.webp").ends_with(".webp"));
+	}
+
+	#[test]
+	fn prefers_the_mime_type_over_the_source() {
+		assert!(attachment_filename(Some("image/gif"), "file:///a.png").ends_with(".gif"));
+	}
+
+	#[test]
+	fn defaults_to_jpg_when_nothing_tells_the_type() {
+		assert!(
+			attachment_filename(Some("image/x-unknown"), "content://media/1").ends_with(".jpg")
+		);
+	}
+
+	#[test]
+	fn never_repeats_a_name() {
+		assert_ne!(
+			attachment_filename(None, "a.png"),
+			attachment_filename(None, "a.png")
+		);
 	}
 }

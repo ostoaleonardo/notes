@@ -31,6 +31,26 @@ export const saveNoteFile = async ({
     )
 }
 
+export const planNoteUpdateFile = ({ repositoryId, folderPath, previousFilename, previousTitle, title }) => (
+    repositoryEngine.planNoteUpdate(repositoryId, folderPath, previousFilename, previousTitle, title)
+)
+
+export const createNoteFile = async ({ repositoryId, folderPath, title, parts }) => {
+    const { filename, saved } = await repositoryEngine.createNote(repositoryId, folderPath, title, parts)
+
+    return { filename, ...toSavedFile(saved, filename) }
+}
+
+export const updateNoteFile = async ({ repositoryId, request }) => {
+    const { saved, merged, keptVersionFailed } = await repositoryEngine.updateNote(repositoryId, JSON.stringify(request))
+
+    return {
+        ...toSavedFile(saved, request.plan.filename),
+        merged,
+        keptVersionFailed
+    }
+}
+
 export const saveNoteFiles = async ({ repositoryId, folderPath, files }) => {
     const results = await repositoryEngine.saveNotes(
         repositoryId,

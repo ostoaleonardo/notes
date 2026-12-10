@@ -7,6 +7,7 @@ edition.workspace = true
 icu_collator = "2"
 icu_locale = "2"
 icu_normalizer = "2"
+uuid = { version = "1", features = ["v4"] }
 rayon = "1"
 serde = { version = "1", features = ["derive"] }
 regex = { version = "1", default-features = false, features = ["std", "unicode"] }

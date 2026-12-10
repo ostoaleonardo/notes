@@ -18,6 +18,11 @@ pub fn validate_relative_path(path: String) -> Result<(), EngineError> {
 }
 
 #[uniffi::export]
+pub fn attachment_filename(mime_type: Option<String>, source: String) -> String {
+	engine::names::attachment_filename(mime_type.as_deref(), &source)
+}
+
+#[uniffi::export]
 pub fn sanitize_filename(title: String, extension: String) -> String {
 	engine::names::sanitize_filename(&title, &extension)
 }

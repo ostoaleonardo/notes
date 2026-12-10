@@ -25,8 +25,6 @@ internal fun ModuleDefinitionBuilder.defineVersions(runtime: RepositoryRuntime) 
                 notePath: String,
                 title: String,
                 content: String,
-                id: String,
-                createdAt: Double,
                 maxVersions: Int,
                 maxAgeMs: Double
             ->
@@ -35,7 +33,7 @@ internal fun ModuleDefinitionBuilder.defineVersions(runtime: RepositoryRuntime) 
                     repositoryId
                 ).commit(
                     notePath,
-                    VersionRequest(id, title, content, createdAt.toLong(), maxVersions.toUInt(), maxAgeMs.toLong())
+                    VersionRequest(title, content, maxVersions.toUInt(), maxAgeMs.toLong())
                 )
             }
         }

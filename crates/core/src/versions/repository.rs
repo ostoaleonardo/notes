@@ -8,6 +8,14 @@ use crate::source::percent::{decode, encode};
 use serde_json::Value;
 use std::io;
 use std::sync::{Arc, Mutex};
+use std::time::{SystemTime, UNIX_EPOCH};
+use uuid::Uuid;
+
+fn now_ms() -> i64 {
+	SystemTime::now()
+		.duration_since(UNIX_EPOCH)
+		.map_or(0, |elapsed| elapsed.as_millis() as i64)
+}
 
 pub struct HistoryMove<'a> {
 	pub versions: &'a RepositoryVersions,
@@ -101,6 +109,28 @@ impl RepositoryVersions {
 			}
 			None => Ok(false),
 		}
+	}
+
+	pub fn commit_text(
+		&self,
+		note_path: &str,
+		title: &str,
+		content: &str,
+		limits: (usize, i64),
+	) -> Result<bool> {
+		let id = Uuid::new_v4().to_string();
+
+		self.commit(
+			note_path,
+			&NewVersion {
+				id: &id,
+				title,
+				created_at: now_ms(),
+				content,
+				max_versions: limits.0,
+				max_age_ms: limits.1,
+			},
+		)
 	}
 
 	pub fn rename(&self, old_path: &str, new_path: &str) -> Result<()> {

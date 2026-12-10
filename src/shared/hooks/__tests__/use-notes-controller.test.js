@@ -15,6 +15,9 @@ import {
 import { NoteContext } from '@/shared/context/note-context'
 import { parseFrontmatter } from '@/shared/utils/frontmatter'
 
+const { sanitizeFilename, uniqueFilename } = require('../../../../jest/core-names')
+const { buildNoteFileContent } = require('../../../../jest/core-compose')
+
 jest.mock('@/shared/utils/link-index', () => require('../../../../jest/fake-link-index'))
 
 const mockFileStorage = {
@@ -24,6 +27,9 @@ const mockFileStorage = {
     saveNoteFile: jest.fn(),
     saveNoteFiles: jest.fn(),
     saveRenamedNoteFile: jest.fn(),
+    planNoteUpdateFile: jest.fn(),
+    createNoteFile: jest.fn(),
+    updateNoteFile: jest.fn(),
     deleteNoteFile: jest.fn(),
     noteModified: jest.fn(),
     readNotes: jest.fn(),
@@ -53,6 +59,23 @@ jest.mock('../use-folders', () => ({
 }))
 
 let files
+
+const NOTE_EXTENSION = '.md'
+const SAVED_TIME = 2000
+
+const contentOf = (parts) => buildNoteFileContent({
+    tags: parts.tags,
+    properties: JSON.parse(parts.propertiesJson),
+    invalidFrontmatter: parts.invalidFrontmatter,
+    rawFrontmatter: parts.rawFrontmatter
+}, parts.body)
+
+const freeFilename = (title, current) => uniqueFilename(
+    [...files.keys()],
+    sanitizeFilename(title, NOTE_EXTENSION),
+    NOTE_EXTENSION,
+    current
+)
 
 const readFrontmatter = (filename) => parseFrontmatter(files.get(filename)).frontmatter
 const readBody = (filename) => parseFrontmatter(files.get(filename)).body
@@ -121,6 +144,36 @@ beforeEach(() => {
     mockFileStorage.fileExists.mockImplementation((_repositoryId, _folderPath, filename) => (
         files.has(filename)
     ))
+    mockFileStorage.planNoteUpdateFile.mockImplementation(async ({ previousFilename, previousTitle, title }) => {
+        const modified = files.has(previousFilename) ? SAVED_TIME : null
+
+        if (title === previousTitle && modified !== null) {
+            return { status: 'planned', filename: previousFilename, renamed: false, modified }
+        }
+
+        const filename = freeFilename(title, previousFilename)
+
+        if (title !== previousTitle && files.has(`${sanitizeFilename(title, NOTE_EXTENSION)}${NOTE_EXTENSION}`)) {
+            return { status: 'duplicateTitle' }
+        }
+
+        return { status: 'planned', filename, renamed: filename !== previousFilename, modified }
+    })
+    mockFileStorage.createNoteFile.mockImplementation(async ({ title, parts }) => {
+        const filename = freeFilename(title, null)
+
+        files.set(filename, contentOf(parts))
+
+        return { filename, updatedAt: SAVED_TIME }
+    })
+    mockFileStorage.updateNoteFile.mockImplementation(async ({ request }) => {
+        const { previousFilename, plan, draft } = request
+
+        if (plan.renamed) files.delete(previousFilename)
+        files.set(plan.filename, contentOf(draft))
+
+        return { updatedAt: SAVED_TIME, merged: null, keptVersionFailed: false }
+    })
 })
 
 describe('split values', () => {
@@ -179,8 +232,7 @@ describe('save note', () => {
         })
 
         expect(result.current.notes).toHaveLength(1)
-        expect(mockFileStorage.scanMarkdownFiles).not.toHaveBeenCalled()
-        expect(mockFileStorage.writeNoteFile).not.toHaveBeenCalled()
+        expect(mockFileStorage.createNoteFile).not.toHaveBeenCalled()
     })
 })
 
@@ -191,16 +243,16 @@ describe('update note', () => {
         const order = []
         let releaseFirst
 
-        mockFileStorage.saveNoteFile.mockImplementationOnce(() => new Promise((resolve) => {
+        mockFileStorage.updateNoteFile.mockImplementationOnce(() => new Promise((resolve) => {
             order.push('first-start')
             releaseFirst = () => {
                 order.push('first-end')
-                resolve({ updatedAt: 3000 })
+                resolve({ updatedAt: 3000, merged: null })
             }
         }))
-        mockFileStorage.saveNoteFile.mockImplementationOnce(async () => {
+        mockFileStorage.updateNoteFile.mockImplementationOnce(async () => {
             order.push('second-start')
-            return { updatedAt: 4000 }
+            return { updatedAt: 4000, merged: null }
         })
 
         let first
@@ -226,11 +278,11 @@ describe('update note', () => {
         })
 
         expect(readBody('Groceries.md')).toBe('updated content')
-        expect(mockFileStorage.saveRenamedNoteFile).not.toHaveBeenCalled()
+        expect(mockFileStorage.updateNoteFile.mock.calls[0][0].request.plan.renamed).toBe(false)
         expect(result.current.notes[0].note).toBe('updated content')
     })
 
-    test('checks the new title against the listed notes and reads the modified time of the old file', async () => {
+    test('plans the update with the previous and the new title', async () => {
         files.set('Old title.md', '---\ntags: []\n---\n\ncontent')
         const { result } = await renderNotesHook([MOCK_OLD_TITLE_NOTE])
 
@@ -238,8 +290,13 @@ describe('update note', () => {
             await result.current.updateNote({ ...MOCK_OLD_TITLE_NOTE, title: 'New title' })
         })
 
-        expect(mockFileStorage.scanMarkdownFiles).toHaveBeenCalledWith('repo-1', '')
-        expect(mockFileStorage.noteModified).toHaveBeenCalledWith('repo-1', '', 'Old title.md')
+        expect(mockFileStorage.planNoteUpdateFile).toHaveBeenCalledWith({
+            repositoryId: 'repo-1',
+            folderPath: '',
+            previousFilename: 'Old title.md',
+            previousTitle: 'Old title',
+            title: 'New title'
+        })
     })
 
     test('throws a duplicate-title error without touching the filesystem', async () => {
@@ -251,7 +308,7 @@ describe('update note', () => {
             await result.current.updateNote({ ...MOCK_OLD_TITLE_NOTE, title: 'Groceries' })
         })).rejects.toMatchObject({ code: 'DUPLICATE_TITLE' })
 
-        expect(mockFileStorage.writeNoteFile).not.toHaveBeenCalled()
+        expect(mockFileStorage.updateNoteFile).not.toHaveBeenCalled()
         expect(files.has('Old title.md')).toBe(true)
     })
 
@@ -273,8 +330,11 @@ describe('update note', () => {
             createdAt: 1,
             updatedAt: 2000
         })
-        expect(mockFileStorage.saveRenamedNoteFile).toHaveBeenCalledWith(
-            expect.objectContaining({ from: 'Old title.md', to: 'New title.md' })
+        expect(mockFileStorage.updateNoteFile.mock.calls[0][0].request).toEqual(
+            expect.objectContaining({
+                previousFilename: 'Old title.md',
+                plan: expect.objectContaining({ filename: 'New title.md', renamed: true })
+            })
         )
         expect(files.has('Old title.md')).toBe(false)
         expect(readFrontmatter('New title.md')).toEqual({})

@@ -85,6 +85,13 @@ export const scanAttachments = async (repositoryId) => {
     return names.map((filename, index) => ({ filename, uri: uris[index], folder: folders[index] }))
 }
 
+export const importImageFile = async ({ repositoryId, folderPath, sourceUri, mimeType }) => {
+    const file = await repositoryEngine.importAttachment(sourceUri, repositoryId, folderPath, mimeType ?? null)
+    invalidateMediaIndex()
+
+    return file
+}
+
 export const copyImageFile = async (repositoryId, folderPath, filename, sourceUri) => {
     const file = await repositoryEngine.copyFileIntoFolder(sourceUri, repositoryId, folderPath, filename)
     invalidateMediaIndex()
