@@ -57,4 +57,3 @@ fun listIndexed(engine: Engine): Map<String, List<Any>> {
         IndexedKeys.MODIFIED to notes.modified
     )
 }
-
