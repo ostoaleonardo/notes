@@ -11,8 +11,9 @@ import { resolveLinkDetails, resolveLinkTargets } from '@/features/editor/native
 export function useNoteLookup(selfId) {
     const { notes } = useNotes()
     const { activeRepository } = useFolders()
-    const [tracked, setTracked] = useState({ entries, version: 0 })
     const entries = useNoteEntries()
+
+    const [tracked, setTracked] = useState({ entries, version: 0 })
 
     if (tracked.entries !== entries) {
         setTracked({ entries, version: tracked.version + 1 })
