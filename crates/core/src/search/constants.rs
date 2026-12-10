@@ -115,3 +115,18 @@ pub const QUERY_PROPERTY_OPEN: char = '[';
 pub const QUERY_PROPERTY_CLOSE: char = ']';
 pub const QUERY_PROPERTY_SEPARATOR: char = ':';
 pub const QUERY_OPERATOR_NAME_EXTRA: char = '-';
+
+pub const SNIPPET_MAX_LENGTH: usize = 140;
+pub const SNIPPET_LEAD_LENGTH: usize = 40;
+pub const SNIPPET_ELLIPSIS: &str = "\u{2026}";
+pub const HIGHLIGHT_SCOPED_OPERATORS: [&str; 9] = [
+	"content",
+	"match-case",
+	"ignore-case",
+	"line",
+	"block",
+	"section",
+	"task",
+	"task-todo",
+	"task-done",
+];

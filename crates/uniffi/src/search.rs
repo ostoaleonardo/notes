@@ -3,8 +3,8 @@ use crate::records::EngineError;
 use crate::source::{ForeignReader, NoteReader};
 use engine::engine::Engine as CoreEngine;
 use engine::error::Error as CoreError;
-use engine::search::{SearchRequest, SearchSession, Warmup};
-use std::sync::Arc;
+use engine::search::{Highlighter, SearchRequest, SearchSession, Warmup};
+use std::sync::{Arc, Mutex};
 
 #[derive(uniffi::Record)]
 pub struct SearchStepReport {
@@ -108,4 +108,49 @@ impl Engine {
 #[uniffi::export]
 pub fn parse_search_query(source: String) -> String {
 	engine::search::parse_query(&source).to_string()
+}
+
+const HIGHLIGHTER_CACHE_SIZE: usize = 8;
+
+type HighlighterKey = (String, bool);
+
+static HIGHLIGHTERS: Mutex<Vec<(HighlighterKey, Arc<Highlighter>)>> = Mutex::new(Vec::new());
+
+fn highlighter_for(query: String, match_case: bool) -> Arc<Highlighter> {
+	let key = (query, match_case);
+	let mut cache = HIGHLIGHTERS
+		.lock()
+		.unwrap_or_else(|poisoned| poisoned.into_inner());
+
+	if let Some(position) = cache.iter().position(|(cached, _)| *cached == key) {
+		let entry = cache.remove(position);
+		let found = Arc::clone(&entry.1);
+
+		cache.push(entry);
+
+		return found;
+	}
+
+	let created = Arc::new(Highlighter::new(&key.0, key.1));
+
+	if cache.len() >= HIGHLIGHTER_CACHE_SIZE {
+		cache.remove(0);
+	}
+
+	cache.push((key, Arc::clone(&created)));
+
+	created
+}
+
+#[uniffi::export]
+pub fn search_snippets(query: String, match_case: bool, content: String, limit: u32) -> String {
+	let snippets = highlighter_for(query, match_case).snippets(&content, limit as usize);
+
+	serde_json::Value::Array(
+		snippets
+			.iter()
+			.map(|snippet| serde_json::json!({ "text": snippet.text, "ranges": snippet.ranges }))
+			.collect(),
+	)
+	.to_string()
 }

@@ -1,12 +1,10 @@
 const { WHITESPACE_PATTERN } = require('@/shared/constants/markdown-patterns')
 const {
     NEGATION_PREFIX,
-    REGEX_FLAGS,
     SEARCH_HAS_VALUES,
     SEARCH_IS_VALUES,
     SEARCH_NODE_TYPES,
-    SEARCH_OPERATORS,
-    TASK_OPERATORS
+    SEARCH_OPERATORS
 } = require('@/shared/constants/search-query')
 
 const SEARCH_OPERATOR_NAMES = Object.values(SEARCH_OPERATORS)
@@ -20,6 +18,9 @@ const REGEX_DELIMITER = '/'
 const QUOTE_CHAR = '"'
 const ESCAPE_CHAR = '\\'
 const PROPERTY_SEPARATOR = ':'
+
+const TASK_OPERATORS = [SEARCH_OPERATORS.TASK, SEARCH_OPERATORS.TASK_TODO, SEARCH_OPERATORS.TASK_DONE]
+const REGEX_FLAGS = { INSENSITIVE: 'i', SENSITIVE: '' }
 
 const HAS_VALUE_LIST = Object.values(SEARCH_HAS_VALUES)
 const IS_VALUE_LIST = Object.values(SEARCH_IS_VALUES)

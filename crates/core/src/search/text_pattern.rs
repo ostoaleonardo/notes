@@ -4,11 +4,18 @@ use crate::error::{Error, Result};
 
 pub trait TextPattern: Send + Sync {
 	fn is_match(&self, text: &str) -> bool;
+	fn find_all(&self, text: &str) -> Vec<(usize, usize)>;
 }
 
 impl TextPattern for regex::Regex {
 	fn is_match(&self, text: &str) -> bool {
 		regex::Regex::is_match(self, text)
+	}
+
+	fn find_all(&self, text: &str) -> Vec<(usize, usize)> {
+		self.find_iter(text)
+			.map(|found| (found.start(), found.end()))
+			.collect()
 	}
 }
 
@@ -17,6 +24,13 @@ struct Backtracking(regress::Regex);
 impl TextPattern for Backtracking {
 	fn is_match(&self, text: &str) -> bool {
 		self.0.find(text).is_some()
+	}
+
+	fn find_all(&self, text: &str) -> Vec<(usize, usize)> {
+		self.0
+			.find_iter(text)
+			.map(|found| (found.start(), found.end()))
+			.collect()
 	}
 }
 

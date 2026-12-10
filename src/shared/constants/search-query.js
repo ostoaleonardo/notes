@@ -15,18 +15,6 @@ export const SEARCH_OPERATORS = {
     IS: 'is'
 }
 
-export const UNIT_OPERATORS = [
-    SEARCH_OPERATORS.LINE,
-    SEARCH_OPERATORS.BLOCK,
-    SEARCH_OPERATORS.SECTION
-]
-
-export const TASK_OPERATORS = [
-    SEARCH_OPERATORS.TASK,
-    SEARCH_OPERATORS.TASK_TODO,
-    SEARCH_OPERATORS.TASK_DONE
-]
-
 export const SEARCH_HAS_VALUES = {
     IMAGES: 'images',
     FILES: 'files'
@@ -49,11 +37,6 @@ export const SEARCH_NODE_TYPES = {
 }
 
 export const NEGATION_PREFIX = '-'
-export const REGEX_FLAGS = { INSENSITIVE: 'i', SENSITIVE: '' }
-export const REGEX_GLOBAL_FLAG = 'g'
 
 export const SNIPPET_LIMIT = 3
 export const SNIPPET_EXTENDED_LIMIT = 8
-export const SNIPPET_MAX_LENGTH = 140
-export const SNIPPET_LEAD_LENGTH = 40
-export const SNIPPET_ELLIPSIS = '…'

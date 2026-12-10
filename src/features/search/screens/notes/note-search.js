@@ -18,7 +18,6 @@ import { useIndicatorFlag } from '@/features/search/hooks/use-indicator-flag'
 import { useSearchResults } from '@/features/search/hooks/use-search-results'
 import { useSearches } from '@/features/search/hooks/use-searches'
 import { useUtils } from '@/shared/hooks/use-utils'
-import { collectHighlights } from '@/features/search/utils/search-context'
 import { getQueryChips } from '@/shared/utils/search-query'
 import { buildTagTree } from '@/shared/utils/drawer-tags'
 import { isEmptySearch, parseSearchQuery } from '@/shared/utils/search-parser'
@@ -92,8 +91,8 @@ export const NoteSearch = ({ onClose, initialQuery = '' }) => {
         SEARCH_PROGRESS_MIN_MS
     )
     const highlights = useMemo(
-        () => collectHighlights(deferredAst, matchCase),
-        [deferredAst, matchCase]
+        () => ({ query: deferredQuery, matchCase }),
+        [deferredQuery, matchCase]
     )
 
     const onTogglePanel = useCallback(() => setPanelOpen((open) => !open), [])

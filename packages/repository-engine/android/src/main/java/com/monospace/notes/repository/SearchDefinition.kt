@@ -5,6 +5,7 @@ import expo.modules.kotlin.modules.ModuleDefinitionBuilder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import uniffi.engine.parseSearchQuery
+import uniffi.engine.searchSnippets
 
 internal fun ModuleDefinitionBuilder.defineSearch(runtime: RepositoryRuntime) = with(runtime) {
     AsyncFunction("searchOpen") Coroutine { repositoryId: String, requestJson: String ->
@@ -24,6 +25,10 @@ internal fun ModuleDefinitionBuilder.defineSearch(runtime: RepositoryRuntime) = 
     }
 
     Function("parseSearchQuery") { source: String -> parseSearchQuery(source) }
+
+    Function("searchSnippets") { query: String, matchCase: Boolean, content: String, limit: Int ->
+        searchSnippets(query, matchCase, content, limit.toUInt())
+    }
 
     Function("searchClose") { id: Int -> searches.close(id) }
 }

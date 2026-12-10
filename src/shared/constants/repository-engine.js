@@ -41,6 +41,7 @@ export const REPOSITORY_ENGINE_METHODS = [
     'saveNotes',
     'searchClose',
     'searchOpen',
+    'searchSnippets',
     'searchStep',
     'searchWarm',
     'stateDelete',

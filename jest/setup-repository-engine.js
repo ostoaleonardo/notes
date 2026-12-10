@@ -154,6 +154,11 @@ jest.mock('repository-engine', () => {
 
                 return JSON.stringify(parseSearchQuery(source))
             },
+            searchSnippets: (query, matchCase, content, limit) => {
+                const { searchSnippets } = require('../jest/core-search-context')
+
+                return searchSnippets(query, matchCase, content, limit)
+            },
             openRepository: jest.fn(),
             renameRepository: jest.fn(async () => ''),
             storageRoots: jest.fn(() => []),

@@ -50,6 +50,7 @@
 - [History: `versions`](#history-versions)
 - [Search: `search`](#search-search)
   - [`parse_query`](#parse_querysource)
+  - [`Highlighter`](#highlighterneworquery-match_case-and-highlightersnippetscontent-limit)
   - [`Query::compile(node)` and `Query::matches(note, match_case)`](#querycompilenode-and-querymatchesnote-match_case)
   - [`requirement_of`](#requirement_ofquery-folders)
   - [`Engine::search(request, source)`](#enginesearchrequest-source)
@@ -365,6 +366,10 @@ The core parses the query text and evaluates the resulting tree. The interface n
 ### `parse_query(source)`
 
 Parses the text a user types into a JSON tree. Every node has `type`, `start`, `end` (UTF-16 positions, as JavaScript strings are indexed) and `raw`, plus its own fields: `value` and `phrase` (text), `pattern` (regex), `name` and `argument` (filter), `key` and `expression` (property), `operator` and `value` (compare), `child` (not) and `children` (and, or). The root is always an `and`. Malformed input never fails: an unclosed quote or group ends at the end of the text, an unknown operator or invalid regex becomes plain text. A regex is valid when the evaluator can compile it. The recorded queries in `tests/fixtures/search_parser.json` (generated from the previous JavaScript parser) pin this behavior.
+
+### `Highlighter::new(query, match_case)` and `Highlighter::snippets(content, limit)`
+
+Builds what the result list shows for a note: the first `limit` lines that contain a match, each as a `Snippet { text, ranges }`. `Highlighter` parses the query and keeps the text, phrase and regex terms that can be highlighted: terms under `content:`, `match-case:`, `ignore-case:`, `line:`, `block:`, `section:` and `task` operators, and not the ones under `-`, `tag:`, `file:`, `path:`, `has:`, `is:` or `[property]`. Case follows the nearest `match-case:` or `ignore-case:` operator, then `match_case`. Overlapping matches merge. A line longer than 140 units is cut around its first match with `…` marks and only the matches inside the cut are kept. `ranges` are UTF-16 units of `text`, as JavaScript slices strings. Regexes use the same engine as `matches`, so the highlight is what matched. `tests/fixtures/search_snippets.json` pins the output (generated from the previous JavaScript implementation).
 
 ### `Query::compile(node)` and `Query::matches(note, match_case)`
 

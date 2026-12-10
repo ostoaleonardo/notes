@@ -39,6 +39,7 @@
   - [`searchOpen` · async](#searchopenrepositoryid-rooturi-requestjson--async)
   - [`searchStep` · async](#searchstepid-size--async)
   - [`parseSearchQuery` · sync](#parsesearchquerysource--sync)
+  - [`searchSnippets` · sync](#searchsnippetsquery-matchcase-content-limit--sync)
   - [`searchClose` · sync](#searchcloseid--sync)
   - [`searchWarm` · async](#searchwarmrepositoryid-rooturi-folderpaths--async)
 - [Version history](#version-history)
@@ -304,6 +305,14 @@ Starts a search and returns an `id`, or `null` when the query is invalid (show n
 ### `searchStep(id, size)` · async
 
 Checks the next `size` candidates. Returns `{ folderPaths, filenames, done, scanned, total }`: the matches of this step, whether the search finished, and progress. Call it until `done` is true.
+
+### `searchSnippets(query, matchCase, content, limit)` · sync
+
+Returns a JSON string `[{ text, ranges }]` with the first `limit` lines of `content` that match the query text, ready to highlight (`ranges` are `[start, end]` UTF-16 positions inside `text`). Returns `[]` when the query has nothing to highlight. The query is parsed and compiled once and cached for the next calls, so calling it per visible result is cheap.
+
+```js
+const snippets = JSON.parse(RepositoryEngine.searchSnippets('apple -pear', false, noteText, 3))
+```
 
 ### `searchClose(id)` · sync
 
