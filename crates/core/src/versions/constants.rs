@@ -1,3 +1,5 @@
+pub const DEFAULT_MAX_VERSIONS: usize = 200;
+pub const DEFAULT_MAX_AGE_MS: i64 = 0;
 pub const LINE_SEPARATOR: char = '\n';
 pub const MAX_DIFF_CELLS: usize = 4_000_000;
 pub const KEY_HEAD: &str = "head";

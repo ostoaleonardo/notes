@@ -1,19 +1,19 @@
 use engine::engine::Engine;
-use engine::lifecycle::{PlanOutcome, PlanRequest, UpdatePlan, UpdateRequest, VersionPolicy};
+use engine::lifecycle::{PlanOutcome, PlanRequest, UpdatePlan, UpdateRequest};
 use engine::merge::NoteParts;
 use engine::model::SaveOutcome;
 use engine::ops::Repository as OpsRepository;
 use engine::repository::{FsRepository, RepositoryFiles};
 use engine::source::{FsSink, NoteSink};
-use engine::versions::RepositoryVersions;
+use engine::versions::{RepositoryVersions, VersionLimits};
 use std::fs;
 use std::sync::Arc;
 use tempfile::TempDir;
 
 const FOLDER: &str = "Work";
-const POLICY: VersionPolicy = VersionPolicy {
-	max_versions: 10,
-	max_age_ms: 0,
+const LIMITS: VersionLimits = VersionLimits {
+	max_versions: Some(10),
+	max_age_ms: Some(0),
 };
 
 struct Workspace {
@@ -128,7 +128,7 @@ impl Workspace {
 					draft: &edit.draft,
 					original: &edit.original,
 					has_base: edit.has_base,
-					kept_version: &POLICY,
+					limits: LIMITS,
 				},
 			)
 			.unwrap()
@@ -146,6 +146,7 @@ mod plan_note_update {
 		let plan = planned(workspace.plan(("Plan.md", "Plan"), "Plan"));
 
 		assert_eq!(plan.filename, "Plan.md");
+		assert_eq!(plan.path, "Work/Plan.md");
 		assert!(!plan.renamed);
 		assert_eq!(plan.modified, workspace.modified("Plan.md"));
 	}
@@ -215,6 +216,7 @@ mod create_note {
 			.unwrap();
 
 		assert_eq!(outcome.filename, "Plan (2).md");
+		assert_eq!(outcome.path, "Work/Plan (2).md");
 		assert!(matches!(outcome.saved, SaveOutcome::Saved(_)));
 		assert_eq!(workspace.read("Plan (2).md").as_deref(), Some("# Plan"));
 	}

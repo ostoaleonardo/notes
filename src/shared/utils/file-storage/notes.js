@@ -36,9 +36,9 @@ export const planNoteUpdateFile = ({ repositoryId, folderPath, previousFilename,
 )
 
 export const createNoteFile = async ({ repositoryId, folderPath, title, parts }) => {
-    const { filename, saved } = await repositoryEngine.createNote(repositoryId, folderPath, title, parts)
+    const { filename, path, saved } = await repositoryEngine.createNote(repositoryId, folderPath, title, parts)
 
-    return { filename, ...toSavedFile(saved, filename) }
+    return { filename, path, ...toSavedFile(saved, filename) }
 }
 
 export const updateNoteFile = async ({ repositoryId, request }) => {

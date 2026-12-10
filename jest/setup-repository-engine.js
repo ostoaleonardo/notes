@@ -164,6 +164,7 @@ jest.mock('repository-engine', () => {
                 return searchSnippets(query, matchCase, content, limit)
             },
             openRepository: jest.fn(),
+            addRepository: jest.fn(() => ({ id: 'new-repository', createdAt: 1 })),
             renameRepository: jest.fn(async () => ''),
             storageRoots: jest.fn(() => []),
             indexRepository: async () => ({}),

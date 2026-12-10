@@ -5,8 +5,24 @@ use engine::repository::{
 	RepositoryOps as CoreRepositoryOps,
 };
 use engine::state::RepositoryState;
-use engine::versions::RepositoryVersions;
+use engine::versions::{RepositoryVersions, VersionLimits};
 use std::sync::Arc;
+
+#[derive(uniffi::Record)]
+pub struct NewRepositoryRecord {
+	pub id: String,
+	pub created_at: i64,
+}
+
+#[uniffi::export]
+pub fn new_repository() -> NewRepositoryRecord {
+	let created = engine::repository::new_repository();
+
+	NewRepositoryRecord {
+		id: created.id,
+		created_at: created.created_at,
+	}
+}
 
 #[uniffi::export(with_foreign)]
 pub trait RepositoryFiles: Send + Sync {
@@ -177,7 +193,10 @@ impl VersionsHandle {
 			&note_path,
 			&version.title,
 			&version.content,
-			(version.max_versions as usize, version.max_age_ms),
+			VersionLimits {
+				max_versions: version.max_versions.map(|count| count as usize),
+				max_age_ms: version.max_age_ms,
+			},
 		)?)
 	}
 

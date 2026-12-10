@@ -18,8 +18,6 @@ const buildHistorySettings = ({ interval, retention, maxVersions }) => ({
     maxVersions: pick(maxVersions, HISTORY_MAX_VERSIONS, DEFAULT_HISTORY_MAX_VERSIONS)
 })
 
-export const DEFAULT_HISTORY_SETTINGS = buildHistorySettings({})
-
 export const historySettingsFrom = (values) => buildHistorySettings({
     interval: values[SETTING_KEYS.HISTORY_INTERVAL],
     retention: values[SETTING_KEYS.HISTORY_RETENTION],

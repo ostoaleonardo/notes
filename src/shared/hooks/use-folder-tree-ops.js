@@ -1,5 +1,4 @@
 import { useCallback } from 'react'
-import { randomUUID } from 'expo-crypto'
 
 import { getDefaultTemplates } from '@/shared/utils/default-templates'
 import { repositoryEngine } from '@/shared/utils/repository-engine'
@@ -41,8 +40,7 @@ export function useFolderTreeOps({ fileStorage }) {
     }, [fileExists, writeNoteFile, ensureFolder])
 
     const buildRepository = useCallback((directory, seedTemplatesFolder = true) => {
-        const id = randomUUID()
-        repositoryEngine.openRepository(id, directory.rootPath)
+        const { id, createdAt } = repositoryEngine.addRepository(directory.rootPath)
 
         if (seedTemplatesFolder) seedTemplates(id)
 
@@ -50,7 +48,7 @@ export function useFolderTreeOps({ fileStorage }) {
             id,
             rootPath: directory.rootPath,
             name: directory.name,
-            createdAt: Date.now()
+            createdAt
         }
     }, [seedTemplates])
 

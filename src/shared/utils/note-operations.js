@@ -2,7 +2,6 @@ import { logError } from '@/shared/utils/log-error'
 import { joinPath } from '@/shared/utils/note-path'
 import { composeNoteFile } from '@/shared/utils/note-file-content'
 import { toNoteParts, fromNoteParts } from '@/shared/utils/note-parts'
-import { DEFAULT_HISTORY_SETTINGS } from '@/shared/utils/history-settings'
 import { renameLinksInBodies } from '@/shared/utils/link-rewrite'
 import { noteBodies } from '@/shared/utils/note-body'
 import { bodyOf } from '@/shared/utils/note-body-of'
@@ -33,13 +32,12 @@ export const createNote = async ({ note, folderPath, location }, fileStorage) =>
         }
     }
 
-    const { filename, updatedAt } = await fileStorage.createNoteFile({
+    const { filename, path, updatedAt } = await fileStorage.createNoteFile({
         repositoryId: location.repositoryId,
         folderPath,
         title: note.title,
         parts: toNoteParts(note)
     })
-    const path = joinPath(folderPath, filename)
     const times = { createdAt: updatedAt, updatedAt }
 
     return {
@@ -65,16 +63,15 @@ export const planNoteUpdate = async ({ note, previous, location }, fileStorage) 
 
     return {
         filename: plan.filename,
-        path: joinPath(note.folderPath, plan.filename),
+        path: plan.path,
         renamed: plan.renamed,
         modified: plan.modified
     }
 }
 
-export const persistNoteUpdate = async ({ note, previous, plan, folders }, fileStorage) => {
+export const persistNoteUpdate = async ({ note, previous, plan, folders, limits }, fileStorage) => {
     const location = getVersionLocation(folders, note.folderPath)
     const base = noteBodies.peek(previous)
-    const { maxVersions, maxAgeMs } = DEFAULT_HISTORY_SETTINGS
 
     const { updatedAt, merged, keptVersionFailed } = await fileStorage.updateNoteFile({
         repositoryId: location.repositoryId,
@@ -85,14 +82,15 @@ export const persistNoteUpdate = async ({ note, previous, plan, folders }, fileS
             knownModified: previous.updatedAt ?? null,
             plan: {
                 filename: plan.filename,
+                path: plan.path,
                 renamed: plan.renamed,
                 modified: plan.modified
             },
             draft: toNoteParts(note),
             original: toNoteParts(previous, base ?? ''),
             hasBase: base !== undefined,
-            maxVersions,
-            maxAgeMs
+            maxVersions: limits?.maxVersions ?? null,
+            maxAgeMs: limits?.maxAgeMs ?? null
         }
     })
 

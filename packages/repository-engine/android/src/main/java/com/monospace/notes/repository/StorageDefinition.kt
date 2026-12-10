@@ -9,6 +9,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.File
+import uniffi.engine.newRepository
 
 internal fun ModuleDefinitionBuilder.defineStorage(runtime: RepositoryRuntime) = with(runtime) {
     Function("hasDirectAccess") { hasDirectAccess() }
@@ -28,6 +29,17 @@ internal fun ModuleDefinitionBuilder.defineStorage(runtime: RepositoryRuntime) =
     }
 
     Function("openRepository") { repositoryId: String, rootPath: String -> open(repositoryId, rootPath) }
+
+    Function("addRepository") { rootPath: String ->
+        val created = newRepository()
+
+        open(created.id, rootPath)
+
+        mapOf(
+            NewRepositoryKeys.ID to created.id,
+            NewRepositoryKeys.CREATED_AT to created.createdAt.toDouble()
+        )
+    }
 
     AsyncFunction("renameRepository") Coroutine { repositoryId: String, newName: String ->
         indexLock.withLock {

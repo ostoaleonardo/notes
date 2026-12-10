@@ -10,7 +10,7 @@ import uniffi.engine.PlanReport
 import uniffi.engine.UpdateNoteRequest
 import uniffi.engine.UpdatePlanRecord
 import uniffi.engine.UpdateReport
-import uniffi.engine.VersionPolicyRecord
+import uniffi.engine.VersionLimitsRecord
 import uniffi.engine.SaveReport
 
 internal fun saveReportToMap(report: SaveReport): Map<String, Any> = when (report) {
@@ -77,6 +77,7 @@ internal fun planReportToMap(report: PlanReport): Map<String, Any?> = when (repo
     is PlanReport.Planned -> mapOf(
         LifecycleKeys.STATUS to LifecycleKeys.PLANNED,
         LifecycleKeys.FILENAME to report.plan.filename,
+        LifecycleKeys.PATH to report.plan.path,
         LifecycleKeys.RENAMED to report.plan.renamed,
         LifecycleKeys.MODIFIED to report.plan.modified?.toDouble()
     )
@@ -86,6 +87,7 @@ internal fun planReportToMap(report: PlanReport): Map<String, Any?> = when (repo
 
 internal fun createReportToMap(report: CreateReport): Map<String, Any?> = mapOf(
     LifecycleKeys.FILENAME to report.filename,
+    LifecycleKeys.PATH to report.path,
     LifecycleKeys.SAVED to saveReportToMap(report.saved)
 )
 
@@ -118,15 +120,16 @@ internal fun updateRequestOf(source: String): UpdateNoteRequest {
         json.longOrNull(LifecycleKeys.KNOWN_MODIFIED),
         UpdatePlanRecord(
             plan.getString(LifecycleKeys.FILENAME),
+            plan.getString(LifecycleKeys.PATH),
             plan.getBoolean(LifecycleKeys.RENAMED),
             plan.longOrNull(LifecycleKeys.MODIFIED)
         ),
         notePartsOf(json.getJSONObject(LifecycleKeys.DRAFT)),
         notePartsOf(json.getJSONObject(LifecycleKeys.ORIGINAL)),
         json.getBoolean(LifecycleKeys.HAS_BASE),
-        VersionPolicyRecord(
-            json.getInt(LifecycleKeys.MAX_VERSIONS).toUInt(),
-            json.getLong(LifecycleKeys.MAX_AGE_MS)
+        VersionLimitsRecord(
+            if (json.isNull(LifecycleKeys.MAX_VERSIONS)) null else json.getInt(LifecycleKeys.MAX_VERSIONS).toUInt(),
+            json.longOrNull(LifecycleKeys.MAX_AGE_MS)
         )
     )
 }

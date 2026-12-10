@@ -1,20 +1,21 @@
 use super::constants::{
-	CORRUPT_SUFFIX, ERROR_LOCK_POISONED, KEY_ENTRIES, NOTES_FOLDER, PATH_SEPARATOR, VERSIONS_SUFFIX,
+	CORRUPT_SUFFIX, DEFAULT_MAX_AGE_MS, DEFAULT_MAX_VERSIONS, ERROR_LOCK_POISONED, KEY_ENTRIES,
+	NOTES_FOLDER, PATH_SEPARATOR, VERSIONS_SUFFIX,
 };
 use super::store::{NewVersion, commit_version};
+use crate::clock::now_ms;
 use crate::error::{Error, Result};
 use crate::repository::RepositoryFiles;
 use crate::source::percent::{decode, encode};
 use serde_json::Value;
 use std::io;
 use std::sync::{Arc, Mutex};
-use std::time::{SystemTime, UNIX_EPOCH};
 use uuid::Uuid;
 
-fn now_ms() -> i64 {
-	SystemTime::now()
-		.duration_since(UNIX_EPOCH)
-		.map_or(0, |elapsed| elapsed.as_millis() as i64)
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct VersionLimits {
+	pub max_versions: Option<usize>,
+	pub max_age_ms: Option<i64>,
 }
 
 pub struct HistoryMove<'a> {
@@ -116,7 +117,7 @@ impl RepositoryVersions {
 		note_path: &str,
 		title: &str,
 		content: &str,
-		limits: (usize, i64),
+		limits: VersionLimits,
 	) -> Result<bool> {
 		let id = Uuid::new_v4().to_string();
 
@@ -127,8 +128,8 @@ impl RepositoryVersions {
 				title,
 				created_at: now_ms(),
 				content,
-				max_versions: limits.0,
-				max_age_ms: limits.1,
+				max_versions: limits.max_versions.unwrap_or(DEFAULT_MAX_VERSIONS),
+				max_age_ms: limits.max_age_ms.unwrap_or(DEFAULT_MAX_AGE_MS),
 			},
 		)
 	}

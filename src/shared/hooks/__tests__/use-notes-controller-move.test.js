@@ -30,6 +30,9 @@ jest.mock('../use-file-storage', () => ({
 jest.mock('../use-setting', () => ({
     useSetting: () => ['repository-trash']
 }))
+jest.mock('../use-settings', () => ({
+    useSettings: () => ({ values: {} })
+}))
 jest.mock('../use-repository-data', () => ({
     useRepositoryData: () => async () => ({ notes: [], tags: [] })
 }))

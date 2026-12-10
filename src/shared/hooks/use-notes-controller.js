@@ -4,8 +4,10 @@ import { useLatestRef } from '@/ui/hooks/use-latest-ref'
 import { useFileStorage } from './use-file-storage'
 import { useFolders } from './use-folders'
 import { useSetting } from './use-setting'
+import { useSettings } from './use-settings'
 import { NoteContext } from '@/shared/context/note-context'
 import { SETTING_KEYS } from '@/shared/constants/setting-keys'
+import { historySettingsFrom } from '@/shared/utils/history-settings'
 import { createNoteActions } from '@/shared/utils/note-actions'
 import { createLinkPropagation } from '@/shared/utils/note-link-propagation'
 import { createNoteSaveQueue } from '@/shared/utils/note-save-queue'
@@ -32,6 +34,7 @@ export function useNotesController() {
     const fileStorage = useFileStorage()
     const [deleteBehavior] = useSetting(SETTING_KEYS.DELETE_BEHAVIOR)
     const { folders } = useFolders()
+    const { values } = useSettings()
 
     const {
         notes,
@@ -48,7 +51,8 @@ export function useNotesController() {
         notesByPath,
         folderPathByNote,
         folders,
-        deleteBehavior
+        deleteBehavior,
+        historyLimits: historySettingsFrom(values)
     })
 
     const actions = useMemo(

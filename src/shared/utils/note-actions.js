@@ -20,7 +20,7 @@ export const createNoteActions = ({ latest, setNotes, fileStorage, saveQueue, li
     }
 
     const runUpdateNote = async (note) => {
-        const { folders } = latest()
+        const { folders, historyLimits } = latest()
         const previous = saveQueue.withLatestStamp(latest().notesByPath.get(note.path))
         if (!previous) return saveNote(note, note.folderPath)
 
@@ -61,7 +61,7 @@ export const createNoteActions = ({ latest, setNotes, fileStorage, saveQueue, li
                 if (modified === null) return { ...unchanged, path, filename }
 
                 const { merged, ...times } = await persistNoteUpdate(
-                    { note, previous, plan, folders },
+                    { note, previous, plan, folders, limits: historyLimits },
                     fileStorage
                 )
                 saveQueue.rememberStamp(previous.path, path, times)

@@ -323,10 +323,10 @@ describe('note versions', () => {
         expect(native.versionsWrite).toHaveBeenCalledWith(ROOT, 'work/a.md', '[{"title":"v1"}]')
     })
 
-    test('commits a version with the version cap', async () => {
+    test('leaves the limits to the core when none are given', async () => {
         await fileStorage.commitVersion(ROOT, 'work/a.md', 'Title', 'body')
 
-        expect(native.versionsCommit).toHaveBeenCalledWith(ROOT, 'work/a.md', 'Title', 'body', 200, 0)
+        expect(native.versionsCommit).toHaveBeenCalledWith(ROOT, 'work/a.md', 'Title', 'body', null, null)
     })
 
     test('commits a version with the limits chosen in the settings', async () => {

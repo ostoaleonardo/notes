@@ -25,15 +25,15 @@ internal fun ModuleDefinitionBuilder.defineVersions(runtime: RepositoryRuntime) 
                 notePath: String,
                 title: String,
                 content: String,
-                maxVersions: Int,
-                maxAgeMs: Double
+                maxVersions: Int?,
+                maxAgeMs: Double?
             ->
             withContext(Dispatchers.IO) {
                 versionsFor(
                     repositoryId
                 ).commit(
                     notePath,
-                    VersionRequest(title, content, maxVersions.toUInt(), maxAgeMs.toLong())
+                    VersionRequest(title, content, maxVersions?.toUInt(), maxAgeMs?.toLong())
                 )
             }
         }

@@ -196,15 +196,15 @@ const r = await RepositoryEngine.moveNote(id, 'Plan.md', 'Work', 'Archive')
 
 ### `planNoteUpdate(repositoryId, folderPath, previousFilename, previousTitle, title)` · async
 
-Decides the file name for an edited note. Returns `{ status: 'planned', filename, renamed, modified }` (`modified` is `null` if the file is gone) or `{ status: 'duplicateTitle' }` when another note owns the title.
+Decides the file name for an edited note. Returns `{ status: 'planned', filename, path, renamed, modified }` (`modified` is `null` if the file is gone) or `{ status: 'duplicateTitle' }` when another note owns the title.
 
 ### `createNote(repositoryId, folderPath, title, note)` · async
 
-Creates a note with a free file name. `note` is `{ body, tags, propertiesJson, rawFrontmatter, invalidFrontmatter }`. Returns `{ filename, saved }` with `saved` shaped like the `saveNote` result.
+Creates a note with a free file name. `note` is `{ body, tags, propertiesJson, rawFrontmatter, invalidFrontmatter }`. Returns `{ filename, path, saved }` with `saved` shaped like the `saveNote` result.
 
 ### `updateNote(repositoryId, request)` · async
 
-Saves an edited note, merging outside edits first. `request` is a JSON string (Expo cannot pass nulls inside nested objects) with `folderPath`, `previousFilename`, `previousTitle`, `knownModified`, `plan` (`{ filename, renamed, modified }`), `draft` and `original` (note parts), `hasBase`, and the history limits (`maxVersions`, `maxAgeMs`); the id and time of the history entry for kept text are generated natively. Returns `{ saved, merged, keptVersionFailed }`; `merged` is the note parts that were written when the disk text was merged, else `null`.
+Saves an edited note, merging outside edits first. `request` is a JSON string (Expo cannot pass nulls inside nested objects) with `folderPath`, `previousFilename`, `previousTitle`, `knownModified`, `plan` (`{ filename, path, renamed, modified }`), `draft` and `original` (note parts), `hasBase`, and the history limits (`maxVersions`, `maxAgeMs`, each `null` to use the core default of 200 versions and no age limit); the id and time of the history entry for kept text are generated natively. Returns `{ saved, merged, keptVersionFailed }`; `merged` is the note parts that were written when the disk text was merged, else `null`.
 
 ### `renameFolder(repositoryId, path, newName)` · async
 
@@ -356,12 +356,12 @@ RepositoryEngine.searchClose(id)
 | `versionsRead` | `repositoryId`, `notePath` | Returns the history JSON, or `null` if none. |
 | `versionsWrite` | `repositoryId`, `notePath`, `json` | Replaces the history. |
 | `versionsDelete` | `repositoryId`, `notePath` | Deletes the history. |
-| `versionsCommit` | `repositoryId`, `notePath`, `title`, `content`, `id`, `createdAt`, `maxVersions`, `maxAgeMs` | Adds a version unless nothing changed. `id` is a unique id for it, `createdAt` its time in ms, `maxVersions` the most to keep, `maxAgeMs` the oldest to keep (0 = no limit). |
+| `versionsCommit` | `repositoryId`, `notePath`, `title`, `content`, `maxVersions`, `maxAgeMs` | Adds a version unless nothing changed. The id and the time are generated natively. `maxVersions` is the most to keep and `maxAgeMs` the oldest to keep (0 = no limit); pass `null` for either to use the core default (200 versions, no age limit). |
 | `versionsMigrateLegacy` | `repositoryId`, `folderPath` | Moves old per-folder history files into `.notes/`. |
 
 ```js
 await RepositoryEngine.versionsCommit(
-  id, 'Work/Plan.md', 'Plan', text, newId(), Date.now(), 200, 0
+  id, 'Work/Plan.md', 'Plan', text, 200, 0
 )
 ```
 
@@ -412,5 +412,6 @@ The native side keeps `repositoryId → rootPath`. JavaScript registers each rep
 
 | Function | Arguments | What it does |
 |---|---|---|
+| `addRepository` · sync | `rootPath` | Registers a new repository under an id generated natively. Returns `{ id, createdAt }`. |
 | `openRepository` · sync | `repositoryId`, `rootPath` | Registers the repository and drops its cached handles. Call it for every stored repository at startup. |
 | `renameRepository` · async | `repositoryId`, `newName` | Renames the root directory on disk, updates the registry and returns the new `rootPath`. Fails if the target exists. |

@@ -57,11 +57,17 @@ internal object DecomposedKeys {
     const val RAW_FRONTMATTER = "rawFrontmatter"
 }
 
+internal object NewRepositoryKeys {
+    const val ID = "id"
+    const val CREATED_AT = "createdAt"
+}
+
 internal object LifecycleKeys {
     const val STATUS = "status"
     const val PLANNED = "planned"
     const val DUPLICATE_TITLE = "duplicateTitle"
     const val FILENAME = "filename"
+    const val PATH = "path"
     const val RENAMED = "renamed"
     const val MODIFIED = "modified"
     const val SAVED = "saved"

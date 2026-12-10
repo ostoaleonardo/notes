@@ -2,12 +2,14 @@ use crate::Engine;
 use crate::records::{EngineError, NotePartsRecord, SaveReport};
 use crate::repository::{ForeignRepository, RepositoryFiles, VersionsHandle};
 use crate::source::{ForeignSink, NoteSink};
-use engine::lifecycle::{PlanOutcome, PlanRequest, UpdatePlan, UpdateRequest, VersionPolicy};
+use engine::lifecycle::{PlanOutcome, PlanRequest, UpdatePlan, UpdateRequest};
+use engine::versions::VersionLimits;
 use std::sync::Arc;
 
 #[derive(uniffi::Record)]
 pub struct UpdatePlanRecord {
 	pub filename: String,
+	pub path: String,
 	pub renamed: bool,
 	pub modified: Option<i64>,
 }
@@ -19,9 +21,9 @@ pub enum PlanReport {
 }
 
 #[derive(uniffi::Record)]
-pub struct VersionPolicyRecord {
-	pub max_versions: u32,
-	pub max_age_ms: i64,
+pub struct VersionLimitsRecord {
+	pub max_versions: Option<u32>,
+	pub max_age_ms: Option<i64>,
 }
 
 #[derive(uniffi::Record)]
@@ -34,7 +36,7 @@ pub struct UpdateNoteRequest {
 	pub draft: NotePartsRecord,
 	pub original: NotePartsRecord,
 	pub has_base: bool,
-	pub kept_version: VersionPolicyRecord,
+	pub limits: VersionLimitsRecord,
 }
 
 #[derive(uniffi::Record)]
@@ -47,6 +49,7 @@ pub struct UpdateReport {
 #[derive(uniffi::Record)]
 pub struct CreateReport {
 	pub filename: String,
+	pub path: String,
 	pub saved: SaveReport,
 }
 
@@ -97,6 +100,7 @@ impl Engine {
 
 		Ok(CreateReport {
 			filename: created.filename,
+			path: created.path,
 			saved: created.saved.into(),
 		})
 	}
@@ -130,9 +134,9 @@ impl Engine {
 				draft: &draft,
 				original: &original,
 				has_base: request.has_base,
-				kept_version: &VersionPolicy {
-					max_versions: request.kept_version.max_versions as usize,
-					max_age_ms: request.kept_version.max_age_ms,
+				limits: VersionLimits {
+					max_versions: request.limits.max_versions.map(|count| count as usize),
+					max_age_ms: request.limits.max_age_ms,
 				},
 			},
 		)?;
@@ -149,6 +153,7 @@ impl From<UpdatePlan> for UpdatePlanRecord {
 	fn from(plan: UpdatePlan) -> Self {
 		Self {
 			filename: plan.filename,
+			path: plan.path,
 			renamed: plan.renamed,
 			modified: plan.modified,
 		}
@@ -159,6 +164,7 @@ impl From<UpdatePlanRecord> for UpdatePlan {
 	fn from(record: UpdatePlanRecord) -> Self {
 		Self {
 			filename: record.filename,
+			path: record.path,
 			renamed: record.renamed,
 			modified: record.modified,
 		}

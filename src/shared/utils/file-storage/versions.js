@@ -1,5 +1,4 @@
 import { repositoryEngine } from '@/shared/utils/repository-engine'
-import { DEFAULT_HISTORY_SETTINGS } from '@/shared/utils/history-settings'
 
 export const readVersions = async (repositoryId, notePath) => {
     const raw = await repositoryEngine.versionsRead(repositoryId, notePath)
@@ -13,14 +12,14 @@ export const writeVersions = (repositoryId, notePath, versions) => (
 
 export const deleteVersions = (repositoryId, notePath) => repositoryEngine.versionsDelete(repositoryId, notePath)
 
-export const commitVersion = (repositoryId, notePath, title, content, limits = DEFAULT_HISTORY_SETTINGS) => (
+export const commitVersion = (repositoryId, notePath, title, content, limits) => (
     repositoryEngine.versionsCommit(
         repositoryId,
         notePath,
         title,
         content,
-        limits.maxVersions,
-        limits.maxAgeMs
+        limits?.maxVersions ?? null,
+        limits?.maxAgeMs ?? null
     )
 )
 

@@ -55,7 +55,11 @@ const createNoteDraft = (overrides = {}) => ({
 
 describe('create note', () => {
     const createStorage = (overrides = {}) => ({
-        createNoteFile: jest.fn(async ({ title }) => ({ filename: `${title}.md`, updatedAt: 20 })),
+        createNoteFile: jest.fn(async ({ title, folderPath }) => ({
+            filename: `${title}.md`,
+            path: folderPath ? `${folderPath}/${title}.md` : `${title}.md`,
+            updatedAt: 20
+        })),
         ...overrides
     })
 
@@ -121,7 +125,13 @@ describe('plan note update', () => {
     const planWith = (plan) => ({ planNoteUpdateFile: jest.fn(async () => plan) })
 
     test('asks the core with the previous and the new title', async () => {
-        const storage = planWith({ status: 'planned', filename: 'Groceries.md', renamed: false, modified: 20 })
+        const storage = planWith({
+            status: 'planned',
+            filename: 'Groceries.md',
+            path: 'Work/Groceries.md',
+            renamed: false,
+            modified: 20
+        })
 
         await planNoteUpdate(
             { note: { ...previous, title: 'Shopping' }, previous, location: LOCATION },
@@ -137,8 +147,14 @@ describe('plan note update', () => {
         })
     })
 
-    test('returns the plan with the path inside the folder', async () => {
-        const storage = planWith({ status: 'planned', filename: 'Shopping.md', renamed: true, modified: 20 })
+    test('returns the plan with the path chosen by the core', async () => {
+        const storage = planWith({
+            status: 'planned',
+            filename: 'Shopping.md',
+            path: 'Work/Shopping.md',
+            renamed: true,
+            modified: 20
+        })
 
         const plan = await planNoteUpdate(
             { note: { ...previous, title: 'Shopping' }, previous, location: LOCATION },
@@ -171,14 +187,14 @@ describe('persist note update', () => {
         createdAt: 5,
         updatedAt: 20
     }
-    const plan = { filename: 'Groceries.md', renamed: false, modified: 20 }
+    const plan = { filename: 'Groceries.md', path: 'Groceries.md', renamed: false, modified: 20 }
 
     const storageReturning = (result) => ({
         updateNoteFile: jest.fn(async () => ({ updatedAt: 30, merged: null, keptVersionFailed: false, ...result }))
     })
 
-    const persist = (storage, note = { ...previous, note: 'new' }, opened = previous) => (
-        persistNoteUpdate({ note, previous: opened, plan, folders: FOLDERS }, storage)
+    const persist = (storage, note = { ...previous, note: 'new' }, opened = previous, limits) => (
+        persistNoteUpdate({ note, previous: opened, plan, folders: FOLDERS, limits }, storage)
     )
 
     test('returns the new time, the creation time and no merge', async () => {
@@ -205,6 +221,26 @@ describe('persist note update', () => {
                 hasBase: true
             })
         })
+    })
+
+    test('sends the history limits chosen in the settings', async () => {
+        const storage = storageReturning({})
+
+        await persist(storage, undefined, undefined, { maxVersions: 25, maxAgeMs: 604800000 })
+
+        const { request } = storage.updateNoteFile.mock.calls[0][0]
+
+        expect([request.maxVersions, request.maxAgeMs]).toEqual([25, 604800000])
+    })
+
+    test('leaves the limits to the core when there are no settings', async () => {
+        const storage = storageReturning({})
+
+        await persist(storage)
+
+        const { request } = storage.updateNoteFile.mock.calls[0][0]
+
+        expect([request.maxVersions, request.maxAgeMs]).toEqual([null, null])
     })
 
     test('sends no base when the note was opened without a body', async () => {

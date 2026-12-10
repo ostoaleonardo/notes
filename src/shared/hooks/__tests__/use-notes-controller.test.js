@@ -48,6 +48,9 @@ jest.mock('../use-file-storage', () => ({
 jest.mock('../use-setting', () => ({
     useSetting: () => [mockDeleteBehavior]
 }))
+jest.mock('../use-settings', () => ({
+    useSettings: () => ({ values: {} })
+}))
 jest.mock('../use-repository-data', () => ({
     useRepositoryData: () => async () => ({ notes: [], tags: [] })
 }))
@@ -148,7 +151,7 @@ beforeEach(() => {
         const modified = files.has(previousFilename) ? SAVED_TIME : null
 
         if (title === previousTitle && modified !== null) {
-            return { status: 'planned', filename: previousFilename, renamed: false, modified }
+            return { status: 'planned', filename: previousFilename, path: previousFilename, renamed: false, modified }
         }
 
         const filename = freeFilename(title, previousFilename)
@@ -157,14 +160,14 @@ beforeEach(() => {
             return { status: 'duplicateTitle' }
         }
 
-        return { status: 'planned', filename, renamed: filename !== previousFilename, modified }
+        return { status: 'planned', filename, path: filename, renamed: filename !== previousFilename, modified }
     })
     mockFileStorage.createNoteFile.mockImplementation(async ({ title, parts }) => {
         const filename = freeFilename(title, null)
 
         files.set(filename, contentOf(parts))
 
-        return { filename, updatedAt: SAVED_TIME }
+        return { filename, path: filename, updatedAt: SAVED_TIME }
     })
     mockFileStorage.updateNoteFile.mockImplementation(async ({ request }) => {
         const { previousFilename, plan, draft } = request

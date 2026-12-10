@@ -271,8 +271,8 @@ pub enum MoveResult {
 pub struct VersionRequest {
 	pub title: String,
 	pub content: String,
-	pub max_versions: u32,
-	pub max_age_ms: i64,
+	pub max_versions: Option<u32>,
+	pub max_age_ms: Option<i64>,
 }
 
 #[derive(uniffi::Record)]

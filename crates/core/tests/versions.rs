@@ -258,7 +258,7 @@ fn times_a_delta_of_a_six_hundred_line_note() {
 
 mod repository {
 	use engine::repository::FsRepository;
-	use engine::versions::{NewVersion, RepositoryVersions};
+	use engine::versions::{NewVersion, RepositoryVersions, VersionLimits};
 	use serde_json::Value;
 	use std::fs;
 	use std::sync::Arc;
@@ -331,7 +331,7 @@ mod repository {
 
 		assert!(
 			versions
-				.commit_text("a.md", "Title", "body", (10, 0))
+				.commit_text("a.md", "Title", "body", VersionLimits::default())
 				.unwrap()
 		);
 

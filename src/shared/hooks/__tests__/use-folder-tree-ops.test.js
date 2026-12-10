@@ -4,8 +4,6 @@ import { useFolderTreeOps } from '../use-folder-tree-ops'
 import { setBundledContent } from '@/shared/utils/bundled-content'
 import { DEFAULT_TEMPLATE_FILES } from '@/shared/constants/default-templates'
 
-let mockUuidCount = 0
-
 beforeAll(() => {
     setBundledContent({
         welcome: {},
@@ -16,10 +14,6 @@ beforeAll(() => {
         }
     })
 })
-
-jest.mock('expo-crypto', () => ({
-    randomUUID: () => `uuid-${++mockUuidCount}`
-}))
 
 const dir = (name, rootPath = `/${name}`) => ({ name, rootPath })
 
@@ -41,10 +35,6 @@ const setup = async (storageOptions = {}) => {
 }
 
 describe('repository tree ops', () => {
-    beforeEach(() => {
-        mockUuidCount = 0
-    })
-
     describe('seed templates', () => {
         test('writes every default template to an empty folder', async () => {
             const { result, fileStorage } = await setup()
@@ -69,17 +59,17 @@ describe('repository tree ops', () => {
     })
 
     describe('build repository', () => {
-        test('creates a repository with a generated id and a seeded templates folder', async () => {
+        test('creates a repository with the id and time chosen natively and a seeded templates folder', async () => {
             const { result, fileStorage } = await setup()
 
             const repository = result.current.buildRepository(dir('notes'))
 
-            expect(repository).toMatchObject({
-                id: 'uuid-1',
+            expect(repository).toEqual({
+                id: 'new-repository',
                 rootPath: '/notes',
-                name: 'notes'
+                name: 'notes',
+                createdAt: 1
             })
-            expect(typeof repository.createdAt).toBe('number')
             expect(fileStorage.writeNoteFile).toHaveBeenCalled()
         })
 

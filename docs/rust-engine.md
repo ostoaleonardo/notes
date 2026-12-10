@@ -250,11 +250,11 @@ Three operations that compose the primitives above so every platform shares one 
 
 ### `plan_note_update(repository, sink, request)`
 
-`request` is `PlanRequest { folder_path, previous_filename, previous_title, title }`. If the title did not change and the file exists, the note keeps its name. Otherwise it lists the folder's `.md` files: a title owned by another note returns `DuplicateTitle`, else the name becomes `unique_name(...)`. Returns `Planned(UpdatePlan { filename, renamed, modified })`; `modified` is `None` when the file is gone.
+`request` is `PlanRequest { folder_path, previous_filename, previous_title, title }`. If the title did not change and the file exists, the note keeps its name. Otherwise it lists the folder's `.md` files: a title owned by another note returns `DuplicateTitle`, else the name becomes `unique_name(...)`. Returns `Planned(UpdatePlan { filename, path, renamed, modified })` (`path` is the folder plus the filename); `modified` is `None` when the file is gone.
 
 ### `create_note(repository, sink, folder_path, title, note)`
 
-Picks a free file name for `title`, composes `note` (`NoteParts`) and saves it. Returns `CreateOutcome { filename, saved }`.
+Picks a free file name for `title`, composes `note` (`NoteParts`) and saves it. Returns `CreateOutcome { filename, path, saved }`.
 
 ### `update_note(repository, sink, request)`
 

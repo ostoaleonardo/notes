@@ -1,7 +1,7 @@
 use engine::error::Error;
 use engine::repository::{
-	DirEntry, FsRepository, MoveResult, RepositoryFiles, RepositoryOps, validate_name,
-	validate_relative_path,
+	DirEntry, FsRepository, MoveResult, RepositoryFiles, RepositoryOps, new_repository,
+	validate_name, validate_relative_path,
 };
 use std::fs;
 use std::time::{Duration, UNIX_EPOCH};
@@ -12,6 +12,15 @@ fn repository() -> (TempDir, FsRepository) {
 	let repository = FsRepository::new(directory.path());
 
 	(directory, repository)
+}
+
+#[test]
+fn a_new_repository_gets_a_unique_id_and_a_creation_time() {
+	let first = new_repository();
+	let second = new_repository();
+
+	assert_ne!(first.id, second.id);
+	assert!(first.created_at > 0);
 }
 
 #[test]

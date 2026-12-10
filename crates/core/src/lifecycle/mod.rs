@@ -9,13 +9,14 @@ use crate::ops::Repository;
 use crate::repository::RepositoryOps;
 use crate::source::NoteSink;
 use crate::syntax::{NoteFields, compose, decompose};
-use crate::versions::HistoryMove;
+use crate::versions::{HistoryMove, VersionLimits};
 use constants::{NOTE_EXTENSION, PATH_SEPARATOR};
 use serde_json::{Map, Value};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct UpdatePlan {
 	pub filename: String,
+	pub path: String,
 	pub renamed: bool,
 	pub modified: Option<i64>,
 }
@@ -33,11 +34,6 @@ pub struct PlanRequest<'a> {
 	pub title: &'a str,
 }
 
-pub struct VersionPolicy {
-	pub max_versions: usize,
-	pub max_age_ms: i64,
-}
-
 pub struct UpdateRequest<'a> {
 	pub folder_path: &'a str,
 	pub previous_filename: &'a str,
@@ -47,7 +43,7 @@ pub struct UpdateRequest<'a> {
 	pub draft: &'a NoteParts,
 	pub original: &'a NoteParts,
 	pub has_base: bool,
-	pub kept_version: &'a VersionPolicy,
+	pub limits: VersionLimits,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -60,6 +56,7 @@ pub struct UpdateOutcome {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CreateOutcome {
 	pub filename: String,
+	pub path: String,
 	pub saved: SaveOutcome,
 }
 
@@ -179,6 +176,7 @@ impl Engine {
 
 		if !retitled && modified.is_some() {
 			return Ok(PlanOutcome::Planned(UpdatePlan {
+				path: join(request.folder_path, request.previous_filename),
 				filename: request.previous_filename.to_string(),
 				renamed: false,
 				modified,
@@ -194,6 +192,7 @@ impl Engine {
 		let filename = unique_filename(&names, request.title, Some(request.previous_filename));
 
 		Ok(PlanOutcome::Planned(UpdatePlan {
+			path: join(request.folder_path, &filename),
 			renamed: filename != request.previous_filename,
 			filename,
 			modified,
@@ -213,7 +212,11 @@ impl Engine {
 		let content = compose_parts(note)?;
 		let saved = self.save_note(folder_path, sink, &filename, &content, None)?;
 
-		Ok(CreateOutcome { filename, saved })
+		Ok(CreateOutcome {
+			path: join(folder_path, &filename),
+			filename,
+			saved,
+		})
 	}
 
 	pub fn update_note(
@@ -314,14 +317,8 @@ fn keep_external_text(
 	path: &str,
 	text: &str,
 ) -> bool {
-	let policy = request.kept_version;
 	repository
 		.versions
-		.commit_text(
-			path,
-			request.previous_title,
-			text,
-			(policy.max_versions, policy.max_age_ms),
-		)
+		.commit_text(path, request.previous_title, text, request.limits)
 		.is_ok()
 }
