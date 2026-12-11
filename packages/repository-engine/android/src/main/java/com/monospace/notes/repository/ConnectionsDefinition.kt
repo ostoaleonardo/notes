@@ -52,7 +52,7 @@ internal fun ModuleDefinitionBuilder.defineConnections(runtime: RepositoryRuntim
             withContext(Dispatchers.IO) {
                 val files = ids.indices.map { ConnectionFile(ids[it], filenames[it], folders[it]) }
 
-                engine(repositoryId).connectionsSetContext(rootName, files)
+                engine(repositoryId).connectionsSetContext(rootName, files).toLong()
             }
         }
 
@@ -73,11 +73,19 @@ internal fun ModuleDefinitionBuilder.defineConnections(runtime: RepositoryRuntim
         }
 
     AsyncFunction("connectionSatellites") Coroutine
-        { repositoryId: String, kind: String, id: String ->
+        { repositoryId: String, kind: String, id: String, page: Int, size: Int ->
             withContext(Dispatchers.IO) {
-                engine(repositoryId).connectionSatellites(ConnectionEntity(kind, id)).map {
-                    it.toMap()
-                }
+                val found = engine(repositoryId).connectionSatellites(
+                    ConnectionEntity(kind, id),
+                    page.toUInt(),
+                    size.toUInt()
+                )
+
+                mapOf(
+                    ConnectionKeys.ITEMS to found.items.map { it.toMap() },
+                    ConnectionKeys.TOTAL to found.total.toInt(),
+                    ConnectionKeys.PAGE to found.page.toInt()
+                )
             }
         }
 

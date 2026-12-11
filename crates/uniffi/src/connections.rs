@@ -44,6 +44,13 @@ pub struct ConnectionSatellite {
 }
 
 #[derive(uniffi::Record)]
+pub struct ConnectionSatellitePage {
+	pub items: Vec<ConnectionSatellite>,
+	pub total: u32,
+	pub page: u32,
+}
+
+#[derive(uniffi::Record)]
 pub struct ConnectionSummary {
 	pub total: u32,
 	pub connected: u32,
@@ -121,7 +128,7 @@ impl From<Summary> for ConnectionSummary {
 
 #[uniffi::export]
 impl Engine {
-	pub fn connections_set_context(&self, root_name: String, files: Vec<ConnectionFile>) {
+	pub fn connections_set_context(&self, root_name: String, files: Vec<ConnectionFile>) -> u64 {
 		let files = files
 			.into_iter()
 			.map(|file| AttachmentFile {
@@ -131,7 +138,7 @@ impl Engine {
 			})
 			.collect();
 
-		self.inner.connections_set_context(&root_name, files);
+		self.inner.connections_set_context(&root_name, files)
 	}
 
 	pub fn connection_cards(
@@ -166,13 +173,18 @@ impl Engine {
 	pub fn connection_satellites(
 		&self,
 		entity: ConnectionEntity,
-	) -> Result<Vec<ConnectionSatellite>, EngineError> {
-		Ok(self
-			.inner
-			.connection_satellites(&entity_of(&entity)?)?
-			.into_iter()
-			.map(Into::into)
-			.collect())
+		page: u32,
+		size: u32,
+	) -> Result<ConnectionSatellitePage, EngineError> {
+		let found =
+			self.inner
+				.connection_satellites(&entity_of(&entity)?, page as usize, size as usize)?;
+
+		Ok(ConnectionSatellitePage {
+			items: found.items.into_iter().map(Into::into).collect(),
+			total: u32::try_from(found.total).unwrap_or(u32::MAX),
+			page: u32::try_from(found.page).unwrap_or(u32::MAX),
+		})
 	}
 
 	pub fn connection_origin_options(

@@ -1,5 +1,5 @@
 use super::graph::Graph;
-use super::model::{AttachmentFile, Card, Entity, Kind, Pending, Satellite, Section, Summary};
+use super::model::{AttachmentFile, Card, Entity, Kind, Pending, SatellitePage, Section, Summary};
 use crate::engine::Engine;
 use crate::error::Result;
 use std::sync::Arc;
@@ -19,18 +19,19 @@ struct Cached {
 }
 
 impl Engine {
-	pub fn connections_set_context(&self, root_name: &str, files: Vec<AttachmentFile>) {
-		let Ok(mut state) = self.connections.lock() else {
-			return;
-		};
+	pub fn connections_set_context(&self, root_name: &str, files: Vec<AttachmentFile>) -> u64 {
+		let mut state = self
+			.connections
+			.lock()
+			.unwrap_or_else(|poisoned| poisoned.into_inner());
 
-		if state.root_name == root_name && state.files == files {
-			return;
+		if state.root_name != root_name || state.files != files {
+			state.root_name = root_name.to_string();
+			state.files = files;
+			state.context += 1;
 		}
 
-		state.root_name = root_name.to_string();
-		state.files = files;
-		state.context += 1;
+		self.pool.changes() + state.context + 1
 	}
 
 	fn connection_graph(&self) -> Result<Arc<Graph>> {
@@ -72,8 +73,15 @@ impl Engine {
 		Ok(self.connection_graph()?.relations(entity, &self.sort_keys))
 	}
 
-	pub fn connection_satellites(&self, entity: &Entity) -> Result<Vec<Satellite>> {
-		Ok(self.connection_graph()?.satellites(entity, &self.sort_keys))
+	pub fn connection_satellites(
+		&self,
+		entity: &Entity,
+		page: usize,
+		size: usize,
+	) -> Result<SatellitePage> {
+		Ok(self
+			.connection_graph()?
+			.satellite_page(entity, &self.sort_keys, page, size))
 	}
 
 	pub fn connection_origin_options(&self, kind: Kind) -> Result<Vec<Card>> {

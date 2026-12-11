@@ -1,6 +1,9 @@
 use super::constants::{FOLDER_SEPARATOR, FULL_PERCENT, PERCENT_SCALE, ROOT_ID, TOP_TAGS, section};
 use super::graph::{Graph, Target};
-use super::model::{Caption, Card, Entity, Kind, Pending, Relation, Satellite, Section, Summary};
+use super::model::{
+	Caption, Card, Entity, Kind, Pending, Relation, Satellite, SatelliteEntry, SatellitePage,
+	Section, Summary,
+};
 use crate::collation::SortKeys;
 use std::collections::{HashMap, HashSet};
 
@@ -358,7 +361,7 @@ impl Graph {
 		]
 	}
 
-	pub fn satellites(&self, entity: &Entity, keys: &SortKeys) -> Vec<Satellite> {
+	fn satellite_entries(&self, entity: &Entity, keys: &SortKeys) -> Vec<SatelliteEntry> {
 		match entity.kind {
 			Kind::Root => self.folder_satellites("", keys),
 			Kind::Folder if self.folders.contains(&entity.id) => {
@@ -366,13 +369,50 @@ impl Graph {
 			}
 			Kind::Folder => Vec::new(),
 			Kind::Note => self.linked_satellites(entity, keys),
-			Kind::Missing => {
-				self.plain(self.note_entities(&self.missing_sources(&entity.id), keys))
-			}
+			Kind::Missing => plain(self.note_entities(&self.missing_sources(&entity.id), keys)),
 			_ => {
 				let positions = self.relation_notes(entity);
-				self.plain(self.note_entities(&positions, keys))
+				plain(self.note_entities(&positions, keys))
 			}
+		}
+	}
+
+	fn satellite_card(&self, (entity, relation): &SatelliteEntry) -> Satellite {
+		Satellite {
+			card: self.card(entity),
+			relation: *relation,
+		}
+	}
+
+	pub fn satellites(&self, entity: &Entity, keys: &SortKeys) -> Vec<Satellite> {
+		self.satellite_entries(entity, keys)
+			.iter()
+			.map(|entry| self.satellite_card(entry))
+			.collect()
+	}
+
+	pub fn satellite_page(
+		&self,
+		entity: &Entity,
+		keys: &SortKeys,
+		page: usize,
+		size: usize,
+	) -> SatellitePage {
+		let entries = self.satellite_entries(entity, keys);
+		let total = entries.len();
+		let size = size.max(1);
+		let last = total.saturating_sub(1) / size;
+		let page = page.min(last);
+
+		SatellitePage {
+			items: entries
+				.iter()
+				.skip(page * size)
+				.take(size)
+				.map(|entry| self.satellite_card(entry))
+				.collect(),
+			total,
+			page,
 		}
 	}
 
@@ -388,17 +428,7 @@ impl Graph {
 		}
 	}
 
-	fn plain(&self, entities: Vec<Entity>) -> Vec<Satellite> {
-		entities
-			.iter()
-			.map(|entity| Satellite {
-				card: self.card(entity),
-				relation: None,
-			})
-			.collect()
-	}
-
-	fn folder_satellites(&self, folder: &str, keys: &SortKeys) -> Vec<Satellite> {
+	fn folder_satellites(&self, folder: &str, keys: &SortKeys) -> Vec<SatelliteEntry> {
 		let Some(children) = self.children.get(folder) else {
 			return Vec::new();
 		};
@@ -416,7 +446,7 @@ impl Graph {
 			)
 			.collect();
 
-		self.plain(
+		plain(
 			folders
 				.into_iter()
 				.chain(self.sorted(leaves, keys))
@@ -424,7 +454,7 @@ impl Graph {
 		)
 	}
 
-	fn linked_satellites(&self, entity: &Entity, keys: &SortKeys) -> Vec<Satellite> {
+	fn linked_satellites(&self, entity: &Entity, keys: &SortKeys) -> Vec<SatelliteEntry> {
 		let Some(position) = self.by_path.get(&entity.id).copied() else {
 			return Vec::new();
 		};
@@ -447,10 +477,7 @@ impl Graph {
 					_ => Relation::In,
 				};
 
-				Satellite {
-					card: self.card(item),
-					relation: Some(relation),
-				}
+				(item.clone(), Some(relation))
 			})
 			.collect()
 	}
@@ -545,6 +572,10 @@ impl Graph {
 
 		entities.iter().map(|entity| self.card(entity)).collect()
 	}
+}
+
+fn plain(entities: Vec<Entity>) -> Vec<SatelliteEntry> {
+	entities.into_iter().map(|entity| (entity, None)).collect()
 }
 
 fn count(value: usize) -> u32 {

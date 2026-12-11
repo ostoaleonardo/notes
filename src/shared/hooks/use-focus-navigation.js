@@ -1,15 +1,14 @@
-import { useCallback, useEffect, useMemo, useReducer, useState } from 'react'
+import { useCallback, useEffect, useReducer, useState } from 'react'
 
 import { connectionQueries } from '@/shared/utils/connection-engine'
 import { ROOT_ENTITY, resolveTrail } from '@/shared/utils/connection-entity'
-import { paginate } from '@/shared/utils/focus-navigation'
 import { INITIAL_FOCUS_STATE, focusReducer } from '@/shared/utils/focus-state'
 import { logError } from '@/shared/utils/log-error'
 
 import { FOCUS, FOCUS_ACTIONS } from '@/shared/constants/connections'
 import { LOG_MESSAGES } from '@/shared/constants/log-messages'
 
-const INITIAL_VIEW = { trail: [ROOT_ENTITY], all: [], ready: false }
+const INITIAL_VIEW = { trail: [ROOT_ENTITY], items: [], total: 0, page: 0, ready: false }
 
 export function useFocusNavigation(source) {
     const [state, dispatch] = useReducer(focusReducer, INITIAL_FOCUS_STATE)
@@ -22,24 +21,26 @@ export function useFocusNavigation(source) {
         let cancelled = false
 
         const load = async () => {
-            const found = await connectionQueries.cards(repositoryId, state.trail)
-            const trail = resolveTrail(state.trail, found)
-            const all = await connectionQueries.satellites(repositoryId, trail[trail.length - 1])
+            const existing = await connectionQueries.cards(repositoryId, state.trail)
+            const trail = resolveTrail(state.trail, existing)
+            const found = await connectionQueries.satellites(
+                repositoryId,
+                trail[trail.length - 1],
+                state.page,
+                FOCUS.pageSize
+            )
 
-            if (!cancelled) setView({ trail, all, ready: true })
+            if (!cancelled) setView({ trail, ...found, ready: true })
         }
 
         load().catch((error) => logError(LOG_MESSAGES.ERROR_CONNECTIONS_QUERY, error))
 
         return () => { cancelled = true }
-    }, [repositoryId, version, state.trail])
+    }, [repositoryId, version, state.trail, state.page])
 
-    const { trail, all, ready } = view
+    const { trail, items, total, page, ready } = view
     const focus = trail[trail.length - 1]
-
-    const { items, page, pages } = useMemo(() => (
-        paginate(all, state.page, FOCUS.pageSize)
-    ), [all, state.page])
+    const pages = Math.max(1, Math.ceil(total / FOCUS.pageSize))
 
     const enter = useCallback((entity) => {
         dispatch({ type: FOCUS_ACTIONS.ENTER, entity })

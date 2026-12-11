@@ -38,8 +38,8 @@ export function useConnectionSource() {
         let cancelled = false
 
         connectionQueries.setContext(repositoryId, rootName, files)
-            .then(() => {
-                if (!cancelled) setVersion((current) => current + 1)
+            .then((revision) => {
+                if (!cancelled) setVersion(revision)
             })
             .catch((error) => logError(LOG_MESSAGES.ERROR_CONNECTIONS_CONTEXT, error))
 

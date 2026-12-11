@@ -22,10 +22,14 @@ const makeEngine = () => ({
     connectionsSetContext: jest.fn().mockResolvedValue(),
     connectionCards: jest.fn().mockResolvedValue([card('note', 'a.md')]),
     connectionRelations: jest.fn().mockResolvedValue([{ key: 'out', cards: [card('note', 'b.md')] }]),
-    connectionSatellites: jest.fn().mockResolvedValue([
-        { card: card('note', 'b.md'), relation: 'both' },
-        { card: card('folder', 'p'), relation: null }
-    ]),
+    connectionSatellites: jest.fn().mockResolvedValue({
+        items: [
+            { card: card('note', 'b.md'), relation: 'both' },
+            { card: card('folder', 'p'), relation: null }
+        ],
+        total: 9,
+        page: 1
+    }),
     connectionOriginOptions: jest.fn().mockResolvedValue(columns([card('tag', 'work')])),
     connectionSummary: jest.fn().mockResolvedValue({ total: 1 }),
     connectionPending: jest.fn().mockResolvedValue(columns([card('missing', 'missing:ghost')]))
@@ -77,14 +81,21 @@ describe('relations', () => {
 })
 
 describe('satellites', () => {
-    test('keeps the relation only when the native side sends one', async () => {
-        const found = await createConnectionQueries(makeEngine()).satellites('repo', {
-            type: 'note',
-            id: 'a.md'
-        })
+    const entity = { type: 'note', id: 'a.md' }
 
-        expect(found.map((item) => item.relation)).toEqual(['both', undefined])
-        expect(found[1].entity).toMatchObject({ type: 'folder', id: 'p' })
+    test('asks for one page and keeps the relation only when the native side sends one', async () => {
+        const engine = makeEngine()
+        const found = await createConnectionQueries(engine).satellites('repo', entity, 1, 6)
+
+        expect(engine.connectionSatellites).toHaveBeenCalledWith('repo', 'note', 'a.md', 1, 6)
+        expect(found.items.map((item) => item.relation)).toEqual(['both', undefined])
+        expect(found.items[1].entity).toMatchObject({ type: 'folder', id: 'p' })
+    })
+
+    test('reports the total and the page the native side returned', async () => {
+        const found = await createConnectionQueries(makeEngine()).satellites('repo', entity, 4, 6)
+
+        expect(found).toMatchObject({ total: 9, page: 1 })
     })
 })
 

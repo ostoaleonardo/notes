@@ -1,22 +1,4 @@
-import { layoutFocusRing, paginate } from '../focus-navigation'
-
-describe('paginate', () => {
-    const items = Array.from({ length: 18 }, (_, position) => position)
-
-    test('splits the items into pages of the requested size', () => {
-        expect(paginate(items, 0, 7)).toEqual({ items: [0, 1, 2, 3, 4, 5, 6], page: 0, pages: 3 })
-        expect(paginate(items, 2, 7)).toEqual({ items: [14, 15, 16, 17], page: 2, pages: 3 })
-    })
-
-    test('keeps the page inside the available range', () => {
-        expect(paginate(items, 9, 7).page).toBe(2)
-        expect(paginate(items, -3, 7).page).toBe(0)
-    })
-
-    test('reports a single page for an empty list', () => {
-        expect(paginate([], 0, 7)).toEqual({ items: [], page: 0, pages: 1 })
-    })
-})
+import { layoutFocusRing } from '../focus-navigation'
 
 describe('layout focus ring', () => {
     const options = {

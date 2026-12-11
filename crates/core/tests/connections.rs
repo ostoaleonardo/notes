@@ -332,6 +332,34 @@ fn lists_folders_before_notes_and_files_as_the_satellites_of_a_folder() {
 }
 
 #[test]
+fn returns_only_the_requested_page_of_satellites_with_the_total() {
+	let graph = graph();
+	let root = graph.root();
+
+	let first = graph.satellite_page(&root, &keys(), 0, 2);
+	let last = graph.satellite_page(&root, &keys(), 9, 2);
+
+	assert_eq!(first.total, 5);
+	assert_eq!(first.page, 0);
+	assert_eq!(
+		first
+			.items
+			.iter()
+			.map(|item| item.card.entity.id.as_str())
+			.collect::<Vec<_>>(),
+		["attachments", "Projects"]
+	);
+	assert_eq!(last.page, 2);
+	assert_eq!(
+		last.items
+			.iter()
+			.map(|item| item.card.entity.id.as_str())
+			.collect::<Vec<_>>(),
+		["r/Lonely.md"]
+	);
+}
+
+#[test]
 fn lists_the_notes_of_a_tag_or_file_as_satellites() {
 	let graph = graph();
 	let satellites = graph.satellites(&entity(Kind::Tag, "work"), &keys());
@@ -430,6 +458,25 @@ mod indexed {
 			["Alpha.md", "Ghost.md"]
 		);
 		assert_eq!(engine.connection_summary().expect("summary").total, 3);
+	}
+
+	#[test]
+	fn keeps_the_revision_until_the_notes_or_the_context_change() {
+		let directory = TempDir::new().expect("directory");
+		let engine = engine(&directory);
+
+		let first = engine.connections_set_context("Repository", Vec::new());
+		let same = engine.connections_set_context("Repository", Vec::new());
+
+		engine
+			.write("", vec![input("Index.md", "Plain")])
+			.expect("write");
+		let written = engine.connections_set_context("Repository", Vec::new());
+		let renamed = engine.connections_set_context("Other", Vec::new());
+
+		assert_eq!(first, same);
+		assert!(written > same);
+		assert!(renamed > written);
 	}
 
 	#[test]

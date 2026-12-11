@@ -117,6 +117,8 @@ internal object ConnectionKeys {
     const val CAPTION = "caption"
     const val COUNT = "count"
     const val KINDS = "kinds"
+    const val ITEMS = "items"
+    const val PAGE = "page"
     const val IDS = "ids"
     const val TITLES = "titles"
     const val CAPTION_KINDS = "captionKinds"

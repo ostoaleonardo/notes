@@ -7,6 +7,12 @@ const toSatellites = (rows) => rows.map((row) => ({
     relation: row.relation ?? undefined
 }))
 
+const toSatellitePage = (found) => ({
+    items: toSatellites(found.items),
+    total: found.total,
+    page: found.page
+})
+
 export const createConnectionQueries = (engine) => ({
     setContext: (repositoryId, rootName, files) => engine.connectionsSetContext(
         repositoryId,
@@ -26,8 +32,8 @@ export const createConnectionQueries = (engine) => ({
         await engine.connectionRelations(repositoryId, entity.type, entity.id)
     ).map((section) => ({ key: section.key, entities: toEntities(section.cards) })),
 
-    satellites: async (repositoryId, entity) => toSatellites(
-        await engine.connectionSatellites(repositoryId, entity.type, entity.id)
+    satellites: async (repositoryId, entity, page, size) => toSatellitePage(
+        await engine.connectionSatellites(repositoryId, entity.type, entity.id, page, size)
     ),
 
     originOptions: async (repositoryId, type) => columnsToEntities(

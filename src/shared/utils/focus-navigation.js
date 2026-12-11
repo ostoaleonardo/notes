@@ -1,10 +1,3 @@
-export const paginate = (items, page, size) => {
-    const pages = Math.max(1, Math.ceil(items.length / size))
-    const current = Math.min(Math.max(page, 0), pages - 1)
-
-    return { items: items.slice(current * size, (current + 1) * size), page: current, pages }
-}
-
 export const layoutFocusRing = ({
     width,
     height,

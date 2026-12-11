@@ -101,6 +101,15 @@ pub struct Satellite {
 	pub relation: Option<Relation>,
 }
 
+pub type SatelliteEntry = (Entity, Option<Relation>);
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SatellitePage {
+	pub items: Vec<Satellite>,
+	pub total: usize,
+	pub page: usize,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Summary {
 	pub total: u32,
