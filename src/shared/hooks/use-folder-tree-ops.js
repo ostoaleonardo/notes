@@ -2,29 +2,12 @@ import { useCallback } from 'react'
 
 import { getDefaultTemplates } from '@/shared/utils/default-templates'
 import { repositoryEngine } from '@/shared/utils/repository-engine'
-import { joinPath } from '@/shared/utils/note-path'
-import { ROOT_FOLDER_PATH } from '@/shared/utils/folder-paths'
 import { TEMPLATES_FOLDER_NAME } from '@/shared/constants/file-storage'
-
-const scanFolderTree = async (repositoryId, parentPath, scanSubdirectories) => {
-    const subdirectories = await scanSubdirectories(repositoryId, parentPath)
-
-    const scanned = await Promise.all(subdirectories.map(async (subdirectory) => {
-        const path = joinPath(parentPath, subdirectory.name)
-
-        return [
-            { path },
-            ...await scanFolderTree(repositoryId, path, scanSubdirectories)
-        ]
-    }))
-
-    return scanned.flat()
-}
 
 export function useFolderTreeOps({ fileStorage }) {
     const {
         fileExists,
-        scanSubdirectories,
+        scanFolderTree,
         writeNoteFile,
         ensureFolder
     } = fileStorage
@@ -52,10 +35,5 @@ export function useFolderTreeOps({ fileStorage }) {
         }
     }, [seedTemplates])
 
-    const scanFolderEntries = useCallback(
-        (repositoryId) => scanFolderTree(repositoryId, ROOT_FOLDER_PATH, scanSubdirectories),
-        [scanSubdirectories]
-    )
-
-    return { seedTemplates, buildRepository, scanFolderEntries }
+    return { seedTemplates, buildRepository, scanFolderEntries: scanFolderTree }
 }

@@ -91,6 +91,20 @@ jest.mock('repository-engine', () => {
                     sizes: entries.map((entry) => entry.size ?? null)
                 }
             },
+            folderTree: async (repositoryId, reserved) => {
+                const walk = (folderPath) => listEntries([repositoryId, folderPath].filter(Boolean).join('/'))
+                    .filter((entry) => (
+                        entry.isDirectory && !entry.name.startsWith('.') && !reserved.includes(entry.name)
+                    ))
+                    .sort((first, second) => (first.name < second.name ? -1 : 1))
+                    .flatMap((entry) => {
+                        const path = [folderPath, entry.name].filter(Boolean).join('/')
+
+                        return [path, ...walk(path)]
+                    })
+
+                return walk('')
+            },
             renameFolder: jest.fn(async (repositoryId, path, newName) => ({
                 path: newName,
                 uri: `${repositoryId}/${newName}/`

@@ -7,7 +7,7 @@ use crate::names::{names_collide, unique_name};
 use crate::repository::{MoveResult, RepositoryOps, validate_name};
 use crate::source::NoteSink;
 use crate::versions::RepositoryVersions;
-use constants::{NOTE_EXTENSION, PATH_SEPARATOR};
+use constants::{HIDDEN_PREFIX, NOTE_EXTENSION, PATH_SEPARATOR};
 use serde::{Deserialize, Serialize};
 use std::io::{self, ErrorKind};
 
@@ -40,6 +40,43 @@ fn join(directory: &str, name: &str) -> String {
 fn parent_of(path: &str) -> &str {
 	path.rsplit_once(PATH_SEPARATOR)
 		.map_or("", |(parent, _)| parent)
+}
+
+pub fn folder_tree(repository: &dyn RepositoryOps, reserved: &[String]) -> Result<Vec<String>> {
+	let mut folders = Vec::new();
+
+	collect_folders(repository, "", reserved, &mut folders)?;
+
+	Ok(folders)
+}
+
+fn collect_folders(
+	repository: &dyn RepositoryOps,
+	directory: &str,
+	reserved: &[String],
+	folders: &mut Vec<String>,
+) -> Result<()> {
+	let mut children: Vec<String> = repository
+		.list_dir(directory)?
+		.into_iter()
+		.filter(|entry| {
+			entry.is_dir
+				&& !entry.name.starts_with(HIDDEN_PREFIX)
+				&& !reserved.contains(&entry.name)
+		})
+		.map(|entry| entry.name)
+		.collect();
+
+	children.sort_unstable();
+
+	for name in children {
+		let path = join(directory, &name);
+
+		folders.push(path.clone());
+		collect_folders(repository, &path, reserved, folders)?;
+	}
+
+	Ok(())
 }
 
 fn colliding_sibling(

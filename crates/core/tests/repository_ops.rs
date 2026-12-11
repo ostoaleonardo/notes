@@ -323,3 +323,51 @@ fn moving_a_file_cannot_land_outside_the_repository() {
 	assert!(matches!(moved, Err(Error::InvalidName(_))));
 	assert!(directory.path().join("note.md").exists());
 }
+
+mod folder_tree {
+	use super::*;
+	use engine::ops::folder_tree;
+
+	fn reserved() -> Vec<String> {
+		vec!["templates".to_string(), "files".to_string()]
+	}
+
+	#[test]
+	fn lists_every_nested_folder_in_order() {
+		let (_directory, repository) = repository();
+
+		repository.create_dir("b").unwrap();
+		repository.create_dir("a/inner/deep").unwrap();
+		repository.write_text("a/note.md", "x").unwrap();
+
+		assert_eq!(
+			folder_tree(&repository, &reserved()).unwrap(),
+			["a", "a/inner", "a/inner/deep", "b"]
+		);
+	}
+
+	#[test]
+	fn skips_hidden_and_reserved_folders_at_any_depth() {
+		let (_directory, repository) = repository();
+
+		repository.create_dir(".trash").unwrap();
+		repository.create_dir("templates").unwrap();
+		repository.create_dir("a/files").unwrap();
+		repository.create_dir("a/.hidden").unwrap();
+		repository.create_dir("a/kept").unwrap();
+
+		assert_eq!(
+			folder_tree(&repository, &reserved()).unwrap(),
+			["a", "a/kept"]
+		);
+	}
+
+	#[test]
+	fn returns_nothing_for_a_repository_without_folders() {
+		let (_directory, repository) = repository();
+
+		repository.write_text("note.md", "x").unwrap();
+
+		assert!(folder_tree(&repository, &reserved()).unwrap().is_empty());
+	}
+}

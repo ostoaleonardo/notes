@@ -73,6 +73,10 @@ export const scanSubdirectories = async (repositoryId, folderPath) => (
     (await scanEntries(repositoryId, folderPath)).filter(isNoteFolder)
 )
 
+export const scanFolderTree = async (repositoryId) => (
+    await repositoryEngine.folderTree(repositoryId, RESERVED_FOLDER_NAMES)
+).map((path) => ({ path }))
+
 export const readNotes = (repositoryId, paths) => repositoryEngine.readNotes(repositoryId, paths)
 
 export const noteModified = (repositoryId, folderPath, filename) => (

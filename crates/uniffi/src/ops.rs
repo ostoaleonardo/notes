@@ -6,6 +6,14 @@ use engine::ops::MoveRequest as CoreMoveRequest;
 use std::sync::Arc;
 
 #[uniffi::export]
+pub fn folder_tree(root_path: String, reserved: Vec<String>) -> Result<Vec<String>, EngineError> {
+	Ok(engine::ops::folder_tree(
+		&engine::repository::FsRepository::new(root_path),
+		&reserved,
+	)?)
+}
+
+#[uniffi::export]
 impl Engine {
 	pub fn rename_folder(
 		&self,

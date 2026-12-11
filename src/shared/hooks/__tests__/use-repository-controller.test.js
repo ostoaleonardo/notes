@@ -9,7 +9,7 @@ let mockUuidCounter = 0
 
 const mockFileStorage = {
     scanMarkdownFiles: jest.fn(() => []),
-    scanSubdirectories: jest.fn(async () => []),
+    scanFolderTree: jest.fn(async () => []),
     deleteFolderIndex: jest.fn(),
     writeNoteFile: jest.fn(),
     createFolder: jest.fn(),
@@ -240,8 +240,8 @@ describe('reconcile repositories', () => {
 
     test('discovers a new folder created on disk outside the app', async () => {
         mockFileStorage.folderExists.mockReturnValue(true)
-        mockFileStorage.scanSubdirectories.mockImplementation(async (repositoryId, folderPath) => (
-            repositoryId === 'root-1' && folderPath === '' ? [{ uri: 'content://new-folder', name: 'new-folder' }] : []
+        mockFileStorage.scanFolderTree.mockImplementation(async (repositoryId) => (
+            repositoryId === 'root-1' ? [{ path: 'new-folder' }] : []
         ))
 
         const { result } = await renderRepositoryHook({ activeRepositoryId: ROOT.id })
@@ -261,8 +261,8 @@ describe('rename folder', () => {
         mockFileStorage.renameFolder.mockResolvedValue({
             path: 'renamed'
         })
-        mockFileStorage.scanSubdirectories.mockImplementation(async (repositoryId, folderPath) => (
-            repositoryId === 'root-1' && folderPath === '' ? [{ uri: 'content://root-1/renamed', name: 'renamed' }] : []
+        mockFileStorage.scanFolderTree.mockImplementation(async (repositoryId) => (
+            repositoryId === 'root-1' ? [{ path: 'renamed' }] : []
         ))
 
         const { result } = await renderRepositoryHook({

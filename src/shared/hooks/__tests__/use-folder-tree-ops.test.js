@@ -17,13 +17,9 @@ beforeAll(() => {
 
 const dir = (name, rootPath = `/${name}`) => ({ name, rootPath })
 
-const makeFileStorage = ({ existing = [], subdirectories = {} } = {}) => ({
+const makeFileStorage = ({ existing = [], tree = [] } = {}) => ({
     fileExists: jest.fn((_repositoryId, _folderPath, name) => existing.includes(name)),
-    scanSubdirectories: jest.fn(async (repositoryId, folderPath) => {
-        const entry = subdirectories[`${repositoryId}|${folderPath}`]
-        if (entry instanceof Error) throw entry
-        return entry || []
-    }),
+    scanFolderTree: jest.fn(async () => tree),
     writeNoteFile: jest.fn(),
     ensureFolder: jest.fn()
 })
@@ -83,20 +79,13 @@ describe('repository tree ops', () => {
     })
 
     describe('scan folder entries', () => {
-        test('flattens nested subdirectories into paths', async () => {
-            const { result } = await setup({
-                subdirectories: {
-                    '/root|': [dir('a')],
-                    '/root|a': [dir('b')]
-                }
-            })
+        test('returns the folder tree the storage reports', async () => {
+            const { result, fileStorage } = await setup({ tree: [{ path: 'a' }, { path: 'a/b' }] })
 
             const entries = await result.current.scanFolderEntries('/root')
 
-            expect(entries).toEqual([
-                { path: 'a' },
-                { path: 'a/b' }
-            ])
+            expect(fileStorage.scanFolderTree).toHaveBeenCalledWith('/root')
+            expect(entries).toEqual([{ path: 'a' }, { path: 'a/b' }])
         })
 
         test('returns nothing for a repository without subdirectories', async () => {

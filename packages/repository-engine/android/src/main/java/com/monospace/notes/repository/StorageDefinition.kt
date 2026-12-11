@@ -8,6 +8,7 @@ import expo.modules.kotlin.modules.ModuleDefinitionBuilder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import uniffi.engine.folderTree
 import uniffi.engine.newRepository
 import java.io.File
 
@@ -66,6 +67,10 @@ internal fun ModuleDefinitionBuilder.defineStorage(runtime: RepositoryRuntime) =
 
     AsyncFunction("listFolder") Coroutine { repositoryId: String, folderPath: String ->
         withContext(Dispatchers.IO) { toColumns(listDirectory(rootFile(rootOf(repositoryId), folderPath))) }
+    }
+
+    AsyncFunction("folderTree") Coroutine { repositoryId: String, reserved: List<String> ->
+        withContext(Dispatchers.IO) { folderTree(rootOf(repositoryId), reserved) }
     }
 
     AsyncFunction("readNotes") Coroutine { repositoryId: String, paths: List<String> ->

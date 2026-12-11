@@ -21,6 +21,7 @@ export const REPOSITORY_ENGINE_METHODS = [
     'findBacklinks',
     'embedSources',
     'findMentions',
+    'folderTree',
     'hasDirectAccess',
     'importAttachment',
     'hasLinkBreakingChars',
