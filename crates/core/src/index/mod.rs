@@ -1,4 +1,5 @@
 mod candidates;
+mod connection_rows;
 mod constants;
 mod folders;
 mod link_notes;
@@ -10,11 +11,14 @@ mod sql;
 mod writer;
 
 use crate::collation::SortKeys;
+use crate::connections::NoteRecord;
 use crate::error::Result;
 use crate::model::{FileMeta, IndexedNote, IndexedNotes, NoteRef, QueryResult, Value};
 use rusqlite::{Connection, TransactionBehavior};
 use std::collections::HashMap;
 use std::path::Path;
+use std::sync::Arc;
+use std::sync::atomic::{AtomicU64, Ordering};
 
 pub use link_notes::LinkNotes;
 pub use search::{Candidate, Facets};
@@ -23,13 +27,17 @@ pub const FOLDER_PATHS_CTE: &str = sql::FOLDER_PATHS_CTE;
 
 pub struct Index {
 	connection: Connection,
+	changes: Arc<AtomicU64>,
 }
 
 impl Index {
-	pub fn open(path: impl AsRef<Path>, locale_tag: &str) -> Result<Self> {
+	pub fn open(path: impl AsRef<Path>, locale_tag: &str, changes: Arc<AtomicU64>) -> Result<Self> {
 		let connection = Connection::open(path)?;
 		schema::prepare(&connection, locale_tag)?;
-		Ok(Self { connection })
+		Ok(Self {
+			connection,
+			changes,
+		})
 	}
 
 	pub fn metas(&self, folder_path: &str) -> Result<HashMap<String, FileMeta>> {
@@ -82,6 +90,7 @@ impl Index {
 		let transaction = self.immediate()?;
 		writer::write_batch(&transaction, folder_path, notes, removed, keys)?;
 		transaction.commit()?;
+		self.record_change();
 
 		Ok(())
 	}
@@ -90,6 +99,7 @@ impl Index {
 		let transaction = self.immediate()?;
 		writer::delete_folder(&transaction, folder_path)?;
 		transaction.commit()?;
+		self.record_change();
 
 		Ok(())
 	}
@@ -98,6 +108,7 @@ impl Index {
 		let transaction = self.immediate()?;
 		writer::rename_folder(&transaction, folder_path, new_name)?;
 		transaction.commit()?;
+		self.record_change();
 
 		Ok(())
 	}
@@ -107,7 +118,19 @@ impl Index {
 		let changed = writer::mark_stale(&transaction, folder_path, limit)?;
 		transaction.commit()?;
 
+		if changed > 0 {
+			self.record_change();
+		}
+
 		Ok(changed)
+	}
+
+	fn record_change(&self) {
+		self.changes.fetch_add(1, Ordering::AcqRel);
+	}
+
+	pub fn connection_notes(&self) -> Result<Vec<NoteRecord>> {
+		connection_rows::load(&self.connection)
 	}
 
 	fn immediate(&mut self) -> Result<rusqlite::Transaction<'_>> {

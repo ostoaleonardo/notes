@@ -18,6 +18,7 @@ class RepositoryEngineModule : Module() {
         defineIndex(repositoryRuntime)
         defineNotes(repositoryRuntime)
         defineLinks(repositoryRuntime)
+        defineConnections(repositoryRuntime)
         defineVersions(repositoryRuntime)
         defineState(repositoryRuntime)
         defineNames(repositoryRuntime)

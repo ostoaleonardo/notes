@@ -3,12 +3,14 @@ use crate::error::Result;
 use crate::index::Index;
 use std::ops::{Deref, DerefMut};
 use std::path::PathBuf;
-use std::sync::Mutex;
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::{Arc, Mutex};
 
 pub struct Pool {
 	database_path: PathBuf,
 	locale_tag: String,
 	idle: Mutex<Vec<Index>>,
+	changes: Arc<AtomicU64>,
 }
 
 pub struct Lease<'a> {
@@ -22,14 +24,23 @@ impl Pool {
 			database_path,
 			locale_tag,
 			idle: Mutex::new(Vec::new()),
+			changes: Arc::default(),
 		}
+	}
+
+	pub fn changes(&self) -> u64 {
+		self.changes.load(Ordering::Acquire)
 	}
 
 	pub fn lease(&self) -> Result<Lease<'_>> {
 		let reused = self.idle.lock().ok().and_then(|mut idle| idle.pop());
 		let index = match reused {
 			Some(index) => index,
-			None => Index::open(&self.database_path, &self.locale_tag)?,
+			None => Index::open(
+				&self.database_path,
+				&self.locale_tag,
+				Arc::clone(&self.changes),
+			)?,
 		};
 
 		Ok(Lease {

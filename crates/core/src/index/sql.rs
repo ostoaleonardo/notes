@@ -172,6 +172,23 @@ pub const BACKLINK_BY_MARKDOWN: &str = "SELECT DISTINCT p.path, n.filename
 pub const LINK_NOTES: &str = "SELECT p.path, n.filename, n.title, a.value
 	FROM notes n JOIN folder_paths p ON p.folder_id = n.folder_id
 	LEFT JOIN properties a ON a.note_id = n.note_id AND a.key = 'aliases'";
+pub const CONNECTION_NOTES: &str = "SELECT n.note_id, p.path, n.filename, n.title, a.value
+	FROM notes n JOIN folder_paths p ON p.folder_id = n.folder_id
+	LEFT JOIN properties a ON a.note_id = n.note_id AND a.key = 'aliases'
+	ORDER BY n.note_id";
+pub const CONNECTION_TAGS: &str =
+	"SELECT note_id, name FROM tags WHERE inline = 0 ORDER BY note_id, position";
+pub const CONNECTION_LINKS: &str = "SELECT note_id, text FROM links ORDER BY note_id, position";
+
+pub mod connection_column {
+	pub const NOTE_ID: usize = 0;
+	pub const PATH: usize = 1;
+	pub const FILENAME: usize = 2;
+	pub const TITLE: usize = 3;
+	pub const ALIASES: usize = 4;
+	pub const VALUE: usize = 1;
+}
+
 pub const MENTION_CANDIDATES: &str = "SELECT p.path, n.filename
 	FROM note_fts JOIN notes n ON n.note_id = note_fts.rowid
 	JOIN folder_paths p ON p.folder_id = n.folder_id

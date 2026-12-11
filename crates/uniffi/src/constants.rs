@@ -1,1 +1,9 @@
 pub const ERROR_PROPERTIES_NOT_OBJECT: &str = "properties must be a json object";
+pub const ERROR_UNKNOWN_ENTITY_KIND: &str = "unknown connection entity kind: ";
+pub const ERROR_UNKNOWN_PENDING_TAB: &str = "unknown pending tab: ";
+pub const CAPTION_TEXT: &str = "text";
+pub const CAPTION_MISSING: &str = "missing";
+pub const CAPTION_NOTES: &str = "notes";
+pub const RELATION_OUT: &str = "out";
+pub const RELATION_IN: &str = "in";
+pub const RELATION_BOTH: &str = "both";

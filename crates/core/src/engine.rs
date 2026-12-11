@@ -1,4 +1,5 @@
 use crate::collation::SortKeys;
+use crate::connections::ConnectionState;
 use crate::constants::{FACET_CHUNK, NOTE_PATH_SEPARATOR};
 use crate::convert::{count_u32, millis_u64};
 use crate::error::Result;
@@ -19,13 +20,14 @@ use crate::syntax::{body_of, parse_note};
 use rayon::prelude::*;
 use std::collections::HashSet;
 use std::path::PathBuf;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 use std::time::Instant;
 
 pub struct Engine {
-	pool: Pool,
-	sort_keys: SortKeys,
+	pub(crate) pool: Pool,
+	pub(crate) sort_keys: SortKeys,
 	bodies: Arc<BodyCache>,
+	pub(crate) connections: Mutex<ConnectionState>,
 }
 
 impl Engine {
@@ -34,6 +36,7 @@ impl Engine {
 			pool: Pool::new(database_path.into(), locale_tag.to_string()),
 			sort_keys: SortKeys::new(locale_tag)?,
 			bodies: Arc::default(),
+			connections: Mutex::default(),
 		})
 	}
 
@@ -227,7 +230,7 @@ impl Engine {
 		self.open()?.rename_folder(folder_path, new_name)
 	}
 
-	fn open(&self) -> Result<Lease<'_>> {
+	pub(crate) fn open(&self) -> Result<Lease<'_>> {
 		self.pool.lease()
 	}
 }

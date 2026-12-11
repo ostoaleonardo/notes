@@ -108,3 +108,22 @@ internal object MoveKeys {
 internal object RenamedKeys {
     const val PATH = "path"
 }
+
+internal object ConnectionKeys {
+    const val KIND = "kind"
+    const val ID = "id"
+    const val TITLE = "title"
+    const val CAPTION_KIND = "captionKind"
+    const val CAPTION = "caption"
+    const val COUNT = "count"
+    const val KEY = "key"
+    const val CARDS = "cards"
+    const val CARD = "card"
+    const val RELATION = "relation"
+    const val TOTAL = "total"
+    const val CONNECTED = "connected"
+    const val PERCENT = "percent"
+    const val BROKEN_NOTES = "brokenNotes"
+    const val ORPHANS = "orphans"
+    const val UNRESOLVED = "unresolved"
+}

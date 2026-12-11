@@ -32,7 +32,7 @@ pub fn load(connection: &Connection) -> Result<LinkNotes> {
 	Ok(loaded)
 }
 
-fn alias_list(value: &str) -> Vec<String> {
+pub(super) fn alias_list(value: &str) -> Vec<String> {
 	match serde_json::from_str::<serde_json::Value>(value) {
 		Ok(serde_json::Value::String(alias)) => vec![alias],
 		Ok(serde_json::Value::Array(items)) => items
