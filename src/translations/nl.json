@@ -441,10 +441,10 @@
 			}
 		},
 		"orphans": {
-			"empty": "Geen verweesde notities"
+			"empty": "Geen losstaande notities"
 		},
 		"unresolved": {
-			"empty": "Geen onopgeloste links"
+			"empty": "Geen defecte links"
 		}
 	},
 	"placeholder": {

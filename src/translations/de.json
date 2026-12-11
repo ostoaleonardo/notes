@@ -441,10 +441,10 @@
 			}
 		},
 		"orphans": {
-			"empty": "Keine verwaisten Notizen"
+			"empty": "Keine unverknüpften Notizen"
 		},
 		"unresolved": {
-			"empty": "Keine nicht aufgelösten Links"
+			"empty": "Keine defekten Links"
 		}
 	},
 	"placeholder": {

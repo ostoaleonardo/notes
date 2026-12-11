@@ -441,10 +441,10 @@
 			}
 		},
 		"orphans": {
-			"empty": "고아 노트가 없습니다"
+			"empty": "연결되지 않은 노트가 없습니다"
 		},
 		"unresolved": {
-			"empty": "해결되지 않은 링크가 없습니다"
+			"empty": "끊어진 링크가 없습니다"
 		}
 	},
 	"placeholder": {

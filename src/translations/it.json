@@ -441,10 +441,10 @@
 			}
 		},
 		"orphans": {
-			"empty": "Nessuna nota orfana"
+			"empty": "Nessuna nota scollegata"
 		},
 		"unresolved": {
-			"empty": "Nessun link non risolto"
+			"empty": "Nessun link rotto"
 		}
 	},
 	"placeholder": {

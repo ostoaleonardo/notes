@@ -441,10 +441,10 @@
 			}
 		},
 		"orphans": {
-			"empty": "Inga föräldralösa anteckningar"
+			"empty": "Inga olänkade anteckningar"
 		},
 		"unresolved": {
-			"empty": "Inga olösta länkar"
+			"empty": "Inga trasiga länkar"
 		}
 	},
 	"placeholder": {

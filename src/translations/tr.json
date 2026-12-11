@@ -441,10 +441,10 @@
 			}
 		},
 		"orphans": {
-			"empty": "Yetim not yok"
+			"empty": "Bağlantısız not yok"
 		},
 		"unresolved": {
-			"empty": "Çözümlenmemiş bağlantı yok"
+			"empty": "Bozuk bağlantı yok"
 		}
 	},
 	"placeholder": {

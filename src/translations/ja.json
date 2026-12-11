@@ -441,10 +441,10 @@
 			}
 		},
 		"orphans": {
-			"empty": "孤立したメモはありません"
+			"empty": "未接続のメモはありません"
 		},
 		"unresolved": {
-			"empty": "未解決のリンクはありません"
+			"empty": "リンク切れはありません"
 		}
 	},
 	"placeholder": {

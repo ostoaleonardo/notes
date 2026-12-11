@@ -457,10 +457,10 @@
 			}
 		},
 		"orphans": {
-			"empty": "Žádné osamocené poznámky"
+			"empty": "Žádné nepropojené poznámky"
 		},
 		"unresolved": {
-			"empty": "Žádné nevyřešené odkazy"
+			"empty": "Žádné nefunkční odkazy"
 		}
 	},
 	"placeholder": {

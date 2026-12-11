@@ -11,6 +11,7 @@ import { HeroCard } from '@/features/connections/screens/connections/hero-card'
 import { ButtonGroup } from '@/ui/button/button-group'
 import { GroupedList, GroupSeparator } from '@/ui/grouped-list'
 import { LoadingOverlay } from '@/ui/layout'
+import { EmptyMessage } from '@/ui/modal/empty-message'
 import { Typography } from '@/ui/typography'
 
 import { useConnectionQuery } from '@/shared/hooks/use-connection-query'
@@ -134,12 +135,9 @@ const ConnectionsPendingContent = () => {
                 showsVerticalScrollIndicator={false}
                 contentContainerStyle={[styles.list, { paddingBottom: SPACING.lg + bottom }]}
                 ListEmptyComponent={(
-                    <Typography
-                        opacity={OPACITY.secondary}
-                        styleProps={styles.empty}
-                    >
+                    <EmptyMessage style={styles.empty}>
                         {t(isOrphans ? 'message.orphans.empty' : 'message.unresolved.empty')}
-                    </Typography>
+                    </EmptyMessage>
                 )}
             />
 
@@ -172,7 +170,6 @@ const styles = StyleSheet.create({
         justifyContent: 'center'
     },
     empty: {
-        paddingVertical: SPACING.lg,
-        paddingHorizontal: SPACING.sm
+        paddingVertical: SPACING.lg
     }
 })
