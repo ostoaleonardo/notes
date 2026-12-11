@@ -1,5 +1,6 @@
 use crate::Engine;
 use crate::records::EngineError;
+use engine::embeds::EmbedSource;
 use engine::links::{LinkNote, NoteIndex, ResolvedLink, link_mentions, rename_links};
 use engine::source::RootReader;
 use std::collections::HashMap;
@@ -26,6 +27,36 @@ impl Engine {
 		Ok(self
 			.inner
 			.resolve_links(&overlay, self_path.as_deref(), &texts)?)
+	}
+
+	pub fn embed_sources(
+		&self,
+		root_path: String,
+		overlay: Vec<LinkNote>,
+		self_path: Option<String>,
+		texts: Vec<String>,
+	) -> Result<Vec<Option<EmbedSource>>, EngineError> {
+		Ok(self.inner.embed_sources(
+			&overlay,
+			self_path.as_deref(),
+			&texts,
+			&RootReader::new(root_path),
+		)?)
+	}
+
+	pub fn collect_embeds(
+		&self,
+		root_path: String,
+		overlay: Vec<LinkNote>,
+		self_path: Option<String>,
+		text: String,
+	) -> Result<Vec<EmbedSource>, EngineError> {
+		Ok(self.inner.collect_embeds(
+			&overlay,
+			self_path.as_deref(),
+			&text,
+			&RootReader::new(root_path),
+		)?)
 	}
 
 	pub fn mentions(

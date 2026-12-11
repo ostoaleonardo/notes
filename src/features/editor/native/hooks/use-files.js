@@ -4,13 +4,15 @@ import * as Sharing from 'expo-sharing'
 import * as Print from 'expo-print'
 
 import { useNotes } from '@/shared/hooks/use-notes'
+import { useFolders } from '@/shared/hooks/use-folders'
+import { linkIndex } from '@/shared/utils/link-index'
 import { useMediaUris } from './use-media-uris'
 import { useDomFonts } from './use-dom-fonts'
 import { useHeadingFont } from '@/shared/hooks/use-heading-font'
 import { showSnackbar } from '@/ui/snackbar/snackbar-host'
 import { buildFileContent } from '@/shared/utils/note-operations'
 import { getExportMarkdown, getNoteAsHtml } from '@/features/editor/native/utils/export-html'
-import { collectEmbedBodies, extractEmbedImageNames } from '@/features/editor/native/utils/embeds'
+import { extractEmbedImageNames } from '@/features/editor/native/utils/embeds'
 import { extractLocalUrls } from '@/features/editor/shared/utils/local-images'
 import { resolveUrl } from '@/features/editor/native/utils/resolve-url'
 import { pickExportFonts } from '@/features/editor/native/utils/export-fonts'
@@ -30,21 +32,15 @@ import { LOG_MESSAGES } from '@/shared/constants/log-messages'
 
 export function useFiles() {
     const { t } = useTranslation()
-    const { getNote, notes, folderPathByNote } = useNotes()
+    const { getNote, notes } = useNotes()
+    const { activeRepository } = useFolders()
     const listMediaUris = useMediaUris()
     const { fontKey, fontFamily: headingFont } = useHeadingFont()
     const domFonts = useDomFonts()
 
     const buildHtml = async (note) => {
         const body = await noteBodies.get(note)
-        const bodies = await collectEmbedBodies(body, {
-            notes,
-            folderPathByNote,
-            selfPath: note.path,
-            loadBodies: noteBodies.load
-        })
-
-        bodies.set(note.path, body)
+        const sources = await linkIndex.collectEmbeds(body, notes, activeRepository.id, note.path)
 
         const names = extractEmbedImageNames(body)
         const uris = names.length ? await listMediaUris() : new Map()
@@ -55,9 +51,8 @@ export function useFiles() {
         }))
 
         const context = {
-            notes,
-            folderPathByNote,
-            bodies,
+            sources,
+            body,
             getMediaUrl: (name) => images.get(name)
         }
         const localUrls = extractLocalUrls(getExportMarkdown(note, context))

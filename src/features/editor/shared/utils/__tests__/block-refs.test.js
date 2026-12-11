@@ -1,6 +1,5 @@
 import {
     addBlockId,
-    extractBlock,
     findAllBlocks,
     findBlocks,
     findUnlabeledBlocks,
@@ -122,23 +121,6 @@ describe('find blocks', () => {
     })
 })
 
-describe('extract block', () => {
-    test('returns the block text without its id', () => {
-        expect(extractBlock('Intro\n\nKey idea ^idea-1', 'idea-1')).toBe('Key idea')
-    })
-
-    test('returns null when the id does not exist', () => {
-        expect(extractBlock('Intro ^a', 'b')).toBeNull()
-    })
-
-    test('finds blocks in text with CRLF line endings', () => {
-        const text = 'Intro\r\n\r\nKey idea ^idea-1\r\n\r\nOutro ^idea-2'
-
-        expect(extractBlock(text, 'idea-1')).toBe('Key idea')
-        expect(extractBlock(text, 'idea-2')).toBe('Outro')
-    })
-})
-
 describe('find unlabeled blocks', () => {
     test('finds paragraphs and list items that have no id', () => {
         const blocks = findUnlabeledBlocks('Intro\nline two\n\n- one\n- two')
@@ -187,7 +169,7 @@ describe('add block id', () => {
     test('makes the new block discoverable by its id', () => {
         const text = addBlockId('Intro\n\nKey idea', { index: 1, preview: 'Key idea' }, 'abc123')
 
-        expect(extractBlock(text, 'abc123')).toBe('Key idea')
+        expect(findBlocks(text).map((block) => [block.id, block.text])).toEqual([['abc123', 'Key idea']])
     })
 
     test('refuses to write when the block moved or changed', () => {

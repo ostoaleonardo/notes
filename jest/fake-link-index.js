@@ -3,6 +3,7 @@ const { findBacklinkPaths } = require('./core-links')
 const { findUnlinkedMentions, linkMentions } = require('./core-mentions')
 const { getAliases, resolveWikiLink } = require('@/shared/utils/wiki-links')
 const { bodyOf } = require('@/shared/utils/note-body-of')
+const { collectSources, loadSources } = require('./core-embeds')
 
 const folderOf = (path) => path.split('/').slice(0, -1).join('/')
 
@@ -35,6 +36,14 @@ module.exports = {
                 return { path: note ? note.path : null, target, anchor }
             })
         },
+        loadEmbedSources: async (repositoryId, overlay, selfPath, texts) => {
+            const sources = loadSources(overlay, selfPath, texts, 1)
+
+            return texts.map((text) => sources.get(text) ?? null)
+        },
+        collectEmbedSources: async (repositoryId, overlay, selfPath, text) => [
+            ...collectSources(text, overlay, selfPath).values()
+        ],
         linkMentions: async (text, target) => linkMentions(text, target)
     })
 }

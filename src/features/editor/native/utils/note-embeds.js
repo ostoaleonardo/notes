@@ -1,21 +1,11 @@
-import { extractEmbedSource } from './embed-source'
 import { linkIndex } from '@/shared/utils/link-index'
-import { bodyOf } from '@/shared/utils/note-body-of'
 
-export const loadEmbedNotes = async (
-    targets,
-    { notes, repositoryId, selfPath, loadBodies = async () => undefined }
-) => {
-    const links = await linkIndex.resolveLinks(targets, notes, repositoryId, selfPath)
-    const resolved = targets.map((request) => ({ request, ...links.get(request) }))
-    const embedded = resolved.filter(({ note }) => note && note.path !== selfPath)
-    const bodies = await loadBodies(embedded.map(({ note }) => note))
+const toEmbedNote = (source) => (
+    source ? { path: source.path, title: source.title, anchor: source.anchor, text: source.text } : null
+)
 
-    return Object.fromEntries(resolved.map(({ request, note, anchor }) => {
-        if (!note || note.path === selfPath) return [request, null]
+export const loadEmbedNotes = async (targets, { notes, repositoryId, selfPath }) => {
+    const sources = await linkIndex.embedSources(targets, notes, repositoryId, selfPath)
 
-        const text = extractEmbedSource(bodyOf(note, bodies), anchor)
-
-        return [request, text === null ? null : { path: note.path, title: note.title || '', anchor, text }]
-    }))
+    return Object.fromEntries(targets.map((target) => [target, toEmbedNote(sources.get(target))]))
 }

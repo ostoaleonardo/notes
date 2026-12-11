@@ -69,9 +69,14 @@ jest.mock('@/features/editor/native/utils/export-html', () => ({
 jest.mock('@/shared/hooks/use-notes', () => ({
     useNotes: () => ({
         getNote: () => mockNote,
-        notes: [mockNote],
-        folderPathByNote: new Map()
+        notes: [mockNote]
     })
+}))
+jest.mock('@/shared/hooks/use-folders', () => ({
+    useFolders: () => ({ activeRepository: { id: 'repo' } })
+}))
+jest.mock('@/shared/utils/link-index', () => ({
+    linkIndex: { collectEmbeds: jest.fn(async () => new Map()) }
 }))
 jest.mock('../use-media-uris', () => ({
     useMediaUris: () => () => new Map()

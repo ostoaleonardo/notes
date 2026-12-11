@@ -48,3 +48,25 @@ pub static YAML_NON_STRING: LazyLock<Regex> = LazyLock::new(|| {
 		r"|[-+]?\.(?:inf|Inf|INF)|\.(?:nan|NaN|NAN))$"
 	))
 });
+
+pub const EMBED_TARGET_GROUP: usize = 1;
+pub const HEADING_LEVEL_GROUP: usize = 1;
+pub const HEADING_TEXT_GROUP: usize = 2;
+pub const BLOCK_TRAILING_ID_GROUP: usize = 2;
+pub const BLOCK_STANDALONE_ID_GROUP: usize = 1;
+
+pub static EMBED: LazyLock<Regex> = LazyLock::new(|| compile(r"!\[\[([^\]|]+)(?:\|([^\]]+))?\]\]"));
+
+pub static HEADING_LINE: LazyLock<Regex> =
+	LazyLock::new(|| compile(r"^(#{1,6})[ \t]+(.+?)(?:[ \t]+#+)?\s*$"));
+
+pub static HEADING_PREFIX: LazyLock<Regex> = LazyLock::new(|| compile(r"^#{1,6}\s"));
+
+pub static BLOCK_ID_TRAILING: LazyLock<Regex> =
+	LazyLock::new(|| compile(r"(^|[ \t])\^([A-Za-z0-9-]+)[ \t]*$"));
+
+pub static BLOCK_ID_STANDALONE: LazyLock<Regex> = LazyLock::new(|| compile(r"^\^([A-Za-z0-9-]+)$"));
+
+pub static LIST_ITEM: LazyLock<Regex> = LazyLock::new(|| compile(r"^(\s*)(?:[-*+]|\d+[.)])\s+"));
+
+pub static LINE_BREAK: LazyLock<Regex> = LazyLock::new(|| compile(r"\r\n?|\n"));

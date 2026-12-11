@@ -21,14 +21,12 @@ import {
 const NO_MEDIA = () => null
 export const getExportMarkdown = (
     note,
-    { notes = [], folderPathByNote, getMediaUrl = NO_MEDIA, bodies } = {}
+    { sources, getMediaUrl = NO_MEDIA, body = bodyOf(note) } = {}
 ) => {
-    const embedded = resolveEmbeds(bodyOf(note, bodies), {
-        notes,
-        folderPathByNote,
+    const embedded = resolveEmbeds(body, {
+        sources,
         getMediaUrl,
-        selfPath: note.path,
-        bodies
+        selfPath: note.path
     })
 
     return unwrapWikiLinks(embedded)

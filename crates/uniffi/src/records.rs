@@ -1,4 +1,5 @@
 use crate::constants::ERROR_PROPERTIES_NOT_OBJECT;
+use engine::embeds::EmbedSource;
 use engine::error::ErrorCode;
 use engine::links::{LinkNote, ResolvedLink};
 use engine::merge::{NoteMerge, NoteParts};
@@ -204,6 +205,15 @@ pub struct ResolvedLink {
 	pub path: Option<String>,
 	pub target: String,
 	pub anchor: String,
+}
+
+#[uniffi::remote(Record)]
+pub struct EmbedSource {
+	pub target: String,
+	pub path: String,
+	pub title: String,
+	pub anchor: String,
+	pub text: String,
 }
 
 #[uniffi::remote(Record)]

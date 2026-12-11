@@ -11,6 +11,8 @@ export const createLinkIndex = ({
     findBacklinkPaths,
     findMentionPaths,
     resolveLinkTexts,
+    loadEmbedSources,
+    collectEmbedSources,
     linkMentions
 }) => {
     const overlayOf = (target, notes) => {
@@ -24,11 +26,13 @@ export const createLinkIndex = ({
         return overlay
     }
 
+    const uncovered = (notes) => notes.filter((note) => !coverage.isCovered(note))
+
     const resolveLinks = async (texts, notes, repositoryId, selfPath) => {
         const unique = [...new Set(texts)]
         if (!unique.length) return new Map()
 
-        const overlay = notes.filter((note) => !coverage.isCovered(note))
+        const overlay = uncovered(notes)
         const byPath = new Map(notes.map((note) => [note.path, note]))
         const resolved = await resolveLinkTexts(repositoryId, overlay, selfPath, unique)
 
@@ -37,6 +41,21 @@ export const createLinkIndex = ({
 
             return [text, { note: path ? byPath.get(path) : undefined, target, anchor }]
         }))
+    }
+
+    const embedSources = async (texts, notes, repositoryId, selfPath) => {
+        const unique = [...new Set(texts)]
+        if (!unique.length) return new Map()
+
+        const found = await loadEmbedSources(repositoryId, uncovered(notes), selfPath, unique)
+
+        return new Map(unique.map((text, index) => [text, found[index] ?? null]))
+    }
+
+    const collectEmbeds = async (text, notes, repositoryId, selfPath) => {
+        const found = await collectEmbedSources(repositoryId, uncovered(notes), selfPath, text)
+
+        return new Map(found.map((source) => [source.target, source]))
     }
 
     const findMentions = async (target, notes, repositoryId) => {
@@ -62,7 +81,7 @@ export const createLinkIndex = ({
         return backlinks
     }
 
-    return { findBacklinks, findMentions, resolveLinks, linkMentions }
+    return { findBacklinks, findMentions, resolveLinks, embedSources, collectEmbeds, linkMentions }
 }
 
 export const linkIndex = createLinkIndex({
@@ -88,6 +107,22 @@ export const linkIndex = createLinkIndex({
         overlay.map((note) => note.path),
         selfPath ?? null,
         texts
+    ),
+    loadEmbedSources: (repositoryId, overlay, selfPath, texts) => repositoryEngine.embedSources(
+        repositoryId,
+        overlay.map((note) => note.title || ''),
+        overlay.map(getAliases),
+        overlay.map((note) => note.path),
+        selfPath ?? null,
+        texts
+    ),
+    collectEmbedSources: (repositoryId, overlay, selfPath, text) => repositoryEngine.collectEmbeds(
+        repositoryId,
+        overlay.map((note) => note.title || ''),
+        overlay.map(getAliases),
+        overlay.map((note) => note.path),
+        selfPath ?? null,
+        text
     ),
     linkMentions: (text, target) => repositoryEngine.linkMentions(
         text,

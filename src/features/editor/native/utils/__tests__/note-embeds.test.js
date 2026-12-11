@@ -37,18 +37,4 @@ describe('load embed notes', () => {
     test('answers null for the note that is being read', async () => {
         expect(await loadEmbedNotes(['Self'], context)).toEqual({ Self: null })
     })
-
-    test('loads the body of an embedded note that is not in memory', async () => {
-        const bodyless = { path: 'p', title: 'Alpha' }
-        const loadBodies = jest.fn(async () => new Map([['p', 'Loaded text']]))
-
-        const result = await loadEmbedNotes(['Alpha'], {
-            notes: [bodyless],
-            selfPath: 'self',
-            loadBodies
-        })
-
-        expect(loadBodies).toHaveBeenCalledWith([bodyless])
-        expect(result.Alpha.text).toBe('Loaded text')
-    })
 })

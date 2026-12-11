@@ -1,4 +1,5 @@
 import { getExportMarkdown, getNoteAsHtml } from '../export-html'
+import { collectSources } from '../../../../../../jest/core-embeds'
 
 jest.mock('@/features/editor/shared/markdown-dom-preview-css', () => ({
     buildPreviewCss: () => ''
@@ -37,7 +38,10 @@ describe('note as html', () => {
     })
 
     test('inlines embedded notes', () => {
-        const html = getNoteAsHtml({ title: 'T', note: '![[Alpha]]' }, { notes })
+        const html = getNoteAsHtml(
+            { title: 'T', note: '![[Alpha]]' },
+            { sources: collectSources('![[Alpha]]', notes) }
+        )
 
         expect(html).toContain('alpha body')
     })
@@ -66,21 +70,24 @@ describe('note as html', () => {
 
 describe('export markdown', () => {
     test('inlines embeds and unwraps wiki links', () => {
-        const markdown = getExportMarkdown({ title: 'T', note: '![[Alpha]] [[Beta]]' }, { notes })
+        const markdown = getExportMarkdown(
+            { title: 'T', note: '![[Alpha]] [[Beta]]' },
+            { sources: collectSources('![[Alpha]] [[Beta]]', notes) }
+        )
 
         expect(markdown).toContain('alpha body')
         expect(markdown).toContain('Beta')
         expect(markdown).not.toContain('[[')
     })
-})
 
-describe('export markdown with loaded bodies', () => {
-    test('reads the note and its embeds from the loaded bodies', () => {
+    test('reads the body that is passed in place of the note content', () => {
         const note = { path: 'self', title: 'T' }
-        const embedded = { path: 'a', title: 'Alpha' }
-        const bodies = new Map([['self', 'intro ![[Alpha]]'], ['a', 'alpha body']])
+        const body = 'intro ![[Alpha]]'
 
-        const markdown = getExportMarkdown(note, { notes: [note, embedded], bodies })
+        const markdown = getExportMarkdown(note, {
+            body,
+            sources: collectSources(body, [note, ...notes], note.path)
+        })
 
         expect(markdown).toContain('intro')
         expect(markdown).toContain('alpha body')

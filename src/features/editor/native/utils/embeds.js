@@ -1,9 +1,6 @@
-import { resolveWikiLink } from '@/shared/utils/wiki-links'
 import { mapOutsideCode } from '@/shared/utils/outside-code'
-import { bodyOf } from '@/shared/utils/note-body-of'
 import { isFileLinkTarget } from '@/shared/utils/file-links'
 import { buildEmbedBlockHtml, buildMediaHtml } from '../../shared/utils/embed-html'
-import { extractEmbedSource } from './embed-source'
 import { parseEmbedMedia } from '../../shared/utils/embed-media'
 
 import { FILE_KINDS } from '@/shared/constants/file-types'
@@ -26,19 +23,16 @@ const replaceEmbeds = (value, context, depth, visited) => mapOutsideCode(
 
             if (isFileLinkTarget(target)) return match.slice(1)
 
-            const { note, anchor } = resolveWikiLink(target, context.notes, context.folderPathByNote, context.selfPath)
-            if (!note || depth >= EMBED_MAX_DEPTH || visited.has(note.path)) return match.slice(1)
+            const source = context.sources.get(target)
+            if (!source || depth >= EMBED_MAX_DEPTH || visited.has(source.path)) return match.slice(1)
 
-            const source = extractEmbedSource(bodyOf(note, context.bodies), anchor)
-            if (source === null) return match.slice(1)
-
-            const body = replaceEmbeds(source, context, depth + 1, new Set([...visited, note.path]))
+            const body = replaceEmbeds(source.text, context, depth + 1, new Set([...visited, source.path]))
 
             return buildEmbedBlockHtml({
-                title: note.title || '',
+                title: source.title,
                 body,
-                path: note.path,
-                anchor,
+                path: source.path,
+                anchor: source.anchor,
                 withOpenLink: context.withOpenLink
             })
         }
@@ -47,11 +41,11 @@ const replaceEmbeds = (value, context, depth, visited) => mapOutsideCode(
 
 export const resolveEmbeds = (
     value,
-    { notes, folderPathByNote = new Map(), getMediaUrl, selfPath, withOpenLink = false, bodies }
+    { sources = new Map(), getMediaUrl, selfPath, withOpenLink = false }
 ) => (
     !value.includes(EMBED_OPENING) ? value : replaceEmbeds(
         value,
-        { notes, folderPathByNote, getMediaUrl, selfPath, withOpenLink, bodies },
+        { sources, getMediaUrl, withOpenLink },
         0,
         new Set(selfPath ? [selfPath] : [])
     )
@@ -75,41 +69,3 @@ const extractEmbedNames = (value, accepts) => {
 }
 
 export const extractEmbedImageNames = (value) => extractEmbedNames(value, (kind) => kind === FILE_KINDS.IMAGE)
-
-
-const findNoteEmbeds = (text, { notes, folderPathByNote, selfPath }) => {
-    const found = []
-
-    mapOutsideCode(text, (segment) => {
-        for (const match of segment.matchAll(EMBED_PATTERN)) {
-            const target = match[1].trim()
-            if (parseEmbedMedia(target).kind || isFileLinkTarget(target)) continue
-
-            const { note, anchor } = resolveWikiLink(target, notes, folderPathByNote, selfPath)
-            if (note && note.path !== selfPath) found.push({ note, anchor })
-        }
-
-        return segment
-    })
-
-    return found
-}
-
-export const collectEmbedBodies = async (value, { notes, folderPathByNote, selfPath, loadBodies }) => {
-    const bodies = new Map()
-    let texts = [value]
-
-    for (let depth = 0; depth < EMBED_MAX_DEPTH && texts.length; depth += 1) {
-        const embeds = texts.flatMap((text) => findNoteEmbeds(text, { notes, folderPathByNote, selfPath }))
-        if (!embeds.length) break
-
-        const loaded = await loadBodies(embeds.map(({ note }) => note))
-        loaded.forEach((body, path) => bodies.set(path, body))
-
-        texts = embeds
-            .map(({ note, anchor }) => extractEmbedSource(loaded.get(note.path) ?? '', anchor))
-            .filter((text) => text !== null)
-    }
-
-    return bodies
-}

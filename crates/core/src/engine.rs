@@ -267,7 +267,10 @@ fn note_file(path: &str) -> NoteFile {
 	}
 }
 
-fn linked_notes(index: &Index, overlay: &[LinkNote]) -> Result<(Vec<LinkNote>, FolderPathByNote)> {
+pub(crate) fn linked_notes(
+	index: &Index,
+	overlay: &[LinkNote],
+) -> Result<(Vec<LinkNote>, FolderPathByNote)> {
 	let loaded = index.link_notes()?;
 	let (mut notes, mut folders) = (loaded.notes, loaded.folders);
 
@@ -289,7 +292,7 @@ fn candidate_paths(refs: Vec<NoteRef>, overlay: &[LinkNote], target_path: &str) 
 	paths
 }
 
-fn read_bodies(reader: &dyn NoteReader, paths: &[String]) -> Result<Vec<String>> {
+pub(crate) fn read_bodies(reader: &dyn NoteReader, paths: &[String]) -> Result<Vec<String>> {
 	let files: Vec<NoteFile> = paths.iter().map(|path| note_file(path)).collect();
 	let refs: Vec<&NoteFile> = files.iter().collect();
 

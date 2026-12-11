@@ -4,6 +4,7 @@ import expo.modules.kotlin.functions.Coroutine
 import expo.modules.kotlin.modules.ModuleDefinitionBuilder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import uniffi.engine.EmbedSource
 import uniffi.engine.LinkNote
 import uniffi.engine.linkNoteMentions
 import uniffi.engine.renameLinksInBodies
@@ -57,6 +58,42 @@ internal fun ModuleDefinitionBuilder.defineLinks(runtime: RepositoryRuntime) = w
             }
         }
 
+    AsyncFunction("embedSources") Coroutine
+        {
+                repositoryId: String,
+                titles: List<String>,
+                aliases: List<List<String>>,
+                paths: List<String>,
+                selfPath: String?,
+                texts: List<String>
+            ->
+            withContext(Dispatchers.IO) {
+                val overlay = paths.indices.map { LinkNote(paths[it], titles[it], aliases[it]) }
+
+                engine(repositoryId)
+                    .embedSources(rootOf(repositoryId), overlay, selfPath, texts)
+                    .map { it?.toMap() }
+            }
+        }
+
+    AsyncFunction("collectEmbeds") Coroutine
+        {
+                repositoryId: String,
+                titles: List<String>,
+                aliases: List<List<String>>,
+                paths: List<String>,
+                selfPath: String?,
+                text: String
+            ->
+            withContext(Dispatchers.IO) {
+                val overlay = paths.indices.map { LinkNote(paths[it], titles[it], aliases[it]) }
+
+                engine(repositoryId)
+                    .collectEmbeds(rootOf(repositoryId), overlay, selfPath, text)
+                    .map { it.toMap() }
+            }
+        }
+
     AsyncFunction("linkMentions") Coroutine { text: String, title: String, aliases: List<String> ->
         withContext(Dispatchers.Default) { linkNoteMentions(text, LinkNote("", title, aliases)) }
     }
@@ -79,3 +116,11 @@ internal fun ModuleDefinitionBuilder.defineLinks(runtime: RepositoryRuntime) = w
             }
         }
 }
+
+private fun EmbedSource.toMap() = mapOf(
+    "target" to target,
+    "path" to path,
+    "title" to title,
+    "anchor" to anchor,
+    "text" to text
+)

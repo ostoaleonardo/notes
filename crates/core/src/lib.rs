@@ -3,6 +3,7 @@ pub mod collation;
 pub mod connections;
 mod constants;
 mod convert;
+pub mod embeds;
 pub mod engine;
 pub mod error;
 pub mod index;

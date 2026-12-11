@@ -108,8 +108,6 @@ const findBlocksInGroups = (groups) => (
 
 export const findBlocks = (text) => findBlocksInGroups(groupLines(text || ''))
 
-export const extractBlock = (text, id) => findBlocks(text).find((block) => block.id === id)?.text ?? null
-
 export const getBlockPreview = (text) => text.split(LINE_BREAK_PATTERN)[0].trim().slice(0, BLOCK_PREVIEW_MAX_LENGTH)
 
 const findGroupUnlabeledBlocks = (group) => {

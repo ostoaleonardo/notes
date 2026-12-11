@@ -1,7 +1,7 @@
 import { HEADING_PATTERN } from '@/shared/constants/headings'
 import { WIKI_LINK_ANCHOR_SEPARATOR, WIKI_LINK_PATTERN } from '@/shared/constants/wiki-links'
 import { BLOCK_ANCHOR_PREFIX } from '@/shared/constants/block-refs'
-import { LINE_BREAK_PATTERN, WHITESPACE_RUN_PATTERN } from '@/shared/constants/markdown-patterns'
+import { WHITESPACE_RUN_PATTERN } from '@/shared/constants/markdown-patterns'
 
 import { getCodeRanges, isInsideRanges, mapOutsideCode } from '@/shared/utils/outside-code'
 import { getVisibleTree, markChildren } from '@/shared/utils/collapsible-tree'
@@ -25,18 +25,6 @@ export const findHeadings = (text) => {
     }
 
     return headings
-}
-
-export const extractSection = (text, headingText) => {
-    const headings = findHeadings(text)
-    const name = normalizeHeading(headingText)
-    const index = headings.findIndex((heading) => normalizeHeading(heading.text) === name)
-    if (index === -1) return null
-
-    const { level, from } = headings[index]
-    const next = headings.slice(index + 1).find((heading) => heading.level <= level)
-
-    return text.slice(from, next ? next.from : text.length).replace(LINE_BREAK_PATTERN, '\n').trim()
 }
 
 export const buildOutline = (headings) => {

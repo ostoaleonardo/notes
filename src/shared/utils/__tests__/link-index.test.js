@@ -11,20 +11,38 @@ const buildNote = (name, body = '', updatedAt = 1) => ({
     updatedAt
 })
 
-const build = ({ covered = () => true, linking = [], mentioning = [], resolved = [] } = {}) => {
+const build = ({
+    covered = () => true,
+    linking = [],
+    mentioning = [],
+    resolved = [],
+    sources = []
+} = {}) => {
     const findBacklinkPaths = jest.fn(async () => linking.map((note) => note.path))
     const findMentionPaths = jest.fn(async () => mentioning.map((note) => note.path))
     const resolveLinkTexts = jest.fn(async () => resolved)
+    const loadEmbedSources = jest.fn(async () => sources)
+    const collectEmbedSources = jest.fn(async () => sources)
     const linkMentions = jest.fn()
     const index = createLinkIndex({
         coverage: { isCovered: covered },
         findBacklinkPaths,
         findMentionPaths,
         resolveLinkTexts,
+        loadEmbedSources,
+        collectEmbedSources,
         linkMentions
     })
 
-    return { index, findBacklinkPaths, findMentionPaths, resolveLinkTexts, linkMentions }
+    return {
+        index,
+        findBacklinkPaths,
+        findMentionPaths,
+        resolveLinkTexts,
+        loadEmbedSources,
+        collectEmbedSources,
+        linkMentions
+    }
 }
 
 describe('find backlinks through the native index', () => {
@@ -129,6 +147,39 @@ describe('resolve links through the core', () => {
 
         expect((await index.resolveLinks([], [target], 'repo', 'x')).size).toBe(0)
         expect(resolveLinkTexts).not.toHaveBeenCalled()
+    })
+})
+
+describe('embed sources through the core', () => {
+    const source = { target: 'Alpha', path: 'Alpha.md', title: 'Alpha', anchor: '', text: 'body' }
+
+    test('answers each distinct text with its source or null', async () => {
+        const { index, loadEmbedSources } = build({ sources: [source, null] })
+
+        const found = await index.embedSources(['Alpha', 'Ghost', 'Alpha'], [], 'repo', 'Self.md')
+
+        expect(loadEmbedSources).toHaveBeenCalledWith('repo', [], 'Self.md', ['Alpha', 'Ghost'])
+        expect([...found]).toEqual([['Alpha', source], ['Ghost', null]])
+    })
+
+    test('does not call the core when there are no texts', async () => {
+        const { index, loadEmbedSources } = build()
+
+        expect((await index.embedSources([], [], 'repo', 'Self.md')).size).toBe(0)
+        expect(loadEmbedSources).not.toHaveBeenCalled()
+    })
+
+    test('collects the sources of a text keyed by their target and sends only uncovered notes', async () => {
+        const notes = [buildNote('a'), buildNote('b')]
+        const { index, collectEmbedSources } = build({
+            covered: (note) => note.path === 'a.md',
+            sources: [source]
+        })
+
+        const found = await index.collectEmbeds('![[Alpha]]', notes, 'repo', 'Self.md')
+
+        expect(collectEmbedSources).toHaveBeenCalledWith('repo', [notes[1]], 'Self.md', '![[Alpha]]')
+        expect(found.get('Alpha')).toBe(source)
     })
 })
 
