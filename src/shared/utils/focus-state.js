@@ -1,4 +1,4 @@
-import { ROOT_ENTITY, entityKey, entityExists } from '@/shared/utils/connection-model'
+import { ROOT_ENTITY, entityKey } from '@/shared/utils/connection-entity'
 
 import { CONNECTION_TYPES, FOCUS_ACTIONS, HISTORY_LIMIT } from '@/shared/constants/connections'
 
@@ -31,10 +31,4 @@ export const focusReducer = (state, action) => {
         default:
             return state
     }
-}
-
-export const validTrail = (trail, model) => {
-    const end = trail.findIndex((entity) => !entityExists(entity, model))
-
-    return end < 0 ? trail : trail.slice(0, Math.max(end, 1))
 }

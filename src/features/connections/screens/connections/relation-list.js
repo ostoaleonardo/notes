@@ -11,7 +11,6 @@ const keyOf = (entity) => `${entity.type}:${entity.id}`
 
 export const RelationList = memo(({
     entities,
-    getTitle,
     getCaption,
     onSelect,
     ...props
@@ -21,12 +20,12 @@ export const RelationList = memo(({
     const renderItem = useCallback(({ item }) => (
         <EntityRow
             entity={item}
-            title={getTitle(item)}
+            title={item.title}
             caption={getCaption?.(item)}
             background={colors.surfaceVariant}
             onPress={onSelect}
         />
-    ), [colors, getTitle, getCaption, onSelect])
+    ), [colors, getCaption, onSelect])
 
     return (
         <GroupedList

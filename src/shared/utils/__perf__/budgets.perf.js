@@ -1,6 +1,4 @@
 import { collectTags, getNoteTags, seedNoteTags } from '../note-tags'
-import { buildLinkGraph } from '../connection-model'
-import { getNoteLinkTexts, seedNoteLinkTexts } from '../note-links'
 import { buildFolderTree } from '@/features/drawer/utils/drawer-tree'
 import { getFolderPathByNote } from '../note-path'
 import { mergeLoadedNotes } from '../merge-loaded-notes'
@@ -75,22 +73,6 @@ describe('startup budgets', () => {
             timeBest(restore, collectTags),
             PERF_BUDGETS_MS.collectTagsSeeded
         )
-    })
-
-    test('builds the link graph cold and from seeded link texts', () => {
-        const prepare = (seed) => () => {
-            const notes = buildNotes(PERF_NOTE_COUNT).map((note) => {
-                const copy = { ...note }
-                if (seed) seedNoteLinkTexts(copy, getNoteLinkTexts(note))
-
-                return copy
-            })
-
-            return { notes, folderPathByNote: getFolderPathByNote(notes) }
-        }
-
-        within('link graph cold', timeBest(prepare(false), buildLinkGraph), PERF_BUDGETS_MS.linkGraphCold)
-        within('link graph seeded', timeBest(prepare(true), buildLinkGraph), PERF_BUDGETS_MS.linkGraphSeeded)
     })
 
     test('derives note paths', () => {

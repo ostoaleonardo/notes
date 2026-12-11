@@ -2,8 +2,6 @@ import fs from 'fs'
 import path from 'path'
 
 import { buildDevTestPlan, groupDevData, listDevFolders, parseDevDataKey } from '../dev-test-data'
-import { buildConnectionModel, summarizeConnections } from '../connection-model'
-import { parseFrontmatter } from '../frontmatter'
 import { NOTES_PER_FOLDER, TREE_BRANCHING } from '@/shared/constants/dev-menu'
 
 const DEV_DATA_DIR = path.join(process.cwd(), 'dev-data')
@@ -18,22 +16,6 @@ const readDevData = () => (
             return { ...entry, content }
         })
 )
-
-const getTitle = (filename) => filename.replace(/\.md$/, '')
-
-const toNotes = (plan) => plan.notes.map(({ folder, filename, content }) => {
-    const folderPath = folder.join('/')
-
-    return {
-        path: `${folderPath}::${filename}`,
-        title: getTitle(filename),
-        note: parseFrontmatter(content).body,
-        properties: parseFrontmatter(content).frontmatter,
-        folder: folderPath
-    }
-})
-
-const toFolderPathByNote = (notes) => new Map(notes.map((note) => [note.path, note.folder]))
 
 describe('parse dev data key', () => {
     test('splits the kind, the folder and the filename', () => {
@@ -106,28 +88,5 @@ describe('dev test plan', () => {
     test('includes a nested template folder and a root template', () => {
         expect(plan.templates.some(({ folder }) => folder.length === 0)).toBe(true)
         expect(plan.templates.some(({ folder }) => folder.length > 0)).toBe(true)
-    })
-
-    describe('link features', () => {
-        const notes = toNotes(plan)
-        const summary = summarizeConnections(
-            buildConnectionModel({ notes, folderPathByNote: toFolderPathByNote(notes), files: [] })
-        )
-
-        test('has orphan notes and keeps linked notes out of that list', () => {
-            const titles = summary.orphans.map((note) => note.title)
-
-            expect(titles).toEqual(expect.arrayContaining(['Orphan A', 'Orphan B', 'Orphan deep']))
-            expect(titles).not.toContain('Linked A')
-            expect(titles).not.toContain('Linked B')
-            expect(titles).not.toContain('Test index')
-        })
-
-        test('has unresolved links, one of them referenced by two notes', () => {
-            const ghost = summary.unresolved.find((link) => link.title === 'Ghost note')
-
-            expect(ghost.sources).toHaveLength(2)
-            expect(summary.unresolved.map((link) => link.title)).toContain('Missing idea')
-        })
     })
 })

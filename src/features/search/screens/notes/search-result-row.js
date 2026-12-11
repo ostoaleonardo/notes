@@ -8,7 +8,7 @@ import { useNoteBodies } from '@/shared/hooks/use-note-bodies'
 
 import { getSnippets } from '@/features/search/utils/search-context'
 import { getSearchText } from '@/features/search/utils/search-text'
-import { makeEntity } from '@/shared/utils/connection-model'
+import { makeEntity } from '@/shared/utils/connection-entity'
 
 import { CONNECTION_TYPES } from '@/shared/constants/connections'
 import { SPACING } from '@/shared/constants/theme'

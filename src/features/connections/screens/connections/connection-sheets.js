@@ -11,23 +11,21 @@ export const ConnectionSheets = memo(({
     onViewTree,
     onSelectOrigin
 }) => {
-    const { model, getTitle, missingNote, relationsSheet, originSheet } = session
+    const { source, missingNote, relationsSheet, originSheet } = session
 
     return (
         <>
             <RelationsSheet
                 sheet={relationsSheet}
                 entity={entity}
-                model={model}
-                getTitle={getTitle}
+                source={source}
                 primary={primary}
                 onViewTree={onViewTree}
             />
 
             <OriginSheet
                 sheet={originSheet}
-                model={model}
-                getTitle={getTitle}
+                source={source}
                 onSelect={onSelectOrigin}
             />
 

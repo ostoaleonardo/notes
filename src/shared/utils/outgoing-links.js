@@ -4,7 +4,7 @@ import { resolveWikiLink } from '@/shared/utils/wiki-links'
 
 import { MISSING_LINK_KEY_PREFIX } from '@/shared/constants/outgoing-links'
 
-export const resolveOutgoingLinks = (linkTexts, selfPath, notes, folderPathByNote = new Map()) => {
+const resolveOutgoingLinks = (linkTexts, selfPath, notes, folderPathByNote = new Map()) => {
     const links = new Map()
 
     linkTexts.forEach((linkText) => {

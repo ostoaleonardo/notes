@@ -1,7 +1,6 @@
 import { repositoryEngine } from '@/shared/utils/repository-engine'
 
 import { queryIndex } from '@/shared/utils/index-query'
-import { buildLinkGraph } from '@/shared/utils/connection-model'
 import { buildTagTree } from '@/shared/utils/drawer-tags'
 import { extractProperties, parseFrontmatter, readFrontmatterTags } from '@/shared/utils/frontmatter'
 import { collectTags } from '@/shared/utils/note-tags'
@@ -68,16 +67,11 @@ const buildNotes = (names, texts, modified) => names.map((filename, index) => {
 })
 
 const measureJs = async (notes) => {
-    const folderPathByNote = new Map(notes.map((note) => [note.path, '']))
-
     const coldTags = await best(() => collectTags(notes))
     log(`js tags collect (first run computes inline tags): first ${coldTags.first} ms, warm ${coldTags.ms} ms, ${coldTags.result.length} tags`)
 
     const tree = await best(() => buildTagTree(notes))
     log(`js tag tree for the drawer: best ${tree.ms} ms`)
-
-    const graph = await best(() => buildLinkGraph({ notes, folderPathByNote }))
-    log(`js link graph for connections (first run extracts links): first ${graph.first} ms, warm ${graph.ms} ms`)
 }
 
 const queryTime = async (label, sql, ...params) => {

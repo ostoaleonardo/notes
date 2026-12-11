@@ -53,14 +53,15 @@ export const ORIGIN_TYPES = [
     CONNECTION_TYPES.FILE
 ]
 
-export const FOLDER_SEPARATOR = '/'
+export const CAPTION_KINDS = {
+    TEXT: 'text',
+    MISSING: 'missing',
+    NOTES: 'notes'
+}
+
 export const ROOT_ENTITY_ID = 'root'
 
 export const HISTORY_LIMIT = 20
-
-export const CONNECTION_LIMITS = {
-    topTags: 8
-}
 
 export const PENDING_TABS = {
     ORPHANS: 'orphans',

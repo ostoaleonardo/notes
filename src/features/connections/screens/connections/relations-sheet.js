@@ -13,10 +13,12 @@ import { EmptyMessage } from '@/ui/modal/empty-message'
 import { Typography } from '@/ui/typography'
 import { useTheme } from '@/ui/hooks/use-theme'
 
+import { useConnectionQuery } from '@/shared/hooks/use-connection-query'
 import { useDelayedValue } from '@/shared/hooks/use-delayed-value'
 
 import { describeEntity } from '@/features/connections/utils/connection-caption'
-import { entityKey, listRelations } from '@/shared/utils/connection-model'
+import { connectionQueries } from '@/shared/utils/connection-engine'
+import { entityKey } from '@/shared/utils/connection-entity'
 import { findSectionById, resolveSection, sectionId } from '@/features/connections/utils/section-tabs'
 
 import { ICON_TOGGLE } from '@/shared/constants/components'
@@ -31,11 +33,12 @@ import { TEST_IDS } from '@/shared/constants/test-ids'
 
 const { ROOT } = CONNECTION_TYPES
 
+const NO_RELATIONS = []
+
 export const RelationsSheet = memo(({
     sheet,
     entity,
-    model,
-    getTitle,
+    source,
     onViewTree,
     primary
 }) => {
@@ -46,16 +49,15 @@ export const RelationsSheet = memo(({
 
     const id = entity ? entityKey(entity) : null
 
-    const relations = useMemo(() => (
-        entity ? listRelations(entity, model) : []
-    ), [entity, model])
+    const readRelations = useCallback((repositoryId) => (
+        entity ? connectionQueries.relations(repositoryId, entity) : Promise.resolve(NO_RELATIONS)
+    ), [entity])
+    const relations = useConnectionQuery(source, readRelations, NO_RELATIONS)
 
     const current = resolveSection(relations, tabState, id)
     const currentId = current ? sectionId(id, current.key) : null
     const listedId = useDelayedValue(currentId, ICON_TOGGLE.expandDuration)
     const listed = findSectionById(relations, id, listedId) || current
-
-    const getCaption = useCallback((item) => describeEntity(item, model, t), [model, t])
 
     const tabs = useMemo(() => relations.map((section) => {
         const active = section.key === current?.key
@@ -71,9 +73,9 @@ export const RelationsSheet = memo(({
 
     const onPrimary = useCallback(() => primary.onPress(entity), [primary, entity])
 
-    const title = entity ? getTitle(entity) : ''
+    const title = entity?.title ?? ''
     const subtitle = entity
-        ? `${t(CONNECTION_TYPE_LABELS[entity.type])} · ${getCaption(entity)}`
+        ? `${t(CONNECTION_TYPE_LABELS[entity.type])} · ${describeEntity(entity, t)}`
         : ''
     const maxHeight = height * RELATIONS_SHEET.listMaxRatio
 
@@ -129,7 +131,6 @@ export const RelationsSheet = memo(({
                             <RelationList
                                 style={styles.list}
                                 entities={listed.entities}
-                                getTitle={getTitle}
                                 onSelect={onViewTree}
                             />
                         )}

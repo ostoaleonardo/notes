@@ -9,36 +9,42 @@ import { SearchBar } from '@/shared/components/input/search-bar'
 import { EmptyMessage } from '@/ui/modal/empty-message'
 
 import { describeEntity } from '@/features/connections/utils/connection-caption'
-import { listOriginOptions } from '@/shared/utils/connection-model'
+import { useConnectionQuery } from '@/shared/hooks/use-connection-query'
+import { connectionQueries } from '@/shared/utils/connection-engine'
 
 import { SHEET } from '@/shared/constants/components'
 import { CONNECTION_TYPES, ORIGIN_TYPES } from '@/shared/constants/connections'
 import { SPACING } from '@/shared/constants/theme'
 
+const NO_OPTIONS = {}
+
 const OriginContent = ({
-    model,
-    getTitle,
+    source,
     onSelect
 }) => {
     const { t } = useTranslation()
     const [type, setType] = useState(CONNECTION_TYPES.NOTE)
     const [query, setQuery] = useState('')
 
-    const options = useMemo(() => Object.fromEntries(
-        ORIGIN_TYPES.map((value) => [value, listOriginOptions(value, model)])
-    ), [model])
+    const readOptions = useCallback(async (repositoryId) => Object.fromEntries(
+        await Promise.all(ORIGIN_TYPES.map(async (value) => [
+            value,
+            await connectionQueries.originOptions(repositoryId, value)
+        ]))
+    ), [])
+    const options = useConnectionQuery(source, readOptions, NO_OPTIONS)
 
     const counts = useMemo(() => Object.fromEntries(
-        ORIGIN_TYPES.map((value) => [value, options[value].length])
+        ORIGIN_TYPES.map((value) => [value, options[value]?.length ?? 0])
     ), [options])
 
     const items = useMemo(() => {
         const needle = query.trim().toLowerCase()
 
-        return options[type].filter((entity) => getTitle(entity).toLowerCase().includes(needle))
-    }, [options, type, query, getTitle])
+        return (options[type] ?? []).filter((entity) => entity.title.toLowerCase().includes(needle))
+    }, [options, type, query])
 
-    const getCaption = useCallback((entity) => describeEntity(entity, model, t), [model, t])
+    const getCaption = useCallback((entity) => describeEntity(entity, t), [t])
 
     return (
         <Pressable
@@ -63,7 +69,6 @@ const OriginContent = ({
 
             <RelationList
                 entities={items}
-                getTitle={getTitle}
                 getCaption={getCaption}
                 onSelect={onSelect}
                 keyboardShouldPersistTaps='handled'
@@ -79,8 +84,7 @@ const OriginContent = ({
 
 export const OriginSheet = memo(({
     sheet,
-    model,
-    getTitle,
+    source,
     onSelect
 }) => {
     return (
@@ -89,8 +93,7 @@ export const OriginSheet = memo(({
             snapPoints={SHEET.snapPoints.search}
         >
             <OriginContent
-                model={model}
-                getTitle={getTitle}
+                source={source}
                 onSelect={onSelect}
             />
         </FreshSheet>

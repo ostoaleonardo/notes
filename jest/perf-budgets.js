@@ -6,8 +6,6 @@ export const PERF_BUDGETS_MS = {
     collectTagsSeeded: 15,
     collectTagsWarm: 20,
     folderPathByNote: 20,
-    linkGraphCold: 250,
-    linkGraphSeeded: 120,
     folderTree: 60,
     mergeLoadedNotes: 20,
     loadCold: 400,

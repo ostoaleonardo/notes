@@ -19,6 +19,15 @@ private fun ConnectionCard.toMap() = mapOf(
     ConnectionKeys.COUNT to count.toInt()
 )
 
+private fun List<ConnectionCard>.toColumns() = mapOf(
+    ConnectionKeys.KINDS to map { it.kind },
+    ConnectionKeys.IDS to map { it.id },
+    ConnectionKeys.TITLES to map { it.title },
+    ConnectionKeys.CAPTION_KINDS to map { it.captionKind },
+    ConnectionKeys.CAPTIONS to map { it.caption },
+    ConnectionKeys.COUNTS to map { it.count.toInt() }
+)
+
 private fun ConnectionSection.toMap() =
     mapOf(ConnectionKeys.KEY to key, ConnectionKeys.CARDS to cards.map { it.toMap() })
 
@@ -75,7 +84,7 @@ internal fun ModuleDefinitionBuilder.defineConnections(runtime: RepositoryRuntim
     AsyncFunction("connectionOriginOptions") Coroutine
         { repositoryId: String, kind: String ->
             withContext(Dispatchers.IO) {
-                engine(repositoryId).connectionOriginOptions(kind).map { it.toMap() }
+                engine(repositoryId).connectionOriginOptions(kind).toColumns()
             }
         }
 
@@ -98,7 +107,7 @@ internal fun ModuleDefinitionBuilder.defineConnections(runtime: RepositoryRuntim
     AsyncFunction("connectionPending") Coroutine
         { repositoryId: String, tab: String ->
             withContext(Dispatchers.IO) {
-                engine(repositoryId).connectionPending(tab).map { it.toMap() }
+                engine(repositoryId).connectionPending(tab).toColumns()
             }
         }
 }

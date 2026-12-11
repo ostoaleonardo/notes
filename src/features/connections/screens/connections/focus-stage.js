@@ -8,7 +8,7 @@ import { FocusNode } from './focus-node'
 import { LoadingOverlay } from '@/ui/layout'
 import { Typography } from '@/ui/typography'
 
-import { entityKey } from '@/shared/utils/connection-model'
+import { entityKey } from '@/shared/utils/connection-entity'
 import { layoutFocusRing } from '@/shared/utils/focus-navigation'
 
 import { FOCUS } from '@/shared/constants/connections'
@@ -16,10 +16,8 @@ import { OPACITY, SPACING } from '@/shared/constants/theme'
 
 export const FocusStage = memo(({
     focus,
-    focusTitle,
     satellites,
     hasPager,
-    getTitle,
     emptyLabel,
     loading,
     onPressNode,
@@ -89,7 +87,7 @@ export const FocusStage = memo(({
                             key={focusKey}
                             center
                             entity={focus}
-                            title={focusTitle}
+                            title={focus.title}
                             position={layout.center}
                             onPress={onPressNode}
                         />
@@ -98,7 +96,7 @@ export const FocusStage = memo(({
                             <FocusNode
                                 key={entityKey(item.entity)}
                                 entity={item.entity}
-                                title={getTitle(item.entity)}
+                                title={item.entity.title}
                                 relation={item.relation}
                                 position={layout.positions[index]}
                                 onPress={onPressNode}

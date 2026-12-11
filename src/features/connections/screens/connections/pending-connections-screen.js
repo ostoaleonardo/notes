@@ -13,14 +13,15 @@ import { GroupedList, GroupSeparator } from '@/ui/grouped-list'
 import { LoadingOverlay } from '@/ui/layout'
 import { Typography } from '@/ui/typography'
 
-import { useConnectionModel } from '@/shared/hooks/use-connection-model'
+import { useConnectionQuery } from '@/shared/hooks/use-connection-query'
+import { useConnectionSource } from '@/shared/hooks/use-connection-source'
 import { useDelayedValue } from '@/shared/hooks/use-delayed-value'
 import { useDeferredReady } from '@/shared/hooks/use-deferred-ready'
 import { useMissingNote } from '@/shared/hooks/use-missing-note'
 import { useNotesLoading } from '@/shared/hooks/use-notes-loading'
-import { entityKey, entityTitle, summarizeConnections } from '@/shared/utils/connection-model'
+import { connectionQueries } from '@/shared/utils/connection-engine'
+import { entityKey } from '@/shared/utils/connection-entity'
 import { getEditorPath } from '@/shared/utils/editor-path'
-import { buildPendingRows } from '@/shared/utils/pending-rows'
 import { pushOnce } from '@/shared/utils/navigation'
 
 import { Link } from '@/icons/link'
@@ -33,12 +34,15 @@ import { TEST_IDS } from '@/shared/constants/test-ids'
 
 const { NOTE } = CONNECTION_TYPES
 
+const NO_ROWS = []
+const EMPTY_SUMMARY = { total: 0, brokenNotes: 0, orphans: 0, unresolved: 0 }
+
 const ConnectionsPendingContent = () => {
     const { t } = useTranslation()
     const { bottom } = useSafeAreaInsets()
 
     const loading = useNotesLoading()
-    const model = useConnectionModel()
+    const source = useConnectionSource()
     const params = useLocalSearchParams()
     const missingNote = useMissingNote()
     const { setMissing } = missingNote
@@ -49,17 +53,25 @@ const ConnectionsPendingContent = () => {
             : PENDING_TABS.ORPHANS
     )
 
-    const summary = useMemo(() => summarizeConnections(model), [model])
+    const readSummary = useCallback(
+        (repositoryId) => connectionQueries.summary(repositoryId),
+        []
+    )
+    const summary = useConnectionQuery(source, readSummary, EMPTY_SUMMARY)
     const listedTab = useDelayedValue(tab, ICON_TOGGLE.expandDuration)
-    const rows = useMemo(() => buildPendingRows(listedTab, summary), [listedTab, summary])
+    const readRows = useCallback(
+        (repositoryId) => connectionQueries.pending(repositoryId, listedTab),
+        [listedTab]
+    )
+    const rows = useConnectionQuery(source, readRows, NO_ROWS)
 
     const isOrphans = tab === PENDING_TABS.ORPHANS
-    const total = isOrphans ? summary.orphans.length : summary.unresolved.length
-    const affected = isOrphans ? summary.orphans.length : summary.brokenNotes
+    const total = isOrphans ? summary.orphans : summary.unresolved
+    const affected = isOrphans ? summary.orphans : summary.brokenNotes
 
     const tabs = useMemo(() => [
-        [PENDING_TABS.ORPHANS, Link, summary.orphans.length, 'orphans'],
-        [PENDING_TABS.UNRESOLVED, LinkOff, summary.unresolved.length, 'unresolved']
+        [PENDING_TABS.ORPHANS, Link, summary.orphans, 'orphans'],
+        [PENDING_TABS.UNRESOLVED, LinkOff, summary.unresolved, 'unresolved']
     ].map(([value, icon, count, legend]) => {
         const active = value === tab
 
@@ -74,16 +86,16 @@ const ConnectionsPendingContent = () => {
 
     const onPressEntity = useCallback((entity) => {
         if (entity.type === NOTE) pushOnce(getEditorPath(entity.id))
-        else setMissing({ title: entityTitle(entity, model), path: '' })
-    }, [setMissing, model])
+        else setMissing({ title: entity.title, path: '' })
+    }, [setMissing])
 
     const renderItem = useCallback(({ item }) => (
         <EntityRow
             entity={item}
-            title={entityTitle(item, model)}
+            title={item.title}
             onPress={onPressEntity}
         />
-    ), [model, onPressEntity])
+    ), [onPressEntity])
 
     const header = (
         <View style={styles.header}>

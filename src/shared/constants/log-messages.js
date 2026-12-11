@@ -39,6 +39,8 @@ export const LOG_MESSAGES = {
     UNHANDLED_RENDER_ERROR: 'unhandled render error',
     ERROR_COUNTING_FOLDER_NOTES: 'error counting folder notes',
     ERROR_LISTING_ATTACHMENTS: 'error listing attachment files',
+    ERROR_CONNECTIONS_CONTEXT: 'error updating the connection graph context',
+    ERROR_CONNECTIONS_QUERY: 'error querying the connection graph',
     ERROR_LISTING_TEMPLATES: 'error listing templates',
     ERROR_OPENING_DAILY_NOTE: 'error opening the daily note',
     ERROR_LOADING_NOTE: 'error loading note',

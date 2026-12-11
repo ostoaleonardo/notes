@@ -1,10 +1,5 @@
-import { INITIAL_FOCUS_STATE, focusReducer, validTrail } from '../focus-state'
-import { ROOT_ENTITY, buildConnectionModel, makeEntity } from '../connection-model'
-import {
-    MOCK_CONNECTION_FILES,
-    MOCK_CONNECTION_NOTES,
-    MOCK_CONNECTION_FOLDER_PATH_BY_NOTE
-} from '../__fixtures__/connections'
+import { INITIAL_FOCUS_STATE, focusReducer } from '../focus-state'
+import { ROOT_ENTITY, makeEntity } from '../connection-entity'
 import { CONNECTION_TYPES, FOCUS_ACTIONS, HISTORY_LIMIT } from '@/shared/constants/connections'
 
 const folder = makeEntity(CONNECTION_TYPES.FOLDER, 'Projects')
@@ -116,26 +111,5 @@ describe('change page and origin', () => {
 
     test('ignores unknown actions', () => {
         expect(focusReducer(INITIAL_FOCUS_STATE, { type: 'unknown' })).toBe(INITIAL_FOCUS_STATE)
-    })
-})
-
-describe('valid trail', () => {
-    const model = buildConnectionModel({
-        notes: MOCK_CONNECTION_NOTES,
-        folderPathByNote: MOCK_CONNECTION_FOLDER_PATH_BY_NOTE,
-        files: MOCK_CONNECTION_FILES,
-        rootName: 'Repository'
-    })
-
-    test('keeps a trail whose entities still exist', () => {
-        const trail = [ROOT_ENTITY, folder, note]
-
-        expect(validTrail(trail, model)).toBe(trail)
-    })
-
-    test('cuts the trail at the first entity that disappeared', () => {
-        const gone = makeEntity(CONNECTION_TYPES.NOTE, 'gone')
-
-        expect(validTrail([ROOT_ENTITY, folder, gone, note], model)).toEqual([ROOT_ENTITY, folder])
     })
 })

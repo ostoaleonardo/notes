@@ -1,39 +1,45 @@
 import { useCallback, useMemo } from 'react'
 
 import { useBottomSheet } from './use-bottom-sheet'
-import { useConnectionLabels } from './use-connection-labels'
-import { useConnectionModel } from './use-connection-model'
+import { useConnectionQuery } from './use-connection-query'
+import { useConnectionSource } from './use-connection-source'
 import { useMissingNote } from './use-missing-note'
 import { useOpenFile } from './use-open-file'
-import { summarizeConnections } from '@/shared/utils/connection-model'
+import { connectionQueries } from '@/shared/utils/connection-engine'
 import { getEditorPath } from '@/shared/utils/editor-path'
 import { pushOnce } from '@/shared/utils/navigation'
 
 import { CONNECTION_TYPES, PENDING_TABS, PENDING_TAB_PARAM } from '@/shared/constants/connections'
 import { ROUTES } from '@/shared/constants/routes'
 
+const EMPTY_SUMMARY = { total: 0, connected: 0, percent: 100, brokenNotes: 0, orphans: 0, unresolved: 0 }
+
 export function useConnectionsSession() {
-    const model = useConnectionModel()
-    const getTitle = useConnectionLabels(model)
+    const source = useConnectionSource()
     const openFile = useOpenFile()
     const missingNote = useMissingNote()
     const { setMissing } = missingNote
     const relationsSheet = useBottomSheet()
     const originSheet = useBottomSheet()
+    const { fileById } = source
 
-    const summary = useMemo(() => summarizeConnections(model), [model])
+    const readSummary = useCallback(
+        (repositoryId) => connectionQueries.summary(repositoryId),
+        []
+    )
+    const summary = useConnectionQuery(source, readSummary, EMPTY_SUMMARY)
 
     const onOpenEntity = useCallback((entity) => {
         relationsSheet.onClose()
 
         if (entity.type === CONNECTION_TYPES.NOTE) pushOnce(getEditorPath(entity.id))
-        else openFile(model.fileById.get(entity.id))
-    }, [relationsSheet, openFile, model])
+        else openFile(fileById.get(entity.id))
+    }, [relationsSheet, openFile, fileById])
 
     const onCreate = useCallback((entity) => {
         relationsSheet.onClose()
-        setMissing({ title: getTitle(entity), path: '' })
-    }, [relationsSheet, setMissing, getTitle])
+        setMissing({ title: entity.title, path: '' })
+    }, [relationsSheet, setMissing])
 
     const onOpenPending = useCallback(() => {
         pushOnce({
@@ -43,8 +49,7 @@ export function useConnectionsSession() {
     }, [])
 
     return useMemo(() => ({
-        model,
-        getTitle,
+        source,
         summary,
         missingNote,
         relationsSheet,
@@ -53,8 +58,7 @@ export function useConnectionsSession() {
         onCreate,
         onOpenPending
     }), [
-        model,
-        getTitle,
+        source,
         summary,
         missingNote,
         relationsSheet,

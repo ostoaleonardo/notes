@@ -28,8 +28,7 @@ const ConnectionsContent = () => {
     const session = useConnectionsSession()
 
     const {
-        model,
-        getTitle,
+        source,
         summary,
         relationsSheet,
         originSheet,
@@ -38,8 +37,8 @@ const ConnectionsContent = () => {
         onOpenPending
     } = session
 
-    const nav = useFocusNavigation(model)
-    const { trail, focus, satellites, page, pages, enter, up, jump, setOrigin, turnPage } = nav
+    const nav = useFocusNavigation(source)
+    const { trail, focus, ready, satellites, page, pages, enter, up, jump, setOrigin, turnPage } = nav
 
     useEffect(() => {
         const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
@@ -85,24 +84,22 @@ const ConnectionsContent = () => {
     return (
         <View style={styles.screen}>
             <ConnectionsAppBar
-                pendingCount={summary.orphans.length + summary.unresolved.length}
+                pendingCount={summary.orphans + summary.unresolved}
                 onPending={onOpenPending}
                 onSearch={originSheet.onOpen}
             />
 
             <View style={styles.crumbs}>
-                <FocusCrumbs trail={trail} getTitle={getTitle} onJump={jump} />
+                <FocusCrumbs trail={trail} onJump={jump} />
             </View>
 
             <View style={styles.body}>
                 <FocusStage
                     focus={focus}
-                    focusTitle={getTitle(focus)}
                     satellites={satellites}
                     hasPager={pages > 1}
-                    getTitle={getTitle}
                     emptyLabel={t('connections.no_relations')}
-                    loading={loading}
+                    loading={loading || !ready}
                     onPressNode={onPressNode}
                     onSwipe={turnPage}
                 />

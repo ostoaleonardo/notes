@@ -43,7 +43,6 @@ const Crumb = memo(({
 
 export const FocusCrumbs = memo(({
     trail,
-    getTitle,
     onJump
 }) => {
     const { colors } = useTheme()
@@ -73,7 +72,7 @@ export const FocusCrumbs = memo(({
 
                     <Crumb
                         entity={entity}
-                        title={getTitle(entity)}
+                        title={entity.title ?? ''}
                         index={index}
                         active={index === trail.length - 1}
                         onJump={onJump}
