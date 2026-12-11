@@ -6,9 +6,9 @@ import expo.modules.kotlin.functions.Coroutine
 import expo.modules.kotlin.modules.ModuleDefinitionBuilder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import uniffi.engine.attachmentFilename
 import java.io.File
 import java.io.IOException
-import uniffi.engine.attachmentFilename
 
 internal fun ModuleDefinitionBuilder.defineFiles(runtime: RepositoryRuntime) = with(runtime) {
     Function("entryInfo") { repositoryId: String, path: String ->

@@ -8,8 +8,8 @@ import expo.modules.kotlin.modules.ModuleDefinitionBuilder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import java.io.File
 import uniffi.engine.newRepository
+import java.io.File
 
 internal fun ModuleDefinitionBuilder.defineStorage(runtime: RepositoryRuntime) = with(runtime) {
     Function("hasDirectAccess") { hasDirectAccess() }

@@ -7,11 +7,11 @@ import uniffi.engine.MergeReport
 import uniffi.engine.MoveReport
 import uniffi.engine.NotePartsRecord
 import uniffi.engine.PlanReport
+import uniffi.engine.SaveReport
 import uniffi.engine.UpdateNoteRequest
 import uniffi.engine.UpdatePlanRecord
 import uniffi.engine.UpdateReport
 import uniffi.engine.VersionLimitsRecord
-import uniffi.engine.SaveReport
 
 internal fun saveReportToMap(report: SaveReport): Map<String, Any> = when (report) {
     is SaveReport.Saved -> mapOf(
