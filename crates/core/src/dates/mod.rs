@@ -1,7 +1,9 @@
 mod constants;
 mod parse;
+mod tokens;
 
 pub use parse::{adjacent_title, parse_date};
+use tokens::{TOKENS, Token, spec_of};
 
 pub use constants::{
 	DEFAULT_DATE_FORMAT, DEFAULT_TIME_FORMAT, MERIDIEM_COUNT, MONTH_COUNT, NAMES_LEN, PARTS_LEN,
@@ -78,55 +80,6 @@ impl DateNames {
 	}
 }
 
-#[derive(Clone, Copy)]
-enum Token {
-	Year,
-	YearShort,
-	MonthLong,
-	MonthShort,
-	MonthPadded,
-	Month,
-	DayPadded,
-	Day,
-	WeekdayLong,
-	WeekdayShort,
-	Weekday,
-	Hour24Padded,
-	Hour24,
-	Hour12Padded,
-	Hour12,
-	MinutePadded,
-	Minute,
-	SecondPadded,
-	Second,
-	MeridiemUpper,
-	MeridiemLower,
-}
-
-const TOKENS: [(&str, Token); 21] = [
-	("YYYY", Token::Year),
-	("YY", Token::YearShort),
-	("MMMM", Token::MonthLong),
-	("MMM", Token::MonthShort),
-	("MM", Token::MonthPadded),
-	("M", Token::Month),
-	("DD", Token::DayPadded),
-	("D", Token::Day),
-	("dddd", Token::WeekdayLong),
-	("ddd", Token::WeekdayShort),
-	("d", Token::Weekday),
-	("HH", Token::Hour24Padded),
-	("H", Token::Hour24),
-	("hh", Token::Hour12Padded),
-	("h", Token::Hour12),
-	("mm", Token::MinutePadded),
-	("m", Token::Minute),
-	("ss", Token::SecondPadded),
-	("s", Token::Second),
-	("A", Token::MeridiemUpper),
-	("a", Token::MeridiemLower),
-];
-
 fn padded(value: u32) -> String {
 	format!("{value:0PAD_WIDTH$}")
 }
@@ -190,10 +143,10 @@ fn segments(pattern: &str) -> Vec<Segment<'_>> {
 			continue;
 		}
 
-		match TOKENS.iter().find(|(text, _)| rest.starts_with(text)) {
-			Some((text, token)) => {
-				parts.push(Segment::Token(*token));
-				rest = &rest[text.len()..];
+		match TOKENS.iter().find(|spec| rest.starts_with(spec.text)) {
+			Some(spec) => {
+				parts.push(Segment::Token(spec.token));
+				rest = &rest[spec.text.len()..];
 			}
 			None => {
 				parts.push(Segment::Literal(&rest[..first.len_utf8()]));
@@ -232,22 +185,6 @@ impl TitleFormatIssue {
 	}
 }
 
-fn is_date_token(token: Token) -> bool {
-	!matches!(
-		token,
-		Token::Hour24Padded
-			| Token::Hour24
-			| Token::Hour12Padded
-			| Token::Hour12
-			| Token::MinutePadded
-			| Token::Minute
-			| Token::SecondPadded
-			| Token::Second
-			| Token::MeridiemUpper
-			| Token::MeridiemLower
-	)
-}
-
 fn shape_of(parts: &[Segment]) -> String {
 	parts
 		.iter()
@@ -277,7 +214,7 @@ pub fn check_title_format(pattern: &str) -> Option<TitleFormatIssue> {
 
 	let has_date = parts
 		.iter()
-		.any(|segment| matches!(segment, Segment::Token(token) if is_date_token(*token)));
+		.any(|segment| matches!(segment, Segment::Token(token) if spec_of(*token).date));
 
 	(!has_date).then_some(TitleFormatIssue::NoDateToken)
 }

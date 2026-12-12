@@ -1,9 +1,9 @@
 use super::constants::PATH_SEPARATOR;
 use super::constants::{
-	DEFAULT_DATE_FORMAT, MAX_DAY, MAX_FLEXIBLE_DIGITS, MAX_MONTH, MONTH_KEY_FACTOR, PAD_WIDTH,
-	SHORT_YEAR_BASE, SHORT_YEAR_WIDTH, YEAR_KEY_FACTOR, YEAR_WIDTH,
+	DEFAULT_DATE_FORMAT, MAX_DAY, MAX_MONTH, MONTH_KEY_FACTOR, SHORT_YEAR_BASE, YEAR_KEY_FACTOR,
 };
-use super::{Segment, Token, check_title_format, segments};
+use super::tokens::{Field, spec_of};
+use super::{Segment, check_title_format, segments};
 
 fn take_digits(text: &str, min: usize, max: usize) -> Option<(i32, &str)> {
 	let count = text
@@ -65,22 +65,15 @@ pub fn parse_date(text: &str, pattern: &str) -> Option<i32> {
 		match segment {
 			Segment::Literal(literal) => rest = rest.strip_prefix(literal)?,
 			Segment::Token(token) => {
-				let (min, max) = match token {
-					Token::Year => (YEAR_WIDTH, YEAR_WIDTH),
-					Token::YearShort => (SHORT_YEAR_WIDTH, SHORT_YEAR_WIDTH),
-					Token::MonthPadded | Token::DayPadded => (PAD_WIDTH, PAD_WIDTH),
-					Token::Month | Token::Day => (1, MAX_FLEXIBLE_DIGITS),
-					_ => return None,
-				};
-
-				let (value, next) = take_digits(rest, min, max)?;
+				let read = spec_of(token).read?;
+				let (value, next) = take_digits(rest, read.min, read.max)?;
 				rest = next;
 
-				match token {
-					Token::Year => year = value,
-					Token::YearShort => year = SHORT_YEAR_BASE + value,
-					Token::MonthPadded | Token::Month => month = value,
-					_ => day = value,
+				match read.field {
+					Field::Year => year = value,
+					Field::YearShort => year = SHORT_YEAR_BASE + value,
+					Field::Month => month = value,
+					Field::Day => day = value,
 				}
 			}
 		}

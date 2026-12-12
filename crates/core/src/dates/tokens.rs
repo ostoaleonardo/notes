@@ -1,0 +1,122 @@
+use super::constants::{MAX_FLEXIBLE_DIGITS, PAD_WIDTH, SHORT_YEAR_WIDTH, YEAR_WIDTH};
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(super) enum Token {
+	Year,
+	YearShort,
+	MonthLong,
+	MonthShort,
+	MonthPadded,
+	Month,
+	DayPadded,
+	Day,
+	WeekdayLong,
+	WeekdayShort,
+	Weekday,
+	Hour24Padded,
+	Hour24,
+	Hour12Padded,
+	Hour12,
+	MinutePadded,
+	Minute,
+	SecondPadded,
+	Second,
+	MeridiemUpper,
+	MeridiemLower,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(super) enum Field {
+	Year,
+	YearShort,
+	Month,
+	Day,
+}
+
+#[derive(Clone, Copy)]
+pub(super) struct Digits {
+	pub field: Field,
+	pub min: usize,
+	pub max: usize,
+}
+
+pub(super) struct TokenSpec {
+	pub text: &'static str,
+	pub token: Token,
+	pub date: bool,
+	pub read: Option<Digits>,
+}
+
+const fn digits(field: Field, min: usize, max: usize) -> Option<Digits> {
+	Some(Digits { field, min, max })
+}
+
+const fn spec(text: &'static str, token: Token, date: bool, read: Option<Digits>) -> TokenSpec {
+	TokenSpec {
+		text,
+		token,
+		date,
+		read,
+	}
+}
+
+pub(super) const TOKENS: [TokenSpec; 21] = [
+	spec(
+		"YYYY",
+		Token::Year,
+		true,
+		digits(Field::Year, YEAR_WIDTH, YEAR_WIDTH),
+	),
+	spec(
+		"YY",
+		Token::YearShort,
+		true,
+		digits(Field::YearShort, SHORT_YEAR_WIDTH, SHORT_YEAR_WIDTH),
+	),
+	spec("MMMM", Token::MonthLong, true, None),
+	spec("MMM", Token::MonthShort, true, None),
+	spec(
+		"MM",
+		Token::MonthPadded,
+		true,
+		digits(Field::Month, PAD_WIDTH, PAD_WIDTH),
+	),
+	spec(
+		"M",
+		Token::Month,
+		true,
+		digits(Field::Month, 1, MAX_FLEXIBLE_DIGITS),
+	),
+	spec(
+		"DD",
+		Token::DayPadded,
+		true,
+		digits(Field::Day, PAD_WIDTH, PAD_WIDTH),
+	),
+	spec(
+		"D",
+		Token::Day,
+		true,
+		digits(Field::Day, 1, MAX_FLEXIBLE_DIGITS),
+	),
+	spec("dddd", Token::WeekdayLong, true, None),
+	spec("ddd", Token::WeekdayShort, true, None),
+	spec("d", Token::Weekday, true, None),
+	spec("HH", Token::Hour24Padded, false, None),
+	spec("H", Token::Hour24, false, None),
+	spec("hh", Token::Hour12Padded, false, None),
+	spec("h", Token::Hour12, false, None),
+	spec("mm", Token::MinutePadded, false, None),
+	spec("m", Token::Minute, false, None),
+	spec("ss", Token::SecondPadded, false, None),
+	spec("s", Token::Second, false, None),
+	spec("A", Token::MeridiemUpper, false, None),
+	spec("a", Token::MeridiemLower, false, None),
+];
+
+pub(super) fn spec_of(token: Token) -> &'static TokenSpec {
+	TOKENS
+		.iter()
+		.find(|spec| spec.token == token)
+		.expect("every token has a spec")
+}
