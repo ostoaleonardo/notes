@@ -4,6 +4,18 @@ use engine::dates::{
 };
 use engine::templates::{TemplateContext, render_template};
 
+fn ordinal(day: u32) -> String {
+	let suffix = match (day % 10, day % 100) {
+		(_, 11..=13) => "th",
+		(1, _) => "st",
+		(2, _) => "nd",
+		(3, _) => "rd",
+		_ => "th",
+	};
+
+	format!("{day}{suffix}")
+}
+
 fn names() -> DateNames {
 	let list: Vec<String> = [
 		"January",
@@ -49,6 +61,7 @@ fn names() -> DateNames {
 	]
 	.iter()
 	.map(|name| name.to_string())
+	.chain((1..=31).map(ordinal))
 	.collect();
 
 	DateNames::from_list(&list).expect("names")
@@ -277,6 +290,59 @@ mod title_format {
 		assert_eq!(parse_date("202615", "YYYYMD", &names()), Some(20260105));
 		assert_eq!(parse_date("2026112", "YYYYMD", &names()), Some(20261102));
 		assert_eq!(parse_date("2026", "YYYYMD", &names()), None);
+	}
+
+	#[test]
+	fn writes_the_day_with_its_ordinal() {
+		let names = names();
+
+		for (day, expected) in [
+			(1, "1st"),
+			(2, "2nd"),
+			(3, "3rd"),
+			(11, "11th"),
+			(22, "22nd"),
+		] {
+			let moment = Moment { day, ..afternoon() };
+
+			assert_eq!(format_date(&moment, "Do", &names), expected);
+		}
+	}
+
+	#[test]
+	fn reads_the_day_with_any_ordinal_suffix() {
+		for text in [
+			"December 12th, 2026",
+			"December 12, 2026",
+			"December 12º, 2026",
+		] {
+			assert_eq!(
+				parse_date(text, "MMMM Do, YYYY", &names()),
+				Some(20261212),
+				"{text}"
+			);
+		}
+
+		assert_eq!(
+			parse_date("12.12.2026", "Do.MM.YYYY", &names()),
+			Some(20261212)
+		);
+		assert_eq!(parse_date("12日", "Do", &names()), Some(112));
+	}
+
+	#[test]
+	fn reads_an_ordinal_of_one_digit_before_text() {
+		assert_eq!(
+			parse_date("5th of May", "Do [of] MMMM", &names()),
+			Some(505)
+		);
+		assert_eq!(parse_date("5 of May", "Do [of] MMMM", &names()), Some(505));
+	}
+
+	#[test]
+	fn rejects_an_ordinal_that_is_not_a_day() {
+		assert_eq!(parse_date("40th", "Do", &names()), None);
+		assert_eq!(parse_date("th", "Do", &names()), None);
 	}
 
 	#[test]

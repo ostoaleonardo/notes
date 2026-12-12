@@ -10,6 +10,7 @@ pub(super) enum Token {
 	Month,
 	DayPadded,
 	Day,
+	DayOrdinal,
 	WeekdayLong,
 	WeekdayShort,
 	Weekday,
@@ -45,6 +46,7 @@ pub(super) enum NameList {
 pub(super) enum Read {
 	Digits(Digits),
 	Name(NameList),
+	Ordinal,
 }
 
 #[derive(Clone, Copy)]
@@ -78,7 +80,7 @@ const fn spec(text: &'static str, token: Token, date: bool, read: Option<Read>) 
 	}
 }
 
-pub(super) const TOKENS: [TokenSpec; 21] = [
+pub(super) const TOKENS: [TokenSpec; 22] = [
 	spec(
 		"YYYY",
 		Token::Year,
@@ -111,6 +113,7 @@ pub(super) const TOKENS: [TokenSpec; 21] = [
 		true,
 		digits(Field::Day, PAD_WIDTH, PAD_WIDTH),
 	),
+	spec("Do", Token::DayOrdinal, true, Some(Read::Ordinal)),
 	spec(
 		"D",
 		Token::Day,

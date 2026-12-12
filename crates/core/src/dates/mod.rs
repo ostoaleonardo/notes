@@ -57,6 +57,7 @@ pub struct DateNames {
 	pub weekdays_long: Vec<String>,
 	pub weekdays_short: Vec<String>,
 	pub meridiems: Vec<String>,
+	pub ordinals: Vec<String>,
 }
 
 impl DateNames {
@@ -68,7 +69,8 @@ impl DateNames {
 		let (months_long, rest) = names.split_at(MONTH_COUNT);
 		let (months_short, rest) = rest.split_at(MONTH_COUNT);
 		let (weekdays_long, rest) = rest.split_at(WEEKDAY_COUNT);
-		let (weekdays_short, meridiems) = rest.split_at(WEEKDAY_COUNT);
+		let (weekdays_short, rest) = rest.split_at(WEEKDAY_COUNT);
+		let (meridiems, ordinals) = rest.split_at(MERIDIEM_COUNT);
 
 		Some(Self {
 			months_long: months_long.to_vec(),
@@ -76,6 +78,7 @@ impl DateNames {
 			weekdays_long: weekdays_long.to_vec(),
 			weekdays_short: weekdays_short.to_vec(),
 			meridiems: meridiems.to_vec(),
+			ordinals: ordinals.to_vec(),
 		})
 	}
 }
@@ -109,6 +112,7 @@ fn render(token: Token, moment: &Moment, names: &DateNames) -> String {
 		Token::Month => moment.month.to_string(),
 		Token::DayPadded => padded(moment.day),
 		Token::Day => moment.day.to_string(),
+		Token::DayOrdinal => name(&names.ordinals, (moment.day - 1) as usize).to_string(),
 		Token::WeekdayLong => name(&names.weekdays_long, weekday).to_string(),
 		Token::WeekdayShort => name(&names.weekdays_short, weekday).to_string(),
 		Token::Weekday => moment.weekday.to_string(),

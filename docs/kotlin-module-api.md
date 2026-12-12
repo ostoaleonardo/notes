@@ -304,7 +304,7 @@ Links of a note text, in order of appearance and without repeats: `{ key, path, 
 
 ### `renderTemplate(content, title, moment, names, dateFormat, timeFormat)` · sync
 
-Replaces `{{title}}`, `{{date}}` and `{{time}}` in a template. `moment` is `[year, month, day, hour, minute, second, weekday]` (month 1-12, weekday 0 = Sunday, local time); `names` are 40 strings: 12 long months, 12 short months, 7 long weekdays, 7 short weekdays (Sunday first), `am`, `pm`. `dateFormat` and `timeFormat` are the defaults (empty means `YYYY-MM-DD` and `HH:mm`); `{{date:FORMAT}}` and `{{time:FORMAT}}` override them once. Tokens: `YYYY YY MMMM MMM MM M DD D dddd ddd d HH H hh h mm m ss s A a`, `[text]` stays literal. Unknown variables are left as they are; invalid `moment` or `names` return the content unchanged.
+Replaces `{{title}}`, `{{date}}` and `{{time}}` in a template. `moment` is `[year, month, day, hour, minute, second, weekday]` (month 1-12, weekday 0 = Sunday, local time); `names` are 71 strings: 12 long months, 12 short months, 7 long weekdays, 7 short weekdays (Sunday first), `am`, `pm`, and the 31 day ordinals of the language (`1st` to `31st`, used by `Do`). `dateFormat` and `timeFormat` are the defaults (empty means `YYYY-MM-DD` and `HH:mm`); `{{date:FORMAT}}` and `{{time:FORMAT}}` override them once. Tokens: `YYYY YY MMMM MMM MM M DD Do D dddd ddd d HH H hh h mm m ss s A a`, `[text]` stays literal. Unknown variables are left as they are; invalid `moment` or `names` return the content unchanged.
 
 ```js
 RepositoryEngine.renderTemplate('{{date:dddd}}', 'Plan', moment, names, '', '')
@@ -320,7 +320,7 @@ Checks a note-name format: `'no_date_token'` when it has no date token, `'invali
 
 ### `adjacentDailyTitle(titles, current, pattern, previous, names)` · sync
 
-Title of the closest earlier (`previous`) or later daily note among `titles`, ordered by the date each title holds under `pattern` (an empty or invalid pattern means `YYYY-MM-DD`). With a `/` in the pattern only the part after the last `/` (the note name) is read, so navigation stays inside one folder. `names` is the 40-name list of `formatDate`. Numeric tokens (`YYYY YY MM M DD D`) and month names (`MMMM MMM`) give the date; weekday names (`dddd ddd`) must match but do not change it; hour, minute, second, `d` and meridiem tokens cannot be read. A format without a year orders by month and day only. The result is `''` when there is no neighbour, `current` does not match, or `names` is invalid.
+Title of the closest earlier (`previous`) or later daily note among `titles`, ordered by the date each title holds under `pattern` (an empty or invalid pattern means `YYYY-MM-DD`). With a `/` in the pattern only the part after the last `/` (the note name) is read, so navigation stays inside one folder. `names` is the 71-name list of `formatDate`. Numeric tokens (`YYYY YY MM M DD D`), the day with an ordinal (`Do`, any 0 to 3 letter suffix after the number is accepted) and month names (`MMMM MMM`) give the date; weekday names (`dddd ddd`) must match but do not change it; hour, minute, second, `d` and meridiem tokens cannot be read. A format without a year orders by month and day only. The result is `''` when there is no neighbour, `current` does not match, or `names` is invalid.
 
 ```js
 RepositoryEngine.adjacentDailyTitle(['31-12-2025', '02-01-2026'], '02-01-2026', 'DD-MM-YYYY', true, names)

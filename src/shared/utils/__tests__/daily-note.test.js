@@ -141,7 +141,7 @@ describe('adjacent daily notes', () => {
 
         const names = RepositoryEngine.adjacentDailyTitle.mock.calls.at(-1)[4]
 
-        expect(names).toHaveLength(40)
+        expect(names).toHaveLength(71)
         expect(names).toContain('January')
     })
 

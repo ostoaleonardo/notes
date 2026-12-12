@@ -6,6 +6,7 @@ import {
     NAME_REFERENCE_YEAR,
     WEEKDAY_INDEXES
 } from '@/shared/constants/template-formats'
+import { ORDINAL_DAYS, ORDINAL_SUFFIXES } from '@/shared/constants/ordinal-suffixes'
 
 const namesByLanguage = new Map()
 
@@ -33,6 +34,21 @@ const meridiemNames = (language) => {
     ))
 }
 
+const ordinalSuffix = (language, day, categories) => {
+    const rule = ORDINAL_SUFFIXES[language]
+
+    if (!rule) return ''
+    if (Array.isArray(rule)) return rule[day - 1]
+
+    return rule[categories.select(day)] ?? rule.other
+}
+
+const ordinalNames = (language) => {
+    const categories = new Intl.PluralRules(language, { type: 'ordinal' })
+
+    return ORDINAL_DAYS.map((day) => `${day}${ordinalSuffix(language, day, categories)}`)
+}
+
 export const getDateNames = (language) => {
     if (!namesByLanguage.has(language)) {
         namesByLanguage.set(language, [
@@ -40,7 +56,8 @@ export const getDateNames = (language) => {
             ...monthNames(language, DATE_NAME_WIDTHS.SHORT),
             ...weekdayNames(language, DATE_NAME_WIDTHS.LONG),
             ...weekdayNames(language, DATE_NAME_WIDTHS.SHORT),
-            ...meridiemNames(language)
+            ...meridiemNames(language),
+            ...ordinalNames(language)
         ])
     }
 

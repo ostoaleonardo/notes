@@ -2,6 +2,7 @@ use super::constants::PATH_SEPARATOR;
 use super::constants::{
 	DEFAULT_DATE_FORMAT, MAX_DAY, MAX_MONTH, MONTH_KEY_FACTOR, SHORT_YEAR_BASE, YEAR_KEY_FACTOR,
 };
+use super::constants::{MAX_FLEXIBLE_DIGITS, MAX_ORDINAL_SUFFIX_CHARS, ORDINAL_SUFFIX_MARKS};
 use super::tokens::{Field, NameList, Read, spec_of};
 use super::{DateNames, Segment, check_title_format, segments};
 
@@ -56,6 +57,26 @@ fn apply(fields: Fields, field: Field, value: i32) -> Fields {
 	}
 }
 
+fn is_suffix_char(character: char) -> bool {
+	character.is_alphabetic() || ORDINAL_SUFFIX_MARKS.contains(&character)
+}
+
+fn ordinal_suffix_ends(text: &str) -> Vec<usize> {
+	let mut ends = vec![0];
+
+	for (position, character) in text.char_indices().take(MAX_ORDINAL_SUFFIX_CHARS) {
+		if !is_suffix_char(character) {
+			break;
+		}
+
+		ends.push(position + character.len_utf8());
+	}
+
+	ends.reverse();
+
+	ends
+}
+
 fn read_names<'t>(list: NameList, names: &DateNames, text: &'t str) -> Vec<(Option<i32>, &'t str)> {
 	let mut found: Vec<(Option<i32>, &str)> = name_list(names, list)
 		.iter()
@@ -94,6 +115,13 @@ fn read_segments(
 				let (value, rest) = digit_run(text, width)?;
 
 				read_segments(tail, rest, apply(fields, read.field, value), names)
+			}),
+			Read::Ordinal => (1..=MAX_FLEXIBLE_DIGITS).rev().find_map(|width| {
+				let (value, after) = digit_run(text, width)?;
+
+				ordinal_suffix_ends(after).into_iter().find_map(|end| {
+					read_segments(tail, &after[end..], apply(fields, Field::Day, value), names)
+				})
 			}),
 			Read::Name(list) => {
 				read_names(list, names, text)
