@@ -186,6 +186,9 @@
 			"template": {
 				"title": "Vorlage für die tägliche Notiz",
 				"none": "Keine"
+			},
+			"format": {
+				"title": "Format der täglichen Notiz"
 			}
 		},
 		"attachments": {
@@ -241,6 +244,23 @@
 				"description": "Durchscheinender Widget-Hintergrund",
 				"opacity": "Deckkraft"
 			}
+		},
+		"format": {
+			"help": {
+				"date": "Ersetzt {{variable}}. Mit {{override}} änderst du es einmalig. Text in [Klammern] bleibt unverändert.",
+				"time": "Ersetzt {{variable}}. Mit {{override}} änderst du es einmalig. Text in [Klammern] bleibt unverändert.",
+				"daily_note": "Benennt jede tägliche Notiz, z. B. YYYY-MM-DD. Wiederholt sich der Name, wird dieselbe Notiz geöffnet."
+			},
+			"preview": "Vorschau: {{value}}",
+			"error": {
+				"no_date_token": "Füge ein Datumstoken wie YYYY, MM oder DD hinzu.",
+				"invalid_chars": "Der Name darf nicht enthalten \\ / : * ? \" < > |"
+			}
+		},
+		"templates": {
+			"title": "Vorlagen",
+			"date_format": "Datumsformat",
+			"time_format": "Zeitformat"
 		}
 	},
 	"pro": {

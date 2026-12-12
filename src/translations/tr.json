@@ -186,6 +186,9 @@
 			"template": {
 				"title": "Günlük not şablonu",
 				"none": "Yok"
+			},
+			"format": {
+				"title": "Günlük not biçimi"
 			}
 		},
 		"attachments": {
@@ -241,6 +244,23 @@
 				"description": "Yarı saydam widget arka planı",
 				"opacity": "Opaklık"
 			}
+		},
+		"format": {
+			"help": {
+				"date": "{{variable}} ifadesini değiştirir. Bir kereliğine değiştirmek için {{override}} kullanın. [Köşeli parantez] içindeki metin olduğu gibi kalır.",
+				"time": "{{variable}} ifadesini değiştirir. Bir kereliğine değiştirmek için {{override}} kullanın. [Köşeli parantez] içindeki metin olduğu gibi kalır.",
+				"daily_note": "Her günlük notu adlandırır, örneğin YYYY-MM-DD. Ad tekrarlanırsa aynı not açılır."
+			},
+			"preview": "Önizleme: {{value}}",
+			"error": {
+				"no_date_token": "YYYY, MM veya DD gibi bir tarih belirteci ekleyin.",
+				"invalid_chars": "Ad şunları içeremez \\ / : * ? \" < > |"
+			}
+		},
+		"templates": {
+			"title": "Şablonlar",
+			"date_format": "Tarih biçimi",
+			"time_format": "Saat biçimi"
 		}
 	},
 	"pro": {

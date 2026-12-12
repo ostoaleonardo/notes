@@ -186,6 +186,9 @@
 			"template": {
 				"title": "Mall för dagsanteckning",
 				"none": "Ingen"
+			},
+			"format": {
+				"title": "Format för dagsanteckning"
 			}
 		},
 		"attachments": {
@@ -241,6 +244,23 @@
 				"description": "Genomskinlig widgetbakgrund",
 				"opacity": "Opacitet"
 			}
+		},
+		"format": {
+			"help": {
+				"date": "Ersätter {{variable}}. Använd {{override}} för att ändra den en gång. Text inom [hakparenteser] lämnas som den är.",
+				"time": "Ersätter {{variable}}. Använd {{override}} för att ändra den en gång. Text inom [hakparenteser] lämnas som den är.",
+				"daily_note": "Namnger varje dagsanteckning, till exempel YYYY-MM-DD. Om namnet upprepas öppnas samma anteckning."
+			},
+			"preview": "Förhandsvisning: {{value}}",
+			"error": {
+				"no_date_token": "Lägg till en datumtoken som YYYY, MM eller DD.",
+				"invalid_chars": "Namnet får inte innehålla \\ / : * ? \" < > |"
+			}
+		},
+		"templates": {
+			"title": "Mallar",
+			"date_format": "Datumformat",
+			"time_format": "Tidsformat"
 		}
 	},
 	"pro": {

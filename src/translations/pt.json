@@ -186,6 +186,9 @@
 			"template": {
 				"title": "Modelo da nota diária",
 				"none": "Nenhum"
+			},
+			"format": {
+				"title": "Formato da nota diária"
 			}
 		},
 		"attachments": {
@@ -241,6 +244,23 @@
 				"value_one": "{{count}} versão",
 				"value_other": "{{count}} versões"
 			}
+		},
+		"format": {
+			"help": {
+				"date": "Substitui {{variable}}. Use {{override}} para alterá-lo uma vez. O texto entre [colchetes] permanece igual.",
+				"time": "Substitui {{variable}}. Use {{override}} para alterá-lo uma vez. O texto entre [colchetes] permanece igual.",
+				"daily_note": "Dá nome a cada nota diária, como YYYY-MM-DD. Se o nome se repetir, a mesma nota é aberta."
+			},
+			"preview": "Pré-visualização: {{value}}",
+			"error": {
+				"no_date_token": "Adicione um token de data, como YYYY, MM ou DD.",
+				"invalid_chars": "O nome não pode conter \\ / : * ? \" < > |"
+			}
+		},
+		"templates": {
+			"title": "Modelos",
+			"date_format": "Formato da data",
+			"time_format": "Formato da hora"
 		}
 	},
 	"pro": {

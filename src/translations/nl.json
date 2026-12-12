@@ -186,6 +186,9 @@
 			"template": {
 				"title": "Sjabloon voor dagelijkse notitie",
 				"none": "Geen"
+			},
+			"format": {
+				"title": "Notatie van dagelijkse notitie"
 			}
 		},
 		"attachments": {
@@ -241,6 +244,23 @@
 				"description": "Doorschijnende widgetachtergrond",
 				"opacity": "Dekking"
 			}
+		},
+		"format": {
+			"help": {
+				"date": "Vervangt {{variable}}. Gebruik {{override}} om het één keer te wijzigen. Tekst tussen [haakjes] blijft ongewijzigd.",
+				"time": "Vervangt {{variable}}. Gebruik {{override}} om het één keer te wijzigen. Tekst tussen [haakjes] blijft ongewijzigd.",
+				"daily_note": "Geeft elke dagelijkse notitie een naam, zoals YYYY-MM-DD. Als de naam zich herhaalt, wordt dezelfde notitie geopend."
+			},
+			"preview": "Voorbeeld: {{value}}",
+			"error": {
+				"no_date_token": "Voeg een datumtoken toe, zoals YYYY, MM of DD.",
+				"invalid_chars": "De naam mag niet bevatten \\ / : * ? \" < > |"
+			}
+		},
+		"templates": {
+			"title": "Sjablonen",
+			"date_format": "Datumnotatie",
+			"time_format": "Tijdnotatie"
 		}
 	},
 	"pro": {

@@ -186,6 +186,9 @@
 			"template": {
 				"title": "Modello della nota giornaliera",
 				"none": "Nessuno"
+			},
+			"format": {
+				"title": "Formato della nota giornaliera"
 			}
 		},
 		"attachments": {
@@ -241,6 +244,23 @@
 				"description": "Sfondo del widget traslucido",
 				"opacity": "Opacità"
 			}
+		},
+		"format": {
+			"help": {
+				"date": "Sostituisce {{variable}}. Usa {{override}} per cambiarlo una sola volta. Il testo tra [parentesi quadre] resta invariato.",
+				"time": "Sostituisce {{variable}}. Usa {{override}} per cambiarlo una sola volta. Il testo tra [parentesi quadre] resta invariato.",
+				"daily_note": "Dà il nome a ogni nota giornaliera, ad esempio YYYY-MM-DD. Se il nome si ripete, si apre la stessa nota."
+			},
+			"preview": "Anteprima: {{value}}",
+			"error": {
+				"no_date_token": "Aggiungi un token di data come YYYY, MM o DD.",
+				"invalid_chars": "Il nome non può contenere \\ / : * ? \" < > |"
+			}
+		},
+		"templates": {
+			"title": "Modelli",
+			"date_format": "Formato della data",
+			"time_format": "Formato dell'ora"
 		}
 	},
 	"pro": {

@@ -186,6 +186,9 @@
 			"template": {
 				"title": "Modèle de la note quotidienne",
 				"none": "Aucun"
+			},
+			"format": {
+				"title": "Format de la note quotidienne"
 			}
 		},
 		"attachments": {
@@ -241,6 +244,23 @@
 				"description": "Arrière-plan de widget translucide",
 				"opacity": "Opacité"
 			}
+		},
+		"format": {
+			"help": {
+				"date": "Remplace {{variable}}. Utilisez {{override}} pour le changer une fois. Le texte entre [crochets] reste tel quel.",
+				"time": "Remplace {{variable}}. Utilisez {{override}} pour le changer une fois. Le texte entre [crochets] reste tel quel.",
+				"daily_note": "Nomme chaque note quotidienne, par exemple YYYY-MM-DD. Si le nom se répète, la même note s'ouvre."
+			},
+			"preview": "Aperçu : {{value}}",
+			"error": {
+				"no_date_token": "Ajoutez un jeton de date comme YYYY, MM ou DD.",
+				"invalid_chars": "Le nom ne peut pas contenir \\ / : * ? \" < > |"
+			}
+		},
+		"templates": {
+			"title": "Modèles",
+			"date_format": "Format de la date",
+			"time_format": "Format de l'heure"
 		}
 	},
 	"pro": {

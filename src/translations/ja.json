@@ -186,6 +186,9 @@
 			"template": {
 				"title": "デイリーノートのテンプレート",
 				"none": "なし"
+			},
+			"format": {
+				"title": "デイリーノートの形式"
 			}
 		},
 		"attachments": {
@@ -241,6 +244,23 @@
 				"description": "半透明のウィジェット背景",
 				"opacity": "不透明度"
 			}
+		},
+		"format": {
+			"help": {
+				"date": "{{variable}} を置き換えます。{{override}} を使うと一度だけ変更できます。[角括弧] 内のテキストはそのまま残ります。",
+				"time": "{{variable}} を置き換えます。{{override}} を使うと一度だけ変更できます。[角括弧] 内のテキストはそのまま残ります。",
+				"daily_note": "各デイリーノートの名前を決めます（例: YYYY-MM-DD）。名前が重複すると同じノートが開きます。"
+			},
+			"preview": "プレビュー: {{value}}",
+			"error": {
+				"no_date_token": "YYYY、MM、DD などの日付トークンを追加してください。",
+				"invalid_chars": "名前には次の文字を含められません \\ / : * ? \" < > |"
+			}
+		},
+		"templates": {
+			"title": "テンプレート",
+			"date_format": "日付の形式",
+			"time_format": "時刻の形式"
 		}
 	},
 	"pro": {

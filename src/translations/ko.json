@@ -186,6 +186,9 @@
 			"template": {
 				"title": "데일리 노트 템플릿",
 				"none": "없음"
+			},
+			"format": {
+				"title": "데일리 노트 형식"
 			}
 		},
 		"attachments": {
@@ -241,6 +244,23 @@
 				"description": "반투명 위젯 배경",
 				"opacity": "불투명도"
 			}
+		},
+		"format": {
+			"help": {
+				"date": "{{variable}}을(를) 바꿉니다. {{override}}를 사용하면 한 번만 바꿀 수 있습니다. [대괄호] 안의 텍스트는 그대로 유지됩니다.",
+				"time": "{{variable}}을(를) 바꿉니다. {{override}}를 사용하면 한 번만 바꿀 수 있습니다. [대괄호] 안의 텍스트는 그대로 유지됩니다.",
+				"daily_note": "각 데일리 노트의 이름을 정합니다(예: YYYY-MM-DD). 이름이 겹치면 같은 노트가 열립니다."
+			},
+			"preview": "미리보기: {{value}}",
+			"error": {
+				"no_date_token": "YYYY, MM, DD 같은 날짜 토큰을 추가하세요.",
+				"invalid_chars": "이름에는 다음 문자를 사용할 수 없습니다 \\ / : * ? \" < > |"
+			}
+		},
+		"templates": {
+			"title": "템플릿",
+			"date_format": "날짜 형식",
+			"time_format": "시간 형식"
 		}
 	},
 	"pro": {

@@ -186,6 +186,9 @@
 			"template": {
 				"title": "Šablona denní poznámky",
 				"none": "Žádná"
+			},
+			"format": {
+				"title": "Formát denní poznámky"
 			}
 		},
 		"attachments": {
@@ -247,6 +250,23 @@
 				"description": "Průsvitné pozadí widgetu",
 				"opacity": "Neprůhlednost"
 			}
+		},
+		"format": {
+			"help": {
+				"date": "Nahradí {{variable}}. Použijte {{override}} pro jednorázovou změnu. Text v [závorkách] zůstane beze změny.",
+				"time": "Nahradí {{variable}}. Použijte {{override}} pro jednorázovou změnu. Text v [závorkách] zůstane beze změny.",
+				"daily_note": "Pojmenuje každou denní poznámku, např. YYYY-MM-DD. Pokud se název opakuje, otevře se stejná poznámka."
+			},
+			"preview": "Náhled: {{value}}",
+			"error": {
+				"no_date_token": "Přidejte token data, např. YYYY, MM nebo DD.",
+				"invalid_chars": "Název nesmí obsahovat \\ / : * ? \" < > |"
+			}
+		},
+		"templates": {
+			"title": "Šablony",
+			"date_format": "Formát data",
+			"time_format": "Formát času"
 		}
 	},
 	"pro": {
