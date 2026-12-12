@@ -5,20 +5,52 @@ use super::constants::{
 use super::tokens::{Field, spec_of};
 use super::{Segment, check_title_format, segments};
 
-fn take_digits(text: &str, min: usize, max: usize) -> Option<(i32, &str)> {
-	let count = text
-		.bytes()
-		.take(max)
-		.take_while(u8::is_ascii_digit)
-		.count();
+#[derive(Clone, Copy)]
+struct Fields {
+	year: i32,
+	month: i32,
+	day: i32,
+}
 
-	if count < min {
+fn digit_run(text: &str, width: usize) -> Option<(i32, &str)> {
+	if text.len() < width || !text.as_bytes()[..width].iter().all(u8::is_ascii_digit) {
 		return None;
 	}
 
-	let (digits, rest) = text.split_at(count);
+	let (digits, rest) = text.split_at(width);
 
 	Some((digits.parse().ok()?, rest))
+}
+
+fn is_valid(fields: Fields) -> bool {
+	(1..=MAX_MONTH as i32).contains(&fields.month) && (1..=MAX_DAY as i32).contains(&fields.day)
+}
+
+fn read_segments(parts: &[Segment<'_>], text: &str, fields: Fields) -> Option<Fields> {
+	let Some((segment, tail)) = parts.split_first() else {
+		return (text.is_empty() && is_valid(fields)).then_some(fields);
+	};
+
+	match segment {
+		Segment::Literal(literal) => read_segments(tail, text.strip_prefix(literal)?, fields),
+		Segment::Token(token) => {
+			let read = spec_of(*token).read?;
+
+			(read.min..=read.max).rev().find_map(|width| {
+				let (value, rest) = digit_run(text, width)?;
+				let mut next = fields;
+
+				match read.field {
+					Field::Year => next.year = value,
+					Field::YearShort => next.year = SHORT_YEAR_BASE + value,
+					Field::Month => next.month = value,
+					Field::Day => next.day = value,
+				}
+
+				read_segments(tail, rest, next)
+			})
+		}
+	}
 }
 
 fn effective_pattern(pattern: &str) -> &str {
@@ -58,32 +90,15 @@ fn name_segments(parts: Vec<Segment<'_>>) -> Vec<Segment<'_>> {
 }
 
 pub fn parse_date(text: &str, pattern: &str) -> Option<i32> {
-	let (mut year, mut month, mut day) = (0, 1, 1);
-	let mut rest = text;
+	let parts = name_segments(segments(effective_pattern(pattern)));
+	let start = Fields {
+		year: 0,
+		month: 1,
+		day: 1,
+	};
+	let read = read_segments(&parts, text, start)?;
 
-	for segment in name_segments(segments(effective_pattern(pattern))) {
-		match segment {
-			Segment::Literal(literal) => rest = rest.strip_prefix(literal)?,
-			Segment::Token(token) => {
-				let read = spec_of(token).read?;
-				let (value, next) = take_digits(rest, read.min, read.max)?;
-				rest = next;
-
-				match read.field {
-					Field::Year => year = value,
-					Field::YearShort => year = SHORT_YEAR_BASE + value,
-					Field::Month => month = value,
-					Field::Day => day = value,
-				}
-			}
-		}
-	}
-
-	let valid = rest.is_empty()
-		&& (1..=MAX_MONTH as i32).contains(&month)
-		&& (1..=MAX_DAY as i32).contains(&day);
-
-	valid.then_some(year * YEAR_KEY_FACTOR + month * MONTH_KEY_FACTOR + day)
+	Some(read.year * YEAR_KEY_FACTOR + read.month * MONTH_KEY_FACTOR + read.day)
 }
 
 pub fn adjacent_title(

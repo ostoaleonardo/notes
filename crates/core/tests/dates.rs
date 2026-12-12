@@ -271,6 +271,15 @@ mod title_format {
 	}
 
 	#[test]
+	fn reads_variable_width_numbers_by_backtracking() {
+		assert_eq!(parse_date("2026121", "YYYYMD"), Some(20261201));
+		assert_eq!(parse_date("20261212", "YYYYMD"), Some(20261212));
+		assert_eq!(parse_date("202615", "YYYYMD"), Some(20260105));
+		assert_eq!(parse_date("2026112", "YYYYMD"), Some(20261102));
+		assert_eq!(parse_date("2026", "YYYYMD"), None);
+	}
+
+	#[test]
 	fn names_each_issue_for_the_bindings() {
 		assert_eq!(TitleFormatIssue::NoDateToken.as_str(), "no_date_token");
 		assert_eq!(TitleFormatIssue::InvalidChars.as_str(), "invalid_chars");
