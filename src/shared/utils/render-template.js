@@ -1,15 +1,18 @@
-import { TEMPLATE_VARIABLE_PATTERN } from '@/shared/constants/template-placeholders'
+import { repositoryEngine } from '@/shared/utils/repository-engine'
+import { getDateNames } from '@/shared/utils/date-names'
+import { momentParts } from '@/shared/utils/moment-parts'
 
-export const renderTemplate = (content, { title, language } = {}) => {
-    const now = new Date()
-
-    const values = {
-        date: now.toLocaleDateString(language, { day: 'numeric', month: 'short', year: 'numeric' }),
-        time: now.toLocaleTimeString(language, { hour: '2-digit', minute: '2-digit' }),
-        title: title || ''
-    }
-
-    return content.replace(TEMPLATE_VARIABLE_PATTERN, (match, key) => (
-        key in values ? values[key] : match
-    ))
-}
+export const renderTemplate = (content, {
+    title,
+    language,
+    dateFormat,
+    timeFormat,
+    now = new Date()
+} = {}) => repositoryEngine.renderTemplate(
+    content,
+    title || '',
+    momentParts(now),
+    getDateNames(language),
+    dateFormat || '',
+    timeFormat || ''
+)

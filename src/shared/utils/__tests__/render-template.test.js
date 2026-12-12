@@ -1,26 +1,48 @@
+import RepositoryEngine from 'repository-engine'
+
 import { renderTemplate } from '../render-template'
 
-describe('render template', () => {
-    test('replaces the title placeholder', () => {
-        expect(renderTemplate('# {{title}}', { title: 'Weekly review' })).toBe('# Weekly review')
+describe('render template through the core', () => {
+    beforeEach(() => {
+        jest.spyOn(RepositoryEngine, 'renderTemplate').mockReturnValue('rendered')
     })
 
-    test('falls back to an empty string when no title is given', () => {
-        expect(renderTemplate('# {{title}}')).toBe('# ')
+    afterEach(() => {
+        jest.restoreAllMocks()
     })
 
-    test('replaces date and time placeholders with non-empty values', () => {
-        const result = renderTemplate('{{date}} - {{time}}')
-        const [date, time] = result.split(' - ')
-        expect(date.length).toBeGreaterThan(0)
-        expect(time.length).toBeGreaterThan(0)
+    test('sends the local date and time of now as parts', () => {
+        renderTemplate('{{date}}', { now: new Date(2026, 11, 25, 15, 30, 45) })
+
+        expect(RepositoryEngine.renderTemplate).toHaveBeenCalledWith(
+            '{{date}}',
+            '',
+            [2026, 12, 25, 15, 30, 45, 5],
+            expect.any(Array),
+            '',
+            ''
+        )
     })
 
-    test('leaves unknown placeholders untouched', () => {
-        expect(renderTemplate('{{unknown}}')).toBe('{{unknown}}')
+    test('sends the title and the configured formats', () => {
+        renderTemplate('x', {
+            title: 'Plan',
+            dateFormat: 'DD/MM/YYYY',
+            timeFormat: 'h:mm A',
+            now: new Date(2026, 0, 1)
+        })
+
+        expect(RepositoryEngine.renderTemplate).toHaveBeenCalledWith(
+            'x',
+            'Plan',
+            expect.any(Array),
+            expect.any(Array),
+            'DD/MM/YYYY',
+            'h:mm A'
+        )
     })
 
-    test('replaces every occurrence of the same placeholder', () => {
-        expect(renderTemplate('{{title}} / {{title}}', { title: 'Note' })).toBe('Note / Note')
+    test('returns what the core renders', () => {
+        expect(renderTemplate('x', { now: new Date(2026, 0, 1) })).toBe('rendered')
     })
 })

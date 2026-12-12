@@ -20,5 +20,7 @@ export const SETTING_KEYS = {
     NEW_FILE_FOLDER_PATH: 'new-file-folder-path',
     ATTACHMENT_FOLDER_PATH: 'attachment-folder-path',
     USE_MARKDOWN_LINKS: 'use-markdown-links',
-    ALWAYS_UPDATE_LINKS: 'always-update-links'
+    ALWAYS_UPDATE_LINKS: 'always-update-links',
+    TEMPLATE_DATE_FORMAT: 'template-date-format',
+    TEMPLATE_TIME_FORMAT: 'template-time-format'
 }

@@ -129,6 +129,18 @@ export const SETTINGS = {
         'alwaysUpdateLinks',
         BOOLEAN_VALUES,
         DEFAULT_REPOSITORY_SETTINGS.alwaysUpdateLinks
+    ),
+    [SETTING_KEYS.TEMPLATE_DATE_FORMAT]: define(
+        STATE_FILES.REPOSITORY,
+        'templateDateFormat',
+        isString,
+        DEFAULT_REPOSITORY_SETTINGS.templateDateFormat
+    ),
+    [SETTING_KEYS.TEMPLATE_TIME_FORMAT]: define(
+        STATE_FILES.REPOSITORY,
+        'templateTimeFormat',
+        isString,
+        DEFAULT_REPOSITORY_SETTINGS.templateTimeFormat
     )
 }
 

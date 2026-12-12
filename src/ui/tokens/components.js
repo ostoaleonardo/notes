@@ -78,6 +78,11 @@ export const FILLED_INPUT = {
     keyboardOptions: { capitalization: 'sentences' }
 }
 
+export const CODE_INPUT_KEYBOARD = {
+    capitalization: 'none',
+    autoCorrectEnabled: false
+}
+
 export const LIST_WINDOW = {
     initial: 12,
     batch: 8,

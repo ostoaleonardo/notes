@@ -12,7 +12,9 @@ export const REPOSITORY_SETTING_KEYS = {
     newFileFolderPath: SETTING_KEYS.NEW_FILE_FOLDER_PATH,
     attachmentFolderPath: SETTING_KEYS.ATTACHMENT_FOLDER_PATH,
     useMarkdownLinks: SETTING_KEYS.USE_MARKDOWN_LINKS,
-    alwaysUpdateLinks: SETTING_KEYS.ALWAYS_UPDATE_LINKS
+    alwaysUpdateLinks: SETTING_KEYS.ALWAYS_UPDATE_LINKS,
+    templateDateFormat: SETTING_KEYS.TEMPLATE_DATE_FORMAT,
+    templateTimeFormat: SETTING_KEYS.TEMPLATE_TIME_FORMAT
 }
 
 export const DEFAULT_REPOSITORY_SETTINGS = {
@@ -20,5 +22,7 @@ export const DEFAULT_REPOSITORY_SETTINGS = {
     newFileFolderPath: '',
     attachmentFolderPath: DEFAULT_ATTACHMENT_FOLDER,
     useMarkdownLinks: false,
-    alwaysUpdateLinks: false
+    alwaysUpdateLinks: false,
+    templateDateFormat: '',
+    templateTimeFormat: ''
 }

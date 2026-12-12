@@ -41,6 +41,7 @@
   - [`planHeadingRenames` · async](#planheadingrenamesrepositoryid-titles-aliases-paths-previous-next-path--async)
   - [`renameHeadingLinksInBodies` · async](#renameheadinglinksinbodiesrepositoryid-titles-aliases-paths-targetpath-renames-bodies-bodypaths--async)
   - [`outgoingLinks` · async](#outgoinglinksrepositoryid-titles-aliases-paths-content-selfpath--async)
+  - [`renderTemplate` · sync](#rendertemplatecontent-title-moment-names-dateformat-timeformat--sync)
 - [Search](#search)
   - [`searchOpen` · async](#searchopenrepositoryid-rooturi-requestjson--async)
   - [`searchStep` · async](#searchstepid-size--async)
@@ -297,6 +298,14 @@ Updates the `[[Note#Heading]]` links to the renamed headings of `targetPath` in 
 ### `outgoingLinks(repositoryId, titles, aliases, paths, content, selfPath)` · async
 
 Links of a note text, in order of appearance and without repeats: `{ key, path, title }`. `path` is `null` for missing notes (`key` is `missing:` plus the lowercase name). Links to the note itself, to attachments and inside code are skipped.
+
+### `renderTemplate(content, title, moment, names, dateFormat, timeFormat)` · sync
+
+Replaces `{{title}}`, `{{date}}` and `{{time}}` in a template. `moment` is `[year, month, day, hour, minute, second, weekday]` (month 1-12, weekday 0 = Sunday, local time); `names` are 40 strings: 12 long months, 12 short months, 7 long weekdays, 7 short weekdays (Sunday first), `am`, `pm`. `dateFormat` and `timeFormat` are the defaults (empty means `YYYY-MM-DD` and `HH:mm`); `{{date:FORMAT}}` and `{{time:FORMAT}}` override them once. Tokens: `YYYY YY MMMM MMM MM M DD D dddd ddd d HH H hh h mm m ss s A a`, `[text]` stays literal. Unknown variables are left as they are; invalid `moment` or `names` return the content unchanged.
+
+```js
+RepositoryEngine.renderTemplate('{{date:dddd}}', 'Plan', moment, names, '', '')
+```
 
 ### `titleTaken(existing, title, current)` · sync
 

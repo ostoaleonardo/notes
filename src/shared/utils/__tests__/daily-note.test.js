@@ -1,3 +1,5 @@
+import RepositoryEngine from 'repository-engine'
+
 import {
     getDailyNoteTitle,
     planDailyNote,
@@ -5,12 +7,30 @@ import {
     pickRandomNote
 } from '../daily-note'
 
-test('formats the date as YYYY-MM-DD', () => {
-    expect(getDailyNoteTitle(new Date(2026, 0, 5))).toBe('2026-01-05')
-})
+describe('daily note title', () => {
+    test('formats the date as YYYY-MM-DD by default', () => {
+        expect(getDailyNoteTitle({ date: new Date(2026, 0, 5) })).toBe('2026-01-05')
+    })
 
-test('pads single-digit months and days', () => {
-    expect(getDailyNoteTitle(new Date(2026, 8, 9))).toBe('2026-09-09')
+    test('pads single-digit months and days', () => {
+        expect(getDailyNoteTitle({ date: new Date(2026, 8, 9) })).toBe('2026-09-09')
+    })
+
+    test('uses the configured format', () => {
+        expect(getDailyNoteTitle({
+            date: new Date(2026, 8, 9),
+            format: 'YYYY-MM'
+        })).toBe('2026-09')
+    })
+
+    test('falls back to the default format when the configured one is invalid', () => {
+        RepositoryEngine.checkTitleFormat.mockReturnValueOnce('no_date_token')
+
+        expect(getDailyNoteTitle({
+            date: new Date(2026, 8, 9),
+            format: 'abc'
+        })).toBe('2026-09-09')
+    })
 })
 
 describe('plan daily note', () => {

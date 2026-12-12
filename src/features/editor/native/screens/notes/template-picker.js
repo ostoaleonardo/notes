@@ -3,9 +3,8 @@ import { useTranslation } from 'react-i18next'
 
 import { CardGrid } from './card-grid'
 
-import { useLanguage } from '@/shared/hooks/use-language'
+import { useRenderTemplate } from '@/shared/hooks/use-render-template'
 import { getPreviewNote } from '@/features/editor/native/utils/preview-note'
-import { renderTemplate } from '@/shared/utils/render-template'
 
 import { TEMPLATE_CARD_PREVIEW_LINES } from '@/features/editor/native/constants/note-preview'
 
@@ -15,18 +14,18 @@ export const TemplatePicker = ({
     onSelect
 }) => {
     const { t } = useTranslation()
-    const { currentLanguage } = useLanguage()
+    const renderTemplate = useRenderTemplate()
 
     const cards = useMemo(() => templates.map((template) => ({
         id: template.filename,
         title: t(`templates.names.${template.name}`, template.name),
-        preview: getPreviewNote(renderTemplate(template.content, { title, language: currentLanguage }))
-    })), [templates, title, currentLanguage, t])
+        preview: getPreviewNote(renderTemplate(template.content, title))
+    })), [templates, title, renderTemplate, t])
 
     const onOpen = useCallback((card) => {
         const template = templates.find((entry) => entry.filename === card.id)
-        onSelect(renderTemplate(template.content, { title, language: currentLanguage }))
-    }, [templates, title, currentLanguage, onSelect])
+        onSelect(renderTemplate(template.content, title))
+    }, [templates, title, renderTemplate, onSelect])
 
     return (
         <CardGrid

@@ -3,13 +3,20 @@ import { useTranslation } from 'react-i18next'
 
 import { SelectOption } from './select-option'
 import { PositionGroup } from '@/ui/position-group'
+import { ListItem } from '@/ui/list-item'
+import { FormatDialog } from './format-dialog'
 
 import { useDailyNoteSettings } from '@/shared/hooks/use-daily-note-settings'
 import { useFolders } from '@/shared/hooks/use-folders'
 import { useTemplates } from '@/shared/hooks/use-templates'
 import { useFolderOptions } from '@/features/settings/hooks/use-folder-options'
 import { logError } from '@/shared/utils/log-error'
+import { getDailyNoteTitle } from '@/shared/utils/daily-note'
+import { useLanguage } from '@/shared/hooks/use-language'
 
+import { ArrowForward } from '@/icons/arrow-forward'
+
+import { DEFAULT_DAILY_NOTE_SETTINGS } from '@/shared/constants/daily-note-settings'
 import { LOG_MESSAGES } from '@/shared/constants/log-messages'
 import { TEST_IDS } from '@/shared/constants/test-ids'
 
@@ -19,7 +26,10 @@ export const DailyNoteOption = () => {
     const { activeRepository } = useFolders()
     const { listTemplates } = useTemplates()
 
+    const { currentLanguage } = useLanguage()
+
     const [templates, setTemplates] = useState([])
+    const [formatDialog, setFormatDialog] = useState(false)
 
     const folder = useFolderOptions(settings.folderPath, t('settings.daily_note.folder.root'))
 
@@ -40,6 +50,11 @@ export const DailyNoteOption = () => {
         updateSettings({ folderPath: path })
     }, [updateSettings])
 
+    const onSaveFormat = useCallback((format) => {
+        updateSettings({ format: format || DEFAULT_DAILY_NOTE_SETTINGS.format })
+        setFormatDialog(false)
+    }, [updateSettings])
+
     const onSelectTemplate = useCallback((filename) => {
         updateSettings({ template: filename })
     }, [updateSettings])
@@ -55,25 +70,45 @@ export const DailyNoteOption = () => {
     const selectedTemplate = templates.find((template) => template.filename === settings.template)
 
     return (
-        <PositionGroup>
-            <SelectOption
-                title={t('settings.daily_note.folder.title')}
-                description={folder.description}
-                items={folder.items}
-                selectedValue={folder.selectedValue}
-                onSelect={onSelectFolder}
-                testID={TEST_IDS.SETTING_DAILY_NOTE_FOLDER}
-            />
-            <SelectOption
-                title={t('settings.daily_note.template.title')}
-                description={selectedTemplate
-                    ? t(`templates.names.${selectedTemplate.name}`, selectedTemplate.name)
-                    : t('settings.daily_note.template.none')}
-                items={templateItems}
-                selectedValue={settings.template}
-                onSelect={onSelectTemplate}
-                testID={TEST_IDS.SETTING_DAILY_NOTE_TEMPLATE}
-            />
-        </PositionGroup>
+        <>
+            <PositionGroup>
+                <SelectOption
+                    title={t('settings.daily_note.folder.title')}
+                    description={folder.description}
+                    items={folder.items}
+                    selectedValue={folder.selectedValue}
+                    onSelect={onSelectFolder}
+                    testID={TEST_IDS.SETTING_DAILY_NOTE_FOLDER}
+                />
+                <ListItem
+                    title={t('settings.daily_note.format.title')}
+                    description={getDailyNoteTitle({ format: settings.format, language: currentLanguage })}
+                    trailingIcon={ArrowForward}
+                    onPress={() => setFormatDialog(true)}
+                />
+                <SelectOption
+                    title={t('settings.daily_note.template.title')}
+                    description={selectedTemplate
+                        ? t(`templates.names.${selectedTemplate.name}`, selectedTemplate.name)
+                        : t('settings.daily_note.template.none')}
+                    items={templateItems}
+                    selectedValue={settings.template}
+                    onSelect={onSelectTemplate}
+                    testID={TEST_IDS.SETTING_DAILY_NOTE_TEMPLATE}
+                />
+            </PositionGroup>
+
+            {formatDialog && (
+                <FormatDialog
+                    validate
+                    title={t('settings.daily_note.format.title')}
+                    value={settings.format}
+                    fallback={DEFAULT_DAILY_NOTE_SETTINGS.format}
+                    help={t('settings.format.help.daily_note')}
+                    onSave={onSaveFormat}
+                    onDismiss={() => setFormatDialog(false)}
+                />
+            )}
+        </>
     )
 }

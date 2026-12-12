@@ -28,6 +28,7 @@ export const MaterialTextField = ({
     disabled = false,
     autoFocus = false,
     syncWhileFocused = false,
+    keyboardOptions = FILLED_INPUT.keyboardOptions,
     testID
 }) => {
     const { colors } = useTheme()
@@ -60,7 +61,7 @@ export const MaterialTextField = ({
             enabled={!disabled}
             autoFocus={autoFocus}
             singleLine={!multiline}
-            keyboardOptions={FILLED_INPUT.keyboardOptions}
+            keyboardOptions={keyboardOptions}
             textSelectionColors={selectionColors}
             onFocusChanged={onFocusChanged}
             onValueChange={onValueChange}

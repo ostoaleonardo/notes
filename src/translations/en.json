@@ -196,8 +196,28 @@
 				"title": "Autocorrect"
 			}
 		},
+		"format": {
+			"help": {
+				"date": "Replaces {{variable}}. Use {{override}} to change it once. Text in [brackets] stays as is.",
+				"time": "Replaces {{variable}}. Use {{override}} to change it once. Text in [brackets] stays as is.",
+				"daily_note": "Names each daily note, like YYYY-MM-DD. If the name repeats, the same note opens."
+			},
+			"preview": "Preview: {{value}}",
+			"error": {
+				"no_date_token": "Add a date token such as YYYY, MM or DD.",
+				"invalid_chars": "The name cannot contain \\ / : * ? \" < > |"
+			}
+		},
+		"templates": {
+			"title": "Templates",
+			"date_format": "Date format",
+			"time_format": "Time format"
+		},
 		"daily_note": {
 			"title": "Daily note",
+			"format": {
+				"title": "Daily note format"
+			},
 			"folder": {
 				"title": "Daily note location",
 				"root": "Repository root"

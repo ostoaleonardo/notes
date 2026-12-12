@@ -4,6 +4,7 @@ import { useLatestRef } from '@/ui/hooks/use-latest-ref'
 import { useNotes } from './use-notes'
 import { useFolders } from './use-folders'
 import { useTemplates } from './use-templates'
+import { useRenderTemplate } from './use-render-template'
 import { useLanguage } from './use-language'
 import { useDailyNoteSettings } from './use-daily-note-settings'
 import { useFileStorage } from './use-file-storage'
@@ -11,11 +12,11 @@ import { getDate } from '@/shared/utils/date'
 import { getDailyNoteTitle, planDailyNote } from '@/shared/utils/daily-note'
 import { noteBodies } from '@/shared/utils/note-body'
 import { appendSharedContent } from '@/shared/utils/shared-note'
-import { renderTemplate } from '@/shared/utils/render-template'
 
 export function useDailyNote() {
     const { getTemplate } = useTemplates()
     const { settings, updateSettings } = useDailyNoteSettings()
+    const renderTemplate = useRenderTemplate()
     const { currentLanguage } = useLanguage()
     const { folderExists } = useFileStorage()
     const { notes, saveNote, updateNote } = useNotes()
@@ -30,7 +31,7 @@ export function useDailyNote() {
         const run = async () => {
             const templateFilename = settings.template
 
-            const title = getDailyNoteTitle()
+            const title = getDailyNoteTitle({ format: settings.format, language: currentLanguage })
             const plan = planDailyNote({
                 title,
                 notes,
@@ -54,7 +55,7 @@ export function useDailyNote() {
             const template = templateFilename ? await getTemplate(templateFilename) : null
             if (templateFilename && !template) updateSettings({ template: '' })
 
-            const rendered = template ? renderTemplate(template.content, { title, language: currentLanguage }) : ''
+            const rendered = template ? renderTemplate(template.content, title) : ''
             const note = append ? appendSharedContent(rendered, append) : rendered
 
             const { path } = await saveNote(

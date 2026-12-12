@@ -1,15 +1,19 @@
 import { ROOT_FOLDER_PATH, findFolder } from '@/shared/utils/folder-paths'
 
-import { DATE_PART_PAD_LENGTH, DATE_PART_PAD_CHAR } from '@/shared/constants/date-format'
+import { checkTitleFormat, formatDate } from '@/shared/utils/format-date'
+
+import { DEFAULT_DAILY_NOTE_SETTINGS } from '@/shared/constants/daily-note-settings'
+import { DEFAULT_LANGUAGE } from '@/shared/constants/languages'
 import { DAILY_NOTE_TITLE_PATTERN, DAILY_DIRECTIONS } from '@/shared/constants/daily-note'
 
-export const getDailyNoteTitle = (date = new Date()) => {
-    const year = date.getFullYear()
-    const month = String(date.getMonth() + 1).padStart(DATE_PART_PAD_LENGTH, DATE_PART_PAD_CHAR)
-    const day = String(date.getDate()).padStart(DATE_PART_PAD_LENGTH, DATE_PART_PAD_CHAR)
-
-    return `${year}-${month}-${day}`
-}
+export const getDailyNoteTitle = ({
+    date = new Date(),
+    format = DEFAULT_DAILY_NOTE_SETTINGS.format,
+    language = DEFAULT_LANGUAGE
+} = {}) => formatDate(
+    checkTitleFormat(format) ? '' : format,
+    { language, fallback: DEFAULT_DAILY_NOTE_SETTINGS.format, now: date }
+)
 
 const resolveDailyNoteFolder = ({ folderPath, folders }, folderExists) => {
     const root = findFolder(folders, ROOT_FOLDER_PATH)

@@ -14,6 +14,7 @@ mod repository;
 mod search;
 mod source;
 mod sync;
+mod templates;
 
 use records::EngineError;
 

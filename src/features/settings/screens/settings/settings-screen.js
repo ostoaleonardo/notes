@@ -15,6 +15,7 @@ import { AttachmentsOption } from '@/features/settings/screens/settings/attachme
 import { SettingSelectOption } from '@/features/settings/screens/settings/setting-select-option'
 import { SettingSwitchOption } from '@/features/settings/screens/settings/setting-switch-option'
 import { DailyNoteOption } from '@/features/settings/screens/settings/daily-note-option'
+import { TemplatesOption } from '@/features/settings/screens/settings/templates-option'
 import { DefaultNoteFolderOption } from '@/features/settings/screens/settings/default-note-folder-option'
 import { Scroll } from '@/ui/animated/scroll'
 import { Section } from '@/ui/section'
@@ -87,6 +88,14 @@ export const SettingsScreen = () => {
                     contentStyle={styles.items}
                 >
                     <DailyNoteOption />
+                </Section>
+
+                <Section
+                    title={t('settings.templates.title')}
+                    containerStyle={styles.section}
+                    contentStyle={styles.items}
+                >
+                    <TemplatesOption />
                 </Section>
 
                 <Section

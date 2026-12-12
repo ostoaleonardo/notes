@@ -6,7 +6,7 @@ import { Dialog } from '@/ui/dialog'
 import { DialogText } from '@/ui/dialog-text'
 import { TextButton } from '@/ui/button/text-button'
 
-import { renderTemplate } from '@/shared/utils/render-template'
+import { useRenderTemplate } from '@/shared/hooks/use-render-template'
 
 import { TEMPLATE_PLACEHOLDERS } from '@/shared/constants/template-placeholders'
 import { SPACING } from '@/shared/constants/theme'
@@ -16,6 +16,7 @@ const LIST_ARRANGEMENT = { spacedBy: SPACING.md }
 
 export const TemplatePlaceholdersDialog = ({ visible, onDismiss }) => {
     const { t } = useTranslation()
+    const renderTemplate = useRenderTemplate()
 
     const examples = {
         date: renderTemplate('{{date}}'),

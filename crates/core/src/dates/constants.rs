@@ -1,0 +1,25 @@
+pub const DEFAULT_DATE_FORMAT: &str = "YYYY-MM-DD";
+pub const DEFAULT_TIME_FORMAT: &str = "HH:mm";
+
+pub const ESCAPE_OPEN: char = '[';
+pub const ESCAPE_CLOSE: char = ']';
+
+pub const MONTH_COUNT: usize = 12;
+pub const WEEKDAY_COUNT: usize = 7;
+pub const MERIDIEM_COUNT: usize = 2;
+pub const NAMES_LEN: usize = 2 * MONTH_COUNT + 2 * WEEKDAY_COUNT + MERIDIEM_COUNT;
+
+pub const HOURS_PER_HALF_DAY: u32 = 12;
+pub const NOON_HOUR: u32 = 12;
+pub const YEAR_SHORT_MODULUS: i32 = 100;
+pub const PAD_WIDTH: usize = 2;
+pub const YEAR_WIDTH: usize = 4;
+
+pub const PARTS_LEN: usize = 7;
+
+pub const TITLE_ILLEGAL_CHARS: [char; 9] = ['\\', '/', ':', '*', '?', '"', '<', '>', '|'];
+
+pub mod issue {
+	pub const NO_DATE_TOKEN: &str = "no_date_token";
+	pub const INVALID_CHARS: &str = "invalid_chars";
+}

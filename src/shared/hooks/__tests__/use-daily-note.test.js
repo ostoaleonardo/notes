@@ -30,8 +30,8 @@ jest.mock('../use-templates', () => ({
     useTemplates: () => ({ getTemplate: mockGetTemplate })
 }))
 
-jest.mock('../use-language', () => ({
-    useLanguage: () => ({ currentLanguage: 'en' })
+jest.mock('../use-render-template', () => ({
+    useRenderTemplate: () => (content, title) => content.replace('{{title}}', title)
 }))
 
 jest.mock('../use-daily-note-settings', () => ({

@@ -70,3 +70,6 @@ pub static BLOCK_ID_STANDALONE: LazyLock<Regex> = LazyLock::new(|| compile(r"^\^
 pub static LIST_ITEM: LazyLock<Regex> = LazyLock::new(|| compile(r"^(\s*)(?:[-*+]|\d+[.)])\s+"));
 
 pub static LINE_BREAK: LazyLock<Regex> = LazyLock::new(|| compile(r"\r\n?|\n"));
+
+pub static TEMPLATE_VARIABLE: LazyLock<Regex> =
+	LazyLock::new(|| compile(r"\{\{\s*(\w+)\s*(?::\s*([^}]*?))?\s*\}\}"));
