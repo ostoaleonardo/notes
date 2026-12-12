@@ -1,6 +1,6 @@
 use crate::Engine;
 use crate::records::{EngineError, NotePartsRecord, SaveReport};
-use crate::repository::{ForeignRepository, RepositoryFiles, VersionsHandle};
+use crate::repository::{ForeignRepository, RepositoryFiles, StateHandle, VersionsHandle};
 use crate::source::{ForeignSink, NoteSink};
 use engine::lifecycle::{PlanOutcome, PlanRequest, UpdatePlan, UpdateRequest};
 use engine::versions::VersionLimits;
@@ -109,6 +109,7 @@ impl Engine {
 		&self,
 		repository: Arc<dyn RepositoryFiles>,
 		versions: Arc<VersionsHandle>,
+		state: Arc<StateHandle>,
 		sink: Arc<dyn NoteSink>,
 		request: UpdateNoteRequest,
 	) -> Result<UpdateReport, EngineError> {
@@ -117,6 +118,7 @@ impl Engine {
 		let repository = engine::ops::Repository {
 			ops: &ops,
 			versions: versions.core(),
+			state: state.core(),
 		};
 		let plan = UpdatePlan::from(request.plan);
 		let draft = request.draft.into();

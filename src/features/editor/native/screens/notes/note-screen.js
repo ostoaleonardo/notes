@@ -14,7 +14,6 @@ import { useNotes } from '@/shared/hooks/use-notes'
 import { useWikiLinkRenameConfirm } from '@/shared/hooks/use-wiki-link-rename-confirm'
 import { useCurrentNote, useRegisterCurrent } from '@/shared/hooks/use-current-note'
 import { useFolders } from '@/shared/hooks/use-folders'
-import { useRenamePaths } from '@/shared/hooks/use-rename-paths'
 import { useRedirectWhenMissing } from '@/shared/hooks/use-redirect-when-missing'
 import { useExternalNoteSync } from '@/features/editor/native/hooks/use-external-note-sync'
 import { noteBodies } from '@/shared/utils/note-body'
@@ -29,7 +28,6 @@ import { LOG_MESSAGES } from '@/shared/constants/log-messages'
 export const NoteScreen = () => {
     const { t } = useTranslation()
     const { registerCurrent } = useCurrentNote()
-    const { renamePaths } = useRenamePaths()
     const params = useLocalSearchParams()
     const { slug } = params
     const anchor = params[ANCHOR_PARAM]
@@ -134,7 +132,6 @@ export const NoteScreen = () => {
 
     const applySaved = (saved) => {
         if (saved.path !== pathRef.current) {
-            renamePaths(pathRef.current, saved.path)
             pathRef.current = saved.path
             setCurrentPath(saved.path)
             setFilename(saved.filename)

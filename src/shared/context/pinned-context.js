@@ -2,7 +2,6 @@ import { createContext, useCallback, useMemo } from 'react'
 
 import { useRepositoryStateFile } from '@/shared/hooks/use-repository-state-file'
 import { pinnedPathsFromItems, pinnedItemsFromPaths } from '@/shared/utils/pinned-items'
-import { rewritePinnedItems } from '@/shared/utils/rewrite-paths'
 
 import { LOG_MESSAGES } from '@/shared/constants/log-messages'
 import { STATE_FILES } from '@/shared/constants/repository-state'
@@ -34,14 +33,7 @@ export const PinnedProvider = ({ children }) => {
         }))
     }, [update])
 
-    const renamePaths = useCallback((from, to) => {
-        update((current) => rewritePinnedItems(current, from, to))
-    }, [update])
-
-    const value = useMemo(
-        () => ({ pinned, updatePinned, renamePaths }),
-        [pinned, updatePinned, renamePaths]
-    )
+    const value = useMemo(() => ({ pinned, updatePinned }), [pinned, updatePinned])
 
     return (
         <PinnedContext.Provider value={value}>

@@ -6,7 +6,6 @@ import {
     parseDailyNoteSettings,
     serializeDailyNoteSettings
 } from '@/shared/utils/daily-note-settings'
-import { rewriteDailyNote } from '@/shared/utils/rewrite-paths'
 
 import { LOG_MESSAGES } from '@/shared/constants/log-messages'
 import { STATE_FILES } from '@/shared/constants/repository-state'
@@ -30,13 +29,9 @@ export const DailyNoteSettingsProvider = ({ children }) => {
         update((current) => ({ ...current, ...patch }))
     }, [update])
 
-    const renamePaths = useCallback((from, to) => {
-        update((current) => rewriteDailyNote(current, from, to))
-    }, [update])
-
     const value = useMemo(
-        () => ({ settings: model, updateSettings, renamePaths }),
-        [model, updateSettings, renamePaths]
+        () => ({ settings: model, updateSettings }),
+        [model, updateSettings]
     )
 
     return (

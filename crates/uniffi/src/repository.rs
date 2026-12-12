@@ -222,6 +222,12 @@ pub struct StateHandle {
 	inner: RepositoryState,
 }
 
+impl StateHandle {
+	pub(crate) fn core(&self) -> &RepositoryState {
+		&self.inner
+	}
+}
+
 #[uniffi::export]
 impl StateHandle {
 	#[uniffi::constructor]

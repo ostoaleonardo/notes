@@ -2,7 +2,6 @@ import { useTranslation } from 'react-i18next'
 
 import { useBottomSheet } from '@/shared/hooks/use-bottom-sheet'
 import { useNoteActions } from '@/shared/hooks/use-note-actions'
-import { useRenamePaths } from '@/shared/hooks/use-rename-paths'
 import { showSnackbar } from '@/ui/snackbar/snackbar-host'
 import { attempt } from '@/shared/utils/attempt'
 
@@ -15,7 +14,6 @@ const isDuplicateTitle = (error) => error.code === DUPLICATE_TITLE_ERROR
 export function useNoteMove({ id, busyRef, flush, onMoved }) {
     const { t } = useTranslation()
     const { moveNote } = useNoteActions()
-    const { renamePaths } = useRenamePaths()
     const sheet = useBottomSheet()
     const { onClose } = sheet
 
@@ -30,7 +28,6 @@ export function useNoteMove({ id, busyRef, flush, onMoved }) {
             const moved = await moveNote(id, destinationId)
             if (!moved) return
 
-            renamePaths(id, moved.path)
             onMoved?.(moved)
         }, {
             log: LOG_MESSAGES.ERROR_MOVING_NOTE,

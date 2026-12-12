@@ -9,7 +9,6 @@ import { useEditDialogInput } from '@/shared/hooks/use-dialog-input'
 import { useHaptics } from '@/shared/hooks/use-haptics'
 import { useSingleFlight } from '@/shared/hooks/use-single-flight'
 import { useFolders } from '@/shared/hooks/use-folders'
-import { useRenamePaths } from '@/shared/hooks/use-rename-paths'
 
 import { FEEDBACK_TYPES } from '@/shared/constants/feedback-types'
 import { REPOSITORY_RESULTS } from '@/shared/constants/repository-results'
@@ -23,7 +22,6 @@ export const RenameFolderDialog = ({
     const { t } = useTranslation()
     const { vibrate } = useHaptics()
     const { repositories, folders, renameFolder, renameRepository } = useFolders()
-    const { renamePaths } = useRenamePaths()
 
     const isFolder = folderPath !== undefined && folderPath !== null
     const targetKey = isFolder ? folderPath : repositoryId
@@ -44,8 +42,6 @@ export const RenameFolderDialog = ({
             ? await renameFolder(folderPath, name.trim())
             : await renameRepository(repositoryId, name.trim())
         onDismiss()
-
-        if (isFolder && result?.path) renamePaths(folderPath, result.path)
 
         if (result === REPOSITORY_RESULTS.ERROR) {
             ToastAndroid.show(t('repositories.rename.failed'), ToastAndroid.SHORT)

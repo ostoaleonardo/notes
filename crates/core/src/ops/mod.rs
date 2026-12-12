@@ -6,6 +6,7 @@ use crate::model::{FileStamp, NoteInput};
 use crate::names::{names_collide, unique_name};
 use crate::repository::{MoveResult, RepositoryOps, validate_name};
 use crate::source::NoteSink;
+use crate::state::RepositoryState;
 use crate::versions::RepositoryVersions;
 use constants::{HIDDEN_PREFIX, NOTE_EXTENSION, PATH_SEPARATOR};
 use serde::{Deserialize, Serialize};
@@ -27,6 +28,7 @@ pub struct MoveRequest<'a> {
 pub struct Repository<'a> {
 	pub ops: &'a dyn RepositoryOps,
 	pub versions: &'a RepositoryVersions,
+	pub state: &'a RepositoryState,
 }
 
 fn join(directory: &str, name: &str) -> String {
@@ -151,6 +153,8 @@ impl Engine {
 			return Err(error);
 		}
 
+		let _ = repository.state.rewrite_paths(path, &new_path);
+
 		Ok(new_path)
 	}
 
@@ -237,6 +241,8 @@ impl Engine {
 
 			return Err(error);
 		}
+
+		let _ = repository.state.rewrite_paths(&source, &target);
 
 		let stamp = to_sink
 			.stat(filename)?

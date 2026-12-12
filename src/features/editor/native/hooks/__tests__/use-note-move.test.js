@@ -5,13 +5,9 @@ import { showSnackbar } from '@/ui/snackbar/snackbar-host'
 import { DUPLICATE_TITLE_ERROR } from '@/shared/constants/note-errors'
 
 const mockMoveNote = jest.fn()
-const mockRenamePaths = jest.fn()
 
 jest.mock('@/shared/hooks/use-note-actions', () => ({
     useNoteActions: () => ({ moveNote: mockMoveNote })
-}))
-jest.mock('@/shared/hooks/use-rename-paths', () => ({
-    useRenamePaths: () => ({ renamePaths: mockRenamePaths })
 }))
 jest.mock('@/ui/snackbar/snackbar-host', () => ({
     showSnackbar: jest.fn()
@@ -53,7 +49,6 @@ describe('note move', () => {
         expect(props.flush).toHaveBeenCalled()
         expect(mockMoveNote).toHaveBeenCalledWith('root/Idea.md', 'child')
         expect(props.onMoved).toHaveBeenCalledWith(MOVED)
-        expect(mockRenamePaths).toHaveBeenCalledWith('root/Idea.md', 'child/Idea.md')
     })
 
     test('marks the editor busy only while moving', async () => {
@@ -78,7 +73,6 @@ describe('note move', () => {
         await act(async () => result.current.onSelect('root'))
 
         expect(props.onMoved).not.toHaveBeenCalled()
-        expect(mockRenamePaths).not.toHaveBeenCalled()
     })
 
     test('shows the duplicate message when the destination has the same name', async () => {

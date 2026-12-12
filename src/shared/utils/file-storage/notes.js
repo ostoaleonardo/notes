@@ -1,5 +1,6 @@
 import { repositoryEngine } from '@/shared/utils/repository-engine'
 import { joinPath } from '@/shared/utils/note-path'
+import { runStateRewrite } from '@/shared/utils/repository-state-sync'
 
 import { REPOSITORY_TRASH_FOLDER_NAME } from '@/shared/constants/file-storage'
 import { SAVE_CONFLICT_ERROR, SAVE_STATUS } from '@/shared/constants/note-errors'
@@ -42,7 +43,10 @@ export const createNoteFile = async ({ repositoryId, folderPath, title, parts })
 }
 
 export const updateNoteFile = async ({ repositoryId, request }) => {
-    const { saved, merged, keptVersionFailed } = await repositoryEngine.updateNote(repositoryId, JSON.stringify(request))
+    const update = () => repositoryEngine.updateNote(repositoryId, JSON.stringify(request))
+    const { saved, merged, keptVersionFailed } = request.plan.renamed
+        ? await runStateRewrite(update)
+        : await update()
 
     return {
         ...toSavedFile(saved, request.plan.filename),
@@ -94,7 +98,9 @@ export const trashNote = ({ repositoryId, folderPath, filename }) => (
 )
 
 export const moveNote = async ({ repositoryId, filename, fromPath, toPath }) => {
-    const moved = await repositoryEngine.moveNote(repositoryId, filename, fromPath, toPath)
+    const moved = await runStateRewrite(
+        () => repositoryEngine.moveNote(repositoryId, filename, fromPath, toPath)
+    )
 
     return { status: moved.status, updatedAt: moved.modified }
 }

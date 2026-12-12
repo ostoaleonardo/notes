@@ -1,12 +1,15 @@
 import { repositoryEngine } from '@/shared/utils/repository-engine'
 import { invalidateMediaIndex } from '@/shared/utils/media-index'
 import { joinPath } from '@/shared/utils/note-path'
+import { runStateRewrite } from '@/shared/utils/repository-state-sync'
 import { scanMarkdownFiles } from './entries'
 import { deleteNoteFile } from './notes'
 import { deleteVersions } from './versions'
 
 export const renameFolder = async ({ repositoryId, folderPath, newName }) => {
-    const renamed = await repositoryEngine.renameFolder(repositoryId, folderPath, newName)
+    const renamed = await runStateRewrite(
+        () => repositoryEngine.renameFolder(repositoryId, folderPath, newName)
+    )
     invalidateMediaIndex()
 
     return renamed

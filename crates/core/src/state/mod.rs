@@ -1,4 +1,5 @@
 mod constants;
+pub mod paths;
 
 use crate::error::{Error, Result};
 use crate::repository::RepositoryFiles;
@@ -7,6 +8,7 @@ use constants::{
 	BACKSLASH, CORRUPT_SUFFIX, ERROR_INVALID_JSON, ERROR_LOCK_POISONED, PATH_SEPARATOR,
 	STATE_EXTENSION,
 };
+use paths::{PATH_FILES, PathFile};
 use serde_json::Value;
 use std::io::{self, ErrorKind};
 use std::sync::{Arc, Mutex, MutexGuard};
@@ -81,5 +83,40 @@ impl RepositoryState {
 		let _lock = self.lock()?;
 
 		self.repository.delete_file(&path)
+	}
+
+	pub fn rewrite_paths(&self, from: &str, to: &str) -> Result<()> {
+		if from.is_empty() || to.is_empty() || from == to {
+			return Ok(());
+		}
+
+		let _lock = self.lock()?;
+		let mut failure = None;
+
+		for file in PATH_FILES {
+			if let Err(error) = self.rewrite_file(file, from, to) {
+				failure.get_or_insert(error);
+			}
+		}
+
+		failure.map_or(Ok(()), Err)
+	}
+
+	fn rewrite_file(&self, file: &PathFile, from: &str, to: &str) -> Result<()> {
+		let path = state_path(file.name)?;
+
+		let Some(text) = self.repository.read_text(&path)? else {
+			return Ok(());
+		};
+
+		let Ok(mut document) = serde_json::from_str::<Value>(&text) else {
+			return Ok(());
+		};
+
+		if file.rewrite(&mut document, from, to) {
+			self.repository.write_text(&path, &document.to_string())?;
+		}
+
+		Ok(())
 	}
 }

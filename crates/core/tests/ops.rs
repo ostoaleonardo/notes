@@ -4,6 +4,7 @@ use engine::model::note_path;
 use engine::ops::{MoveOutcome, MoveRequest, Repository};
 use engine::repository::{FsRepository, RepositoryFiles};
 use engine::source::{FsSink, FsSource};
+use engine::state::RepositoryState;
 use engine::versions::{NewVersion, RepositoryVersions};
 use std::fs;
 use std::io;
@@ -22,6 +23,27 @@ struct Fixture {
 	engine: Engine,
 	ops: FsRepository,
 	versions: RepositoryVersions,
+	state: RepositoryState,
+}
+
+struct UnwritableState;
+
+impl RepositoryFiles for UnwritableState {
+	fn read_text(&self, _path: &str) -> Result<Option<String>> {
+		Ok(Some(r#"[{"path":"Folder/a.md"}]"#.to_string()))
+	}
+
+	fn write_text(&self, _path: &str, _text: &str) -> Result<()> {
+		Err(Error::Io(io::Error::other("write refused")))
+	}
+
+	fn delete_file(&self, _path: &str) -> Result<()> {
+		Ok(())
+	}
+
+	fn list_files(&self, _directory: &str) -> Result<Vec<String>> {
+		Ok(Vec::new())
+	}
 }
 
 struct BrokenVersions;
@@ -58,6 +80,7 @@ impl Fixture {
 			engine: Engine::new(root.join("index.db"), LOCALE).unwrap(),
 			ops: FsRepository::new(&root),
 			versions: RepositoryVersions::new(Arc::new(FsRepository::new(&root))),
+			state: RepositoryState::new(Arc::new(FsRepository::new(&root))),
 			directory,
 		}
 	}
@@ -66,6 +89,7 @@ impl Fixture {
 		Repository {
 			ops: &self.ops,
 			versions: &self.versions,
+			state: &self.state,
 		}
 	}
 
@@ -235,6 +259,7 @@ fn a_failing_versions_store_rolls_the_folder_rename_back() {
 	let repository = Repository {
 		ops: &ops,
 		versions: &broken,
+		state: &fixture.state,
 	};
 
 	let result = fixture
@@ -411,6 +436,7 @@ fn a_failing_versions_store_puts_the_moved_note_back() {
 	let repository = Repository {
 		ops: &ops,
 		versions: &broken,
+		state: &fixture.state,
 	};
 
 	let result = fixture.engine.move_note(
@@ -500,4 +526,170 @@ fn trashing_picks_a_free_name_even_when_the_trash_has_the_same_name_in_another_c
 		.unwrap();
 
 	assert_eq!(name, "a (2).md");
+}
+
+const PINNED: &str = "pinned.json";
+const PINNED_NOTE: &str =
+	r#"[{"path":"Folder/a.md"},{"path":"Folder/Sub/b.md"},{"path":"Other/c.md"}]"#;
+
+fn put_state(fixture: &Fixture, name: &str, text: &str) {
+	fixture.state.write(name, text).unwrap();
+}
+
+fn pinned_paths(fixture: &Fixture) -> Vec<String> {
+	let text = fixture.state.read(PINNED).unwrap().unwrap();
+	let items: Vec<serde_json::Value> = serde_json::from_str(&text).unwrap();
+
+	items
+		.iter()
+		.map(|item| item["path"].as_str().unwrap().to_string())
+		.collect()
+}
+
+mod state_paths {
+	use super::*;
+
+	fn move_a(fixture: &Fixture, repository: &Repository<'_>) -> MoveOutcome {
+		fixture
+			.engine
+			.move_note(
+				repository,
+				&MoveRequest {
+					filename: "a.md",
+					from_path: "Folder",
+					to_path: "Other",
+				},
+				&fixture.sink("Other"),
+			)
+			.unwrap()
+	}
+
+	#[test]
+	fn renaming_a_folder_rewrites_the_paths_of_its_subtree_in_the_state_files() {
+		let fixture = populated();
+
+		put_state(&fixture, PINNED, PINNED_NOTE);
+		fixture
+			.engine
+			.rename_folder(&fixture.repository(), "Folder", "Renamed")
+			.unwrap();
+
+		assert_eq!(
+			pinned_paths(&fixture),
+			["Renamed/a.md", "Renamed/Sub/b.md", "Other/c.md"]
+		);
+	}
+
+	#[test]
+	fn renaming_a_folder_succeeds_even_when_the_state_cannot_be_written() {
+		let fixture = populated();
+		let state = RepositoryState::new(Arc::new(UnwritableState));
+		let repository = Repository {
+			ops: &fixture.ops,
+			versions: &fixture.versions,
+			state: &state,
+		};
+
+		let renamed = fixture
+			.engine
+			.rename_folder(&repository, "Folder", "Renamed")
+			.unwrap();
+
+		assert_eq!(renamed, "Renamed");
+		assert!(fixture.exists("Renamed/a.md"));
+	}
+
+	#[test]
+	fn a_rolled_back_folder_rename_leaves_the_state_files_untouched() {
+		let fixture = populated();
+		let broken = RepositoryVersions::new(Arc::new(BrokenVersions));
+		let repository = Repository {
+			ops: &fixture.ops,
+			versions: &broken,
+			state: &fixture.state,
+		};
+
+		put_state(&fixture, PINNED, PINNED_NOTE);
+		fixture
+			.engine
+			.rename_folder(&repository, "Folder", "Renamed")
+			.unwrap_err();
+
+		assert_eq!(
+			pinned_paths(&fixture),
+			["Folder/a.md", "Folder/Sub/b.md", "Other/c.md"]
+		);
+	}
+
+	#[test]
+	fn moving_a_note_rewrites_its_path_in_the_state_files() {
+		let fixture = populated();
+
+		put_state(&fixture, PINNED, PINNED_NOTE);
+
+		let outcome = move_a(&fixture, &fixture.repository());
+
+		assert!(matches!(outcome, MoveOutcome::Moved(_)));
+		assert_eq!(
+			pinned_paths(&fixture),
+			["Other/a.md", "Folder/Sub/b.md", "Other/c.md"]
+		);
+	}
+
+	#[test]
+	fn a_move_onto_an_existing_note_leaves_the_state_files_untouched() {
+		let fixture = populated();
+
+		fixture.write("Other/a.md", "# theirs\n");
+		put_state(&fixture, PINNED, PINNED_NOTE);
+
+		let outcome = move_a(&fixture, &fixture.repository());
+
+		assert_eq!(outcome, MoveOutcome::TargetExists);
+		assert_eq!(pinned_paths(&fixture)[0], "Folder/a.md");
+	}
+
+	#[test]
+	fn a_rolled_back_move_leaves_the_state_files_untouched() {
+		let fixture = populated();
+		let broken = RepositoryVersions::new(Arc::new(BrokenVersions));
+		let repository = Repository {
+			ops: &fixture.ops,
+			versions: &broken,
+			state: &fixture.state,
+		};
+
+		put_state(&fixture, PINNED, PINNED_NOTE);
+
+		fixture
+			.engine
+			.move_note(
+				&repository,
+				&MoveRequest {
+					filename: "a.md",
+					from_path: "Folder",
+					to_path: "Other",
+				},
+				&fixture.sink("Other"),
+			)
+			.unwrap_err();
+
+		assert_eq!(pinned_paths(&fixture)[0], "Folder/a.md");
+	}
+
+	#[test]
+	fn trashing_a_note_leaves_the_state_files_untouched() {
+		let fixture = populated();
+
+		put_state(&fixture, PINNED, PINNED_NOTE);
+		fixture
+			.engine
+			.trash_note(&fixture.repository(), "Folder", "a.md", TRASH)
+			.unwrap();
+
+		assert_eq!(
+			pinned_paths(&fixture),
+			["Folder/a.md", "Folder/Sub/b.md", "Other/c.md"]
+		);
+	}
 }

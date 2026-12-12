@@ -18,6 +18,7 @@ let mockActiveRepository = null
 let mockFolders = []
 let mockPinned = new Set()
 let mockRecent = []
+const mockEntryInfo = jest.fn()
 
 jest.mock('@react-native-async-storage/async-storage', () => ({
     default: {}
@@ -28,6 +29,9 @@ jest.mock('@/shared/utils/index-progress', () => ({
 
         return mockStopTracking
     }
+}))
+jest.mock('@/shared/utils/file-storage/entries', () => ({
+    entryInfo: (...args) => mockEntryInfo(...args)
 }))
 jest.mock('@/shared/utils/index-notes', () => ({
     loadNotesFromIndex: (...args) => mockLoadNotesFromIndex(...args)
@@ -56,6 +60,7 @@ beforeEach(() => {
     mockFolders = []
     mockPinned = new Set()
     mockRecent = []
+    mockEntryInfo.mockReturnValue(null)
     mockLoadNotesFromIndex.mockResolvedValue([])
     setIndexingStatus(null)
 })
@@ -350,6 +355,21 @@ describe('pruning stale pinned and recent entries', () => {
         expect(mockUpdatePinned).toHaveBeenCalledWith(new Set(['Kept.md']))
         expect(mockRemoveRecent).toHaveBeenCalledWith('Gone.md')
         expect(mockRemoveRecent).toHaveBeenCalledWith('AlsoGone.md')
+    })
+
+    test('keeps entries that are missing from the loaded list but exist on disk', async () => {
+        const root = { id: 'repo-1', uri: 'content://repo-1', path: '' }
+        mockActiveRepository = root
+        mockFolders = [root]
+        mockPinned = new Set(['Renamed/a.md'])
+        mockRecent = ['Renamed/a.md']
+        mockEntryInfo.mockReturnValue({ isDirectory: false })
+        mockLoadRepositoryData.mockResolvedValue({ notes: [], changed: true })
+
+        await renderNoteContext()
+
+        expect(mockUpdatePinned).not.toHaveBeenCalled()
+        expect(mockRemoveRecent).not.toHaveBeenCalled()
     })
 
     test('never prunes pinned template entries', async () => {

@@ -1,6 +1,6 @@
 use crate::Engine;
 use crate::records::{EngineError, MoveReport, MoveRequest};
-use crate::repository::{ForeignRepository, RepositoryFiles, VersionsHandle};
+use crate::repository::{ForeignRepository, RepositoryFiles, StateHandle, VersionsHandle};
 use crate::source::{ForeignSink, NoteSink};
 use engine::ops::MoveRequest as CoreMoveRequest;
 use std::sync::Arc;
@@ -19,6 +19,7 @@ impl Engine {
 		&self,
 		repository: Arc<dyn RepositoryFiles>,
 		versions: Arc<VersionsHandle>,
+		state: Arc<StateHandle>,
 		path: String,
 		new_name: String,
 	) -> Result<String, EngineError> {
@@ -26,6 +27,7 @@ impl Engine {
 		let repository = engine::ops::Repository {
 			ops: &ops,
 			versions: versions.core(),
+			state: state.core(),
 		};
 
 		Ok(self.inner.rename_folder(&repository, &path, &new_name)?)
@@ -35,6 +37,7 @@ impl Engine {
 		&self,
 		repository: Arc<dyn RepositoryFiles>,
 		versions: Arc<VersionsHandle>,
+		state: Arc<StateHandle>,
 		path: String,
 		drop_versions: bool,
 	) -> Result<(), EngineError> {
@@ -42,6 +45,7 @@ impl Engine {
 		let repository = engine::ops::Repository {
 			ops: &ops,
 			versions: versions.core(),
+			state: state.core(),
 		};
 
 		Ok(self
@@ -53,6 +57,7 @@ impl Engine {
 		&self,
 		repository: Arc<dyn RepositoryFiles>,
 		versions: Arc<VersionsHandle>,
+		state: Arc<StateHandle>,
 		folder_path: String,
 		filename: String,
 		trash_path: String,
@@ -61,6 +66,7 @@ impl Engine {
 		let repository = engine::ops::Repository {
 			ops: &ops,
 			versions: versions.core(),
+			state: state.core(),
 		};
 
 		Ok(self
@@ -72,6 +78,7 @@ impl Engine {
 		&self,
 		repository: Arc<dyn RepositoryFiles>,
 		versions: Arc<VersionsHandle>,
+		state: Arc<StateHandle>,
 		request: MoveRequest,
 		to_sink: Arc<dyn NoteSink>,
 	) -> Result<MoveReport, EngineError> {
@@ -79,6 +86,7 @@ impl Engine {
 		let repository = engine::ops::Repository {
 			ops: &ops,
 			versions: versions.core(),
+			state: state.core(),
 		};
 		let sink = ForeignSink::new(to_sink);
 

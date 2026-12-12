@@ -91,6 +91,7 @@ internal fun ModuleDefinitionBuilder.defineNotes(runtime: RepositoryRuntime) = w
                     val newPath = engine(repositoryId).renameFolder(
                         filesOf(repositoryId),
                         versionsFor(repositoryId),
+                        stateFor(repositoryId),
                         path,
                         newName
                     )
@@ -107,6 +108,7 @@ internal fun ModuleDefinitionBuilder.defineNotes(runtime: RepositoryRuntime) = w
                     engine(repositoryId).removeFolder(
                         filesOf(repositoryId),
                         versionsFor(repositoryId),
+                        stateFor(repositoryId),
                         path,
                         dropVersions
                     )
@@ -126,6 +128,7 @@ internal fun ModuleDefinitionBuilder.defineNotes(runtime: RepositoryRuntime) = w
                     engine(repositoryId).trashNote(
                         filesOf(repositoryId),
                         versionsFor(repositoryId),
+                        stateFor(repositoryId),
                         folderPath,
                         filename,
                         trashPath
@@ -146,6 +149,7 @@ internal fun ModuleDefinitionBuilder.defineNotes(runtime: RepositoryRuntime) = w
                     val report = engine(repositoryId).moveNote(
                         filesOf(repositoryId),
                         versionsFor(repositoryId),
+                        stateFor(repositoryId),
                         MoveRequest(filename, fromPath, toPath),
                         sinkOf(repositoryId, toPath)
                     )
@@ -201,6 +205,7 @@ internal fun ModuleDefinitionBuilder.defineNotes(runtime: RepositoryRuntime) = w
                     engine(repositoryId).updateNote(
                         filesOf(repositoryId),
                         versionsFor(repositoryId),
+                        stateFor(repositoryId),
                         sinkOf(repositoryId, parsed.folderPath),
                         parsed
                     )

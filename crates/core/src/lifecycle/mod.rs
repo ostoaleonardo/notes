@@ -250,14 +250,20 @@ impl Engine {
 				to_path: &to_path,
 			};
 
-			self.rename_note(
+			let saved = self.rename_note(
 				request.folder_path,
 				sink,
 				request.previous_filename,
 				&plan.filename,
 				&content,
 				Some(&history),
-			)?
+			)?;
+
+			if matches!(saved, SaveOutcome::Saved(_)) {
+				let _ = repository.state.rewrite_paths(&from_path, &to_path);
+			}
+
+			saved
 		} else {
 			self.save_note(
 				request.folder_path,

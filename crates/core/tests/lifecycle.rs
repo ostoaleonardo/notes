@@ -5,6 +5,7 @@ use engine::model::SaveOutcome;
 use engine::ops::Repository as OpsRepository;
 use engine::repository::{FsRepository, RepositoryFiles};
 use engine::source::{FsSink, NoteSink};
+use engine::state::RepositoryState;
 use engine::versions::{RepositoryVersions, VersionLimits};
 use std::fs;
 use std::sync::Arc;
@@ -21,6 +22,7 @@ struct Workspace {
 	engine: Engine,
 	files: FsRepository,
 	versions: RepositoryVersions,
+	state: RepositoryState,
 }
 
 impl Workspace {
@@ -33,6 +35,7 @@ impl Workspace {
 			engine: Engine::new(directory.path().join("index.db"), "en").unwrap(),
 			files: FsRepository::new(&root),
 			versions: RepositoryVersions::new(Arc::new(FsRepository::new(&root))),
+			state: RepositoryState::new(Arc::new(FsRepository::new(&root))),
 			directory,
 		}
 	}
@@ -113,6 +116,7 @@ impl Workspace {
 		let repository = OpsRepository {
 			ops: &self.files,
 			versions: &self.versions,
+			state: &self.state,
 		};
 
 		self.engine
@@ -310,6 +314,45 @@ mod update_note {
 				.is_some()
 		);
 		assert!(workspace.versions.read("Work/Plan.md").unwrap().is_none());
+	}
+
+	#[test]
+	fn rewrites_the_state_paths_of_a_renamed_note() {
+		let workspace = Workspace::new();
+		let (known, original) = opened(&workspace, "text");
+		let renaming = edit(known, "text", original, true);
+		let plan = planned(workspace.plan(("Plan.md", "Plan"), "Roadmap"));
+
+		workspace
+			.state
+			.write(
+				"pinned.json",
+				r#"[{"path":"Work/Plan.md"},{"path":"Work/Other.md"}]"#,
+			)
+			.unwrap();
+		workspace.update(&renaming, &plan);
+
+		assert_eq!(
+			workspace.state.read("pinned.json").unwrap().as_deref(),
+			Some(r#"[{"path":"Work/Roadmap.md"},{"path":"Work/Other.md"}]"#)
+		);
+	}
+
+	#[test]
+	fn leaves_the_state_paths_alone_when_the_title_is_unchanged() {
+		let workspace = Workspace::new();
+		let (known, original) = opened(&workspace, "a\nb");
+		let editing = edit(known, "A\nb", original, true);
+		let plan = planned(workspace.plan(("Plan.md", "Plan"), "Plan"));
+		let pinned = r#"[{"path":"Work/Plan.md"}]"#;
+
+		workspace.state.write("pinned.json", pinned).unwrap();
+		workspace.update(&editing, &plan);
+
+		assert_eq!(
+			workspace.state.read("pinned.json").unwrap().as_deref(),
+			Some(pinned)
+		);
 	}
 
 	#[test]

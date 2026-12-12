@@ -8,7 +8,6 @@ import {
     parseDrawer,
     serializeDrawer
 } from '@/shared/utils/drawer-state'
-import { rewriteDrawer } from '@/shared/utils/rewrite-paths'
 
 import { LOG_MESSAGES } from '@/shared/constants/log-messages'
 import { STATE_FILES } from '@/shared/constants/repository-state'
@@ -43,10 +42,6 @@ export const DrawerStateProvider = ({ children }) => {
         update((current) => ({ ...current, collapsed: collapsedPathsFromKeys(keys) }))
     }, [update])
 
-    const renamePaths = useCallback((from, to) => {
-        update((current) => rewriteDrawer(current, from, to))
-    }, [update])
-
     const value = useMemo(() => ({
         sort: model.sort,
         view: model.view,
@@ -55,8 +50,7 @@ export const DrawerStateProvider = ({ children }) => {
         setSort,
         setView,
         setTagSort,
-        setCollapsedFolders,
-        renamePaths
+        setCollapsedFolders
     }), [
         model.sort,
         model.view,
@@ -65,8 +59,7 @@ export const DrawerStateProvider = ({ children }) => {
         setSort,
         setView,
         setTagSort,
-        setCollapsedFolders,
-        renamePaths
+        setCollapsedFolders
     ])
 
     return (

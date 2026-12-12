@@ -83,3 +83,225 @@ fn rejects_names_outside_the_state_folder() {
 		assert!(store.delete(name).is_err(), "delete {name:?}");
 	}
 }
+
+mod rewrite_path {
+	use engine::state::paths::rewrite_path;
+
+	#[test]
+	fn replaces_a_path_that_matches_exactly() {
+		assert_eq!(rewrite_path("Work", "Work", "Jobs"), "Jobs");
+	}
+
+	#[test]
+	fn replaces_the_prefix_of_a_path_inside_the_folder() {
+		assert_eq!(
+			rewrite_path("Work/a/x.md", "Work", "Jobs/Old"),
+			"Jobs/Old/a/x.md"
+		);
+	}
+
+	#[test]
+	fn leaves_a_sibling_that_only_shares_the_prefix() {
+		assert_eq!(
+			rewrite_path("Workshop/x.md", "Work", "Jobs"),
+			"Workshop/x.md"
+		);
+	}
+
+	#[test]
+	fn leaves_every_path_when_the_source_is_empty() {
+		assert_eq!(rewrite_path("a.md", "", "Jobs"), "a.md");
+	}
+}
+
+mod rewrite_paths {
+	use super::*;
+	use serde_json::{Value, json};
+
+	fn put(directory: &TempDir, name: &str, text: &str) {
+		fs::create_dir_all(directory.path().join(".notes")).unwrap();
+		fs::write(directory.path().join(".notes").join(name), text).unwrap();
+	}
+
+	fn stored(directory: &TempDir, name: &str) -> Value {
+		let text = fs::read_to_string(directory.path().join(".notes").join(name)).unwrap();
+
+		serde_json::from_str(&text).unwrap()
+	}
+
+	fn raw(directory: &TempDir, name: &str) -> String {
+		fs::read_to_string(directory.path().join(".notes").join(name)).unwrap()
+	}
+
+	#[test]
+	fn rewrites_the_path_of_every_pinned_item_and_keeps_the_other_fields() {
+		let directory = TempDir::new().unwrap();
+
+		put(
+			&directory,
+			"pinned.json",
+			r#"[{"path":"Work/a.md","type":"file","at":1},{"path":"Other/b.md"},{"type":"tag"},7]"#,
+		);
+		state(&directory).rewrite_paths("Work", "Jobs").unwrap();
+
+		assert_eq!(
+			stored(&directory, "pinned.json"),
+			json!([
+				{ "path": "Jobs/a.md", "type": "file", "at": 1 },
+				{ "path": "Other/b.md" },
+				{ "type": "tag" },
+				7
+			])
+		);
+	}
+
+	#[test]
+	fn rewrites_the_active_note_and_the_recents_dropping_repeats() {
+		let directory = TempDir::new().unwrap();
+
+		put(
+			&directory,
+			"recents.json",
+			r#"{"active":"Work/a.md","recents":["Work/a.md","Jobs/a.md","Other/b.md",3],"extra":true}"#,
+		);
+		state(&directory)
+			.rewrite_paths("Work/a.md", "Jobs/a.md")
+			.unwrap();
+
+		assert_eq!(
+			stored(&directory, "recents.json"),
+			json!({ "active": "Jobs/a.md", "recents": ["Jobs/a.md", "Other/b.md", 3], "extra": true })
+		);
+	}
+
+	#[test]
+	fn rewrites_the_collapsed_folders_of_the_drawer() {
+		let directory = TempDir::new().unwrap();
+
+		put(
+			&directory,
+			"drawer.json",
+			r#"{"collapsed":["Work","Work/Sub","Other"],"sort":"name"}"#,
+		);
+		state(&directory).rewrite_paths("Work", "Jobs").unwrap();
+
+		assert_eq!(
+			stored(&directory, "drawer.json"),
+			json!({ "collapsed": ["Jobs", "Jobs/Sub", "Other"], "sort": "name" })
+		);
+	}
+
+	#[test]
+	fn rewrites_the_daily_note_folder() {
+		let directory = TempDir::new().unwrap();
+
+		put(
+			&directory,
+			"daily-notes.json",
+			r#"{"folder":"Work/Daily","format":"YYYY"}"#,
+		);
+		state(&directory).rewrite_paths("Work", "Jobs").unwrap();
+
+		assert_eq!(
+			stored(&directory, "daily-notes.json"),
+			json!({ "folder": "Jobs/Daily", "format": "YYYY" })
+		);
+	}
+
+	#[test]
+	fn rewrites_the_two_folder_settings_of_the_repository() {
+		let directory = TempDir::new().unwrap();
+
+		put(
+			&directory,
+			"repository.json",
+			r#"{"new-file-folder-path":"Work","attachment-folder-path":"Work/files","sort":"a"}"#,
+		);
+		state(&directory).rewrite_paths("Work", "Jobs").unwrap();
+
+		assert_eq!(
+			stored(&directory, "repository.json"),
+			json!({
+				"new-file-folder-path": "Jobs",
+				"attachment-folder-path": "Jobs/files",
+				"sort": "a"
+			})
+		);
+	}
+
+	#[test]
+	fn does_not_write_a_file_when_nothing_matches() {
+		let directory = TempDir::new().unwrap();
+		let original = "{\"collapsed\": [\"Other\"]}";
+
+		put(&directory, "drawer.json", original);
+		state(&directory).rewrite_paths("Work", "Jobs").unwrap();
+
+		assert_eq!(raw(&directory, "drawer.json"), original);
+	}
+
+	#[test]
+	fn leaves_a_corrupt_file_untouched_without_quarantining_it() {
+		let directory = TempDir::new().unwrap();
+
+		put(&directory, "pinned.json", "[{");
+		state(&directory).rewrite_paths("Work", "Jobs").unwrap();
+
+		assert_eq!(raw(&directory, "pinned.json"), "[{");
+		assert!(!directory.path().join(".notes/pinned.json.corrupt").exists());
+	}
+
+	#[test]
+	fn leaves_files_whose_shape_is_not_the_expected_one() {
+		let directory = TempDir::new().unwrap();
+
+		put(&directory, "drawer.json", r#"{"collapsed":"Work"}"#);
+		put(&directory, "pinned.json", r#"{"path":"Work"}"#);
+		put(&directory, "recents.json", "[\"Work\"]");
+		state(&directory).rewrite_paths("Work", "Jobs").unwrap();
+
+		assert_eq!(raw(&directory, "drawer.json"), r#"{"collapsed":"Work"}"#);
+		assert_eq!(raw(&directory, "pinned.json"), r#"{"path":"Work"}"#);
+		assert_eq!(raw(&directory, "recents.json"), "[\"Work\"]");
+	}
+
+	#[test]
+	fn skips_the_files_that_do_not_exist() {
+		let directory = TempDir::new().unwrap();
+
+		state(&directory).rewrite_paths("Work", "Jobs").unwrap();
+
+		assert!(!directory.path().join(".notes").exists());
+	}
+
+	#[test]
+	fn does_nothing_when_the_source_is_empty_or_equals_the_target() {
+		let directory = TempDir::new().unwrap();
+		let original = r#"{"collapsed":["Work"]}"#;
+
+		put(&directory, "drawer.json", original);
+		state(&directory).rewrite_paths("", "Jobs").unwrap();
+		state(&directory).rewrite_paths("Work", "Work").unwrap();
+
+		assert_eq!(raw(&directory, "drawer.json"), original);
+	}
+
+	#[test]
+	fn rewrites_the_other_files_even_when_one_cannot_be_written() {
+		let directory = TempDir::new().unwrap();
+
+		put(&directory, "daily-notes.json", r#"{"folder":"Work"}"#);
+		put(&directory, "drawer.json", r#"{"collapsed":["Work"]}"#);
+		fs::create_dir_all(directory.path().join(".notes/pinned.json")).unwrap();
+		state(&directory).rewrite_paths("Work", "Jobs").unwrap_err();
+
+		assert_eq!(
+			stored(&directory, "daily-notes.json"),
+			json!({ "folder": "Jobs" })
+		);
+		assert_eq!(
+			stored(&directory, "drawer.json"),
+			json!({ "collapsed": ["Jobs"] })
+		);
+	}
+}

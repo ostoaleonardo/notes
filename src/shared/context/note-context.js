@@ -19,6 +19,7 @@ import { useRecentNotes } from '@/shared/hooks/use-recent-notes'
 import { collectTags } from '@/shared/utils/note-tags'
 import { noteBodies } from '@/shared/utils/note-body'
 import { getFolderPathByNote } from '@/shared/utils/note-path'
+import { entryInfo } from '@/shared/utils/file-storage/entries'
 import { isTemplatePath } from '@/shared/utils/template-path'
 import { mergeLoadedNotes } from '@/shared/utils/merge-loaded-notes'
 import { getIndexingStatus, setIndexingStatus } from '@/shared/utils/indexing-status'
@@ -58,7 +59,11 @@ export const NoteProvider = ({ children }) => {
 
     const pruneStaleFavoritesRef = useLatestRef((loadedNotes) => {
         const folderPathByNote = new Set(loadedNotes.map((note) => note.path))
-        const isStale = (entry) => !isTemplatePath(entry) && !folderPathByNote.has(entry)
+        const isStale = (entry) => (
+            !isTemplatePath(entry) &&
+            !folderPathByNote.has(entry) &&
+            !entryInfo(activeRepository.id, entry)
+        )
 
         const stalePinned = [...pinned].filter(isStale)
         if (stalePinned.length > 0) {
