@@ -49,6 +49,16 @@ pub fn format_date(
 }
 
 #[uniffi::export]
+pub fn adjacent_daily_title(
+	titles: Vec<String>,
+	current: String,
+	pattern: String,
+	previous: bool,
+) -> String {
+	engine::dates::adjacent_title(&titles, &current, &pattern, previous).unwrap_or_default()
+}
+
+#[uniffi::export]
 pub fn check_title_format(pattern: String) -> String {
 	engine::dates::check_title_format(&pattern)
 		.map_or_else(String::new, |issue| issue.as_str().to_string())

@@ -222,6 +222,17 @@ jest.mock('repository-engine', () => {
                     .replace('MM', month.padStart(2, '0'))
                     .replace('DD', day.padStart(2, '0'))
             },
+            adjacentDailyTitle: jest.fn((titles, current, pattern, previous) => {
+                const isDaily = (title) => /^\d{4}-\d{2}-\d{2}$/.test(title)
+                if (!isDaily(current)) return ''
+
+                const candidates = titles
+                    .filter(isDaily)
+                    .filter((title) => (previous ? title < current : title > current))
+                    .sort()
+
+                return (previous ? candidates.at(-1) : candidates[0]) || ''
+            }),
             checkTitleFormat: jest.fn(() => ''),
             renderTemplate: (content, title) => content.replace(/\{\{\s*title\s*\}\}/g, title),
             sanitizeAttachmentFolder: jest.fn(),

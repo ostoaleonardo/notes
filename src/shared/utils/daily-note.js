@@ -1,10 +1,11 @@
 import { ROOT_FOLDER_PATH, findFolder } from '@/shared/utils/folder-paths'
 
+import { repositoryEngine } from '@/shared/utils/repository-engine'
 import { checkTitleFormat, formatDate } from '@/shared/utils/format-date'
 
 import { DEFAULT_DAILY_NOTE_SETTINGS } from '@/shared/constants/daily-note-settings'
 import { DEFAULT_LANGUAGE } from '@/shared/constants/languages'
-import { DAILY_NOTE_TITLE_PATTERN, DAILY_DIRECTIONS } from '@/shared/constants/daily-note'
+import { DAILY_DIRECTIONS } from '@/shared/constants/daily-note'
 
 export const getDailyNoteTitle = ({
     date = new Date(),
@@ -35,26 +36,23 @@ export const planDailyNote = ({ title, notes, folderPath, folders }, folderExist
     return { folder, existing }
 }
 
-export const isDailyNoteTitle = (title) => DAILY_NOTE_TITLE_PATTERN.test(title)
+export const findAdjacentDailyNote = (
+    notes,
+    current,
+    direction,
+    format = DEFAULT_DAILY_NOTE_SETTINGS.format
+) => {
+    if (!current) return null
 
-export const findAdjacentDailyNote = (notes, current, direction) => {
-    if (!current || !isDailyNoteTitle(current.title)) return null
+    const siblings = notes.filter((note) => note.folderPath === current.folderPath)
+    const title = repositoryEngine.adjacentDailyTitle(
+        siblings.map((note) => note.title),
+        current.title,
+        format || '',
+        direction === DAILY_DIRECTIONS.PREVIOUS
+    )
 
-    const dailies = notes.filter((note) => (
-        note.folderPath === current.folderPath && isDailyNoteTitle(note.title)
-    ))
-
-    const isPrevious = direction === DAILY_DIRECTIONS.PREVIOUS
-    const candidates = dailies.filter((note) => (
-        isPrevious ? note.title < current.title : note.title > current.title
-    ))
-
-    if (candidates.length === 0) return null
-
-    return candidates.reduce((best, note) => {
-        const isCloser = isPrevious ? note.title > best.title : note.title < best.title
-        return isCloser ? note : best
-    })
+    return title ? siblings.find((note) => note.title === title) : null
 }
 
 export const pickRandomNote = (notes, excludedId, random = Math.random) => {

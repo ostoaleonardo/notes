@@ -1,4 +1,7 @@
 mod constants;
+mod parse;
+
+pub use parse::{adjacent_title, parse_date};
 
 pub use constants::{
 	DEFAULT_DATE_FORMAT, DEFAULT_TIME_FORMAT, MERIDIEM_COUNT, MONTH_COUNT, NAMES_LEN, PARTS_LEN,

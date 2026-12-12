@@ -50,6 +50,7 @@ export const REPOSITORY_ENGINE_METHODS = [
     'readNotes',
     'removeFolder',
     'removeRepositoryIndex',
+    'adjacentDailyTitle',
     'checkTitleFormat',
     'formatDate',
     'renameFolder',

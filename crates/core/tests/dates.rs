@@ -1,4 +1,7 @@
-use engine::dates::{DateNames, Moment, TitleFormatIssue, check_title_format, format_date};
+use engine::dates::{
+	DateNames, Moment, TitleFormatIssue, adjacent_title, check_title_format, format_date,
+	parse_date,
+};
 use engine::templates::{TemplateContext, render_template};
 
 fn names() -> DateNames {
@@ -218,5 +221,79 @@ mod title_format {
 	fn names_each_issue_for_the_bindings() {
 		assert_eq!(TitleFormatIssue::NoDateToken.as_str(), "no_date_token");
 		assert_eq!(TitleFormatIssue::InvalidChars.as_str(), "invalid_chars");
+	}
+}
+
+mod daily_navigation {
+	use super::*;
+
+	fn titles(list: &[&str]) -> Vec<String> {
+		list.iter().map(|title| title.to_string()).collect()
+	}
+
+	#[test]
+	fn reads_a_title_written_with_the_format() {
+		assert_eq!(parse_date("2026-12-05", "YYYY-MM-DD"), Some(20261205));
+		assert_eq!(parse_date("05-12-2026", "DD-MM-YYYY"), Some(20261205));
+		assert_eq!(parse_date("26.5.3", "YY.M.D"), Some(20260503));
+		assert_eq!(
+			parse_date("2026 week 12-05", "YYYY [week] MM-DD"),
+			Some(20261205)
+		);
+	}
+
+	#[test]
+	fn rejects_titles_that_do_not_match_the_format() {
+		assert_eq!(parse_date("2026-13-05", "YYYY-MM-DD"), None);
+		assert_eq!(parse_date("2026-12-05 extra", "YYYY-MM-DD"), None);
+		assert_eq!(parse_date("Meeting notes", "YYYY-MM-DD"), None);
+		assert_eq!(parse_date("2026-12", "YYYY-MM-DD"), None);
+	}
+
+	#[test]
+	fn cannot_read_formats_with_names() {
+		assert_eq!(parse_date("Saturday", "dddd"), None);
+		assert_eq!(parse_date("December 2026", "MMMM YYYY"), None);
+	}
+
+	#[test]
+	fn falls_back_to_the_default_format_when_it_is_invalid() {
+		assert_eq!(parse_date("2026-12-05", "abc"), Some(20261205));
+		assert_eq!(parse_date("2026-12-05", ""), Some(20261205));
+	}
+
+	#[test]
+	fn finds_the_closest_earlier_and_later_note() {
+		let list = titles(&["05-12-2026", "20-11-2026", "01-01-2027", "Ideas"]);
+
+		assert_eq!(
+			adjacent_title(&list, "05-12-2026", "DD-MM-YYYY", true),
+			Some("20-11-2026".to_string())
+		);
+		assert_eq!(
+			adjacent_title(&list, "05-12-2026", "DD-MM-YYYY", false),
+			Some("01-01-2027".to_string())
+		);
+	}
+
+	#[test]
+	fn orders_by_date_and_not_by_text() {
+		let list = titles(&["31-12-2025", "02-01-2026"]);
+
+		assert_eq!(
+			adjacent_title(&list, "02-01-2026", "DD-MM-YYYY", true),
+			Some("31-12-2025".to_string())
+		);
+	}
+
+	#[test]
+	fn returns_nothing_without_a_neighbour_or_for_a_foreign_title() {
+		let list = titles(&["05-12-2026"]);
+
+		assert_eq!(
+			adjacent_title(&list, "05-12-2026", "DD-MM-YYYY", false),
+			None
+		);
+		assert_eq!(adjacent_title(&list, "Ideas", "DD-MM-YYYY", true), None);
 	}
 }

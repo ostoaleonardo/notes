@@ -111,6 +111,19 @@ describe('adjacent daily notes', () => {
         expect(findAdjacentDailyNote(notes, notes[2], 'next')).toBeNull()
     })
 
+    test('navigates by the configured format and not by the text order', () => {
+        RepositoryEngine.adjacentDailyTitle.mockReturnValueOnce('31-12-2025')
+        const list = [daily('31-12-2025'), daily('02-01-2026')]
+
+        expect(findAdjacentDailyNote(list, list[1], 'previous', 'DD-MM-YYYY')).toBe(list[0])
+        expect(RepositoryEngine.adjacentDailyTitle).toHaveBeenLastCalledWith(
+            ['31-12-2025', '02-01-2026'],
+            '02-01-2026',
+            'DD-MM-YYYY',
+            true
+        )
+    })
+
     test('returns null when the current note is not a daily note', () => {
         expect(findAdjacentDailyNote(notes, notes[4], 'next')).toBeNull()
         expect(findAdjacentDailyNote(notes, null, 'next')).toBeNull()

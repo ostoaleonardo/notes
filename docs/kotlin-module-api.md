@@ -42,6 +42,9 @@
   - [`renameHeadingLinksInBodies` · async](#renameheadinglinksinbodiesrepositoryid-titles-aliases-paths-targetpath-renames-bodies-bodypaths--async)
   - [`outgoingLinks` · async](#outgoinglinksrepositoryid-titles-aliases-paths-content-selfpath--async)
   - [`renderTemplate` · sync](#rendertemplatecontent-title-moment-names-dateformat-timeformat--sync)
+  - [`formatDate` · sync](#formatdatemoment-names-pattern-fallback--sync)
+  - [`checkTitleFormat` · sync](#checktitleformatpattern--sync)
+  - [`adjacentDailyTitle` · sync](#adjacentdailytitletitles-current-pattern-previous--sync)
 - [Search](#search)
   - [`searchOpen` · async](#searchopenrepositoryid-rooturi-requestjson--async)
   - [`searchStep` · async](#searchstepid-size--async)
@@ -305,6 +308,23 @@ Replaces `{{title}}`, `{{date}}` and `{{time}}` in a template. `moment` is `[yea
 
 ```js
 RepositoryEngine.renderTemplate('{{date:dddd}}', 'Plan', moment, names, '', '')
+```
+
+### `formatDate(moment, names, pattern, fallback)` · sync
+
+Formats a date with the same tokens as `renderTemplate`. An empty `pattern` uses `fallback`; invalid `moment` or `names` return an empty string.
+
+### `checkTitleFormat(pattern)` · sync
+
+Checks a note-name format: `'no_date_token'` when it has no date token, `'invalid_chars'` when its literal text has a character a file name cannot hold (`\ / : * ? " < > |`), `''` when it is valid or empty.
+
+### `adjacentDailyTitle(titles, current, pattern, previous)` · sync
+
+Title of the closest earlier (`previous`) or later daily note among `titles`, ordered by the date each title holds under `pattern` (an empty or invalid pattern means `YYYY-MM-DD`). Only formats made of `YYYY YY MM M DD D` and literals can be read; the result is `''` when there is no neighbour or `current` does not match.
+
+```js
+RepositoryEngine.adjacentDailyTitle(['31-12-2025', '02-01-2026'], '02-01-2026', 'DD-MM-YYYY', true)
+// '31-12-2025'
 ```
 
 ### `titleTaken(existing, title, current)` · sync

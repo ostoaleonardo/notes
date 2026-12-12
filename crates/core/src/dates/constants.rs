@@ -23,3 +23,11 @@ pub mod issue {
 	pub const NO_DATE_TOKEN: &str = "no_date_token";
 	pub const INVALID_CHARS: &str = "invalid_chars";
 }
+
+pub const SHORT_YEAR_BASE: i32 = 2000;
+pub const SHORT_YEAR_WIDTH: usize = 2;
+pub const MAX_FLEXIBLE_DIGITS: usize = 2;
+pub const MONTH_KEY_FACTOR: i32 = 100;
+pub const YEAR_KEY_FACTOR: i32 = 10_000;
+pub const MAX_DAY: u32 = 31;
+pub const MAX_MONTH: u32 = 12;

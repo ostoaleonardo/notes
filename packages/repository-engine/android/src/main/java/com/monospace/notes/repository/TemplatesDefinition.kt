@@ -1,6 +1,7 @@
 package com.monospace.notes.repository
 
 import expo.modules.kotlin.modules.ModuleDefinitionBuilder
+import uniffi.engine.adjacentDailyTitle
 import uniffi.engine.checkTitleFormat
 import uniffi.engine.formatDate
 import uniffi.engine.renderTemplate
@@ -19,6 +20,15 @@ internal fun ModuleDefinitionBuilder.defineTemplates() {
 
     Function("formatDate") { moment: List<Int>, names: List<String>, pattern: String, fallback: String ->
         formatDate(moment, names, pattern, fallback)
+    }
+
+    Function("adjacentDailyTitle") {
+            titles: List<String>,
+            current: String,
+            pattern: String,
+            previous: Boolean
+        ->
+        adjacentDailyTitle(titles, current, pattern, previous)
     }
 
     Function("checkTitleFormat") { pattern: String -> checkTitleFormat(pattern) }
