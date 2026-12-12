@@ -2,14 +2,16 @@ mod code;
 mod compose;
 mod constants;
 mod frontmatter;
+mod lines;
 mod link_name;
 mod links;
 pub(crate) mod patterns;
 mod tags;
 mod yaml_emit;
 
-pub(crate) use code::code_segments;
+pub(crate) use code::{code_segments, map_outside_code};
 pub use compose::{Decomposed, NoteFields, compose, decompose};
+pub(crate) use lines::{Line, split_lines};
 pub use link_name::normalize;
 
 use crate::model::{ParsedNote, Tag};

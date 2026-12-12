@@ -38,6 +38,9 @@
   - [`linkMentions` · async](#linkmentionstext-title-aliases--async)
   - [`resolveLinks` · async](#resolvelinksrepositoryid-titles-aliases-paths-selfpath-texts--async)
   - [`renameLinksInBodies` · async](#renamelinksinbodiestitles-aliases-paths-folders-resolvefolders-targetpath-newtitle-bodies--async)
+  - [`planHeadingRenames` · async](#planheadingrenamesrepositoryid-titles-aliases-paths-previous-next-path--async)
+  - [`renameHeadingLinksInBodies` · async](#renameheadinglinksinbodiesrepositoryid-titles-aliases-paths-targetpath-renames-bodies-bodypaths--async)
+  - [`outgoingLinks` · async](#outgoinglinksrepositoryid-titles-aliases-paths-content-selfpath--async)
 - [Search](#search)
   - [`searchOpen` · async](#searchopenrepositoryid-rooturi-requestjson--async)
   - [`searchStep` · async](#searchstepid-size--async)
@@ -282,6 +285,18 @@ await RepositoryEngine.resolveLinks(id, [], [], [], 'Work/Plan.md', ['Roadmap#Q3
 ### `renameLinksInBodies(titles, aliases, paths, folders, resolveFolders, targetPath, newTitle, bodies)` · async
 
 Rewrites links after a rename. The first four arguments describe the notes as above, `resolveFolders` is the optional folder map used to disambiguate (or `null`), `targetPath` the renamed note, `newTitle` its new title and `bodies` the texts to rewrite. Returns the new texts in the same order.
+
+### `planHeadingRenames(repositoryId, titles, aliases, paths, previous, next, path)` · async
+
+Compares the headings of the saved note `path` before (`previous`) and after (`next`). Returns `{ renames: [{ from, to }], rewritten }`: headings renamed in place (same position and level, code ignored) and `next` with its own `#Heading` links updated, or `null` when no link changed. No renames when a heading was added or removed.
+
+### `renameHeadingLinksInBodies(repositoryId, titles, aliases, paths, targetPath, renames, bodies, bodyPaths)` · async
+
+Updates the `[[Note#Heading]]` links to the renamed headings of `targetPath` in other notes. `renames` is a list of `[from, to]` pairs. Each body is resolved against its own path in `bodyPaths`, so a bare `[[#Heading]]` in another note is left alone. Returns the new texts in order.
+
+### `outgoingLinks(repositoryId, titles, aliases, paths, content, selfPath)` · async
+
+Links of a note text, in order of appearance and without repeats: `{ key, path, title }`. `path` is `null` for missing notes (`key` is `missing:` plus the lowercase name). Links to the note itself, to attachments and inside code are skipped.
 
 ### `titleTaken(existing, title, current)` · sync
 

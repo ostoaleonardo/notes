@@ -16,7 +16,10 @@ const build = ({
     linking = [],
     mentioning = [],
     resolved = [],
-    sources = []
+    sources = [],
+    plan = { renames: [], rewritten: null },
+    renamedBodies = [],
+    outgoing = []
 } = {}) => {
     const findBacklinkPaths = jest.fn(async () => linking.map((note) => note.path))
     const findMentionPaths = jest.fn(async () => mentioning.map((note) => note.path))
@@ -24,6 +27,9 @@ const build = ({
     const loadEmbedSources = jest.fn(async () => sources)
     const collectEmbedSources = jest.fn(async () => sources)
     const linkMentions = jest.fn()
+    const planHeadings = jest.fn(async () => plan)
+    const renameHeadingBodies = jest.fn(async () => renamedBodies)
+    const listOutgoing = jest.fn(async () => outgoing)
     const index = createLinkIndex({
         coverage: { isCovered: covered },
         findBacklinkPaths,
@@ -31,7 +37,10 @@ const build = ({
         resolveLinkTexts,
         loadEmbedSources,
         collectEmbedSources,
-        linkMentions
+        linkMentions,
+        planHeadings,
+        renameHeadingBodies,
+        listOutgoing
     })
 
     return {
@@ -41,7 +50,10 @@ const build = ({
         resolveLinkTexts,
         loadEmbedSources,
         collectEmbedSources,
-        linkMentions
+        linkMentions,
+        planHeadings,
+        renameHeadingBodies,
+        listOutgoing
     }
 }
 
@@ -191,5 +203,77 @@ describe('link mentions through the core', () => {
         const text = await index.linkMentions('see Target', buildNote('Target'))
 
         expect(text).toBe('see [[Target]]')
+    })
+})
+
+describe('heading renames through the core', () => {
+    const renames = [{ from: 'Old', to: 'New' }]
+
+    test('plans the renames of a saved note sending only uncovered notes', async () => {
+        const notes = [buildNote('a'), buildNote('b')]
+        const plan = { renames, rewritten: '## New' }
+        const { index, planHeadings } = build({ covered: (note) => note.path === 'a.md', plan })
+
+        const found = await index.planHeadingRenames({
+            previous: '## Old',
+            next: '## New',
+            path: 'self.md',
+            notes,
+            repositoryId: 'repo'
+        })
+
+        expect(planHeadings).toHaveBeenCalledWith('repo', [notes[1]], '## Old', '## New', 'self.md')
+        expect(found).toBe(plan)
+    })
+
+    test('rewrites the bodies with the paths they belong to', async () => {
+        const notes = [buildNote('a')]
+        const { index, renameHeadingBodies } = build({ renamedBodies: ['[[T#New]]'] })
+
+        const found = await index.renameHeadingLinks({
+            targetPath: 'T.md',
+            renames,
+            bodies: ['[[T#Old]]'],
+            paths: ['a.md'],
+            notes,
+            repositoryId: 'repo'
+        })
+
+        expect(renameHeadingBodies).toHaveBeenCalledWith('repo', [], 'T.md', renames, ['[[T#Old]]'], ['a.md'])
+        expect(found).toEqual(['[[T#New]]'])
+    })
+
+    test('skips the core when there are no bodies to rewrite', async () => {
+        const { index, renameHeadingBodies } = build()
+
+        const found = await index.renameHeadingLinks({
+            targetPath: 'T.md',
+            renames,
+            bodies: [],
+            paths: [],
+            notes: [],
+            repositoryId: 'repo'
+        })
+
+        expect(found).toEqual([])
+        expect(renameHeadingBodies).not.toHaveBeenCalled()
+    })
+})
+
+describe('outgoing links through the core', () => {
+    test('lists the links of a text sending only uncovered notes', async () => {
+        const notes = [buildNote('a'), buildNote('b')]
+        const outgoing = [{ key: 'b.md', path: 'b.md', title: 'b' }]
+        const { index, listOutgoing } = build({ covered: (note) => note.path === 'a.md', outgoing })
+
+        const found = await index.findOutgoingLinks({
+            content: '[[b]]',
+            selfPath: 'a.md',
+            notes,
+            repositoryId: 'repo'
+        })
+
+        expect(listOutgoing).toHaveBeenCalledWith('repo', [notes[1]], '[[b]]', 'a.md')
+        expect(found).toBe(outgoing)
     })
 })

@@ -5,8 +5,8 @@ use crate::convert::{count_u32, millis_u64};
 use crate::error::Result;
 use crate::index::{Candidate, Facets, Index};
 use crate::links::{
-	Candidate as LinkCandidate, FolderPathByNote, LinkNote, NoteIndex, ResolvedLink, apply_overlay,
-	find_backlinks, find_mentions, link_names, mention_names,
+	Candidate as LinkCandidate, FolderPathByNote, LinkNote, NoteIndex, OutgoingLink, ResolvedLink,
+	apply_overlay, find_backlinks, find_mentions, link_names, mention_names, outgoing_links,
 };
 use crate::model::{
 	BatchStats, IndexedNote, IndexedNotes, NoteFile, NoteInput, NoteRef, QueryResult,
@@ -176,6 +176,19 @@ impl Engine {
 				}
 			})
 			.collect())
+	}
+
+	pub fn outgoing_links(
+		&self,
+		content: &str,
+		self_path: &str,
+		overlay: &[LinkNote],
+	) -> Result<Vec<OutgoingLink>> {
+		let index = self.open()?;
+		let (notes, folders) = linked_notes(&index, overlay)?;
+		let resolver = NoteIndex::new(&notes);
+
+		Ok(outgoing_links(content, self_path, &resolver, &folders))
 	}
 
 	pub fn mentions(

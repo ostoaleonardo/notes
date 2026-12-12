@@ -44,6 +44,16 @@ module.exports = {
         collectEmbedSources: async (repositoryId, overlay, selfPath, text) => [
             ...collectSources(text, overlay, selfPath).values()
         ],
-        linkMentions: async (text, target) => linkMentions(text, target)
+        linkMentions: async (text, target) => linkMentions(text, target),
+        planHeadings: async () => ({ renames: [], rewritten: null }),
+        renameHeadingBodies: async (repositoryId, overlay, targetPath, renames, bodies) => {
+            const title = overlay.find((note) => note.path === targetPath)?.title
+
+            return bodies.map((body) => renames.reduce(
+                (text, { from, to }) => text.replace(`[[${title}#${from}]]`, `[[${title}#${to}]]`),
+                body
+            ))
+        },
+        listOutgoing: async () => []
     })
 }

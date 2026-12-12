@@ -1,10 +1,10 @@
 use super::constants::LINE_FEED;
-use super::lines::{Line, split_lines};
 use crate::syntax::code_segments;
 use crate::syntax::patterns::{
 	BLOCK_ID_STANDALONE, BLOCK_ID_TRAILING, BLOCK_STANDALONE_ID_GROUP, BLOCK_TRAILING_ID_GROUP,
 	HEADING_PREFIX, LIST_ITEM,
 };
+use crate::syntax::{Line, split_lines};
 use std::borrow::Cow;
 
 type Group<'a> = Vec<Line<'a>>;

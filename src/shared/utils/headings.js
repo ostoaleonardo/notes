@@ -1,12 +1,8 @@
 import { HEADING_PATTERN } from '@/shared/constants/headings'
-import { WIKI_LINK_ANCHOR_SEPARATOR, WIKI_LINK_PATTERN } from '@/shared/constants/wiki-links'
-import { BLOCK_ANCHOR_PREFIX } from '@/shared/constants/block-refs'
 import { WHITESPACE_RUN_PATTERN } from '@/shared/constants/markdown-patterns'
 
-import { getCodeRanges, isInsideRanges, mapOutsideCode } from '@/shared/utils/outside-code'
+import { getCodeRanges, isInsideRanges } from '@/shared/utils/outside-code'
 import { getVisibleTree, markChildren } from '@/shared/utils/collapsible-tree'
-import { extractWikiLinkTexts } from '@/shared/utils/note-links'
-import { resolveWikiLinks } from '@/shared/utils/wiki-links'
 import { splitLines } from '@/shared/utils/split-lines'
 
 export const normalizeHeading = (text) => (
@@ -44,43 +40,3 @@ export const buildOutline = (headings) => {
 const getHeadingKey = (item) => item.index
 
 export const getVisibleOutline = (items, collapsed) => getVisibleTree(items, collapsed, getHeadingKey)
-
-export const findHeadingRenames = (previous, next) => {
-    const before = findHeadings(previous)
-    const after = findHeadings(next)
-
-    if (before.length !== after.length) return []
-
-    return before.flatMap((heading, index) => {
-        const current = after[index]
-        const renamed = current.level === heading.level && current.text !== heading.text
-        return renamed ? [{ from: heading.text, to: current.text }] : []
-    })
-}
-
-export const renameHeadingLinks = (content, targetPath, renames, resolved) => {
-    if (!content || !renames.length) return content
-
-    const targets = new Map(renames.map(({ from, to }) => [normalizeHeading(from), to]))
-
-    return mapOutsideCode(content, (segment) => segment.replace(WIKI_LINK_PATTERN, (match, linkText, alias) => {
-        const { note, target, anchor } = resolved.get(linkText)
-        if (note?.path !== targetPath || !anchor || anchor.startsWith(BLOCK_ANCHOR_PREFIX)) return match
-
-        const renamed = targets.get(normalizeHeading(anchor))
-        if (renamed === undefined) return match
-
-        const link = `${target}${WIKI_LINK_ANCHOR_SEPARATOR}${renamed}`
-        return alias === undefined ? `[[${link}]]` : `[[${link}|${alias}]]`
-    }))
-}
-
-export const planHeadingRenames = ({ previous, next, path, notes, folderPathByNote }) => {
-    const renames = findHeadingRenames(previous || '', next || '')
-    if (!renames.length) return { renames, rewritten: null }
-
-    const resolved = resolveWikiLinks(extractWikiLinkTexts(next), notes, folderPathByNote, path)
-    const rewritten = renameHeadingLinks(next, path, renames, resolved)
-
-    return { renames, rewritten: rewritten === next ? null : rewritten }
-}

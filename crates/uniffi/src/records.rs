@@ -1,7 +1,8 @@
 use crate::constants::ERROR_PROPERTIES_NOT_OBJECT;
 use engine::embeds::EmbedSource;
 use engine::error::ErrorCode;
-use engine::links::{LinkNote, ResolvedLink};
+use engine::headings::{HeadingPlan, HeadingRename};
+use engine::links::{LinkNote, OutgoingLink, ResolvedLink};
 use engine::merge::{NoteMerge, NoteParts};
 use engine::model::{self, FileStamp, IndexedNotes, SaveRequest, SourceFile, SyncStats};
 use engine::repository::{DirEntry, MoveResult};
@@ -214,6 +215,25 @@ pub struct EmbedSource {
 	pub title: String,
 	pub anchor: String,
 	pub text: String,
+}
+
+#[uniffi::remote(Record)]
+pub struct HeadingRename {
+	pub from: String,
+	pub to: String,
+}
+
+#[uniffi::remote(Record)]
+pub struct HeadingPlan {
+	pub renames: Vec<HeadingRename>,
+	pub rewritten: Option<String>,
+}
+
+#[uniffi::remote(Record)]
+pub struct OutgoingLink {
+	pub key: String,
+	pub path: Option<String>,
+	pub title: String,
 }
 
 #[uniffi::remote(Record)]

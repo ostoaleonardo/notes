@@ -13,7 +13,10 @@ export const createLinkIndex = ({
     resolveLinkTexts,
     loadEmbedSources,
     collectEmbedSources,
-    linkMentions
+    linkMentions,
+    planHeadings,
+    renameHeadingBodies,
+    listOutgoing
 }) => {
     const overlayOf = (target, notes) => {
         const named = target.title !== undefined
@@ -81,7 +84,31 @@ export const createLinkIndex = ({
         return backlinks
     }
 
-    return { findBacklinks, findMentions, resolveLinks, embedSources, collectEmbeds, linkMentions }
+    const planHeadingRenames = ({ previous, next, path, notes, repositoryId }) => (
+        planHeadings(repositoryId, uncovered(notes), previous, next, path)
+    )
+
+    const renameHeadingLinks = async ({ targetPath, renames, bodies, paths, notes, repositoryId }) => {
+        if (!bodies.length) return []
+
+        return renameHeadingBodies(repositoryId, uncovered(notes), targetPath, renames, bodies, paths)
+    }
+
+    const findOutgoingLinks = ({ content, selfPath, notes, repositoryId }) => (
+        listOutgoing(repositoryId, uncovered(notes), content, selfPath)
+    )
+
+    return {
+        findBacklinks,
+        findMentions,
+        resolveLinks,
+        embedSources,
+        collectEmbeds,
+        linkMentions,
+        planHeadingRenames,
+        renameHeadingLinks,
+        findOutgoingLinks
+    }
 }
 
 export const linkIndex = createLinkIndex({
@@ -128,5 +155,42 @@ export const linkIndex = createLinkIndex({
         text,
         target.title || '',
         getAliases(target)
-    )
+    ),
+    planHeadings: async (repositoryId, overlay, previous, next, path) => {
+        const { renames, rewritten } = await repositoryEngine.planHeadingRenames(
+            repositoryId,
+            overlay.map((note) => note.title || ''),
+            overlay.map(getAliases),
+            overlay.map((note) => note.path),
+            previous || '',
+            next || '',
+            path
+        )
+
+        return { renames, rewritten: rewritten ?? null }
+    },
+    renameHeadingBodies: (repositoryId, overlay, targetPath, renames, bodies, paths) => (
+        repositoryEngine.renameHeadingLinksInBodies(
+            repositoryId,
+            overlay.map((note) => note.title || ''),
+            overlay.map(getAliases),
+            overlay.map((note) => note.path),
+            targetPath,
+            renames.map(({ from, to }) => [from, to]),
+            bodies,
+            paths
+        )
+    ),
+    listOutgoing: async (repositoryId, overlay, content, selfPath) => {
+        const links = await repositoryEngine.outgoingLinks(
+            repositoryId,
+            overlay.map((note) => note.title || ''),
+            overlay.map(getAliases),
+            overlay.map((note) => note.path),
+            content || '',
+            selfPath
+        )
+
+        return links.map(({ key, path, title }) => ({ key, path: path ?? undefined, title }))
+    }
 })

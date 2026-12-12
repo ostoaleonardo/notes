@@ -83,6 +83,20 @@ pub fn code_segments(text: &str) -> Vec<Range<usize>> {
 	segments
 }
 
+pub fn map_outside_code(text: &str, mut transform: impl FnMut(&str) -> String) -> String {
+	let mut out = String::with_capacity(text.len());
+	let mut cursor = 0;
+
+	for code in code_segments(text) {
+		out.push_str(&transform(&text[cursor..code.start]));
+		out.push_str(&text[code.clone()]);
+		cursor = code.end;
+	}
+
+	out.push_str(&transform(&text[cursor..]));
+	out
+}
+
 #[derive(Clone, Copy)]
 struct Fence {
 	marker: u8,

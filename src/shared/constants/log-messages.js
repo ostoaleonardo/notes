@@ -14,6 +14,8 @@ export const LOG_MESSAGES = {
     ERROR_LOADING_APP: 'error loading app',
     ERROR_LOADING_EDITOR_FONTS: 'error loading editor fonts',
     ERROR_LOADING_NOTES: 'error loading notes',
+    ERROR_LOADING_OUTGOING_LINKS: 'error loading outgoing links',
+    ERROR_PLANNING_HEADING_RENAMES: 'error planning heading renames',
     ERROR_LOADING_REPOSITORIES: 'error loading repositories',
     ERROR_MIGRATING_LEGACY_NOTE_IMAGE: 'error migrating legacy note image',
     ERROR_OPENING_FILE: 'error opening file',

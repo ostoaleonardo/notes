@@ -17,7 +17,7 @@ import { useFolders } from '@/shared/hooks/use-folders'
 import { useRedirectWhenMissing } from '@/shared/hooks/use-redirect-when-missing'
 import { useExternalNoteSync } from '@/features/editor/native/hooks/use-external-note-sync'
 import { noteBodies } from '@/shared/utils/note-body'
-import { planHeadingRenames } from '@/shared/utils/headings'
+import { linkIndex } from '@/shared/utils/link-index'
 import { isDraftSaved, toDraft, toSavedSnapshot } from '@/shared/utils/note-draft'
 import { logError } from '@/shared/utils/log-error'
 
@@ -31,7 +31,7 @@ export const NoteScreen = () => {
     const params = useLocalSearchParams()
     const { slug } = params
     const anchor = params[ANCHOR_PARAM]
-    const { loading: repositoriesLoading } = useFolders()
+    const { loading: repositoriesLoading, activeRepository } = useFolders()
     const { saveWithLinkCheck, ...renameDialogProps } = useWikiLinkRenameConfirm()
 
     const {
@@ -153,16 +153,8 @@ export const NoteScreen = () => {
     }
 
     const markSaved = (savedContent) => {
-        const { renames, rewritten } = planHeadingRenames({
-            previous: savedRef.current.note,
-            next: savedContent,
-            path: pathRef.current,
-            notes,
-            folderPathByNote
-        })
-
-        if (renames.length) propagateHeadingRename(pathRef.current, renames, notes, folderPathByNote)
-        if (rewritten) setNote((current) => (current === savedContent ? rewritten : current))
+        const previous = savedRef.current.note
+        const savedPath = pathRef.current
 
         savedRef.current = toSavedSnapshot({
             note: savedContent,
@@ -171,6 +163,20 @@ export const NoteScreen = () => {
             invalidFrontmatter,
             rawFrontmatter
         })
+
+        linkIndex
+            .planHeadingRenames({
+                previous,
+                next: savedContent,
+                path: savedPath,
+                notes,
+                repositoryId: activeRepository.id
+            })
+            .then(({ renames, rewritten }) => {
+                if (renames.length) propagateHeadingRename(savedPath, renames, notes, folderPathByNote)
+                if (rewritten) setNote((current) => (current === savedContent ? rewritten : current))
+            })
+            .catch((error) => logError(LOG_MESSAGES.ERROR_PLANNING_HEADING_RENAMES, error))
     }
 
     const noteExists = useMemo(() => notes.some((n) => n.path === currentPath), [notes, currentPath])

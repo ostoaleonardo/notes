@@ -46,3 +46,13 @@ internal object AttachmentKeys {
     const val LOCATION = "location"
     const val FOLDER_NAME = "folderName"
 }
+
+internal object LinkKeys {
+    const val RENAMES = "renames"
+    const val REWRITTEN = "rewritten"
+    const val FROM = "from"
+    const val TO = "to"
+    const val KEY = "key"
+    const val PATH = "path"
+    const val TITLE = "title"
+}

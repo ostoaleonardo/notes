@@ -366,7 +366,7 @@ describe('plan wiki link rename', () => {
             bodies
         })
 
-        expect(rewriteBodies).toHaveBeenCalledWith(['see [[Old]]'])
+        expect(rewriteBodies).toHaveBeenCalledWith(['see [[Old]]'], ['Linker.md'])
         expect(changedNotes.map((note) => note.path)).toEqual([linker.path])
     })
 

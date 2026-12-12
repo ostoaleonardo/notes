@@ -116,7 +116,9 @@ export const planWikiLinkRename = async ({
         note.path !== targetPath && (!bodies || bodies.has(note.path))
     ))
     const originals = candidates.map((note) => bodyOf(note, bodies))
-    const rewritten = candidates.length ? await rewriteBodies(originals) : []
+    const rewritten = candidates.length
+        ? await rewriteBodies(originals, candidates.map((note) => note.path))
+        : []
     const renamed = new Map()
 
     candidates.forEach((note, index) => {

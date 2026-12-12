@@ -11,3 +11,4 @@ pub const MENTION_EXCLUDED_PREFIX: &str = "#";
 pub const MENTION_EXISTING_LINKS: &str = r"\[\[[^\]]*\]\]|\[[^\]]*\]\([^)]*\)";
 pub const MENTION_FLAGS: &str = "i";
 pub const REGEX_SPECIAL_CHARS: &str = r".*+?^${}()|[]\";
+pub const MISSING_KEY_PREFIX: &str = "missing:";

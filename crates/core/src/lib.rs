@@ -7,6 +7,7 @@ mod convert;
 pub mod embeds;
 pub mod engine;
 pub mod error;
+pub mod headings;
 pub mod index;
 pub mod lifecycle;
 pub mod links;

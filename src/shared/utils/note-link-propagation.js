@@ -1,5 +1,3 @@
-import { renameHeadingLinks } from '@/shared/utils/headings'
-import { extractWikiLinkTexts } from '@/shared/utils/note-links'
 import { linkIndex } from '@/shared/utils/link-index'
 import { noteBodies } from '@/shared/utils/note-body'
 import { planMovedNoteLinks, planWikiLinkRename, writeChangedNotes } from '@/shared/utils/note-operations'
@@ -46,16 +44,14 @@ export const createLinkPropagation = ({ latest, setNotes, fileStorage }) => {
             folderPathByNote,
             currentNotes: latest().notes,
             bodies: await loadLinkingBodies(targetPath, notes),
-            rewriteBodies: async (texts) => {
-                const resolved = await linkIndex.resolveLinks(
-                    texts.flatMap(extractWikiLinkTexts),
-                    notes,
-                    latest().folders[0]?.repositoryId,
-                    targetPath
-                )
-
-                return texts.map((content) => renameHeadingLinks(content, targetPath, renames, resolved))
-            }
+            rewriteBodies: (texts, paths) => linkIndex.renameHeadingLinks({
+                targetPath,
+                renames,
+                bodies: texts,
+                paths,
+                notes,
+                repositoryId: latest().folders[0]?.repositoryId
+            })
         }))
     )
 

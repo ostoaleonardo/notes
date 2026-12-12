@@ -1,4 +1,4 @@
-import { memo, useCallback, useState } from 'react'
+import { memo, useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { ListItem } from '@/ui/list-item'
@@ -6,12 +6,16 @@ import { ListSheet } from '@/ui/modal/list-sheet'
 import { useTheme } from '@/ui/hooks/use-theme'
 
 import { useBottomSheet } from '@/shared/hooks/use-bottom-sheet'
+import { useFolders } from '@/shared/hooks/use-folders'
 import { useNotes } from '@/shared/hooks/use-notes'
 import { getEditorPath } from '@/shared/utils/editor-path'
-import { findOutgoingLinks } from '@/shared/utils/outgoing-links'
+import { linkIndex } from '@/shared/utils/link-index'
+import { logError } from '@/shared/utils/log-error'
 import { pushOnce } from '@/shared/utils/navigation'
 
 import { ArrowForward } from '@/icons/arrow-forward'
+
+import { LOG_MESSAGES } from '@/shared/constants/log-messages'
 
 const OutgoingLinkItem = memo(({ item, onPress }) => {
     const { colors } = useTheme()
@@ -35,12 +39,18 @@ export const OutgoingLinksSheet = memo(({
     onClose
 }) => {
     const { t } = useTranslation()
-    const { notes, folderPathByNote } = useNotes()
+    const { notes } = useNotes()
+    const { activeRepository } = useFolders()
     const sheet = useBottomSheet()
 
-    const [links] = useState(() => (
-        findOutgoingLinks(content, selfPath, notes, folderPathByNote)
-    ))
+    const [links, setLinks] = useState([])
+
+    useEffect(() => {
+        linkIndex
+            .findOutgoingLinks({ content, selfPath, notes, repositoryId: activeRepository.id })
+            .then(setLinks)
+            .catch((error) => logError(LOG_MESSAGES.ERROR_LOADING_OUTGOING_LINKS, error))
+    }, [content, selfPath, notes, activeRepository.id])
 
     const onPress = useCallback((path) => {
         sheet.onClose()

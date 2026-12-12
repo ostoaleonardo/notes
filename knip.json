@@ -6,6 +6,7 @@
         "app/**/*.js",
         "plugins/*.js",
         "scripts/*.js",
+        "jest/*.js",
         "src/shared/hooks/use-dev-menu.js",
         "src/**/__perf__/*.perf.js"
       ],
