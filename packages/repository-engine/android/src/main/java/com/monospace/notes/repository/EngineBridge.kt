@@ -12,7 +12,9 @@ internal fun indexDatabase(context: Context, repositoryId: String): File = File(
 )
 
 fun openEngine(context: Context, repositoryId: String): Engine =
-    Engine(indexDatabase(context, repositoryId).path, Locale.getDefault().toLanguageTag())
+    Engine(indexDatabase(context, repositoryId).path, localeTag())
+
+fun localeTag(): String = Locale.getDefault().toLanguageTag()
 
 fun toValue(raw: Any?): Value = when (raw) {
     null -> Value.Null

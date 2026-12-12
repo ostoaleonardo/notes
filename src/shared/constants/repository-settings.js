@@ -7,11 +7,6 @@ export const NEW_FILE_LOCATIONS = {
     FOLDER: 'folder'
 }
 
-export const ATTACHMENT_PATHS = {
-    ROOT: '/',
-    SAME_FOLDER: './'
-}
-
 export const REPOSITORY_SETTING_KEYS = {
     newFileLocation: SETTING_KEYS.NEW_FILE_LOCATION,
     newFileFolderPath: SETTING_KEYS.NEW_FILE_FOLDER_PATH,

@@ -8,6 +8,8 @@ import expo.modules.kotlin.modules.ModuleDefinitionBuilder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import uniffi.engine.AttachmentEntry
+import uniffi.engine.attachmentListing
 import uniffi.engine.folderTree
 import uniffi.engine.newRepository
 import java.io.File
@@ -54,13 +56,25 @@ internal fun ModuleDefinitionBuilder.defineStorage(runtime: RepositoryRuntime) =
 
     AsyncFunction("listAttachments") Coroutine { repositoryId: String ->
         withContext(Dispatchers.IO) {
-            val found = mutableListOf<Triple<String, String, String>>()
+            val found = mutableListOf<AttachmentEntry>()
             walkAttachments(rootFile(rootOf(repositoryId)), "", found)
+            val listing = attachmentListing(found, localeTag())
 
             mapOf(
-                ColumnKeys.URIS to found.map { it.first },
-                ColumnKeys.NAMES to found.map { it.second },
-                ColumnKeys.FOLDERS to found.map { it.third }
+                AttachmentKeys.FILES to listing.files.map {
+                    mapOf(
+                        AttachmentKeys.ID to it.id,
+                        AttachmentKeys.URI to it.uri,
+                        AttachmentKeys.FOLDER to it.folder,
+                        AttachmentKeys.FILENAME to it.filename,
+                        AttachmentKeys.NAME to it.name,
+                        AttachmentKeys.EXTENSION to it.extension,
+                        AttachmentKeys.KIND to it.kind,
+                        AttachmentKeys.MIME_TYPE to it.mimeType
+                    )
+                },
+                AttachmentKeys.MEDIA_FILENAMES to listing.media.map { it.filename },
+                AttachmentKeys.MEDIA_URIS to listing.media.map { it.uri }
             )
         }
     }

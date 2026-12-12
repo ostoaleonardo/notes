@@ -8,8 +8,6 @@ internal const val EXTERNAL_STORAGE_AUTHORITY = "com.android.externalstorage.doc
 internal const val PRIMARY_VOLUME = "primary"
 internal const val VOLUME_SEPARATOR = ":"
 internal const val PATH_SEPARATOR = "/"
-internal const val HIDDEN_PREFIX = "."
-internal const val NOTE_EXTENSION = ".md"
 
 internal object EntryKeys {
     const val URI = "uri"
@@ -31,4 +29,20 @@ internal object ColumnKeys {
 internal object RootKeys {
     const val NAME = "name"
     const val PATH = "path"
+}
+
+internal object AttachmentKeys {
+    const val FILES = "files"
+    const val ID = "id"
+    const val URI = "uri"
+    const val FOLDER = "folder"
+    const val FILENAME = "filename"
+    const val NAME = "name"
+    const val EXTENSION = "extension"
+    const val KIND = "kind"
+    const val MIME_TYPE = "mimeType"
+    const val MEDIA_FILENAMES = "mediaFilenames"
+    const val MEDIA_URIS = "mediaUris"
+    const val LOCATION = "location"
+    const val FOLDER_NAME = "folderName"
 }

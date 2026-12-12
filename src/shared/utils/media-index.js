@@ -8,10 +8,10 @@ export const invalidateMediaIndex = () => {
     cached = null
 }
 
-export const getAttachmentEntries = (repositoryId, scanAttachments) => {
-    if (cached?.repositoryId !== repositoryId) cached = { repositoryId, entries: scanAttachments(repositoryId) }
+export const getAttachmentListing = (repositoryId, scanAttachments) => {
+    if (cached?.repositoryId !== repositoryId) cached = { repositoryId, listing: scanAttachments(repositoryId) }
 
-    return cached.entries
+    return cached.listing
 }
 
 AppState.addEventListener('change', (state) => {

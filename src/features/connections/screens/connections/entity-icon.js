@@ -1,6 +1,6 @@
 import { createElement } from 'react'
 
-import { getFileKind } from '@/shared/utils/attachments'
+import { getFileKind } from '@/shared/utils/file-kind'
 
 import { ArrowBack } from '@/icons/arrow-back'
 import { ArrowForward } from '@/icons/arrow-forward'

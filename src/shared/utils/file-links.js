@@ -1,4 +1,4 @@
-import { getFileKind } from '@/shared/utils/attachments'
+import { getFileKind } from '@/shared/utils/file-kind'
 
 import { FILE_LINK_SCHEME } from '@/shared/constants/file-links'
 import { WIKI_LINK_ANCHOR_SEPARATOR } from '@/shared/constants/wiki-links'

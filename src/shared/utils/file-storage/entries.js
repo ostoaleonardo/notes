@@ -84,9 +84,9 @@ export const noteModified = (repositoryId, folderPath, filename) => (
 )
 
 export const scanAttachments = async (repositoryId) => {
-    const { uris, names, folders } = await repositoryEngine.listAttachments(repositoryId)
+    const { files, mediaFilenames, mediaUris } = await repositoryEngine.listAttachments(repositoryId)
 
-    return names.map((filename, index) => ({ filename, uri: uris[index], folder: folders[index] }))
+    return { files, media: new Map(mediaFilenames.map((name, index) => [name, mediaUris[index]])) }
 }
 
 export const importImageFile = async ({ repositoryId, folderPath, sourceUri, mimeType }) => {

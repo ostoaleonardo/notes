@@ -4,7 +4,6 @@ export const EMBED_AUDIO_PATTERN = /\.(mp3|wav|m4a|ogg|flac|3gp)$/i
 export const EMBED_VIDEO_PATTERN = /\.(mp4|webm|ogv|mov|mkv)$/i
 export const EMBED_PDF_PATTERN = /\.pdf$/i
 export const EMBED_PDF_PAGE_PATTERN = /(?:^|&)page=(\d+)/
-export const EMBED_MEDIA_PATTERN = /\.(png|jpe?g|gif|webp|svg|bmp|avif|mp3|wav|m4a|ogg|flac|3gp|mp4|webm|ogv|mov|mkv|pdf)$/i
 export const EMBED_MEDIA_MAX_BYTES = 10 * 1024 * 1024
 export const EMBED_PLAYER_PRELOAD = 'metadata'
 export const EMBED_VIDEO_FRAME_FRAGMENT = '#t=0.001'

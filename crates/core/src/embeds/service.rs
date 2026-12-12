@@ -1,6 +1,6 @@
 use super::constants::MAX_DEPTH;
 use super::extract_source;
-use crate::connections::is_file_link_target;
+use crate::attachments::is_file_link_target;
 use crate::engine::{Engine, linked_notes, read_bodies};
 use crate::error::Result;
 use crate::links::{LinkNote, NoteIndex};

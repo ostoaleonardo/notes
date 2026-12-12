@@ -2,16 +2,15 @@ import { useCallback } from 'react'
 
 import { useFileStorage } from './use-file-storage'
 import { useFolders } from './use-folders'
-import { buildFileRows, filterFileEntries } from '@/shared/utils/attachments'
-import { getAttachmentEntries } from '@/shared/utils/media-index'
+import { getAttachmentListing } from '@/shared/utils/media-index'
 
 export const useAttachmentFiles = () => {
     const { activeRepository } = useFolders()
     const { scanAttachments } = useFileStorage()
 
     return useCallback(async () => {
-        const entries = await getAttachmentEntries(activeRepository.id, scanAttachments)
+        const { files } = await getAttachmentListing(activeRepository.id, scanAttachments)
 
-        return buildFileRows(filterFileEntries(entries))
+        return files
     }, [activeRepository, scanAttachments])
 }

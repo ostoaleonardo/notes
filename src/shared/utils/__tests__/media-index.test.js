@@ -1,6 +1,6 @@
-import { getAttachmentEntries, invalidateMediaIndex } from '../media-index'
+import { getAttachmentListing, invalidateMediaIndex } from '../media-index'
 
-const buildScan = () => jest.fn(async (uri) => [{ filename: 'photo.png', uri: `${uri}/photo.png`, folder: '' }])
+const buildScan = () => jest.fn(async (uri) => ({ files: [{ filename: 'photo.png', uri: `${uri}/photo.png`, folder: '' }] }))
 
 describe('media index', () => {
     beforeEach(() => invalidateMediaIndex())
@@ -8,17 +8,17 @@ describe('media index', () => {
     test('scans the folder only once while it is cached', async () => {
         const scan = buildScan()
 
-        await getAttachmentEntries('root', scan)
-        const entries = await getAttachmentEntries('root', scan)
+        await getAttachmentListing('root', scan)
+        const listing = await getAttachmentListing('root', scan)
 
         expect(scan).toHaveBeenCalledTimes(1)
-        expect(entries[0].uri).toBe('root/photo.png')
+        expect(listing.files[0].uri).toBe('root/photo.png')
     })
 
     test('shares one scan between calls made while it is running', async () => {
         const scan = buildScan()
 
-        await Promise.all([getAttachmentEntries('root', scan), getAttachmentEntries('root', scan)])
+        await Promise.all([getAttachmentListing('root', scan), getAttachmentListing('root', scan)])
 
         expect(scan).toHaveBeenCalledTimes(1)
     })
@@ -26,9 +26,9 @@ describe('media index', () => {
     test('scans again after the index is invalidated', async () => {
         const scan = buildScan()
 
-        await getAttachmentEntries('root', scan)
+        await getAttachmentListing('root', scan)
         invalidateMediaIndex()
-        await getAttachmentEntries('root', scan)
+        await getAttachmentListing('root', scan)
 
         expect(scan).toHaveBeenCalledTimes(2)
     })
@@ -36,8 +36,8 @@ describe('media index', () => {
     test('scans again when the folder root changes', async () => {
         const scan = buildScan()
 
-        await getAttachmentEntries('root', scan)
-        await getAttachmentEntries('other', scan)
+        await getAttachmentListing('root', scan)
+        await getAttachmentListing('other', scan)
 
         expect(scan).toHaveBeenCalledTimes(2)
     })

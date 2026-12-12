@@ -22,6 +22,7 @@ class RepositoryEngineModule : Module() {
         defineVersions(repositoryRuntime)
         defineState(repositoryRuntime)
         defineNames(repositoryRuntime)
+        defineAttachments()
         defineSearch(repositoryRuntime)
     }
 }

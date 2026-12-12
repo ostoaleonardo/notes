@@ -1,3 +1,4 @@
+pub mod attachments;
 pub mod clock;
 pub mod collation;
 pub mod connections;

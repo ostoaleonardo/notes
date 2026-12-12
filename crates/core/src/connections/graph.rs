@@ -1,8 +1,6 @@
-use super::constants::{
-	ANCHOR_SEPARATOR, EXTENSION_SEPARATOR, FILE_EXTENSIONS, FOLDER_SEPARATOR, MISSING_PREFIX,
-	NOTE_EXTENSION,
-};
+use super::constants::{ANCHOR_SEPARATOR, FOLDER_SEPARATOR, MISSING_PREFIX, NOTE_EXTENSION};
 use super::model::{AttachmentFile, NoteRecord};
+use crate::attachments::{find_file_index, is_file_link_target};
 use crate::collation::SortKeys;
 use crate::links::{FolderPathByNote, LinkNote, NoteIndex};
 use std::collections::{HashMap, HashSet};
@@ -55,38 +53,6 @@ pub struct Graph {
 	pub folder_counts: HashMap<String, u32>,
 	pub folders: HashSet<String>,
 	pub children: HashMap<String, Children>,
-}
-
-pub fn is_file_link_target(link_text: &str) -> bool {
-	file_link_name(link_text).is_some_and(has_known_extension)
-}
-
-fn file_link_name(link_text: &str) -> Option<&str> {
-	link_text.split(ANCHOR_SEPARATOR).next().map(str::trim)
-}
-
-fn has_known_extension(name: &str) -> bool {
-	name.rfind(EXTENSION_SEPARATOR).is_some_and(|dot| {
-		let extension = name[dot + EXTENSION_SEPARATOR.len_utf8()..].to_lowercase();
-		FILE_EXTENSIONS.contains(&extension.as_str())
-	})
-}
-
-fn find_file_by_target(files: &[FileNode], target: &str) -> Option<usize> {
-	let wanted = format!("{FOLDER_SEPARATOR}{}", target.trim().to_lowercase());
-
-	files.iter().position(|file| {
-		let full = if file.folder.is_empty() {
-			format!("{FOLDER_SEPARATOR}{}", file.filename)
-		} else {
-			format!(
-				"{FOLDER_SEPARATOR}{}{FOLDER_SEPARATOR}{}",
-				file.folder, file.filename
-			)
-		};
-
-		full.to_lowercase().ends_with(&wanted)
-	})
 }
 
 pub fn display_title(record: &NoteRecord) -> String {
@@ -257,12 +223,9 @@ impl Graph {
 		let mut targets: Vec<&str> = Vec::new();
 
 		for text in links {
-			let Some(name) = file_link_name(text) else {
-				continue;
-			};
-			let target = text.split(ANCHOR_SEPARATOR).next().unwrap_or(name);
+			let target = text.split(ANCHOR_SEPARATOR).next().unwrap_or(text);
 
-			if has_known_extension(name) && !targets.contains(&target) {
+			if is_file_link_target(text) && !targets.contains(&target) {
 				targets.push(target);
 			}
 		}
@@ -270,8 +233,12 @@ impl Graph {
 		let mut found: Vec<usize> = Vec::new();
 
 		for target in targets {
-			if let Some(file) = find_file_by_target(&self.files, target)
-				&& !found.contains(&file)
+			if let Some(file) = find_file_index(
+				self.files
+					.iter()
+					.map(|file| (file.folder.as_str(), file.filename.as_str())),
+				target,
+			) && !found.contains(&file)
 			{
 				found.push(file);
 				self.file_notes[file].push(position);

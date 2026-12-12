@@ -203,11 +203,20 @@ jest.mock('repository-engine', () => {
                 walk(uri, '')
 
                 return {
-                    uris: found.map((file) => file.uri),
-                    names: found.map((file) => file.name),
-                    folders: found.map((file) => file.folder)
+                    files: found.map(({ uri: fileUri, name, folder }) => ({
+                        uri: fileUri,
+                        filename: name,
+                        folder
+                    })),
+                    mediaFilenames: found.map((file) => file.name),
+                    mediaUris: found.map((file) => file.uri)
                 }
             },
+            resolveAttachmentTarget: jest.fn(),
+            findAttachmentIndex: jest.fn(),
+            sanitizeAttachmentFolder: jest.fn(),
+            decodeAttachmentPath: jest.fn(),
+            encodeAttachmentPath: jest.fn(),
             hasDirectAccess: () => false,
             requestDirectAccess: () => { },
             revokePermissions: () => { }

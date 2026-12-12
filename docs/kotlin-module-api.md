@@ -393,7 +393,12 @@ Everything is addressed by `repositoryId` plus a path inside the repository. Jav
 | `createFolder` · sync | `repositoryId`, `path` | Creates a folder and its parents; an existing folder is not an error. Returns its entry. |
 | `deleteFolder` · sync | `repositoryId`, `path` | Deletes a folder and everything in it; a missing folder is not an error. |
 | `copyFileIntoFolder` · async | `sourceUri`, `repositoryId`, `folderPath`, `filename` | Copies a picked file (a location from the system image or file picker) into a repository folder and returns its entry. |
-| `listAttachments` · async | `repositoryId` | Attachment files of the repository, as `file://` locations with their folders. |
+| `listAttachments` · async | `repositoryId` | Attachment files of the repository in one walk: `files` (rows sorted by name then folder, each with `id`, `uri`, `folder`, `filename`, `name`, `extension`, `kind`, `mimeType`) and the previewable media as parallel `mediaFilenames` / `mediaUris` (first location wins per filename). |
+| `sanitizeAttachmentFolder` · sync | `name` | Folder name without invalid characters; empty, `.` and `..` become `files`. |
+| `decodeAttachmentPath` · sync | `path` | `{ location, folderName }` of the attachment setting (`/` repository, `./` same folder, `./name` subfolder, `name` folder). |
+| `encodeAttachmentPath` · sync | `location`, `folderName` | The setting path for a location and folder name. |
+| `resolveAttachmentTarget` · sync | `location`, `folderName`, `noteFolder` | Repository folder where attachments go for a note in `noteFolder`. |
+| `findAttachmentIndex` · sync | `folders`, `filenames`, `target` | Index of the file a link target points to (case-insensitive path suffix), or `null`. |
 | `hasDirectAccess` | none (sync) | Whether the app has all-files access. |
 | `requestDirectAccess` | none (sync) | Opens the system screen to grant it. |
 | `pathFromTreeUri` | `treeUri` (sync) | Absolute path of an Android tree uri (the folder chosen in the system picker, or one stored by older versions), or `null` when it is not on device storage. |

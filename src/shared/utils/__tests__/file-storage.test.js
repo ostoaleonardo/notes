@@ -512,7 +512,7 @@ describe('scanning a folder', () => {
         expect(listFolder).toHaveBeenCalledTimes(2)
     })
 
-    test('lists the files that are not notes through the whole tree', async () => {
+    test('lists the files that are not notes through the whole tree with a media map', async () => {
         seedFile(`${FOLDER}/a.md`)
         seedFile(`${FOLDER}/pic.png`)
         seedDir(`${FOLDER}/files`)
@@ -522,10 +522,11 @@ describe('scanning a folder', () => {
 
         const found = await fileStorage.scanAttachments(FOLDER)
 
-        expect(found).toEqual([
+        expect(found.files).toEqual([
             { filename: 'pic.png', uri: `${FOLDER}/pic.png`, folder: '' },
             { filename: 'doc.pdf', uri: `${FOLDER}/files/doc.pdf`, folder: 'files' }
         ])
+        expect(found.media.get('doc.pdf')).toBe(`${FOLDER}/files/doc.pdf`)
     })
 
     test('reads notes by their path inside the repository', async () => {

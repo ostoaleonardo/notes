@@ -2,6 +2,7 @@ import { renderHook } from '@testing-library/react-native'
 
 import { useSpecialFolders } from '../use-special-folders'
 import { makeProps, repository } from '../__fixtures__/repository-props'
+import RepositoryEngine from 'repository-engine'
 import { ATTACHMENT_LOCATIONS } from '@/shared/constants/attachments'
 
 const setup = async (overrides) => {
@@ -42,43 +43,26 @@ describe('special folders', () => {
     })
 
     describe('ensure media folders', () => {
-        const folder = { path: 'child', uri: '/root/child' }
+        const setting = { location: ATTACHMENT_LOCATIONS.SUBFOLDER, folderName: 'files' }
 
-        test('uses the note folder for the same folder location', async () => {
-            const { props, api } = await setup()
+        test('asks the core for the target of the setting and the note folder', async () => {
+            const { api } = await setup()
+            RepositoryEngine.resolveAttachmentTarget.mockReturnValue('child/files')
 
-            const path = api.ensureAttachmentsFolder(repository, folder.path, {
-                location: ATTACHMENT_LOCATIONS.SAME_FOLDER,
-                folderName: 'files'
-            })
+            api.ensureAttachmentsFolder(repository, 'child', setting)
 
-            expect(path).toBe('child')
-            expect(props.fileStorage.ensureFolder).toHaveBeenCalledWith('root', 'child')
+            expect(RepositoryEngine.resolveAttachmentTarget)
+                .toHaveBeenCalledWith('subfolder', 'files', 'child')
         })
 
-        test('ensures an attachments folder at the repository root', async () => {
+        test('ensures the folder the core resolved and returns its path', async () => {
             const { props, api } = await setup()
+            RepositoryEngine.resolveAttachmentTarget.mockReturnValue('child/files')
 
-            const path = api.ensureAttachmentsFolder(repository, folder.path, {
-                location: ATTACHMENT_LOCATIONS.FOLDER,
-                folderName: 'files'
-            })
-
-            expect(path).toBe('files')
-            expect(props.fileStorage.ensureFolder).toHaveBeenCalledWith('root', 'files')
-        })
-
-        test('ensures the attachments folder inside the note folder', async () => {
-            const { props, api } = await setup()
-
-            const path = api.ensureAttachmentsFolder(repository, folder.path, {
-                location: ATTACHMENT_LOCATIONS.SUBFOLDER,
-                folderName: 'files'
-            })
+            const path = api.ensureAttachmentsFolder(repository, 'child', setting)
 
             expect(path).toBe('child/files')
-            expect(props.fileStorage.ensureFolder)
-                .toHaveBeenCalledWith('root', 'child/files')
+            expect(props.fileStorage.ensureFolder).toHaveBeenCalledWith('root', 'child/files')
         })
     })
 })
