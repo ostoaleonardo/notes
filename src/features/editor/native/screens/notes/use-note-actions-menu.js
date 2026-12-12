@@ -8,6 +8,7 @@ import { ActionMenuItem } from '@/ui/menu/action-menu-item'
 import { useCurrentNote } from '@/shared/hooks/use-current-note'
 import { useNotes } from '@/shared/hooks/use-notes'
 import { useDailyNoteSettings } from '@/shared/hooks/use-daily-note-settings'
+import { useLanguage } from '@/shared/hooks/use-language'
 import { useUtils } from '@/shared/hooks/use-utils'
 import { useSingleFlight } from '@/shared/hooks/use-single-flight'
 import { toggleInSet } from '@/shared/utils/toggle-in-set'
@@ -77,13 +78,14 @@ export const useNoteActionsMenu = ({
     const current = getNote(currentId)
     const { settings: dailySettings } = useDailyNoteSettings()
     const dailyFormat = dailySettings.format
+    const { currentLanguage } = useLanguage()
     const previousDaily = useMemo(
-        () => findAdjacentDailyNote(notes, current, DAILY_DIRECTIONS.PREVIOUS, dailyFormat),
-        [notes, current, dailyFormat]
+        () => findAdjacentDailyNote(notes, current, DAILY_DIRECTIONS.PREVIOUS, dailyFormat, currentLanguage),
+        [notes, current, dailyFormat, currentLanguage]
     )
     const nextDaily = useMemo(
-        () => findAdjacentDailyNote(notes, current, DAILY_DIRECTIONS.NEXT, dailyFormat),
-        [notes, current, dailyFormat]
+        () => findAdjacentDailyNote(notes, current, DAILY_DIRECTIONS.NEXT, dailyFormat, currentLanguage),
+        [notes, current, dailyFormat, currentLanguage]
     )
 
     const openNote = useCallback((note) => note && pushOnce(getEditorPath(note.path)), [])

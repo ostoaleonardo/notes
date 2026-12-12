@@ -33,6 +33,20 @@ pub(super) enum Field {
 	Day,
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(super) enum NameList {
+	MonthLong,
+	MonthShort,
+	WeekdayLong,
+	WeekdayShort,
+}
+
+#[derive(Clone, Copy)]
+pub(super) enum Read {
+	Digits(Digits),
+	Name(NameList),
+}
+
 #[derive(Clone, Copy)]
 pub(super) struct Digits {
 	pub field: Field,
@@ -44,14 +58,18 @@ pub(super) struct TokenSpec {
 	pub text: &'static str,
 	pub token: Token,
 	pub date: bool,
-	pub read: Option<Digits>,
+	pub read: Option<Read>,
 }
 
-const fn digits(field: Field, min: usize, max: usize) -> Option<Digits> {
-	Some(Digits { field, min, max })
+const fn digits(field: Field, min: usize, max: usize) -> Option<Read> {
+	Some(Read::Digits(Digits { field, min, max }))
 }
 
-const fn spec(text: &'static str, token: Token, date: bool, read: Option<Digits>) -> TokenSpec {
+const fn name(list: NameList) -> Option<Read> {
+	Some(Read::Name(list))
+}
+
+const fn spec(text: &'static str, token: Token, date: bool, read: Option<Read>) -> TokenSpec {
 	TokenSpec {
 		text,
 		token,
@@ -73,8 +91,8 @@ pub(super) const TOKENS: [TokenSpec; 21] = [
 		true,
 		digits(Field::YearShort, SHORT_YEAR_WIDTH, SHORT_YEAR_WIDTH),
 	),
-	spec("MMMM", Token::MonthLong, true, None),
-	spec("MMM", Token::MonthShort, true, None),
+	spec("MMMM", Token::MonthLong, true, name(NameList::MonthLong)),
+	spec("MMM", Token::MonthShort, true, name(NameList::MonthShort)),
 	spec(
 		"MM",
 		Token::MonthPadded,
@@ -99,8 +117,18 @@ pub(super) const TOKENS: [TokenSpec; 21] = [
 		true,
 		digits(Field::Day, 1, MAX_FLEXIBLE_DIGITS),
 	),
-	spec("dddd", Token::WeekdayLong, true, None),
-	spec("ddd", Token::WeekdayShort, true, None),
+	spec(
+		"dddd",
+		Token::WeekdayLong,
+		true,
+		name(NameList::WeekdayLong),
+	),
+	spec(
+		"ddd",
+		Token::WeekdayShort,
+		true,
+		name(NameList::WeekdayShort),
+	),
 	spec("d", Token::Weekday, true, None),
 	spec("HH", Token::Hour24Padded, false, None),
 	spec("H", Token::Hour24, false, None),

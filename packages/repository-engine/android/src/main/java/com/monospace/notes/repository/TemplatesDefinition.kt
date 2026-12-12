@@ -27,9 +27,10 @@ internal fun ModuleDefinitionBuilder.defineTemplates() {
             titles: List<String>,
             current: String,
             pattern: String,
-            previous: Boolean
+            previous: Boolean,
+            names: List<String>
         ->
-        adjacentDailyTitle(titles, current, pattern, previous)
+        adjacentDailyTitle(titles, current, pattern, previous, names)
     }
 
     Function("splitTitlePath") { formatted: String -> splitTitlePath(formatted) }

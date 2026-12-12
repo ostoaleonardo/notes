@@ -272,11 +272,11 @@ mod title_format {
 
 	#[test]
 	fn reads_variable_width_numbers_by_backtracking() {
-		assert_eq!(parse_date("2026121", "YYYYMD"), Some(20261201));
-		assert_eq!(parse_date("20261212", "YYYYMD"), Some(20261212));
-		assert_eq!(parse_date("202615", "YYYYMD"), Some(20260105));
-		assert_eq!(parse_date("2026112", "YYYYMD"), Some(20261102));
-		assert_eq!(parse_date("2026", "YYYYMD"), None);
+		assert_eq!(parse_date("2026121", "YYYYMD", &names()), Some(20261201));
+		assert_eq!(parse_date("20261212", "YYYYMD", &names()), Some(20261212));
+		assert_eq!(parse_date("202615", "YYYYMD", &names()), Some(20260105));
+		assert_eq!(parse_date("2026112", "YYYYMD", &names()), Some(20261102));
+		assert_eq!(parse_date("2026", "YYYYMD", &names()), None);
 	}
 
 	#[test]
@@ -296,44 +296,106 @@ mod daily_navigation {
 
 	#[test]
 	fn reads_a_title_written_with_the_format() {
-		assert_eq!(parse_date("2026-12-05", "YYYY-MM-DD"), Some(20261205));
-		assert_eq!(parse_date("05-12-2026", "DD-MM-YYYY"), Some(20261205));
-		assert_eq!(parse_date("26.5.3", "YY.M.D"), Some(20260503));
 		assert_eq!(
-			parse_date("2026 week 12-05", "YYYY [week] MM-DD"),
+			parse_date("2026-12-05", "YYYY-MM-DD", &names()),
+			Some(20261205)
+		);
+		assert_eq!(
+			parse_date("05-12-2026", "DD-MM-YYYY", &names()),
+			Some(20261205)
+		);
+		assert_eq!(parse_date("26.5.3", "YY.M.D", &names()), Some(20260503));
+		assert_eq!(
+			parse_date("2026 week 12-05", "YYYY [week] MM-DD", &names()),
 			Some(20261205)
 		);
 	}
 
 	#[test]
 	fn rejects_titles_that_do_not_match_the_format() {
-		assert_eq!(parse_date("2026-13-05", "YYYY-MM-DD"), None);
-		assert_eq!(parse_date("2026-12-05 extra", "YYYY-MM-DD"), None);
-		assert_eq!(parse_date("Meeting notes", "YYYY-MM-DD"), None);
-		assert_eq!(parse_date("2026-12", "YYYY-MM-DD"), None);
+		assert_eq!(parse_date("2026-13-05", "YYYY-MM-DD", &names()), None);
+		assert_eq!(parse_date("2026-12-05 extra", "YYYY-MM-DD", &names()), None);
+		assert_eq!(parse_date("Meeting notes", "YYYY-MM-DD", &names()), None);
+		assert_eq!(parse_date("2026-12", "YYYY-MM-DD", &names()), None);
 	}
 
 	#[test]
-	fn cannot_read_formats_with_names() {
-		assert_eq!(parse_date("Saturday", "dddd"), None);
-		assert_eq!(parse_date("December 2026", "MMMM YYYY"), None);
+	fn reads_month_names_in_the_language() {
+		assert_eq!(
+			parse_date("December 2026", "MMMM YYYY", &names()),
+			Some(20261201)
+		);
+		assert_eq!(
+			parse_date("Dec 5, 2026", "MMM D, YYYY", &names()),
+			Some(20261205)
+		);
+		assert_eq!(parse_date("Smarch 2026", "MMMM YYYY", &names()), None);
+	}
+
+	#[test]
+	fn reads_weekday_names_without_using_them() {
+		assert_eq!(
+			parse_date("Saturday, 12 December", "dddd, D MMMM", &names()),
+			Some(1212)
+		);
+		assert_eq!(
+			parse_date("Someday, 12 December", "dddd, D MMMM", &names()),
+			None
+		);
+		assert_eq!(parse_date("Sat", "ddd", &names()), Some(101));
+	}
+
+	#[test]
+	fn prefers_the_longest_matching_name() {
+		assert_eq!(
+			parse_date("May 2026", "MMMM YYYY", &names()),
+			Some(20260501)
+		);
+		assert_eq!(parse_date("Mar 2026", "MMM YYYY", &names()), Some(20260301));
+	}
+
+	#[test]
+	fn navigates_titles_written_with_month_names() {
+		let list = titles(&["November 2026", "December 2026", "January 2027"]);
+
+		assert_eq!(
+			adjacent_title(&list, "December 2026", "MMMM YYYY", true, &names()),
+			Some("November 2026".to_string())
+		);
+		assert_eq!(
+			adjacent_title(&list, "December 2026", "MMMM YYYY", false, &names()),
+			Some("January 2027".to_string())
+		);
+	}
+
+	#[test]
+	fn does_not_navigate_formats_that_only_hold_a_weekday() {
+		let list = titles(&["Saturday", "Sunday"]);
+
+		assert_eq!(
+			adjacent_title(&list, "Saturday", "dddd", false, &names()),
+			None
+		);
 	}
 
 	#[test]
 	fn falls_back_to_the_default_format_when_it_is_invalid() {
-		assert_eq!(parse_date("2026-12-05", "abc"), Some(20261205));
-		assert_eq!(parse_date("2026-12-05", ""), Some(20261205));
+		assert_eq!(parse_date("2026-12-05", "abc", &names()), Some(20261205));
+		assert_eq!(parse_date("2026-12-05", "", &names()), Some(20261205));
 	}
 
 	#[test]
 	fn reads_only_the_name_part_of_a_format_with_folders() {
-		assert_eq!(parse_date("12", "YYYY/MM/DD"), Some(112));
+		assert_eq!(parse_date("12", "YYYY/MM/DD", &names()), Some(112));
 		assert_eq!(
-			parse_date("2026-12-12", "YYYY/MM/YYYY-MM-DD"),
+			parse_date("2026-12-12", "YYYY/MM/YYYY-MM-DD", &names()),
 			Some(20261212)
 		);
-		assert_eq!(parse_date("12", "YYYY/MM/[day ]DD"), None);
-		assert_eq!(parse_date("day 12", "YYYY/MM/[day ]DD"), Some(112));
+		assert_eq!(parse_date("12", "YYYY/MM/[day ]DD", &names()), None);
+		assert_eq!(
+			parse_date("day 12", "YYYY/MM/[day ]DD", &names()),
+			Some(112)
+		);
 	}
 
 	#[test]
@@ -341,10 +403,13 @@ mod daily_navigation {
 		let list = titles(&["01", "11", "12", "Ideas"]);
 
 		assert_eq!(
-			adjacent_title(&list, "12", "YYYY/MM/DD", true),
+			adjacent_title(&list, "12", "YYYY/MM/DD", true, &names()),
 			Some("11".to_string())
 		);
-		assert_eq!(adjacent_title(&list, "12", "YYYY/MM/DD", false), None);
+		assert_eq!(
+			adjacent_title(&list, "12", "YYYY/MM/DD", false, &names()),
+			None
+		);
 	}
 
 	#[test]
@@ -352,11 +417,11 @@ mod daily_navigation {
 		let list = titles(&["05-12-2026", "20-11-2026", "01-01-2027", "Ideas"]);
 
 		assert_eq!(
-			adjacent_title(&list, "05-12-2026", "DD-MM-YYYY", true),
+			adjacent_title(&list, "05-12-2026", "DD-MM-YYYY", true, &names()),
 			Some("20-11-2026".to_string())
 		);
 		assert_eq!(
-			adjacent_title(&list, "05-12-2026", "DD-MM-YYYY", false),
+			adjacent_title(&list, "05-12-2026", "DD-MM-YYYY", false, &names()),
 			Some("01-01-2027".to_string())
 		);
 	}
@@ -366,7 +431,7 @@ mod daily_navigation {
 		let list = titles(&["31-12-2025", "02-01-2026"]);
 
 		assert_eq!(
-			adjacent_title(&list, "02-01-2026", "DD-MM-YYYY", true),
+			adjacent_title(&list, "02-01-2026", "DD-MM-YYYY", true, &names()),
 			Some("31-12-2025".to_string())
 		);
 	}
@@ -376,9 +441,12 @@ mod daily_navigation {
 		let list = titles(&["05-12-2026"]);
 
 		assert_eq!(
-			adjacent_title(&list, "05-12-2026", "DD-MM-YYYY", false),
+			adjacent_title(&list, "05-12-2026", "DD-MM-YYYY", false, &names()),
 			None
 		);
-		assert_eq!(adjacent_title(&list, "Ideas", "DD-MM-YYYY", true), None);
+		assert_eq!(
+			adjacent_title(&list, "Ideas", "DD-MM-YYYY", true, &names()),
+			None
+		);
 	}
 }

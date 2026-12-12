@@ -54,8 +54,13 @@ pub fn adjacent_daily_title(
 	current: String,
 	pattern: String,
 	previous: bool,
+	names: Vec<String>,
 ) -> String {
-	engine::dates::adjacent_title(&titles, &current, &pattern, previous).unwrap_or_default()
+	let Some(names) = DateNames::from_list(&names) else {
+		return String::new();
+	};
+
+	engine::dates::adjacent_title(&titles, &current, &pattern, previous, &names).unwrap_or_default()
 }
 
 #[uniffi::export]

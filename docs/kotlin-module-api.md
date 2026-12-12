@@ -44,7 +44,7 @@
   - [`renderTemplate` · sync](#rendertemplatecontent-title-moment-names-dateformat-timeformat--sync)
   - [`formatDate` · sync](#formatdatemoment-names-pattern-fallback--sync)
   - [`checkTitleFormat` · sync](#checktitleformatpattern--sync)
-  - [`adjacentDailyTitle` · sync](#adjacentdailytitletitles-current-pattern-previous--sync)
+  - [`adjacentDailyTitle` · sync](#adjacentdailytitletitles-current-pattern-previous-names--sync)
 - [Search](#search)
   - [`searchOpen` · async](#searchopenrepositoryid-rooturi-requestjson--async)
   - [`searchStep` · async](#searchstepid-size--async)
@@ -318,12 +318,12 @@ Formats a date with the same tokens as `renderTemplate`. An empty `pattern` uses
 
 Checks a note-name format: `'no_date_token'` when it has no date token, `'invalid_chars'` when its literal text has a character a file name cannot hold (`\ : * ? " < > |`), `'invalid_path'` when a `/`-separated folder name is empty, `.` or `..`, `''` when it is valid or empty. A `/` in the format separates folders; the last part is the note name.
 
-### `adjacentDailyTitle(titles, current, pattern, previous)` · sync
+### `adjacentDailyTitle(titles, current, pattern, previous, names)` · sync
 
-Title of the closest earlier (`previous`) or later daily note among `titles`, ordered by the date each title holds under `pattern` (an empty or invalid pattern means `YYYY-MM-DD`). With a `/` in the pattern only the part after the last `/` (the note name) is read, so navigation stays inside one folder. Only formats made of `YYYY YY MM M DD D` and literals can be read; the result is `''` when there is no neighbour or `current` does not match.
+Title of the closest earlier (`previous`) or later daily note among `titles`, ordered by the date each title holds under `pattern` (an empty or invalid pattern means `YYYY-MM-DD`). With a `/` in the pattern only the part after the last `/` (the note name) is read, so navigation stays inside one folder. `names` is the 40-name list of `formatDate`. Numeric tokens (`YYYY YY MM M DD D`) and month names (`MMMM MMM`) give the date; weekday names (`dddd ddd`) must match but do not change it; hour, minute, second, `d` and meridiem tokens cannot be read. A format without a year orders by month and day only. The result is `''` when there is no neighbour, `current` does not match, or `names` is invalid.
 
 ```js
-RepositoryEngine.adjacentDailyTitle(['31-12-2025', '02-01-2026'], '02-01-2026', 'DD-MM-YYYY', true)
+RepositoryEngine.adjacentDailyTitle(['31-12-2025', '02-01-2026'], '02-01-2026', 'DD-MM-YYYY', true, names)
 // '31-12-2025'
 ```
 
