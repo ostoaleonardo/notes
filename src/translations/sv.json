@@ -254,7 +254,7 @@
 			"preview": "Förhandsvisning: {{value}}",
 			"error": {
 				"no_date_token": "Lägg till en datumtoken som YYYY, MM eller DD.",
-				"invalid_chars": "Namnet får inte innehålla \\ : * ? \" < > |",
+				"invalid_chars": "Namnet får inte innehålla \\ : * ? \" < > | # ^ [ ]",
 				"invalid_path": "Mappnamn i formatet får inte vara tomma, \".\" eller \"..\"."
 			}
 		},

@@ -205,7 +205,7 @@
 			"preview": "Preview: {{value}}",
 			"error": {
 				"no_date_token": "Add a date token such as YYYY, MM or DD.",
-				"invalid_chars": "The name cannot contain \\ : * ? \" < > |",
+				"invalid_chars": "The name cannot contain \\ : * ? \" < > | # ^ [ ]",
 				"invalid_path": "Folder names in the format cannot be empty, \".\" or \"..\"."
 			}
 		},

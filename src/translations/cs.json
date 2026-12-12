@@ -260,7 +260,7 @@
 			"preview": "Náhled: {{value}}",
 			"error": {
 				"no_date_token": "Přidejte token data, např. YYYY, MM nebo DD.",
-				"invalid_chars": "Název nesmí obsahovat \\ : * ? \" < > |",
+				"invalid_chars": "Název nesmí obsahovat \\ : * ? \" < > | # ^ [ ]",
 				"invalid_path": "Názvy složek ve formátu nesmí být prázdné, \".\" ani \"..\"."
 			}
 		},

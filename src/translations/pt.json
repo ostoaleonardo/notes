@@ -254,7 +254,7 @@
 			"preview": "Pré-visualização: {{value}}",
 			"error": {
 				"no_date_token": "Adicione um token de data, como YYYY, MM ou DD.",
-				"invalid_chars": "O nome não pode conter \\ : * ? \" < > |",
+				"invalid_chars": "O nome não pode conter \\ : * ? \" < > | # ^ [ ]",
 				"invalid_path": "Os nomes de pasta do formato não podem ser vazios, \".\" nem \"..\"."
 			}
 		},

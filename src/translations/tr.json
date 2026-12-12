@@ -254,7 +254,7 @@
 			"preview": "Önizleme: {{value}}",
 			"error": {
 				"no_date_token": "YYYY, MM veya DD gibi bir tarih belirteci ekleyin.",
-				"invalid_chars": "Ad şunları içeremez \\ : * ? \" < > |",
+				"invalid_chars": "Ad şunları içeremez \\ : * ? \" < > | # ^ [ ]",
 				"invalid_path": "Biçimdeki klasör adları boş, \".\" veya \"..\" olamaz."
 			}
 		},

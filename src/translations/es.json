@@ -205,7 +205,7 @@
 			"preview": "Vista previa: {{value}}",
 			"error": {
 				"no_date_token": "Agrega un token de fecha, como YYYY, MM o DD.",
-				"invalid_chars": "El nombre no puede contener \\ : * ? \" < > |",
+				"invalid_chars": "El nombre no puede contener \\ : * ? \" < > | # ^ [ ]",
 				"invalid_path": "Los nombres de carpeta del formato no pueden estar vacíos, \".\" ni \"..\"."
 			}
 		},

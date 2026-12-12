@@ -254,7 +254,7 @@
 			"preview": "Aperçu : {{value}}",
 			"error": {
 				"no_date_token": "Ajoutez un jeton de date comme YYYY, MM ou DD.",
-				"invalid_chars": "Le nom ne peut pas contenir \\ : * ? \" < > |",
+				"invalid_chars": "Le nom ne peut pas contenir \\ : * ? \" < > | # ^ [ ]",
 				"invalid_path": "Les noms de dossier du format ne peuvent pas être vides, \".\" ni \"..\"."
 			}
 		},

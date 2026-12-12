@@ -254,7 +254,7 @@
 			"preview": "Voorbeeld: {{value}}",
 			"error": {
 				"no_date_token": "Voeg een datumtoken toe, zoals YYYY, MM of DD.",
-				"invalid_chars": "De naam mag niet bevatten \\ : * ? \" < > |",
+				"invalid_chars": "De naam mag niet bevatten \\ : * ? \" < > | # ^ [ ]",
 				"invalid_path": "Mapnamen in de notatie mogen niet leeg, \".\" of \"..\" zijn."
 			}
 		},

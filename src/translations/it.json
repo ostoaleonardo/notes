@@ -254,7 +254,7 @@
 			"preview": "Anteprima: {{value}}",
 			"error": {
 				"no_date_token": "Aggiungi un token di data come YYYY, MM o DD.",
-				"invalid_chars": "Il nome non può contenere \\ : * ? \" < > |",
+				"invalid_chars": "Il nome non può contenere \\ : * ? \" < > | # ^ [ ]",
 				"invalid_path": "I nomi delle cartelle nel formato non possono essere vuoti, \".\" o \"..\"."
 			}
 		},

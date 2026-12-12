@@ -254,7 +254,7 @@
 			"preview": "Vorschau: {{value}}",
 			"error": {
 				"no_date_token": "Füge ein Datumstoken wie YYYY, MM oder DD hinzu.",
-				"invalid_chars": "Der Name darf nicht enthalten \\ : * ? \" < > |",
+				"invalid_chars": "Der Name darf nicht enthalten \\ : * ? \" < > | # ^ [ ]",
 				"invalid_path": "Ordnernamen im Format dürfen nicht leer, \".\" oder \"..\" sein."
 			}
 		},
