@@ -3,6 +3,7 @@ import { useCallback } from 'react'
 import { ROOT_FOLDER_PATH, parentFolderPath } from '@/shared/utils/folder-paths'
 import { joinPath } from '@/shared/utils/note-path'
 import { sanitizeFilename } from '@/shared/utils/note-filename'
+import { createMissingFolders } from '@/shared/utils/create-missing-folders'
 import { withBusy } from '@/shared/utils/with-busy'
 import { logError } from '@/shared/utils/log-error'
 import { FREE_SUBFOLDERS_PER_REPOSITORY } from '@/shared/constants/default-values'
@@ -64,35 +65,25 @@ export function useSubfolders({
         if (!base || names.length === 0) return basePath
 
         return withBusy(busyRef, async () => {
-            const added = []
-            let current = basePath
+            const { added, current, failure } = createMissingFolders({
+                basePath,
+                names,
+                known: (path) => folders.some((folder) => folder.path === path),
+                canAdd: canAddSubfolder,
+                create: (path) => createFolder(activeRepository.id, path)
+            })
 
-            try {
-                for (const name of names) {
-                    const path = joinPath(current, sanitizeFilename(name, ''))
-                    const known = folders.some((folder) => folder.path === path)
-                        || added.some((entry) => entry.path === path)
-
-                    if (!known) {
-                        if (!canAddSubfolder(current)) break
-
-                        createFolder(activeRepository.id, path)
-                        added.push({ path })
-                    }
-
-                    current = path
-                }
-            } finally {
-                if (added.length > 0) {
-                    await persistFolderEntries({
-                        ...folderEntries,
-                        [activeRepository.id]: [
-                            ...(folderEntries[activeRepository.id] ?? []),
-                            ...added
-                        ]
-                    })
-                }
+            if (added.length > 0) {
+                await persistFolderEntries({
+                    ...folderEntries,
+                    [activeRepository.id]: [
+                        ...(folderEntries[activeRepository.id] ?? []),
+                        ...added
+                    ]
+                })
             }
+
+            if (failure) throw failure
 
             return current
         })
