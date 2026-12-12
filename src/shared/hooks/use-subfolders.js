@@ -59,6 +59,53 @@ export function useSubfolders({
         busyRef
     ])
 
+    const ensureSubfolders = useCallback(async (basePath, names) => {
+        const base = folders.find((folder) => folder.path === basePath)
+        if (!base || names.length === 0) return basePath
+
+        return withBusy(busyRef, async () => {
+            const added = []
+            let current = basePath
+
+            try {
+                for (const name of names) {
+                    const path = joinPath(current, sanitizeFilename(name, ''))
+                    const known = folders.some((folder) => folder.path === path)
+                        || added.some((entry) => entry.path === path)
+
+                    if (!known) {
+                        if (!canAddSubfolder(current)) break
+
+                        createFolder(activeRepository.id, path)
+                        added.push({ path })
+                    }
+
+                    current = path
+                }
+            } finally {
+                if (added.length > 0) {
+                    await persistFolderEntries({
+                        ...folderEntries,
+                        [activeRepository.id]: [
+                            ...(folderEntries[activeRepository.id] ?? []),
+                            ...added
+                        ]
+                    })
+                }
+            }
+
+            return current
+        })
+    }, [
+        folders,
+        activeRepository,
+        folderEntries,
+        canAddSubfolder,
+        createFolder,
+        persistFolderEntries,
+        busyRef
+    ])
+
     const renameFolder = useCallback(async (path, name) => {
         const folder = folders.find((item) => item.path === path)
         if (!folder) return null
@@ -97,5 +144,5 @@ export function useSubfolders({
         busyRef
     ])
 
-    return { addSubfolder, renameFolder }
+    return { addSubfolder, ensureSubfolders, renameFolder }
 }

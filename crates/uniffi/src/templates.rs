@@ -59,6 +59,11 @@ pub fn adjacent_daily_title(
 }
 
 #[uniffi::export]
+pub fn split_title_path(formatted: String) -> Vec<String> {
+	engine::dates::split_title_path(&formatted)
+}
+
+#[uniffi::export]
 pub fn check_title_format(pattern: String) -> String {
 	engine::dates::check_title_format(&pattern)
 		.map_or_else(String::new, |issue| issue.as_str().to_string())

@@ -200,12 +200,13 @@
 			"help": {
 				"date": "Replaces {{variable}}. Use {{override}} to change it once. Text in [brackets] stays as is.",
 				"time": "Replaces {{variable}}. Use {{override}} to change it once. Text in [brackets] stays as is.",
-				"daily_note": "Names each daily note, like YYYY-MM-DD. If the name repeats, the same note opens."
+				"daily_note": "Names each daily note, like YYYY-MM-DD. If the name repeats, the same note opens. Use / for folders."
 			},
 			"preview": "Preview: {{value}}",
 			"error": {
 				"no_date_token": "Add a date token such as YYYY, MM or DD.",
-				"invalid_chars": "The name cannot contain \\ / : * ? \" < > |"
+				"invalid_chars": "The name cannot contain \\ : * ? \" < > |",
+				"invalid_path": "Folder names in the format cannot be empty, \".\" or \"..\"."
 			}
 		},
 		"templates": {

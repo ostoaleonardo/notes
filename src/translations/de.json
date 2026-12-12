@@ -249,12 +249,13 @@
 			"help": {
 				"date": "Ersetzt {{variable}}. Mit {{override}} änderst du es einmalig. Text in [Klammern] bleibt unverändert.",
 				"time": "Ersetzt {{variable}}. Mit {{override}} änderst du es einmalig. Text in [Klammern] bleibt unverändert.",
-				"daily_note": "Benennt jede tägliche Notiz, z. B. YYYY-MM-DD. Wiederholt sich der Name, wird dieselbe Notiz geöffnet."
+				"daily_note": "Benennt jede tägliche Notiz, z. B. YYYY-MM-DD. Wiederholt sich der Name, wird dieselbe Notiz geöffnet. Mit / legst du Ordner an."
 			},
 			"preview": "Vorschau: {{value}}",
 			"error": {
 				"no_date_token": "Füge ein Datumstoken wie YYYY, MM oder DD hinzu.",
-				"invalid_chars": "Der Name darf nicht enthalten \\ / : * ? \" < > |"
+				"invalid_chars": "Der Name darf nicht enthalten \\ : * ? \" < > |",
+				"invalid_path": "Ordnernamen im Format dürfen nicht leer, \".\" oder \"..\" sein."
 			}
 		},
 		"templates": {

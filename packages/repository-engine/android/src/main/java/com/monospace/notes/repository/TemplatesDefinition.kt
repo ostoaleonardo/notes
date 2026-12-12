@@ -5,6 +5,7 @@ import uniffi.engine.adjacentDailyTitle
 import uniffi.engine.checkTitleFormat
 import uniffi.engine.formatDate
 import uniffi.engine.renderTemplate
+import uniffi.engine.splitTitlePath
 
 internal fun ModuleDefinitionBuilder.defineTemplates() {
     Function("renderTemplate") {
@@ -30,6 +31,8 @@ internal fun ModuleDefinitionBuilder.defineTemplates() {
         ->
         adjacentDailyTitle(titles, current, pattern, previous)
     }
+
+    Function("splitTitlePath") { formatted: String -> splitTitlePath(formatted) }
 
     Function("checkTitleFormat") { pattern: String -> checkTitleFormat(pattern) }
 }

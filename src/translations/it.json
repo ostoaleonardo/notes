@@ -249,12 +249,13 @@
 			"help": {
 				"date": "Sostituisce {{variable}}. Usa {{override}} per cambiarlo una sola volta. Il testo tra [parentesi quadre] resta invariato.",
 				"time": "Sostituisce {{variable}}. Usa {{override}} per cambiarlo una sola volta. Il testo tra [parentesi quadre] resta invariato.",
-				"daily_note": "Dà il nome a ogni nota giornaliera, ad esempio YYYY-MM-DD. Se il nome si ripete, si apre la stessa nota."
+				"daily_note": "Dà il nome a ogni nota giornaliera, ad esempio YYYY-MM-DD. Se il nome si ripete, si apre la stessa nota. Usa / per creare cartelle."
 			},
 			"preview": "Anteprima: {{value}}",
 			"error": {
 				"no_date_token": "Aggiungi un token di data come YYYY, MM o DD.",
-				"invalid_chars": "Il nome non può contenere \\ / : * ? \" < > |"
+				"invalid_chars": "Il nome non può contenere \\ : * ? \" < > |",
+				"invalid_path": "I nomi delle cartelle nel formato non possono essere vuoti, \".\" o \"..\"."
 			}
 		},
 		"templates": {

@@ -249,12 +249,13 @@
 			"help": {
 				"date": "{{variable}} ifadesini değiştirir. Bir kereliğine değiştirmek için {{override}} kullanın. [Köşeli parantez] içindeki metin olduğu gibi kalır.",
 				"time": "{{variable}} ifadesini değiştirir. Bir kereliğine değiştirmek için {{override}} kullanın. [Köşeli parantez] içindeki metin olduğu gibi kalır.",
-				"daily_note": "Her günlük notu adlandırır, örneğin YYYY-MM-DD. Ad tekrarlanırsa aynı not açılır."
+				"daily_note": "Her günlük notu adlandırır, örneğin YYYY-MM-DD. Ad tekrarlanırsa aynı not açılır. Klasörler için / kullanın."
 			},
 			"preview": "Önizleme: {{value}}",
 			"error": {
 				"no_date_token": "YYYY, MM veya DD gibi bir tarih belirteci ekleyin.",
-				"invalid_chars": "Ad şunları içeremez \\ / : * ? \" < > |"
+				"invalid_chars": "Ad şunları içeremez \\ : * ? \" < > |",
+				"invalid_path": "Biçimdeki klasör adları boş, \".\" veya \"..\" olamaz."
 			}
 		},
 		"templates": {

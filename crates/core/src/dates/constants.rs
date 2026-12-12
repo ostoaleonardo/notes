@@ -17,11 +17,13 @@ pub const YEAR_WIDTH: usize = 4;
 
 pub const PARTS_LEN: usize = 7;
 
-pub const TITLE_ILLEGAL_CHARS: [char; 9] = ['\\', '/', ':', '*', '?', '"', '<', '>', '|'];
+pub const PATH_SEPARATOR: char = '/';
+pub const SHAPE_TOKEN: char = 'x';
 
 pub mod issue {
 	pub const NO_DATE_TOKEN: &str = "no_date_token";
 	pub const INVALID_CHARS: &str = "invalid_chars";
+	pub const INVALID_PATH: &str = "invalid_path";
 }
 
 pub const SHORT_YEAR_BASE: i32 = 2000;

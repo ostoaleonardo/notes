@@ -2,123 +2,72 @@ import { renderHook } from '@testing-library/react-native'
 
 import { useDailyNote } from '../use-daily-note'
 
-const mockSaveNote = jest.fn()
-const mockGetTemplate = jest.fn()
-const mockUpdateSettings = jest.fn()
-const mockFolderExists = jest.fn()
-
-const mockActiveRepository = { id: 'repo', uri: 'content://repo' }
-const mockFolders = [
-    { repositoryId: 'repo', path: '', uri: 'content://repo' },
-    { repositoryId: 'repo', path: 'Work', uri: 'content://repo/Work' }
-]
-let mockNotes = []
-let mockSettings = { folderPath: '', template: '' }
+const mockOpenDailyNote = jest.fn()
+let mockActiveRepository = { id: 'repo' }
 
 jest.mock('../use-notes', () => ({
-    useNotes: () => ({ notes: mockNotes, saveNote: mockSaveNote })
+    useNotes: () => ({ notes: [], saveNote: jest.fn(), updateNote: jest.fn() })
 }))
 
 jest.mock('../use-folders', () => ({
     useFolders: () => ({
         activeRepository: mockActiveRepository,
-        folders: mockFolders
+        folders: [],
+        ensureSubfolders: jest.fn()
     })
 }))
 
 jest.mock('../use-templates', () => ({
-    useTemplates: () => ({ getTemplate: mockGetTemplate })
+    useTemplates: () => ({ getTemplate: jest.fn() })
 }))
 
 jest.mock('../use-render-template', () => ({
-    useRenderTemplate: () => (content, title) => content.replace('{{title}}', title)
+    useRenderTemplate: () => jest.fn()
+}))
+
+jest.mock('../use-language', () => ({
+    useLanguage: () => ({ currentLanguage: 'es' })
 }))
 
 jest.mock('../use-daily-note-settings', () => ({
     useDailyNoteSettings: () => ({
-        settings: mockSettings,
-        updateSettings: mockUpdateSettings
+        settings: { folderPath: '', template: '', format: 'YYYY-MM-DD' },
+        updateSettings: jest.fn()
     })
 }))
 
 jest.mock('../use-file-storage', () => ({
-    useFileStorage: () => ({ folderExists: mockFolderExists })
+    useFileStorage: () => ({ folderExists: jest.fn() })
 }))
 
-jest.mock('@/shared/utils/daily-note', () => ({
-    ...jest.requireActual('@/shared/utils/daily-note'),
-    getDailyNoteTitle: () => '2024-01-05'
+jest.mock('@/shared/utils/open-daily-note', () => ({
+    openDailyNote: (deps) => mockOpenDailyNote(deps)
 }))
-
-jest.mock('@/shared/utils/date', () => ({ getDate: () => 123 }))
 
 describe('daily note', () => {
     beforeEach(() => {
         jest.clearAllMocks()
-        mockNotes = []
-        mockSettings = { folderPath: '', template: '' }
-        mockFolderExists.mockReturnValue(true)
-        mockSaveNote.mockResolvedValue({ path: 'repo::2024-01-05.md' })
+        mockActiveRepository = { id: 'repo' }
+        mockOpenDailyNote.mockResolvedValue('daily.md')
     })
 
-    test('creates the note of the day when it does not exist', async () => {
+    test('opens the note of the day with the current language and settings', async () => {
         const { result } = await renderHook(() => useDailyNote())
 
-        const path = await result.current()
-
-        expect(path).toBe('repo::2024-01-05.md')
-        expect(mockSaveNote).toHaveBeenCalledWith(
-            { title: '2024-01-05', note: '', tags: [], createdAt: 123 },
-            ''
-        )
+        expect(await result.current({ append: 'shared' })).toBe('daily.md')
+        expect(mockOpenDailyNote).toHaveBeenCalledWith(expect.objectContaining({
+            append: 'shared',
+            language: 'es',
+            settings: expect.objectContaining({ format: 'YYYY-MM-DD' })
+        }))
     })
 
-    test('creates the note in the folder at the configured path', async () => {
-        mockSettings = { folderPath: 'Work', template: '' }
-        const { result } = await renderHook(() => useDailyNote())
-
-        await result.current()
-
-        expect(mockSaveNote.mock.calls[0][1]).toBe('Work')
-    })
-
-    test('returns the existing note without creating another', async () => {
-        mockNotes = [{ folderPath: '', title: '2024-01-05', path: 'existing' }]
-        const { result } = await renderHook(() => useDailyNote())
-
-        const path = await result.current()
-
-        expect(path).toBe('existing')
-        expect(mockSaveNote).not.toHaveBeenCalled()
-    })
-
-    test('returns null when the folder folder is gone', async () => {
-        mockFolderExists.mockReturnValue(false)
+    test('does nothing without an active repository', async () => {
+        mockActiveRepository = null
         const { result } = await renderHook(() => useDailyNote())
 
         expect(await result.current()).toBeNull()
-        expect(mockSaveNote).not.toHaveBeenCalled()
-    })
-
-    test('seeds the note from the configured template', async () => {
-        mockSettings = { folderPath: '', template: 'daily.md' }
-        mockGetTemplate.mockResolvedValue({ content: 'Day {{title}}' })
-        const { result } = await renderHook(() => useDailyNote())
-
-        await result.current()
-
-        expect(mockSaveNote.mock.calls[0][0].note).toContain('Day')
-    })
-
-    test('clears a template setting that points to a missing template', async () => {
-        mockSettings = { folderPath: '', template: 'gone.md' }
-        mockGetTemplate.mockResolvedValue(null)
-        const { result } = await renderHook(() => useDailyNote())
-
-        await result.current()
-
-        expect(mockUpdateSettings).toHaveBeenCalledWith({ template: '' })
-        expect(mockSaveNote.mock.calls[0][0].note).toBe('')
+        expect(mockOpenDailyNote).not.toHaveBeenCalled()
     })
 
     test('ignores a second call while the first is running', async () => {
@@ -126,8 +75,8 @@ describe('daily note', () => {
 
         const [first, second] = await Promise.all([result.current(), result.current()])
 
-        expect(first).toBe('repo::2024-01-05.md')
+        expect(first).toBe('daily.md')
         expect(second).toBeNull()
-        expect(mockSaveNote).toHaveBeenCalledTimes(1)
+        expect(mockOpenDailyNote).toHaveBeenCalledTimes(1)
     })
 })

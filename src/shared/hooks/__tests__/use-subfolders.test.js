@@ -68,6 +68,65 @@ describe('subfolders', () => {
         })
     })
 
+    describe('ensure subfolders', () => {
+        test('creates every missing level and stores them once', async () => {
+            const { props, api } = await setup({ pro: true })
+
+            const path = await api.ensureSubfolders('child', ['2026', '12'])
+
+            expect(path).toBe('child/2026/12')
+            expect(props.fileStorage.createFolder.mock.calls).toEqual([
+                ['root', 'child/2026'],
+                ['root', 'child/2026/12']
+            ])
+            const stored = props.persistFolderEntries.mock.calls[0][0]
+            expect(stored.root.map((entry) => entry.path)).toEqual(
+                expect.arrayContaining(['child/2026', 'child/2026/12'])
+            )
+            expect(props.persistFolderEntries).toHaveBeenCalledTimes(1)
+        })
+
+        test('does not create what already exists', async () => {
+            const { props, api } = await setup({ pro: true })
+
+            const path = await api.ensureSubfolders('', ['child'])
+
+            expect(path).toBe('child')
+            expect(props.fileStorage.createFolder).not.toHaveBeenCalled()
+            expect(props.persistFolderEntries).not.toHaveBeenCalled()
+        })
+
+        test('stops at the last folder it may create without pro', async () => {
+            const { props, api } = await setup()
+
+            const path = await api.ensureSubfolders('child', ['2026', '12'])
+
+            expect(path).toBe('child')
+            expect(props.fileStorage.createFolder).not.toHaveBeenCalled()
+        })
+
+        test('stores the folders it created when a later level fails', async () => {
+            const { props, api } = await setup({ pro: true })
+            props.fileStorage.createFolder
+                .mockImplementationOnce(() => {})
+                .mockImplementationOnce(() => {
+                    throw new Error('disk full')
+                })
+
+            await expect(api.ensureSubfolders('child', ['2026', '12'])).rejects.toThrow('disk full')
+
+            const stored = props.persistFolderEntries.mock.calls[0][0]
+            expect(stored.root.map((entry) => entry.path)).toContain('child/2026')
+            expect(stored.root.map((entry) => entry.path)).not.toContain('child/2026/12')
+        })
+
+        test('returns the base path when the base folder is unknown', async () => {
+            const { api } = await setup({ pro: true })
+
+            expect(await api.ensureSubfolders('missing', ['2026'])).toBe('missing')
+        })
+    })
+
     describe('rename folder', () => {
         test('returns null for an unknown folder', async () => {
             const { api } = await setup()

@@ -2,6 +2,7 @@ import RepositoryEngine from 'repository-engine'
 
 import {
     getDailyNoteTitle,
+    splitDailyNotePath,
     planDailyNote,
     findAdjacentDailyNote,
     pickRandomNote
@@ -30,6 +31,22 @@ describe('daily note title', () => {
             date: new Date(2026, 8, 9),
             format: 'abc'
         })).toBe('2026-09-09')
+    })
+})
+
+describe('split daily note path', () => {
+    test('separates the folders from the note name', () => {
+        expect(splitDailyNotePath('2026/12/12')).toEqual({
+            subfolders: ['2026', '12'],
+            title: '12'
+        })
+    })
+
+    test('has no folders when the format has no slash', () => {
+        expect(splitDailyNotePath('2026-12-12')).toEqual({
+            subfolders: [],
+            title: '2026-12-12'
+        })
     })
 })
 
@@ -80,6 +97,18 @@ describe('plan daily note', () => {
         const note = { folderPath: 'child', title, path: 'child/2026-01-05.md' }
 
         expect(plan({ folderPath: 'child', notes: [note] }).existing).toBe(note)
+    })
+
+    test('targets the subfolders of the format inside the daily note folder', () => {
+        const result = plan({ folderPath: 'child', subfolders: ['2026', '12'] })
+
+        expect(result.targetPath).toBe('child/2026/12')
+    })
+
+    test('finds the existing note inside the subfolders', () => {
+        const note = { folderPath: '2026/12', title: '12', path: '2026/12/12.md' }
+
+        expect(plan({ title: '12', subfolders: ['2026', '12'], notes: [note] }).existing).toBe(note)
     })
 
     test('ignores a note with the same title in another folder', () => {

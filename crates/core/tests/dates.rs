@@ -1,6 +1,6 @@
 use engine::dates::{
 	DateNames, Moment, TitleFormatIssue, adjacent_title, check_title_format, format_date,
-	parse_date,
+	parse_date, split_title_path,
 };
 use engine::templates::{TemplateContext, render_template};
 
@@ -208,19 +208,73 @@ mod title_format {
 	#[test]
 	fn rejects_characters_a_file_name_cannot_hold() {
 		assert_eq!(
-			check_title_format("YYYY/MM/DD"),
-			Some(TitleFormatIssue::InvalidChars)
-		);
-		assert_eq!(
 			check_title_format("YYYY-MM-DD [a|b]"),
 			Some(TitleFormatIssue::InvalidChars)
 		);
 	}
 
 	#[test]
+	fn accepts_folders_separated_by_a_slash() {
+		assert_eq!(check_title_format("YYYY/MM/DD"), None);
+		assert_eq!(check_title_format("YYYY/MM/YYYY-MM-DD"), None);
+	}
+
+	#[test]
+	fn rejects_empty_or_relative_folder_names() {
+		for pattern in [
+			"YYYY//DD",
+			"/YYYY",
+			"YYYY/",
+			"YYYY/../DD",
+			"YYYY/./DD",
+			"YYYY/ /DD",
+		] {
+			assert_eq!(
+				check_title_format(pattern),
+				Some(TitleFormatIssue::InvalidPath),
+				"{pattern}"
+			);
+		}
+	}
+
+	#[test]
+	fn rejects_characters_that_break_links() {
+		for pattern in ["YYYY #DD", "YYYY [^]DD", "YYYY/MM/DD ]"] {
+			assert_eq!(
+				check_title_format(pattern),
+				Some(TitleFormatIssue::InvalidChars),
+				"{pattern}"
+			);
+		}
+	}
+
+	#[test]
+	fn rejects_names_a_file_system_would_change() {
+		for pattern in ["YYYY/CON/DD", "YYYY/MM./DD", "YYYY/ MM/DD", "YYYY/MM /DD"] {
+			assert_eq!(
+				check_title_format(pattern),
+				Some(TitleFormatIssue::InvalidPath),
+				"{pattern}"
+			);
+		}
+	}
+
+	#[test]
+	fn splits_the_formatted_title_into_folders_and_name() {
+		assert_eq!(split_title_path("2026/12/12"), ["2026", "12", "12"]);
+		assert_eq!(split_title_path("2026-12-12"), ["2026-12-12"]);
+	}
+
+	#[test]
+	fn cleans_each_part_of_the_path() {
+		assert_eq!(split_title_path("a:b/ c. /d"), ["a b", "c", "d"]);
+	}
+
+	#[test]
 	fn names_each_issue_for_the_bindings() {
 		assert_eq!(TitleFormatIssue::NoDateToken.as_str(), "no_date_token");
 		assert_eq!(TitleFormatIssue::InvalidChars.as_str(), "invalid_chars");
+		assert_eq!(TitleFormatIssue::InvalidPath.as_str(), "invalid_path");
 	}
 }
 
@@ -260,6 +314,28 @@ mod daily_navigation {
 	fn falls_back_to_the_default_format_when_it_is_invalid() {
 		assert_eq!(parse_date("2026-12-05", "abc"), Some(20261205));
 		assert_eq!(parse_date("2026-12-05", ""), Some(20261205));
+	}
+
+	#[test]
+	fn reads_only_the_name_part_of_a_format_with_folders() {
+		assert_eq!(parse_date("12", "YYYY/MM/DD"), Some(112));
+		assert_eq!(
+			parse_date("2026-12-12", "YYYY/MM/YYYY-MM-DD"),
+			Some(20261212)
+		);
+		assert_eq!(parse_date("12", "YYYY/MM/[day ]DD"), None);
+		assert_eq!(parse_date("day 12", "YYYY/MM/[day ]DD"), Some(112));
+	}
+
+	#[test]
+	fn navigates_inside_one_folder_level() {
+		let list = titles(&["01", "11", "12", "Ideas"]);
+
+		assert_eq!(
+			adjacent_title(&list, "12", "YYYY/MM/DD", true),
+			Some("11".to_string())
+		);
+		assert_eq!(adjacent_title(&list, "12", "YYYY/MM/DD", false), None);
 	}
 
 	#[test]

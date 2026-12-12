@@ -1,3 +1,4 @@
+use super::constants::PATH_SEPARATOR;
 use super::constants::{
 	DEFAULT_DATE_FORMAT, MAX_DAY, MAX_FLEXIBLE_DIGITS, MAX_MONTH, MONTH_KEY_FACTOR, PAD_WIDTH,
 	SHORT_YEAR_BASE, SHORT_YEAR_WIDTH, YEAR_KEY_FACTOR, YEAR_WIDTH,
@@ -28,11 +29,39 @@ fn effective_pattern(pattern: &str) -> &str {
 	}
 }
 
+fn name_segments(parts: Vec<Segment<'_>>) -> Vec<Segment<'_>> {
+	let last_folder = parts.iter().rposition(
+		|segment| matches!(segment, Segment::Literal(text) if text.contains(PATH_SEPARATOR)),
+	);
+
+	let Some(index) = last_folder else {
+		return parts;
+	};
+
+	let mut name = Vec::new();
+
+	for (position, segment) in parts.into_iter().enumerate() {
+		match segment {
+			Segment::Literal(text) if position == index => {
+				let tail = text.rsplit(PATH_SEPARATOR).next().unwrap_or_default();
+
+				if !tail.is_empty() {
+					name.push(Segment::Literal(tail));
+				}
+			}
+			other if position > index => name.push(other),
+			_ => {}
+		}
+	}
+
+	name
+}
+
 pub fn parse_date(text: &str, pattern: &str) -> Option<i32> {
 	let (mut year, mut month, mut day) = (0, 1, 1);
 	let mut rest = text;
 
-	for segment in segments(effective_pattern(pattern)) {
+	for segment in name_segments(segments(effective_pattern(pattern))) {
 		match segment {
 			Segment::Literal(literal) => rest = rest.strip_prefix(literal)?,
 			Segment::Token(token) => {

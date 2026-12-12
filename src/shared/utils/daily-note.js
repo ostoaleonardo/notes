@@ -5,6 +5,8 @@ import { checkTitleFormat, formatDate } from '@/shared/utils/format-date'
 
 import { DEFAULT_DAILY_NOTE_SETTINGS } from '@/shared/constants/daily-note-settings'
 import { DEFAULT_LANGUAGE } from '@/shared/constants/languages'
+import { joinPath } from '@/shared/utils/note-path'
+
 import { DAILY_DIRECTIONS } from '@/shared/constants/daily-note'
 
 export const getDailyNoteTitle = ({
@@ -14,6 +16,16 @@ export const getDailyNoteTitle = ({
 } = {}) => formatDate(
     checkTitleFormat(format) ? '' : format,
     { language, fallback: DEFAULT_DAILY_NOTE_SETTINGS.format, now: date }
+)
+
+export const splitDailyNotePath = (formatted) => {
+    const parts = repositoryEngine.splitTitlePath(formatted)
+
+    return { subfolders: parts.slice(0, -1), title: parts.at(-1) }
+}
+
+export const findDailyNote = (notes, folderPath, title) => (
+    notes.find((note) => note.folderPath === folderPath && note.title === title)
 )
 
 const resolveDailyNoteFolder = ({ folderPath, folders }, folderExists) => {
@@ -27,13 +39,17 @@ const resolveDailyNoteFolder = ({ folderPath, folders }, folderExists) => {
     return folderExists(root.repositoryId, ROOT_FOLDER_PATH) ? root : null
 }
 
-export const planDailyNote = ({ title, notes, folderPath, folders }, folderExists) => {
+export const planDailyNote = (
+    { title, subfolders = [], notes, folderPath, folders },
+    folderExists
+) => {
     const folder = resolveDailyNoteFolder({ folderPath, folders }, folderExists)
     if (!folder) return null
 
-    const existing = notes.find((note) => note.folderPath === folder.path && note.title === title)
+    const targetPath = subfolders.reduce(joinPath, folder.path)
+    const existing = findDailyNote(notes, targetPath, title)
 
-    return { folder, existing }
+    return { folder, existing, targetPath }
 }
 
 export const findAdjacentDailyNote = (
@@ -42,9 +58,11 @@ export const findAdjacentDailyNote = (
     direction,
     format = DEFAULT_DAILY_NOTE_SETTINGS.format
 ) => {
-    if (!current) return null
+    if (!current?.title) return null
 
-    const siblings = notes.filter((note) => note.folderPath === current.folderPath)
+    const siblings = notes.filter((note) => (
+        note.folderPath === current.folderPath && typeof note.title === 'string'
+    ))
     const title = repositoryEngine.adjacentDailyTitle(
         siblings.map((note) => note.title),
         current.title,

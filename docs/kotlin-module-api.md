@@ -316,11 +316,11 @@ Formats a date with the same tokens as `renderTemplate`. An empty `pattern` uses
 
 ### `checkTitleFormat(pattern)` · sync
 
-Checks a note-name format: `'no_date_token'` when it has no date token, `'invalid_chars'` when its literal text has a character a file name cannot hold (`\ / : * ? " < > |`), `''` when it is valid or empty.
+Checks a note-name format: `'no_date_token'` when it has no date token, `'invalid_chars'` when its literal text has a character a file name cannot hold (`\ : * ? " < > |`), `'invalid_path'` when a `/`-separated folder name is empty, `.` or `..`, `''` when it is valid or empty. A `/` in the format separates folders; the last part is the note name.
 
 ### `adjacentDailyTitle(titles, current, pattern, previous)` · sync
 
-Title of the closest earlier (`previous`) or later daily note among `titles`, ordered by the date each title holds under `pattern` (an empty or invalid pattern means `YYYY-MM-DD`). Only formats made of `YYYY YY MM M DD D` and literals can be read; the result is `''` when there is no neighbour or `current` does not match.
+Title of the closest earlier (`previous`) or later daily note among `titles`, ordered by the date each title holds under `pattern` (an empty or invalid pattern means `YYYY-MM-DD`). With a `/` in the pattern only the part after the last `/` (the note name) is read, so navigation stays inside one folder. Only formats made of `YYYY YY MM M DD D` and literals can be read; the result is `''` when there is no neighbour or `current` does not match.
 
 ```js
 RepositoryEngine.adjacentDailyTitle(['31-12-2025', '02-01-2026'], '02-01-2026', 'DD-MM-YYYY', true)

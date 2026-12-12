@@ -23,6 +23,7 @@ export const REPOSITORY_ENGINE_METHODS = [
     'findAttachmentIndex',
     'resolveAttachmentTarget',
     'sanitizeAttachmentFolder',
+    'splitTitlePath',
     'findBacklinks',
     'embedSources',
     'findMentions',

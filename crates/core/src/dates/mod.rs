@@ -8,9 +8,10 @@ pub use constants::{
 	WEEKDAY_COUNT,
 };
 
+use crate::names::{has_illegal_chars, is_clean_name, sanitize_filename};
 use constants::{
-	ESCAPE_CLOSE, ESCAPE_OPEN, HOURS_PER_HALF_DAY, NOON_HOUR, PAD_WIDTH, TITLE_ILLEGAL_CHARS,
-	YEAR_SHORT_MODULUS, YEAR_WIDTH, issue,
+	ESCAPE_CLOSE, ESCAPE_OPEN, HOURS_PER_HALF_DAY, NOON_HOUR, PAD_WIDTH, PATH_SEPARATOR,
+	SHAPE_TOKEN, YEAR_SHORT_MODULUS, YEAR_WIDTH, issue,
 };
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -218,6 +219,7 @@ pub fn format_date(moment: &Moment, pattern: &str, names: &DateNames) -> String 
 pub enum TitleFormatIssue {
 	NoDateToken,
 	InvalidChars,
+	InvalidPath,
 }
 
 impl TitleFormatIssue {
@@ -225,6 +227,7 @@ impl TitleFormatIssue {
 		match self {
 			Self::NoDateToken => issue::NO_DATE_TOKEN,
 			Self::InvalidChars => issue::INVALID_CHARS,
+			Self::InvalidPath => issue::INVALID_PATH,
 		}
 	}
 }
@@ -245,20 +248,31 @@ fn is_date_token(token: Token) -> bool {
 	)
 }
 
+fn shape_of(parts: &[Segment]) -> String {
+	parts
+		.iter()
+		.map(|segment| match segment {
+			Segment::Literal(text) => (*text).to_string(),
+			Segment::Token(_) => SHAPE_TOKEN.to_string(),
+		})
+		.collect()
+}
+
 pub fn check_title_format(pattern: &str) -> Option<TitleFormatIssue> {
 	if pattern.trim().is_empty() {
 		return None;
 	}
 
 	let parts = segments(pattern);
+	let shape = shape_of(&parts);
+	let names: Vec<&str> = shape.split(PATH_SEPARATOR).collect();
 
-	let has_illegal = parts.iter().any(|segment| match segment {
-		Segment::Literal(text) => text.chars().any(|ch| TITLE_ILLEGAL_CHARS.contains(&ch)),
-		Segment::Token(_) => false,
-	});
-
-	if has_illegal {
+	if names.iter().any(|name| has_illegal_chars(name)) {
 		return Some(TitleFormatIssue::InvalidChars);
+	}
+
+	if names.iter().any(|name| !is_clean_name(name)) {
+		return Some(TitleFormatIssue::InvalidPath);
 	}
 
 	let has_date = parts
@@ -266,4 +280,11 @@ pub fn check_title_format(pattern: &str) -> Option<TitleFormatIssue> {
 		.any(|segment| matches!(segment, Segment::Token(token) if is_date_token(*token)));
 
 	(!has_date).then_some(TitleFormatIssue::NoDateToken)
+}
+
+pub fn split_title_path(formatted: &str) -> Vec<String> {
+	formatted
+		.split(PATH_SEPARATOR)
+		.map(|part| sanitize_filename(part, ""))
+		.collect()
 }

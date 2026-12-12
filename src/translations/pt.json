@@ -249,12 +249,13 @@
 			"help": {
 				"date": "Substitui {{variable}}. Use {{override}} para alterá-lo uma vez. O texto entre [colchetes] permanece igual.",
 				"time": "Substitui {{variable}}. Use {{override}} para alterá-lo uma vez. O texto entre [colchetes] permanece igual.",
-				"daily_note": "Dá nome a cada nota diária, como YYYY-MM-DD. Se o nome se repetir, a mesma nota é aberta."
+				"daily_note": "Dá nome a cada nota diária, como YYYY-MM-DD. Se o nome se repetir, a mesma nota é aberta. Use / para criar pastas."
 			},
 			"preview": "Pré-visualização: {{value}}",
 			"error": {
 				"no_date_token": "Adicione um token de data, como YYYY, MM ou DD.",
-				"invalid_chars": "O nome não pode conter \\ / : * ? \" < > |"
+				"invalid_chars": "O nome não pode conter \\ : * ? \" < > |",
+				"invalid_path": "Os nomes de pasta do formato não podem ser vazios, \".\" nem \"..\"."
 			}
 		},
 		"templates": {

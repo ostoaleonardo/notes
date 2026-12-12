@@ -249,12 +249,13 @@
 			"help": {
 				"date": "Ersätter {{variable}}. Använd {{override}} för att ändra den en gång. Text inom [hakparenteser] lämnas som den är.",
 				"time": "Ersätter {{variable}}. Använd {{override}} för att ändra den en gång. Text inom [hakparenteser] lämnas som den är.",
-				"daily_note": "Namnger varje dagsanteckning, till exempel YYYY-MM-DD. Om namnet upprepas öppnas samma anteckning."
+				"daily_note": "Namnger varje dagsanteckning, till exempel YYYY-MM-DD. Om namnet upprepas öppnas samma anteckning. Använd / för mappar."
 			},
 			"preview": "Förhandsvisning: {{value}}",
 			"error": {
 				"no_date_token": "Lägg till en datumtoken som YYYY, MM eller DD.",
-				"invalid_chars": "Namnet får inte innehålla \\ / : * ? \" < > |"
+				"invalid_chars": "Namnet får inte innehålla \\ : * ? \" < > |",
+				"invalid_path": "Mappnamn i formatet får inte vara tomma, \".\" eller \"..\"."
 			}
 		},
 		"templates": {

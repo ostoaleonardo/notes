@@ -200,12 +200,13 @@
 			"help": {
 				"date": "Reemplaza {{variable}}. Usa {{override}} para cambiarlo una vez. El texto entre [corchetes] se deja igual.",
 				"time": "Reemplaza {{variable}}. Usa {{override}} para cambiarlo una vez. El texto entre [corchetes] se deja igual.",
-				"daily_note": "Nombra cada nota diaria, como YYYY-MM-DD. Si el nombre se repite, se abre la misma nota."
+				"daily_note": "Nombra cada nota diaria, como YYYY-MM-DD. Si el nombre se repite, se abre la misma nota. Usa / para crear carpetas."
 			},
 			"preview": "Vista previa: {{value}}",
 			"error": {
 				"no_date_token": "Agrega un token de fecha, como YYYY, MM o DD.",
-				"invalid_chars": "El nombre no puede contener \\ / : * ? \" < > |"
+				"invalid_chars": "El nombre no puede contener \\ : * ? \" < > |",
+				"invalid_path": "Los nombres de carpeta del formato no pueden estar vacíos, \".\" ni \"..\"."
 			}
 		},
 		"templates": {

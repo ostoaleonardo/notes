@@ -92,6 +92,14 @@ pub fn sanitize_filename(title: &str, extension: &str) -> String {
 	cut.to_string()
 }
 
+pub fn has_illegal_chars(text: &str) -> bool {
+	text.chars().any(is_illegal) || has_link_breaking_chars(text)
+}
+
+pub fn is_clean_name(name: &str) -> bool {
+	sanitize_filename(name, "") == nfc(name)
+}
+
 pub fn name_key(name: &str) -> String {
 	nfc(name).to_lowercase()
 }
