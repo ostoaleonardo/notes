@@ -6,7 +6,8 @@ import { RECENT_SEARCHES_LIMIT } from '../../../../../jest/core-state'
 
 const mockFileStorage = {
     readState: jest.fn(),
-    writeState: jest.fn()
+    writeState: jest.fn(),
+    updateState: (...args) => require('../../../../../jest/fake-update-state').updateState(mockFileStorage, ...args)
 }
 
 const mockFolders = { activeRepository: null }
@@ -48,7 +49,7 @@ describe('searches of the active repository', () => {
 
         await waitFor(() => expect(result.current.recent).toEqual(['a']))
         expect(result.current.saved).toEqual([{ query: 'tag:work', matchCase: true }])
-        expect(mockFileStorage.readState).toHaveBeenCalledWith('root', 'searches.json', {})
+        expect(mockFileStorage.readState).toHaveBeenCalledWith('root', 'searches.json', null)
     })
 
     test('saves a search and writes it', async () => {

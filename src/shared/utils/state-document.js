@@ -1,11 +1,8 @@
 import { repositoryEngine } from '@/shared/utils/repository-engine'
 
-const identity = (value) => value
-
-export const stateCodec = (file) => ({
-    parse: (data) => JSON.parse(repositoryEngine.stateNormalize(file, JSON.stringify(data))),
-    serialize: identity
-})
+export const normalizeState = (file, data) => (
+    JSON.parse(repositoryEngine.stateNormalize(file, JSON.stringify(data)))
+)
 
 export const applyStateAction = (file, document, action) => {
     const next = repositoryEngine.stateApply(

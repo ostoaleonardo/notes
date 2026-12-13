@@ -5,7 +5,8 @@ import { PinnedContext, PinnedProvider } from '../pinned-context'
 
 const mockFileStorage = {
     readState: jest.fn(),
-    writeState: jest.fn()
+    writeState: jest.fn(),
+    updateState: (...args) => require('../../../../jest/fake-update-state').updateState(mockFileStorage, ...args)
 }
 
 const mockFolders = { activeRepository: null }
@@ -45,7 +46,7 @@ describe('pinned notes of the active repository', () => {
         await waitFor(() => {
             expect(result.current.pinned).toEqual(new Set(['Work/b.md']))
         })
-        expect(mockFileStorage.readState).toHaveBeenCalledWith('root', 'pinned.json', [])
+        expect(mockFileStorage.readState).toHaveBeenCalledWith('root', 'pinned.json', null)
     })
 
     test('starts empty when there is no active repository', async () => {

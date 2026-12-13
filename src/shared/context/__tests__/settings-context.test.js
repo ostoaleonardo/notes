@@ -7,7 +7,8 @@ import { SETTING_KEYS } from '@/shared/constants/setting-keys'
 
 const mockFileStorage = {
     readState: jest.fn(),
-    writeState: jest.fn()
+    writeState: jest.fn(),
+    updateState: (...args) => require('../../../../jest/fake-update-state').updateState(mockFileStorage, ...args)
 }
 
 const mockFolders = { activeRepository: null }

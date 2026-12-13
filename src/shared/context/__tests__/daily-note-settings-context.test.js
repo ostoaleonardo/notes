@@ -8,7 +8,8 @@ import {
 
 const mockFileStorage = {
     readState: jest.fn(),
-    writeState: jest.fn()
+    writeState: jest.fn(),
+    updateState: (...args) => require('../../../../jest/fake-update-state').updateState(mockFileStorage, ...args)
 }
 
 const mockFolders = { activeRepository: null }
@@ -49,7 +50,7 @@ describe('daily note settings of the active repository', () => {
 
         await waitFor(() => expect(result.current.settings.folderPath).toBe('Journal'))
         expect(result.current.settings.template).toBe('daily.md')
-        expect(mockFileStorage.readState).toHaveBeenCalledWith('root', 'daily-notes.json', {})
+        expect(mockFileStorage.readState).toHaveBeenCalledWith('root', 'daily-notes.json', null)
     })
 
     test('merges a patch and writes the whole file', async () => {

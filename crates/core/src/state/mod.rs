@@ -5,7 +5,9 @@ pub mod paths;
 use crate::error::{Error, Result};
 use crate::repository::RepositoryFiles;
 use crate::versions::{NOTES_FOLDER, VERSIONS_SUFFIX};
-use constants::{BACKSLASH, CORRUPT_SUFFIX, ERROR_INVALID_JSON, PATH_SEPARATOR, STATE_EXTENSION};
+use constants::{
+	BACKSLASH, CORRUPT_SUFFIX, ERROR_INVALID_JSON, NO_DOCUMENT, PATH_SEPARATOR, STATE_EXTENSION,
+};
 use documents::{PATH_DOCUMENTS, Rewrite};
 use serde_json::Value;
 use std::io::{self, ErrorKind};
@@ -49,11 +51,8 @@ impl RepositoryState {
 		self.guard.lock().unwrap_or_else(PoisonError::into_inner)
 	}
 
-	pub fn read(&self, name: &str) -> Result<Option<String>> {
-		let path = state_path(name)?;
-		let _lock = self.lock();
-
-		let Some(text) = self.repository.read_text(&path)? else {
+	fn read_document(&self, path: &str) -> Result<Option<String>> {
+		let Some(text) = self.repository.read_text(path)? else {
 			return Ok(None);
 		};
 
@@ -65,6 +64,29 @@ impl RepositoryState {
 			.write_text(&format!("{path}{CORRUPT_SUFFIX}"), &text)?;
 
 		Ok(None)
+	}
+
+	pub fn read(&self, name: &str) -> Result<Option<String>> {
+		let path = state_path(name)?;
+		let _lock = self.lock();
+
+		self.read_document(&path)
+	}
+
+	pub fn update(&self, name: &str, action: &str) -> Result<String> {
+		let path = state_path(name)?;
+		let _lock = self.lock();
+		let current = self
+			.read_document(&path)?
+			.unwrap_or_else(|| NO_DOCUMENT.to_string());
+
+		let Some(next) = documents::apply(name, &current, action)? else {
+			return documents::normalize(name, &current);
+		};
+
+		self.repository.write_text(&path, &next)?;
+
+		Ok(next)
 	}
 
 	pub fn write(&self, name: &str, json: &str) -> Result<()> {

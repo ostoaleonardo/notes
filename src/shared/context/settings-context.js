@@ -2,17 +2,12 @@ import { createContext, useCallback, useMemo } from 'react'
 
 import { useRepositoryStateFile } from '@/shared/hooks/use-repository-state-file'
 import { SETTINGS, SETTINGS_FILES } from '@/shared/constants/settings-schema'
-import { applyStateAction, stateCodec } from '@/shared/utils/state-document'
 
 import { LOG_MESSAGES } from '@/shared/constants/log-messages'
 import { STATE_ACTIONS } from '@/shared/constants/state-actions'
 import { STATE_FILES } from '@/shared/constants/repository-state'
 
 export const SettingsContext = createContext()
-
-const FALLBACK = {}
-
-const CODECS = Object.fromEntries(SETTINGS_FILES.map((file) => [file, stateCodec(file)]))
 
 const readValues = (file, document) => Object.fromEntries(
     Object.entries(SETTINGS)
@@ -22,8 +17,6 @@ const readValues = (file, document) => Object.fromEntries(
 
 const useSettingsFile = (file) => useRepositoryStateFile({
     file,
-    fallback: FALLBACK,
-    ...CODECS[file],
     readError: LOG_MESSAGES.ERROR_READING_REPOSITORY_SETTINGS,
     saveError: LOG_MESSAGES.ERROR_SAVING_REPOSITORY_SETTINGS
 })
@@ -59,7 +52,7 @@ export const SettingsProvider = ({ children }) => {
                 )
             }
 
-            files[file].update((current) => applyStateAction(file, current, action))
+            files[file].update(action)
         })
     }, [files])
 

@@ -76,3 +76,4 @@ pub const HISTORY_RETENTIONS: [u64; 5] = [0, 7, 30, 90, 365];
 pub const DEFAULT_HISTORY_RETENTION: u64 = 0;
 pub const HISTORY_MAX_VERSIONS: [u64; 5] = [25, 50, 100, 200, 500];
 pub const DEFAULT_HISTORY_MAX_VERSIONS: u64 = 200;
+pub const NO_DOCUMENT: &str = "null";

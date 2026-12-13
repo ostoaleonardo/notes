@@ -22,6 +22,10 @@ internal fun ModuleDefinitionBuilder.defineState(runtime: RepositoryRuntime) = w
         withContext(Dispatchers.IO) { stateFor(repositoryId).write(name, json) }
     }
 
+    AsyncFunction("stateUpdate") Coroutine { repositoryId: String, name: String, action: String ->
+        withContext(Dispatchers.IO) { stateFor(repositoryId).update(name, action) }
+    }
+
     AsyncFunction("stateDelete") Coroutine { repositoryId: String, name: String ->
         withContext(Dispatchers.IO) { stateFor(repositoryId).delete(name) }
     }

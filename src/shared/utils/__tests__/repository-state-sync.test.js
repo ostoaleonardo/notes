@@ -1,8 +1,8 @@
 import {
     getStateRevision,
     runStateRewrite,
-    subscribeStateRevision,
-    trackStateTask
+    queueStateTask,
+    subscribeStateRevision
 } from '../repository-state-sync'
 
 const deferred = () => {
@@ -37,11 +37,11 @@ describe('run state rewrite', () => {
         expect(getStateRevision()).toBe(before + 1)
     })
 
-    test('does not start the operation before the pending state tasks settle', async () => {
+    test('does not start the operation before the queued state tasks settle', async () => {
         const write = deferred()
         const operation = jest.fn(async () => 'done')
 
-        trackStateTask(write.promise)
+        queueStateTask(() => write.promise)
         const running = runStateRewrite(operation)
         await Promise.resolve()
 
@@ -53,10 +53,11 @@ describe('run state rewrite', () => {
         expect(operation).toHaveBeenCalledTimes(1)
     })
 
-    test('still runs the operation when a pending state task failed', async () => {
+    test('still runs the operation when a queued state task failed', async () => {
         const operation = jest.fn(async () => 'done')
 
-        trackStateTask(Promise.reject(new Error('write failed')).catch(() => undefined))
+        const failed = queueStateTask(() => Promise.reject(new Error('write failed')))
+        await expect(failed).rejects.toThrow('write failed')
         await runStateRewrite(operation)
 
         expect(operation).toHaveBeenCalledTimes(1)

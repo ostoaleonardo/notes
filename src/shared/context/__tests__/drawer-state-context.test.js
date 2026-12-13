@@ -8,7 +8,8 @@ import { DEFAULT_NOTE_SORT, NOTE_SORTS } from '@/shared/constants/note-sort'
 
 const mockFileStorage = {
     readState: jest.fn(),
-    writeState: jest.fn()
+    writeState: jest.fn(),
+    updateState: (...args) => require('../../../../jest/fake-update-state').updateState(mockFileStorage, ...args)
 }
 
 const mockFolders = { activeRepository: null }
@@ -62,7 +63,7 @@ describe('drawer state of the active repository', () => {
         await waitFor(() => expect(result.current.view).toBe(DRAWER_VIEWS.TEMPLATES))
         expect(result.current.sort).toBe(NOTE_SORTS.CREATED_DESC)
         expect(result.current.collapsedFolders).toEqual(new Set(['template-folder:a']))
-        expect(mockFileStorage.readState).toHaveBeenCalledWith('root', 'drawer.json', {})
+        expect(mockFileStorage.readState).toHaveBeenCalledWith('root', 'drawer.json', null)
     })
 
     test('does not read when there is no active repository', async () => {

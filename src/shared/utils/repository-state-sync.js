@@ -1,6 +1,8 @@
 let revision = 0
+let queue = Promise.resolve()
 const listeners = new Set()
-const pendingTasks = new Set()
+
+const noop = () => {}
 
 export const getStateRevision = () => revision
 
@@ -9,20 +11,17 @@ export const subscribeStateRevision = (listener) => {
     return () => listeners.delete(listener)
 }
 
-export const trackStateTask = (task) => {
-    const settle = () => pendingTasks.delete(task)
+export const queueStateTask = (task) => {
+    const result = queue.then(task)
 
-    pendingTasks.add(task)
-    task.then(settle, settle)
+    queue = result.catch(noop)
 
-    return task
+    return result
 }
 
 const nextTick = () => new Promise((resolve) => {
     setTimeout(resolve, 0)
 })
-
-const flushStateTasks = () => Promise.allSettled(pendingTasks)
 
 const bumpStateRevision = () => {
     revision += 1
@@ -30,13 +29,11 @@ const bumpStateRevision = () => {
 }
 
 export const runStateRewrite = async (operation) => {
-    await flushStateTasks()
-
     try {
-        return await operation()
+        return await queueStateTask(operation)
     } finally {
         bumpStateRevision()
         await nextTick()
-        await flushStateTasks()
+        await queueStateTask(noop)
     }
 }

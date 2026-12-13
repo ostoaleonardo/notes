@@ -11,3 +11,7 @@ export const writeState = (repositoryId, name, data) => (
 )
 
 export const deleteState = (repositoryId, name) => repositoryEngine.stateDelete(repositoryId, name)
+
+export const updateState = async (repositoryId, name, action) => JSON.parse(
+    await repositoryEngine.stateUpdate(repositoryId, name, JSON.stringify(action))
+)

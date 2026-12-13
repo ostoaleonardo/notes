@@ -114,6 +114,11 @@ jest.mock('repository-engine', () => {
             moveNote: jest.fn(async () => ({ status: 'moved', uri: null, modified: 0 })),
             stateRead: jest.fn(async () => null),
             stateWrite: jest.fn(async () => { }),
+            stateUpdate: jest.fn(async (repositoryId, name, action) => {
+                const { stateApply, stateNormalize } = require('../jest/core-state')
+
+                return stateApply(name, 'null', action) ?? stateNormalize(name, 'null')
+            }),
             stateDelete: jest.fn(async () => { }),
             versionsRead: jest.fn(async () => null),
             versionsWrite: jest.fn(async () => { }),

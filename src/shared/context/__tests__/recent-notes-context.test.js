@@ -7,7 +7,8 @@ import { RECENT_NOTES_LIMIT } from '../../../../jest/core-state'
 
 const mockFileStorage = {
     readState: jest.fn(),
-    writeState: jest.fn()
+    writeState: jest.fn(),
+    updateState: (...args) => require('../../../../jest/fake-update-state').updateState(mockFileStorage, ...args)
 }
 
 const mockFolders = { activeRepository: null }
@@ -58,7 +59,7 @@ describe('recent notes of the active repository', () => {
             expect(result.current.recent).toEqual([workNote('b.md'), rootNote('a.md')])
         })
         expect(result.current.activeId).toBe(workNote('b.md'))
-        expect(mockFileStorage.readState).toHaveBeenCalledWith('root', 'recents.json', {})
+        expect(mockFileStorage.readState).toHaveBeenCalledWith('root', 'recents.json', null)
     })
 
 

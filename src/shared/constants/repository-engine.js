@@ -75,6 +75,7 @@ export const REPOSITORY_ENGINE_METHODS = [
     'stateNormalize',
     'stateApply',
     'stateRead',
+    'stateUpdate',
     'stateWrite',
     'storageRoots',
     'titleTaken',

@@ -248,4 +248,8 @@ impl StateHandle {
 	pub fn delete(&self, name: String) -> Result<(), EngineError> {
 		Ok(self.inner.delete(&name)?)
 	}
+
+	pub fn update(&self, name: String, action: String) -> Result<String, EngineError> {
+		Ok(self.inner.update(&name, &action)?)
+	}
 }

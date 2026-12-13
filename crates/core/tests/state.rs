@@ -305,3 +305,44 @@ mod rewrite_paths {
 		);
 	}
 }
+
+mod update {
+	use super::*;
+
+	const REGISTER: &str = r#"{"type":"register","path":"b.md"}"#;
+
+	#[test]
+	fn applies_the_action_to_what_is_on_disk() {
+		let directory = TempDir::new().unwrap();
+		let store = state(&directory);
+
+		store
+			.write("recents.json", r#"{"active":"a.md","recents":["a.md"]}"#)
+			.unwrap();
+		store.update("recents.json", REGISTER).unwrap();
+
+		assert_eq!(
+			store.read("recents.json").unwrap().as_deref(),
+			Some(r#"{"active":"b.md","recents":["b.md","a.md"]}"#)
+		);
+	}
+
+	#[test]
+	fn starts_from_the_defaults_without_a_file() {
+		let directory = TempDir::new().unwrap();
+
+		let next = state(&directory).update("recents.json", REGISTER).unwrap();
+
+		assert_eq!(next, r#"{"active":"b.md","recents":["b.md"]}"#);
+	}
+
+	#[test]
+	fn does_not_write_when_nothing_changes() {
+		let directory = TempDir::new().unwrap();
+		let store = state(&directory);
+
+		store.update("recents.json", r#"{"type":"clear"}"#).unwrap();
+
+		assert_eq!(store.read("recents.json").unwrap(), None);
+	}
+}
