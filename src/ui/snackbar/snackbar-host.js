@@ -3,6 +3,7 @@ import { StyleSheet } from 'react-native'
 import { Snackbar, SnackbarHost } from '@expo/ui/jetpack-compose'
 import { fillMaxWidth } from '@expo/ui/jetpack-compose/modifiers'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { useKeyboardState } from 'react-native-keyboard-controller'
 
 import { ComposeHost } from '@/ui/compose-context'
 import { paddingAround } from '@/ui/utils/compose-modifiers'
@@ -27,7 +28,8 @@ export const showSnackbar = (message) => {
 export const GlobalSnackbarHost = () => {
     const { colors } = useTheme()
     const { left, right } = useSafeAreaInsets()
-    const bottomSpacing = useBottomSpacing()
+    const height = useKeyboardState((state) => (state.isVisible ? state.height : 0))
+    const bottom = useBottomSpacing()
     const ref = useRef(null)
 
     const register = useCallback((instance) => {
@@ -39,8 +41,8 @@ export const GlobalSnackbarHost = () => {
 
     const modifiers = useMemo(() => [
         fillMaxWidth(),
-        paddingAround(left, 0, right, bottomSpacing)
-    ], [left, right, bottomSpacing])
+        paddingAround(left, 0, right, bottom + height)
+    ], [left, right, bottom, height])
 
     return (
         <ComposeHost
