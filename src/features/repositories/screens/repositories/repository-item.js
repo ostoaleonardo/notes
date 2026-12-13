@@ -19,7 +19,7 @@ import { getChildFolderCounts } from '@/shared/utils/folder-note-counts'
 import { getFolderPath } from '@/features/repositories/utils/repository-path'
 
 import { OpenInNew } from '@/icons/open-in-new'
-import { SPACING, OPACITY } from '@/shared/constants/theme'
+import { SPACING, OPACITY, RADIUS } from '@/shared/constants/theme'
 import { PENDING_COUNT } from '@/features/repositories/constants/repository-counts'
 
 export const RepositoryItem = memo(({
@@ -65,7 +65,7 @@ export const RepositoryItem = memo(({
             style={{
                 ...styles.container,
                 backgroundColor: colors.surface,
-                ...getStackedRadiusStyle(position)
+                ...getStackedRadiusStyle(position, RADIUS.md)
             }}
         >
             <View style={styles.row}>
