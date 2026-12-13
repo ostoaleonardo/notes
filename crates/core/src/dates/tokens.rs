@@ -14,8 +14,19 @@ pub(super) enum Token {
 	WeekdayLong,
 	WeekdayShort,
 	Weekday,
+	WeekdayMin,
+	WeekdayOrdinal,
+	IsoWeekday,
+	Quarter,
+	QuarterOrdinal,
+	MonthOrdinal,
+	DayOfYearPadded,
+	DayOfYear,
+	DayOfYearOrdinal,
 	Hour24Padded,
 	Hour24,
+	Hour1To24Padded,
+	Hour1To24,
 	Hour12Padded,
 	Hour12,
 	MinutePadded,
@@ -80,7 +91,7 @@ const fn spec(text: &'static str, token: Token, date: bool, read: Option<Read>) 
 	}
 }
 
-pub(super) const TOKENS: [TokenSpec; 22] = [
+pub(super) const TOKENS: [TokenSpec; 33] = [
 	spec(
 		"YYYY",
 		Token::Year,
@@ -93,6 +104,7 @@ pub(super) const TOKENS: [TokenSpec; 22] = [
 		true,
 		digits(Field::YearShort, SHORT_YEAR_WIDTH, SHORT_YEAR_WIDTH),
 	),
+	spec("Mo", Token::MonthOrdinal, true, None),
 	spec("MMMM", Token::MonthLong, true, name(NameList::MonthLong)),
 	spec("MMM", Token::MonthShort, true, name(NameList::MonthShort)),
 	spec(
@@ -107,6 +119,9 @@ pub(super) const TOKENS: [TokenSpec; 22] = [
 		true,
 		digits(Field::Month, 1, MAX_FLEXIBLE_DIGITS),
 	),
+	spec("DDDD", Token::DayOfYearPadded, true, None),
+	spec("DDDo", Token::DayOfYearOrdinal, true, None),
+	spec("DDD", Token::DayOfYear, true, None),
 	spec(
 		"DD",
 		Token::DayPadded,
@@ -132,7 +147,14 @@ pub(super) const TOKENS: [TokenSpec; 22] = [
 		true,
 		name(NameList::WeekdayShort),
 	),
+	spec("dd", Token::WeekdayMin, true, None),
+	spec("do", Token::WeekdayOrdinal, true, None),
 	spec("d", Token::Weekday, true, None),
+	spec("E", Token::IsoWeekday, true, None),
+	spec("Qo", Token::QuarterOrdinal, true, None),
+	spec("Q", Token::Quarter, true, None),
+	spec("kk", Token::Hour1To24Padded, false, None),
+	spec("k", Token::Hour1To24, false, None),
 	spec("HH", Token::Hour24Padded, false, None),
 	spec("H", Token::Hour24, false, None),
 	spec("hh", Token::Hour12Padded, false, None),

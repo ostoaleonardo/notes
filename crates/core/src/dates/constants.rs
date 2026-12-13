@@ -9,6 +9,16 @@ pub const LOCALE_CODE_SEPARATORS: [char; 2] = ['-', '_'];
 
 pub const MONTH_COUNT: usize = 12;
 pub const ASCII_COMMA: char = ',';
+pub const DAYS_IN_MONTH: [u32; 12] = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+pub const FEBRUARY: u32 = 2;
+pub const MONTHS_PER_QUARTER: u32 = 3;
+pub const HOURS_PER_DAY: u32 = 24;
+pub const SUNDAY: u32 = 0;
+pub const ISO_SUNDAY: u32 = 7;
+pub const LEAP_CYCLE: i32 = 4;
+pub const CENTURY: i32 = 100;
+pub const LEAP_CENTURY_CYCLE: i32 = 400;
+pub const DAY_OF_YEAR_WIDTH: usize = 3;
 pub const DECIMAL_RADIX: u32 = 10;
 pub const HOURS_PER_HALF_DAY: u32 = 12;
 pub const YEAR_SHORT_MODULUS: i32 = 100;

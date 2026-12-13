@@ -12,8 +12,10 @@ pub use constants::{DEFAULT_DATE_FORMAT, DEFAULT_TIME_FORMAT, PARTS_LEN};
 
 use crate::names::{has_illegal_chars, is_clean_name, sanitize_filename};
 use constants::{
-	ASCII_COMMA, DECIMAL_RADIX, ESCAPE_CLOSE, ESCAPE_OPEN, HOURS_PER_HALF_DAY, PAD_WIDTH,
-	PATH_SEPARATOR, SHAPE_TOKEN, YEAR_SHORT_MODULUS, YEAR_WIDTH, issue,
+	ASCII_COMMA, CENTURY, DAY_OF_YEAR_WIDTH, DAYS_IN_MONTH, DECIMAL_RADIX, ESCAPE_CLOSE,
+	ESCAPE_OPEN, FEBRUARY, HOURS_PER_DAY, HOURS_PER_HALF_DAY, ISO_SUNDAY, LEAP_CENTURY_CYCLE,
+	LEAP_CYCLE, MONTHS_PER_QUARTER, PAD_WIDTH, PATH_SEPARATOR, SHAPE_TOKEN, SUNDAY,
+	YEAR_SHORT_MODULUS, YEAR_WIDTH, issue,
 };
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -54,6 +56,33 @@ fn padded(value: u32) -> String {
 	format!("{value:0PAD_WIDTH$}")
 }
 
+fn iso_weekday(weekday: u32) -> u32 {
+	if weekday == SUNDAY {
+		ISO_SUNDAY
+	} else {
+		weekday
+	}
+}
+
+fn quarter(month: u32) -> u32 {
+	(month - 1) / MONTHS_PER_QUARTER + 1
+}
+
+fn hour_1_to_24(hour: u32) -> u32 {
+	if hour == 0 { HOURS_PER_DAY } else { hour }
+}
+
+fn is_leap_year(year: i32) -> bool {
+	year % LEAP_CYCLE == 0 && (year % CENTURY != 0 || year % LEAP_CENTURY_CYCLE == 0)
+}
+
+fn day_of_year(moment: &Moment) -> u32 {
+	let leap = u32::from(is_leap_year(moment.year) && moment.month > FEBRUARY);
+	let before: u32 = DAYS_IN_MONTH[..moment.month as usize - 1].iter().sum();
+
+	before + leap + moment.day
+}
+
 fn half_day_hour(hour: u32) -> u32 {
 	match hour % HOURS_PER_HALF_DAY {
 		0 => HOURS_PER_HALF_DAY,
@@ -83,6 +112,21 @@ fn render(token: Token, moment: &Moment, locale: &Locale, in_format: bool) -> St
 		Token::WeekdayLong => locale.weekdays_long[weekday].to_string(),
 		Token::WeekdayShort => locale.weekdays_short[weekday].to_string(),
 		Token::Weekday => moment.weekday.to_string(),
+		Token::WeekdayMin => locale.weekdays_min[weekday].to_string(),
+		Token::WeekdayOrdinal => locale.ordinal_weekday[weekday].to_string(),
+		Token::IsoWeekday => iso_weekday(moment.weekday).to_string(),
+		Token::Quarter => quarter(moment.month).to_string(),
+		Token::QuarterOrdinal => {
+			locale.ordinal_quarter[quarter(moment.month) as usize - 1].to_string()
+		}
+		Token::MonthOrdinal => locale.ordinal_month[month].to_string(),
+		Token::DayOfYearPadded => format!("{:0DAY_OF_YEAR_WIDTH$}", day_of_year(moment)),
+		Token::DayOfYear => day_of_year(moment).to_string(),
+		Token::DayOfYearOrdinal => {
+			locale.ordinal_day_of_year[day_of_year(moment) as usize - 1].to_string()
+		}
+		Token::Hour1To24Padded => padded(hour_1_to_24(moment.hour)),
+		Token::Hour1To24 => hour_1_to_24(moment.hour).to_string(),
 		Token::Hour24Padded => padded(moment.hour),
 		Token::Hour24 => moment.hour.to_string(),
 		Token::Hour12Padded => padded(half_day_hour(moment.hour)),

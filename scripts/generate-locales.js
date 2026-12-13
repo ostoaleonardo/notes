@@ -10,7 +10,8 @@ const ORACLE_PATTERNS = [
     'YYYY', 'YY', 'MMMM', 'MMM', 'MM', 'M', 'DD', 'D', 'Do', 'dddd', 'ddd', 'd',
     'HH', 'H', 'hh', 'h', 'mm', 'm', 'ss', 's', 'A', 'a',
     'D MMMM YYYY', 'dddd, D MMMM YYYY', 'D. MMMM', 'D MMM', 'MMMM YYYY',
-    'Do [de] MMMM', 'hh:mm A', 'YYYY/MM/DD'
+    'Do [de] MMMM', 'hh:mm A', 'YYYY/MM/DD',
+    'Q', 'Qo', 'Mo', 'do', 'DDDo', 'DDD', 'DDDD', 'E', 'k', 'kk', 'dd', '[Q]Q-YYYY', 'DDDD/YYYY'
 ]
 const ORACLE_YEAR_START = 2000
 const ORACLE_YEAR_STEP = 3
@@ -18,11 +19,15 @@ const ORACLE_MONTH_STEP = 5
 const ORACLE_MINUTE_STEP = 7
 const ORACLE_SECOND_STEP = 11
 const MAX_COMMON_DAY = 28
+const EXTRA_ORACLE_DATES = [[2024, 11, 31, 23, 59, 59], [2023, 11, 31, 12, 0, 0], [2024, 1, 29, 0, 0, 0]]
 const BUILT_IN_LOCALE = 'en'
 const MONTHS = 12
 const WEEKDAYS = 7
 const HOURS = 24
 const DAYS = 31
+const QUARTERS = 4
+const DAYS_IN_LEAP_YEAR = 366
+const PERIODS = { MONTH: 'M', QUARTER: 'Q', DAY_OF_YEAR: 'DDD', WEEKDAY: 'd' }
 const DIGITS = '0123456789'
 const COMMA = ','
 const REFERENCE_YEAR = 2023
@@ -50,7 +55,7 @@ const ENTRY_TEMPLATE = `\tLocale {
 \t\tweekdays_short: {{weekdays_short}},
 \t\tmeridiem_lower: {{meridiem_lower}},
 \t\tmeridiem_upper: {{meridiem_upper}},
-\t\tordinal_day: {{ordinal_day}},
+\t\tordinal_day: {{ordinal_day}},\n\t\tordinal_month: {{ordinal_month}},\n\t\tordinal_quarter: {{ordinal_quarter}},\n\t\tordinal_weekday: {{ordinal_weekday}},\n\t\tordinal_day_of_year: {{ordinal_day_of_year}},\n\t\tweekdays_min: {{weekdays_min}},
 \t\tdigits: {{digits}},
 \t\tcomma: {{comma}},
 \t\tmonth_context: MonthContext::{{month_context}},
@@ -125,6 +130,9 @@ const monthContext = (data) => {
         : MONTH_CONTEXTS.DOT
 }
 
+const ordinals = (data, period, count, first) => range(count)
+    .map((index) => String(data.ordinal(index + first, period)))
+
 const describe = (code) => {
     const data = load(code)
 
@@ -138,7 +146,12 @@ const describe = (code) => {
         weekdaysShort: weekdayList((value) => data.weekdaysShort(value)),
         meridiemLower: meridiems(data, true),
         meridiemUpper: meridiems(data, false),
-        ordinalDay: range(DAYS).map((index) => String(data.ordinal(index + 1, 'D'))),
+        ordinalDay: ordinals(data, 'D', DAYS, 1),
+        ordinalMonth: ordinals(data, PERIODS.MONTH, MONTHS, 1),
+        ordinalQuarter: ordinals(data, PERIODS.QUARTER, QUARTERS, 1),
+        ordinalWeekday: ordinals(data, PERIODS.WEEKDAY, WEEKDAYS, 0),
+        ordinalDayOfYear: ordinals(data, PERIODS.DAY_OF_YEAR, DAYS_IN_LEAP_YEAR, 1),
+        weekdaysMin: weekdayList((value) => data.weekdaysMin(value)),
         digits: digits(data),
         comma: comma(data),
         monthContext: monthContext(data)
@@ -164,6 +177,11 @@ const entry = (locale) => fill(ENTRY_TEMPLATE, {
     meridiem_lower: list(locale.meridiemLower),
     meridiem_upper: list(locale.meridiemUpper),
     ordinal_day: list(locale.ordinalDay),
+    ordinal_month: list(locale.ordinalMonth),
+    ordinal_quarter: list(locale.ordinalQuarter),
+    ordinal_weekday: list(locale.ordinalWeekday),
+    ordinal_day_of_year: list(locale.ordinalDayOfYear),
+    weekdays_min: list(locale.weekdaysMin),
     digits: optional(locale.digits),
     comma: optional(locale.comma),
     month_context: locale.monthContext
@@ -204,7 +222,7 @@ const oracleDates = () => range(DAYS).map((index) => {
     const second = (index * ORACLE_SECOND_STEP) % 60
 
     return [year, month, day, hour, minute, second]
-})
+}).concat(EXTRA_ORACLE_DATES)
 
 const oracle = () => {
     const dates = oracleDates()

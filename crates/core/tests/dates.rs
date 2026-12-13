@@ -292,6 +292,70 @@ mod title_format {
 	}
 }
 
+mod calendar_tokens {
+	use super::*;
+
+	fn written(moment: &Moment, pattern: &str) -> String {
+		format_date(moment, pattern, en())
+	}
+
+	fn on(year: i32, month: u32, day: u32, hour: u32, weekday: u32) -> Moment {
+		Moment {
+			year,
+			month,
+			day,
+			hour,
+			minute: 0,
+			second: 0,
+			weekday,
+		}
+	}
+
+	#[test]
+	fn counts_the_day_of_the_year_with_leap_years() {
+		assert_eq!(written(&on(2024, 12, 31, 0, 2), "DDD"), "366");
+		assert_eq!(written(&on(2023, 12, 31, 0, 0), "DDD"), "365");
+		assert_eq!(written(&on(2024, 3, 1, 0, 5), "DDDD"), "061");
+		assert_eq!(written(&on(2023, 3, 1, 0, 3), "DDDD"), "060");
+		assert_eq!(written(&on(1900, 3, 1, 0, 4), "DDD"), "60");
+		assert_eq!(written(&on(2000, 3, 1, 0, 3), "DDD"), "61");
+		assert_eq!(written(&on(2024, 1, 1, 0, 1), "DDDo"), "1st");
+	}
+
+	#[test]
+	fn names_the_quarter_and_its_ordinal() {
+		assert_eq!(written(&on(2026, 1, 1, 0, 4), "Q Qo"), "1 1st");
+		assert_eq!(written(&on(2026, 12, 1, 0, 2), "Q Qo"), "4 4th");
+	}
+
+	#[test]
+	fn writes_the_iso_weekday_with_sunday_last() {
+		assert_eq!(written(&on(2026, 12, 13, 0, 0), "E d"), "7 0");
+		assert_eq!(written(&on(2026, 12, 14, 0, 1), "E d"), "1 1");
+	}
+
+	#[test]
+	fn writes_hours_from_one_to_twenty_four() {
+		assert_eq!(written(&on(2026, 1, 1, 0, 4), "k kk"), "24 24");
+		assert_eq!(written(&on(2026, 1, 1, 5, 4), "k kk"), "5 05");
+	}
+
+	#[test]
+	fn writes_the_short_weekday_and_the_ordinals_of_month_and_weekday() {
+		assert_eq!(written(&on(2026, 2, 3, 0, 2), "dd do Mo"), "Tu 2nd 2nd");
+	}
+
+	#[test]
+	fn treats_calendar_tokens_as_date_tokens() {
+		assert_eq!(check_title_format("[Q]Q"), None);
+		assert_eq!(check_title_format("DDDD"), None);
+		assert_eq!(
+			check_title_format("kk"),
+			Some(TitleFormatIssue::NoDateToken)
+		);
+	}
+}
+
 mod locale_data {
 	use super::*;
 
