@@ -10,13 +10,13 @@ const ORACLE_PATTERNS = [
     'MMMM', 'MMM', 'dddd', 'ddd', 'dd', 'A', 'a', 'Do', 'Mo', 'Qo', 'do', 'DDDo', 'Wo', 'wo',
     'w', 'W', 'gggg', 'e', 'N', 'NNNN', 'NNNNN', 'y', 'yo',
     'L', 'LL', 'LLL', 'LLLL', 'l', 'll', 'lll', 'llll', 'LT', 'LTS',
-    'D MMMM YYYY', 'dddd, D MMMM YYYY', 'D. MMMM', 'D MMM', 'Do [de] MMMM', 'hh:mm A', '[L] L'
+    'D MMMM YYYY', 'dddd, D MMMM YYYY', 'D MMMM YYYY h.mm A', 'D. MMMM', 'D MMM', 'Do [de] MMMM', 'hh:mm A', '[L] L'
 ]
 const ORACLE_SHARED_PATTERNS = [
-    'YYYY', 'YY', 'MM', 'M', 'DD', 'D', 'd', 'HH', 'H', 'hh', 'h', 'mm', 'm', 'ss', 's',
+    'Y', 'YYYYY', 'YYYYYY', 'YYYY', 'YY', 'MM', 'M', 'DD', 'D', 'd', 'HH', 'H', 'hh', 'h', 'mm', 'm', 'ss', 's',
     'Q', 'DDD', 'DDDD', 'E', 'k', 'kk', 'S', 'SS', 'SSS', 'SSSS', 'SSSSSSSSS', 'X', 'x', 'Z', 'ZZ',
     'WW', 'ww', 'GG', 'GGGG', 'GGGGG', 'gg', 'ggggg', 'NN', 'NNN', 'yy', 'yyy', 'yyyy',
-    'YYYY-MM-DD[T]HH:mm:ssZZ', 'GGGG-[W]WW-E', 'gggg-[W]ww-e', '[Q]Q-YYYY', 'DDDD/YYYY', 'L [-] LT'
+    'YYYY-MM-DD[T]HH:mm:ssZZ', 'YYYY-MM-DD HH-mm-ss.SSS ZZ', 'GGGG-[W]WW-E', 'gggg-[W]ww-e', '[Q]Q-YYYY', 'DDDD/YYYY', 'L [-] LT'
 ]
 const ORACLE_SHARED_LANGUAGES = ['en', 'ar', 'ja']
 const ORACLE_BASE_DAYS = [1, 2, 3, 4, 5, 11, 12, 13, 21, 22, 23, 28, 29, 30, 31]

@@ -3,6 +3,7 @@ mod locale;
 mod locales;
 mod long_format;
 mod parse;
+mod resolve;
 mod tokens;
 
 pub use locale::{Era, Locale, MonthContext, locale_for};
@@ -19,11 +20,11 @@ use constants::{
 	DAYS_IN_MONTH, DAYS_PER_ERA, DAYS_PER_WEEK, DAYS_PER_YEAR, DECIMAL_RADIX, EPOCH_WEEKDAY,
 	ERA_ORDINAL_LEN, ERA_ORDINAL_PERIOD, ESCAPE_CLOSE, ESCAPE_OPEN, FEBRUARY, HOURS_PER_DAY,
 	HOURS_PER_HALF_DAY, ISO_SUNDAY, ISO_WEEK_DOW, ISO_WEEK_DOY, LEAP_CENTURY_CYCLE, LEAP_CYCLE,
-	LEAP_CYCLE_YEARS, MARCH_SHIFT, MAX_OFFSET_MINUTES, MILLIS_PER_SECOND, MILLIS_PER_SECOND_WIDE,
-	MILLISECOND_DIGITS, MINUTES_PER_HOUR, MONTH_KEY_FACTOR, MONTHS_PER_QUARTER, MONTHS_PER_YEAR,
-	OFFSET_SEPARATOR, PAD_WIDTH, PATH_SEPARATOR, SECONDS_PER_DAY, SECONDS_PER_HOUR,
-	SECONDS_PER_MINUTE, SHAPE_TOKEN, SUNDAY, YEAR_KEY_FACTOR, YEAR_SHORT_MODULUS, YEAR_WIDTH,
-	issue,
+	LEAP_CYCLE_YEARS, MARCH_SHIFT, MAX_OFFSET_MINUTES, MAX_PLAIN_YEAR, MILLIS_PER_SECOND,
+	MILLIS_PER_SECOND_WIDE, MILLISECOND_DIGITS, MINUTES_PER_HOUR, MONTH_KEY_FACTOR,
+	MONTHS_PER_QUARTER, MONTHS_PER_YEAR, OFFSET_SEPARATOR, PAD_WIDTH, PATH_SEPARATOR,
+	SECONDS_PER_DAY, SECONDS_PER_HOUR, SECONDS_PER_MINUTE, SHAPE_TOKEN, SUNDAY, YEAR_KEY_FACTOR,
+	YEAR_SHORT_MODULUS, YEAR_WIDTH, YEAR_WIDTH_FIVE, YEAR_WIDTH_SIX, issue,
 };
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -81,6 +82,20 @@ fn padded(value: u32) -> String {
 	format!("{value:0PAD_WIDTH$}")
 }
 
+fn plain_year(year: i32) -> String {
+	if year > MAX_PLAIN_YEAR {
+		format!("+{year}")
+	} else {
+		format!("{year:0YEAR_WIDTH$}")
+	}
+}
+
+fn signed_year(year: i32) -> String {
+	let sign = if year < 0 { '-' } else { '+' };
+
+	format!("{sign}{:0YEAR_WIDTH_SIX$}", year.unsigned_abs())
+}
+
 fn iso_weekday(weekday: u32) -> u32 {
 	if weekday == SUNDAY {
 		ISO_SUNDAY
@@ -97,7 +112,7 @@ fn hour_1_to_24(hour: u32) -> u32 {
 	if hour == 0 { HOURS_PER_DAY } else { hour }
 }
 
-fn is_leap_year(year: i32) -> bool {
+pub(super) fn is_leap_year(year: i32) -> bool {
 	year % LEAP_CYCLE == 0 && (year % CENTURY != 0 || year % LEAP_CENTURY_CYCLE == 0)
 }
 
@@ -195,7 +210,7 @@ fn weekday_of(year: i32, month: u32, day: u32) -> i32 {
 	(days_from_civil(year, month, day) + EPOCH_WEEKDAY).rem_euclid(DAYS_PER_WEEK) as i32
 }
 
-fn days_in_year(year: i32) -> i32 {
+pub(super) fn days_in_year(year: i32) -> i32 {
 	if is_leap_year(year) {
 		DAYS_IN_LEAP_YEAR
 	} else {
@@ -203,7 +218,7 @@ fn days_in_year(year: i32) -> i32 {
 	}
 }
 
-fn first_week_offset(year: i32, dow: i32, doy: i32) -> i32 {
+pub(super) fn first_week_offset(year: i32, dow: i32, doy: i32) -> i32 {
 	let first_day = DAYS_PER_WEEK as i32 + dow - doy;
 	let weekday = weekday_of(year, 1, first_day.max(1) as u32);
 	let local_weekday = (DAYS_PER_WEEK as i32 + weekday - dow).rem_euclid(DAYS_PER_WEEK as i32);
@@ -277,6 +292,9 @@ fn render(token: Token, moment: &Moment, locale: &Locale, in_format: bool) -> St
 
 	match token {
 		Token::Year => format!("{:0YEAR_WIDTH$}", moment.year),
+		Token::YearPlain => plain_year(moment.year),
+		Token::YearFive => format!("{:0YEAR_WIDTH_FIVE$}", moment.year),
+		Token::YearSigned => signed_year(moment.year),
 		Token::YearShort => padded(moment.year.rem_euclid(YEAR_SHORT_MODULUS) as u32),
 		Token::MonthLong => months_long[month].to_string(),
 		Token::MonthShort => months_short[month].to_string(),

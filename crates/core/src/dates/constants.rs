@@ -31,6 +31,16 @@ pub const LONG_FORMAT_KEYS: [&str; 10] = [
 	"LTS", "LT", "LLLL", "LLL", "LL", "L", "llll", "lll", "ll", "l",
 ];
 pub const MAX_LONG_FORMAT_PASSES: usize = 6;
+pub const MAX_PLAIN_YEAR: i32 = 9999;
+pub const YEAR_WIDTH_FIVE: usize = 5;
+pub const YEAR_WIDTH_SIX: usize = 6;
+pub const MAX_ERA_YEAR_DIGITS: usize = 4;
+pub const MAX_UNIX_SECONDS_DIGITS: usize = 12;
+pub const MAX_UNIX_MILLIS_DIGITS: usize = 15;
+pub const SHORT_YEAR_PIVOT: i32 = 68;
+pub const SHORT_YEAR_PIVOT_BASE: i32 = 1900;
+pub const MILLIS_PER_DAY: i64 = 86_400_000;
+pub const MINUTES_PER_HOUR_WIDE: i64 = 60;
 pub const DECIMAL_RADIX: u32 = 10;
 pub const HOURS_PER_HALF_DAY: u32 = 12;
 pub const YEAR_SHORT_MODULUS: i32 = 100;
