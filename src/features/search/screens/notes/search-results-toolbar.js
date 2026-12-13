@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { StyleSheet, View } from 'react-native'
 
@@ -10,6 +10,7 @@ import { DrawerSortMenu } from '@/features/drawer/components/drawer/drawer-sort-
 import { Check } from '@/ui/icons/check'
 import { Add } from '@/icons/add'
 import { Notes } from '@/icons/notes'
+import { SortByAlpha } from '@/icons/sort-by-alpha'
 
 import { CONTROL_TOUCH_INSET } from '@/ui/tokens/components'
 import { SPACING } from '@/shared/constants/theme'
@@ -29,23 +30,33 @@ export const SearchResultsToolbar = ({
 }) => {
     const { t } = useTranslation()
 
-    const buttons = useMemo(() => [
-        {
-            icon: Notes,
-            label: t('search.more_context'),
-            selected: moreContext,
-            testID: TEST_IDS.SEARCH_CONTEXT,
-            onPress: onToggleMoreContext
-        },
-        {
-            icon: isSaved ? Check : Add,
-            label: t(isSaved ? 'search.unsave' : 'search.save'),
-            selected: isSaved,
-            disabled: !canSave,
-            testID: TEST_IDS.SEARCH_SAVE,
-            onPress: onToggleSave
-        }
-    ], [
+    const renderActions = useCallback((onOpenSort) => (
+        <ButtonGroup
+            buttons={[
+                {
+                    icon: Notes,
+                    label: t('search.more_context'),
+                    selected: moreContext,
+                    testID: TEST_IDS.SEARCH_CONTEXT,
+                    onPress: onToggleMoreContext
+                },
+                {
+                    icon: isSaved ? Check : Add,
+                    label: t(isSaved ? 'search.unsave' : 'search.save'),
+                    selected: isSaved,
+                    disabled: !canSave,
+                    testID: TEST_IDS.SEARCH_SAVE,
+                    onPress: onToggleSave
+                },
+                {
+                    icon: SortByAlpha,
+                    label: t('drawer.sort.title'),
+                    testID: TEST_IDS.SEARCH_SORT,
+                    onPress: onOpenSort
+                }
+            ]}
+        />
+    ), [
         t,
         moreContext,
         isSaved,
@@ -65,14 +76,11 @@ export const SearchResultsToolbar = ({
                     </Typography>
                 </View>
 
-                <View style={styles.actions}>
-                    <ButtonGroup buttons={buttons} />
-                    <DrawerSortMenu
-                        sort={sort}
-                        testID={TEST_IDS.SEARCH_SORT}
-                        onChange={onChangeSort}
-                    />
-                </View>
+                <DrawerSortMenu
+                    sort={sort}
+                    onChange={onChangeSort}
+                    renderAnchor={renderActions}
+                />
             </View>
 
             <View
@@ -109,10 +117,5 @@ const styles = StyleSheet.create({
         top: '100%',
         left: SPACING.lg,
         right: SPACING.lg
-    },
-    actions: {
-        gap: SPACING.xs,
-        alignItems: 'center',
-        flexDirection: 'row'
     }
 })
