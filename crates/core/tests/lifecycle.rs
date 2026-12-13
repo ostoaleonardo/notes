@@ -41,7 +41,7 @@ impl Workspace {
 	}
 
 	fn sink(&self) -> FsSink {
-		FsSink::new(self.directory.path().join("repository").join(FOLDER))
+		FsSink::new(self.directory.path().join("repository"), FOLDER)
 	}
 
 	fn write(&self, filename: &str, text: &str) {

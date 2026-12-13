@@ -8,6 +8,7 @@ internal const val EXTERNAL_STORAGE_AUTHORITY = "com.android.externalstorage.doc
 internal const val PRIMARY_VOLUME = "primary"
 internal const val VOLUME_SEPARATOR = ":"
 internal const val PATH_SEPARATOR = "/"
+internal const val LOG_TAG = "RepositoryEngine"
 
 internal object EntryKeys {
     const val URI = "uri"

@@ -1,6 +1,7 @@
 package com.monospace.notes.repository
 
 import android.content.Context
+import android.util.Log
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import uniffi.engine.Engine
@@ -10,6 +11,7 @@ import uniffi.engine.NoteSink
 import uniffi.engine.RepositoryFiles
 import uniffi.engine.StateHandle
 import uniffi.engine.VersionsHandle
+import uniffi.engine.recoverPendingWrites
 import java.io.File
 import java.io.IOException
 import java.util.concurrent.ConcurrentHashMap
@@ -43,7 +45,11 @@ internal class RepositoryRuntime(
     }
 
     fun open(repositoryId: String, rootPath: String) {
-        roots[repositoryId] = rootPath
+        if (roots.put(repositoryId, rootPath) == null) {
+            runCatching { recoverPendingWrites(rootPath) }
+                .onFailure { Log.w(LOG_TAG, "cannot recover pending writes", it) }
+        }
+
         versionStores.remove(repositoryId)
         stateStores.remove(repositoryId)
     }
@@ -53,8 +59,11 @@ internal class RepositoryRuntime(
 
     fun filesOf(repositoryId: String): RepositoryFiles = FsRepositoryHandle(rootOf(repositoryId))
 
-    fun sinkOf(repositoryId: String, folderPath: String): NoteSink =
-        FsNoteSink(rootFile(rootOf(repositoryId), folderPath).path)
+    fun sinkOf(repositoryId: String, folderPath: String): NoteSink {
+        rootFile(rootOf(repositoryId), folderPath)
+
+        return FsNoteSink(rootOf(repositoryId), folderPath)
+    }
 
     fun versionsFor(repositoryId: String): VersionsHandle =
         versionStores.getOrPut(repositoryId) { VersionsHandle(filesOf(repositoryId)) }

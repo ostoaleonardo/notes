@@ -22,7 +22,7 @@ impl Repository {
 
 		Self {
 			engine: Engine::new(directory.path().join("index.db"), "en").unwrap(),
-			sink: FsSink::new(&notes),
+			sink: FsSink::new(directory.path(), "notes"),
 			directory,
 		}
 	}
@@ -237,6 +237,10 @@ impl NoteSink for FailingSink {
 		self.inner.write(filename, text)
 	}
 
+	fn rename(&self, from: &str, to: &str) -> EngineResult<()> {
+		self.inner.rename(from, to)
+	}
+
 	fn delete(&self, filename: &str) -> engine::error::Result<()> {
 		self.inner.delete(filename)
 	}
@@ -294,7 +298,7 @@ fn reports_a_conflict_without_blocking_the_other_notes_of_the_batch() {
 fn reports_a_failed_write_and_still_indexes_the_rest() {
 	let repository = Repository::new();
 	let sink = FailingSink {
-		inner: FsSink::new(repository.notes()),
+		inner: FsSink::new(repository.directory.path(), "notes"),
 		failing: "bad.md",
 	};
 
@@ -335,6 +339,10 @@ impl NoteSink for CoarseClockSink {
 		Ok(Self::coarse(self.inner.write(filename, text)?))
 	}
 
+	fn rename(&self, from: &str, to: &str) -> EngineResult<()> {
+		self.inner.rename(from, to)
+	}
+
 	fn delete(&self, filename: &str) -> EngineResult<()> {
 		self.inner.delete(filename)
 	}
@@ -344,7 +352,7 @@ impl NoteSink for CoarseClockSink {
 fn saving_with_the_returned_stamp_never_conflicts_on_a_coarse_clock() {
 	let repository = Repository::new();
 	let sink = CoarseClockSink {
-		inner: FsSink::new(repository.notes()),
+		inner: FsSink::new(repository.directory.path(), "notes"),
 	};
 
 	let first = repository

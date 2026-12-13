@@ -64,18 +64,24 @@ impl Engine {
 			return Ok(SaveOutcome::Conflict { disk_modified: 0 });
 		}
 
-		let stamp = self.store(folder_path, sink, to, text)?;
+		sink.rename(from, to)?;
 
 		if let Some(history) = history
 			&& let Err(error) = history.versions.replace(history.from_path, history.to_path)
 		{
-			let _ = sink.delete(to);
-			let _ = self.remove(folder_path, &[to.to_string()]);
+			let _ = sink.rename(to, from);
 
 			return Err(error);
 		}
 
-		sink.delete(from)?;
+		let stamp = self.store(folder_path, sink, to, text).inspect_err(|_| {
+			if let Some(history) = history {
+				let _ = history.versions.replace(history.to_path, history.from_path);
+			}
+
+			let _ = sink.rename(to, from);
+		})?;
+
 		self.remove(folder_path, &[from.to_string()])?;
 
 		Ok(SaveOutcome::Saved(stamp))

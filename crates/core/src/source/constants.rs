@@ -5,6 +5,7 @@ pub const PIPELINE_DEPTH: usize = 1;
 pub const URI_UNRESERVED: &str = "_-!.~'()*";
 pub const PERCENT: char = '%';
 pub const WRITE_ATTEMPTS: usize = 3;
+pub const RECOVERY_FOLDER: &str = ".notes/recovery";
 pub const TEMP_PREFIX: &str = ".";
 pub const TEMP_SUFFIX: &str = ".tmp";
 pub const ERROR_WRITE_VERIFICATION: &str = "write verification failed for";

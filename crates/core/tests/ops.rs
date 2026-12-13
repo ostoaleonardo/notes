@@ -112,7 +112,7 @@ impl Fixture {
 	}
 
 	fn sink(&self, path: &str) -> FsSink {
-		FsSink::new(self.directory.path().join(path))
+		FsSink::new(self.directory.path(), path)
 	}
 
 	fn commit_version(&self, key: &str) {

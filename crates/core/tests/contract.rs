@@ -360,7 +360,7 @@ fn versioning(repository: &Repository) -> Json {
 
 fn scenario() -> Json {
 	let repository = Repository::new();
-	let sink = FsSink::new(repository.notes());
+	let sink = FsSink::new(repository.directory.path(), "notes");
 
 	let first_sync = repository.sync(ROOT_FOLDER, &repository.notes());
 	let sub_sync = repository.sync(SUB_FOLDER, &repository.sub());

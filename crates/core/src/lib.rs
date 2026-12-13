@@ -1,3 +1,4 @@
+mod atomic;
 pub mod attachments;
 pub mod clock;
 pub mod collation;
@@ -18,6 +19,7 @@ pub mod names;
 pub mod ops;
 mod pool;
 pub mod reconcile;
+pub mod recovery;
 pub mod repository;
 mod save;
 pub mod search;

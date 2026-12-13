@@ -1,34 +1,50 @@
 use super::NoteSink;
-use super::constants::{ERROR_WRITE_VERIFICATION, TEMP_PREFIX, TEMP_SUFFIX, WRITE_ATTEMPTS};
+use super::constants::{ERROR_WRITE_VERIFICATION, RECOVERY_FOLDER, WRITE_ATTEMPTS};
 use super::fs::stamp_of;
+use crate::atomic;
 use crate::convert::count_i64;
 use crate::error::Result;
 use crate::model::FileStamp;
 use crate::repository::validate_name;
 use std::fs;
 use std::io;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 pub struct FsSink {
 	root: PathBuf,
+	backups: PathBuf,
 }
 
 impl FsSink {
-	pub fn new(root: impl Into<PathBuf>) -> Self {
-		Self { root: root.into() }
+	pub fn new(repository_root: impl Into<PathBuf>, folder_path: &str) -> Self {
+		let repository_root = repository_root.into();
+
+		Self {
+			backups: repository_root.join(RECOVERY_FOLDER).join(folder_path),
+			root: repository_root.join(folder_path),
+		}
 	}
 
 	fn write_once(&self, filename: &str, bytes: &[u8]) -> io::Result<()> {
 		let target = self.root.join(filename);
-		let temporary = self
-			.root
-			.join(format!("{TEMP_PREFIX}{filename}{TEMP_SUFFIX}"));
 
-		fs::write(&temporary, bytes)?;
+		if !target.is_file() {
+			return atomic::replace(&target, bytes);
+		}
 
-		fs::rename(&temporary, &target).inspect_err(|_| {
-			let _ = fs::remove_file(&temporary);
-		})
+		let backup = self.backups.join(filename);
+
+		fs::create_dir_all(&self.backups)?;
+		atomic::replace(&backup, bytes)?;
+		atomic::overwrite(&target, bytes)?;
+		fs::remove_file(backup)
+	}
+}
+
+fn remove_if_present(path: &Path) -> io::Result<()> {
+	match fs::remove_file(path) {
+		Err(error) if error.kind() != io::ErrorKind::NotFound => Err(error),
+		_ => Ok(()),
 	}
 }
 
@@ -55,12 +71,22 @@ impl NoteSink for FsSink {
 		Err(io::Error::other(format!("{ERROR_WRITE_VERIFICATION} {filename}")).into())
 	}
 
+	fn rename(&self, from: &str, to: &str) -> Result<()> {
+		validate_name(from)?;
+		validate_name(to)?;
+
+		fs::rename(self.root.join(from), self.root.join(to))?;
+		remove_if_present(&self.backups.join(from))?;
+
+		Ok(())
+	}
+
 	fn delete(&self, filename: &str) -> Result<()> {
 		validate_name(filename)?;
 
-		match fs::remove_file(self.root.join(filename)) {
-			Err(error) if error.kind() != io::ErrorKind::NotFound => Err(error.into()),
-			_ => Ok(()),
-		}
+		remove_if_present(&self.root.join(filename))?;
+		remove_if_present(&self.backups.join(filename))?;
+
+		Ok(())
 	}
 }

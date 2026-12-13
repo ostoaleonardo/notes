@@ -65,6 +65,7 @@ impl engine::source::NoteReader for ForeignReader {
 pub trait NoteSink: Send + Sync {
 	fn stat(&self, filename: String) -> Result<Option<FileStamp>, EngineError>;
 	fn write(&self, filename: String, text: String) -> Result<FileStamp, EngineError>;
+	fn rename(&self, from: String, to: String) -> Result<(), EngineError>;
 	fn delete(&self, filename: String) -> Result<(), EngineError>;
 }
 
@@ -87,6 +88,10 @@ impl engine::source::NoteSink for ForeignSink {
 		Ok(self.inner.write(filename.to_string(), text.to_string())?)
 	}
 
+	fn rename(&self, from: &str, to: &str) -> EngineResult<()> {
+		Ok(self.inner.rename(from.to_string(), to.to_string())?)
+	}
+
 	fn delete(&self, filename: &str) -> EngineResult<()> {
 		Ok(self.inner.delete(filename.to_string())?)
 	}
@@ -100,9 +105,9 @@ pub struct FsNoteSink {
 #[uniffi::export]
 impl FsNoteSink {
 	#[uniffi::constructor]
-	pub fn new(directory: String) -> Arc<Self> {
+	pub fn new(repository_root: String, folder_path: String) -> Arc<Self> {
 		Arc::new(Self {
-			inner: engine::source::FsSink::new(directory),
+			inner: engine::source::FsSink::new(repository_root, &folder_path),
 		})
 	}
 }
@@ -121,7 +126,18 @@ impl NoteSink for FsNoteSink {
 		)?)
 	}
 
+	fn rename(&self, from: String, to: String) -> Result<(), EngineError> {
+		Ok(engine::source::NoteSink::rename(&self.inner, &from, &to)?)
+	}
+
 	fn delete(&self, filename: String) -> Result<(), EngineError> {
 		Ok(engine::source::NoteSink::delete(&self.inner, &filename)?)
 	}
+}
+
+#[uniffi::export]
+pub fn recover_pending_writes(repository_root: String) -> Result<(), EngineError> {
+	Ok(engine::recovery::recover_pending_writes(
+		std::path::Path::new(&repository_root),
+	)?)
 }

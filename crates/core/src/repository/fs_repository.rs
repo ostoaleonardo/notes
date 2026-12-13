@@ -2,6 +2,7 @@ use super::constants::PATH_SEPARATOR;
 use super::{
 	DirEntry, MoveResult, RepositoryFiles, RepositoryOps, validate_name, validate_relative_path,
 };
+use crate::atomic;
 use crate::error::{Error, Result};
 use std::fs;
 use std::io::{self, ErrorKind};
@@ -49,7 +50,7 @@ impl RepositoryFiles for FsRepository {
 			fs::create_dir_all(parent)?;
 		}
 
-		fs::write(target, text.as_bytes())?;
+		atomic::replace(&target, text.as_bytes())?;
 
 		Ok(())
 	}
