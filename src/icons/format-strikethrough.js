@@ -4,7 +4,7 @@ import { IconSvg } from '@/ui/icons/icon-svg'
 
 export const FormatStrikethrough = (props) => (
     <IconSvg {...props}>
-        <Path d='M120-420.77v-40h720v40H120Zm335.38-118.46V-710H240.77v-50H720v50H505.38v170.77h-50Zm0 339.23v-142.31h50V-200h-50Z' />
+        <Path d='M132,533L132,505L828,505L828,533L132,533ZM466,427L466,241L253,241L253,212L708,212L708,241L495,241L495,427L466,427ZM466,748L466,611L495,611L495,748L466,748Z' />
     </IconSvg>
 )
 

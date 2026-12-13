@@ -68,7 +68,7 @@ export const ANIMATION_DURATION = 200
 
 export const PROGRESS_RANGE = [0, 1]
 
-export const ICON_VIEW_BOX = '0 -960 960 960'
+export const ICON_VIEW_BOX = '0 0 960 960'
 
 export const ICON_FILL = 'currentColor'
 

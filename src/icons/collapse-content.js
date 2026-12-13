@@ -4,7 +4,7 @@ import { IconSvg } from '@/ui/icons/icon-svg'
 
 export const CollapseContent = (props) => (
     <IconSvg {...props}>
-        <Path d='M440-440v200h-40v-160H240v-40h200Zm120-280v160h160v40H520v-200h40Z' />
+        <Path d='M440,520L440,708L412,708L412,548L252,548L252,520L440,520ZM548,252L548,412L708,412L708,440L520,440L520,252L548,252Z' />
     </IconSvg>
 )
 

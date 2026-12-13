@@ -4,7 +4,7 @@ import { IconSvg } from '@/ui/icons/icon-svg'
 
 export const DataArray = (props) => (
     <IconSvg {...props}>
-        <Path d='M616.92-200v-40H720v-480H616.92v-40H760v560H616.92ZM200-200v-560h143.08v40H240v480h103.08v40H200Z' />
+        <Path d='M622,748L622,720L720,720L720,240L622,240L622,212L748,212L748,748L622,748ZM212,748L212,212L338,212L338,240L240,240L240,720L338,720L338,748L212,748Z' />
     </IconSvg>
 )
 

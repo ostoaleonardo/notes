@@ -4,7 +4,7 @@ import { IconSvg } from '@/ui/icons/icon-svg'
 
 export const ArrowUpward = (props) => (
     <IconSvg {...props}>
-        <Path d='M460-200v-483.15L228.31-451.46 200-480l280-280 280 280-28.31 28.54L500-683.15V-200h-40Z' />
+        <Path d='M466,748L466,266L232,500L212,480L480,212L748,480L728,500L494,266L494,748L466,748Z' />
     </IconSvg>
 )
 

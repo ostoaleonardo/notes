@@ -4,7 +4,7 @@ import { IconSvg } from '@/ui/icons/icon-svg'
 
 export const Title = (props) => (
     <IconSvg {...props}>
-        <Path d='M455.38-200v-510H240.77v-50H720v50H505.38v510h-50Z' />
+        <Path d='M466,748L466,241L253,241L253,212L708,212L708,241L495,241L495,748L466,748Z' />
     </IconSvg>
 )
 

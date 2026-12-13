@@ -4,7 +4,7 @@ import { IconSvg } from '@/ui/icons/icon-svg'
 
 export const HorizontalRule = (props) => (
     <IconSvg {...props}>
-        <Path d='M200-460v-40h560v40H200Z' />
+        <Path d='M212,494L212,466L748,466L748,494L212,494Z' />
     </IconSvg>
 )
 

@@ -4,7 +4,7 @@ import { IconSvg } from '@/ui/icons/icon-svg'
 
 export const FormatItalic = (props) => (
     <IconSvg {...props}>
-        <Path d='M231.54-230v-44.62h145.38l139.23-410.76H370.77V-730h332.31v44.62H562.31L423.08-274.62h140.77V-230H231.54Z' />
+        <Path d='M241,721L241,693L382,693L527,267L386,267L386,239L698,239L698,267L557,267L412,693L553,693L553,721L241,721Z' />
     </IconSvg>
 )
 

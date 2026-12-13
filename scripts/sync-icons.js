@@ -13,7 +13,8 @@ const SOURCES = [
 const ALIASES = {
     forma_quote: 'format_quote',
     picture: 'image',
-    keep_filled: 'keep'
+    keep_filled: 'keep',
+    shapes: 'category'
 }
 const FILLED = ['keep_filled']
 const COMPOSE_ICONS = [
