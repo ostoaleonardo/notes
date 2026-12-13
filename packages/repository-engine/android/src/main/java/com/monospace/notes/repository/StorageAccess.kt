@@ -13,8 +13,6 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
-import uniffi.engine.AttachmentEntry
-import uniffi.engine.isAttachmentEntry
 import uniffi.engine.validateRelativePath
 import java.io.File
 
@@ -95,26 +93,6 @@ internal fun entryOf(file: File): Map<String, Any?> = mapOf(
 )
 
 internal fun listDirectory(directory: File): List<Map<String, Any?>> = directory.listFiles().orEmpty().map(::entryOf)
-
-internal fun walkAttachments(
-    directory: File,
-    folder: String,
-    found: MutableList<AttachmentEntry>,
-    accepts: (String, Boolean) -> Boolean = ::isAttachmentEntry
-) {
-    listDirectory(directory).forEach { entry ->
-        val name = entry[EntryKeys.NAME] as String
-        val isDirectory = entry[EntryKeys.IS_DIRECTORY] == true
-
-        if (!accepts(name, isDirectory)) return@forEach
-
-        if (isDirectory) {
-            walkAttachments(File(directory, name), joinPath(folder, name), found, accepts)
-        } else {
-            found.add(AttachmentEntry(entry[EntryKeys.URI] as String, name, folder))
-        }
-    }
-}
 
 internal fun toColumns(entries: List<Map<String, Any?>>): Map<String, List<Any?>> = mapOf(
     ColumnKeys.URIS to entries.map { it[EntryKeys.URI] },

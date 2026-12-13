@@ -49,3 +49,5 @@ pub const FILE_TYPES: &[(&str, &str, &str)] = &[
 	("pdf", kind::PDF, "application/pdf"),
 	("txt", kind::TEXT, "text/plain"),
 ];
+pub const FILE_URI_PREFIX: &str = "file://";
+pub const URI_UNRESERVED: &[u8] = b"_-!.~'()*/";

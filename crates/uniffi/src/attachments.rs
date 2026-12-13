@@ -69,16 +69,12 @@ pub fn resolve_attachment_target(
 }
 
 #[uniffi::export]
-pub fn is_attachment_entry(name: String, is_directory: bool) -> bool {
-	engine::attachments::is_attachment_entry(&name, is_directory)
-}
-
-#[uniffi::export]
-pub fn attachment_listing(
-	entries: Vec<AttachmentEntry>,
+pub fn list_attachments(
+	root_path: String,
 	locale_tag: String,
 ) -> Result<AttachmentListing, EngineError> {
 	let keys = engine::collation::SortKeys::new(&locale_tag)?;
+	let entries = engine::attachments::list_entries(&root_path);
 
 	Ok(AttachmentListing {
 		files: engine::attachments::file_rows(&entries, &keys),

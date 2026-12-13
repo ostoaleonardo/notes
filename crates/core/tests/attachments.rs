@@ -1,7 +1,7 @@
 use engine::attachments::{
 	AttachmentEntry, AttachmentSetting, Location, decode_path, encode_path, file_kind, file_rows,
-	find_file_index, is_attachment_entry, is_file_link_target, media_entries, resolve_target,
-	sanitize_folder_name,
+	find_file_index, is_attachment_entry, is_file_link_target, list_entries, media_entries,
+	resolve_target, sanitize_folder_name,
 };
 use engine::collation::SortKeys;
 
@@ -314,4 +314,46 @@ mod find_file {
 	fn does_not_match_a_partial_filename() {
 		assert_eq!(find_file_index(FILES, "ample.pdf"), None);
 	}
+}
+
+#[test]
+fn the_walk_lists_files_of_nested_folders_without_notes_or_hidden_entries() {
+	let root = tempfile::tempdir().unwrap();
+
+	for path in [
+		"root.pdf",
+		"note.md",
+		"files/photo.PNG",
+		"files/other.MD",
+		".trash/old.png",
+		"files/.hidden.png",
+		"año #1/50% de (a)!.png",
+	] {
+		let file = root.path().join(path);
+
+		std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+		std::fs::write(file, "x").unwrap();
+	}
+
+	let base = root.path().to_str().unwrap();
+	let found = list_entries(base);
+	let names: Vec<(&str, &str)> = found
+		.iter()
+		.map(|entry| (entry.folder.as_str(), entry.filename.as_str()))
+		.collect();
+
+	assert_eq!(
+		names,
+		[
+			("año #1", "50% de (a)!.png"),
+			("files", "photo.PNG"),
+			("", "root.pdf"),
+		]
+	);
+	assert!(
+		found[0]
+			.uri
+			.ends_with("/a%C3%B1o%20%231/50%25%20de%20(a)!.png")
+	);
+	assert!(found[0].uri.starts_with("file:///"));
 }

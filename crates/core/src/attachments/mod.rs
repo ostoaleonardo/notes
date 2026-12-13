@@ -1,10 +1,11 @@
 mod constants;
 
 use crate::collation::SortKeys;
+use crate::repository::{FsRepository, RepositoryOps};
 use constants::{
 	ANCHOR_SEPARATOR, CURRENT_DIRECTORY, DEFAULT_FOLDER, EXTENSION_SEPARATOR, FILE_ID_PREFIX,
-	FILE_TYPES, FOLDER_SEPARATOR, HIDDEN_PREFIX, INVALID_FOLDER_CHARS, NOTE_EXTENSION,
-	PARENT_DIRECTORY, ROOT_PATH, SAME_FOLDER_PATH, kind, location,
+	FILE_TYPES, FILE_URI_PREFIX, FOLDER_SEPARATOR, HIDDEN_PREFIX, INVALID_FOLDER_CHARS,
+	NOTE_EXTENSION, PARENT_DIRECTORY, ROOT_PATH, SAME_FOLDER_PATH, URI_UNRESERVED, kind, location,
 };
 use std::collections::HashSet;
 
@@ -131,6 +132,56 @@ pub fn resolve_target(setting: &AttachmentSetting, note_folder: &str) -> String 
 pub fn is_attachment_entry(name: &str, is_directory: bool) -> bool {
 	!name.starts_with(HIDDEN_PREFIX)
 		&& (is_directory || !name.to_lowercase().ends_with(NOTE_EXTENSION))
+}
+
+fn file_uri(path: &str) -> String {
+	let encoded: String = path
+		.bytes()
+		.map(|byte| {
+			if byte.is_ascii_alphanumeric() || URI_UNRESERVED.contains(&byte) {
+				char::from(byte).to_string()
+			} else {
+				format!("%{byte:02X}")
+			}
+		})
+		.collect();
+
+	format!("{FILE_URI_PREFIX}{encoded}")
+}
+
+fn join(folder: &str, name: &str) -> String {
+	if folder.is_empty() {
+		name.to_string()
+	} else {
+		format!("{folder}{FOLDER_SEPARATOR}{name}")
+	}
+}
+
+fn walk(repository: &FsRepository, root: &str, folder: &str, found: &mut Vec<AttachmentEntry>) {
+	for entry in repository.list_dir(folder).unwrap_or_default() {
+		if !is_attachment_entry(&entry.name, entry.is_dir) {
+			continue;
+		}
+
+		if entry.is_dir {
+			walk(repository, root, &join(folder, &entry.name), found);
+		} else {
+			found.push(AttachmentEntry {
+				uri: file_uri(&join(root, &join(folder, &entry.name))),
+				folder: folder.to_string(),
+				filename: entry.name,
+			});
+		}
+	}
+}
+
+pub fn list_entries(root_path: &str) -> Vec<AttachmentEntry> {
+	let root = root_path.trim_end_matches(FOLDER_SEPARATOR);
+	let mut found = Vec::new();
+
+	walk(&FsRepository::new(root_path), root, "", &mut found);
+
+	found
 }
 
 fn extension_of(filename: &str) -> Option<&str> {

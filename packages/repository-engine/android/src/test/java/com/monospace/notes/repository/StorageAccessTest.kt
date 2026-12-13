@@ -11,7 +11,6 @@ import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import uniffi.engine.AttachmentEntry
 import java.io.File
 
 private const val EXTERNAL_AUTHORITY = "com.android.externalstorage.documents"
@@ -37,24 +36,6 @@ class StorageAccessTest {
     @Test
     fun `a tree uri from another provider has no path`() {
         assertNull(treePathOf("content://com.example.cloud/tree/folder"))
-    }
-
-    @Test
-    fun `attachments walk nested folders and keep only accepted entries`() {
-        File(folder.root, "files").mkdirs()
-        File(folder.root, "files/photo.png").writeText("x")
-        File(folder.root, "files/note.md").writeText("text")
-        File(folder.root, ".trash").mkdirs()
-        File(folder.root, ".trash/old.png").writeText("x")
-        File(folder.root, "root.pdf").writeText("x")
-
-        val found = mutableListOf<AttachmentEntry>()
-        walkAttachments(folder.root, "", found) { name, _ -> name != ".trash" && name != "note.md" }
-
-        assertEquals(
-            setOf("photo.png" to "files", "root.pdf" to ""),
-            found.map { it.filename to it.folder }.toSet()
-        )
     }
 
     @Test

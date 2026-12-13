@@ -8,9 +8,8 @@ import expo.modules.kotlin.modules.ModuleDefinitionBuilder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import uniffi.engine.AttachmentEntry
-import uniffi.engine.attachmentListing
 import uniffi.engine.folderTree
+import uniffi.engine.listAttachments
 import uniffi.engine.newRepository
 import java.io.File
 
@@ -56,9 +55,7 @@ internal fun ModuleDefinitionBuilder.defineStorage(runtime: RepositoryRuntime) =
 
     AsyncFunction("listAttachments") Coroutine { repositoryId: String ->
         withContext(Dispatchers.IO) {
-            val found = mutableListOf<AttachmentEntry>()
-            walkAttachments(rootFile(rootOf(repositoryId)), "", found)
-            val listing = attachmentListing(found, localeTag())
+            val listing = listAttachments(rootOf(repositoryId), localeTag())
 
             mapOf(
                 AttachmentKeys.FILES to listing.files.map {
