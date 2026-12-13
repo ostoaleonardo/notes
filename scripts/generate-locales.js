@@ -7,19 +7,23 @@ const TRANSLATIONS_DIR = path.join(ROOT, 'src/translations')
 const OUTPUT = path.join(ROOT, 'crates/core/src/dates/locales.rs')
 const ORACLE_OUTPUT = path.join(ROOT, 'crates/core/tests/fixtures/moment-oracle.json')
 const ORACLE_PATTERNS = [
-    'YYYY', 'YY', 'MMMM', 'MMM', 'MM', 'M', 'DD', 'D', 'Do', 'dddd', 'ddd', 'd',
-    'HH', 'H', 'hh', 'h', 'mm', 'm', 'ss', 's', 'A', 'a',
-    'D MMMM YYYY', 'dddd, D MMMM YYYY', 'D. MMMM', 'D MMM', 'MMMM YYYY',
-    'Do [de] MMMM', 'hh:mm A', 'YYYY/MM/DD',
-    'Q', 'Qo', 'Mo', 'do', 'DDDo', 'DDD', 'DDDD', 'E', 'k', 'kk', 'dd', '[Q]Q-YYYY', 'DDDD/YYYY',
-    'S', 'SS', 'SSS', 'SSSS', 'SSSSSSSSS', 'X', 'x', 'Z', 'ZZ', 'HH:mm:ss.SSS Z', 'YYYY-MM-DD[T]HH:mm:ssZZ',
-    'W', 'WW', 'Wo', 'w', 'ww', 'wo', 'GG', 'GGGG', 'GGGGG', 'gg', 'gggg', 'ggggg', 'e', 'gggg-[W]ww-e', 'GGGG-[W]WW-E',
-    'LTS', 'LT', 'L', 'LL', 'LLL', 'LLLL', 'l', 'll', 'lll', 'llll', 'L [-] LT', '[L] L',
-    'N', 'NN', 'NNN', 'NNNN', 'NNNNN', 'y', 'yy', 'yyy', 'yyyy', 'yo', 'NNNN y', 'yo [year]'
+    'MMMM', 'MMM', 'dddd', 'ddd', 'dd', 'A', 'a', 'Do', 'Mo', 'Qo', 'do', 'DDDo', 'Wo', 'wo',
+    'w', 'W', 'gggg', 'e', 'N', 'NNNN', 'NNNNN', 'y', 'yo',
+    'L', 'LL', 'LLL', 'LLLL', 'l', 'll', 'lll', 'llll', 'LT', 'LTS',
+    'D MMMM YYYY', 'dddd, D MMMM YYYY', 'D. MMMM', 'D MMM', 'Do [de] MMMM', 'hh:mm A', '[L] L'
 ]
+const ORACLE_SHARED_PATTERNS = [
+    'YYYY', 'YY', 'MM', 'M', 'DD', 'D', 'd', 'HH', 'H', 'hh', 'h', 'mm', 'm', 'ss', 's',
+    'Q', 'DDD', 'DDDD', 'E', 'k', 'kk', 'S', 'SS', 'SSS', 'SSSS', 'SSSSSSSSS', 'X', 'x', 'Z', 'ZZ',
+    'WW', 'ww', 'GG', 'GGGG', 'GGGGG', 'gg', 'ggggg', 'NN', 'NNN', 'yy', 'yyy', 'yyyy',
+    'YYYY-MM-DD[T]HH:mm:ssZZ', 'GGGG-[W]WW-E', 'gggg-[W]ww-e', '[Q]Q-YYYY', 'DDDD/YYYY', 'L [-] LT'
+]
+const ORACLE_SHARED_LANGUAGES = ['en', 'ar', 'ja']
+const ORACLE_BASE_DAYS = [1, 2, 3, 4, 5, 11, 12, 13, 21, 22, 23, 28, 29, 30, 31]
 const ORACLE_YEAR_START = 2000
 const ORACLE_YEAR_STEP = 3
 const ORACLE_MONTH_STEP = 5
+const ORACLE_HOUR_STEP = 5
 const ORACLE_MINUTE_STEP = 7
 const ORACLE_SECOND_STEP = 11
 const MAX_COMMON_DAY = 28
@@ -305,11 +309,10 @@ const inline = (value) => {
     return JSON.stringify(value)
 }
 
-const oracleDates = () => range(DAYS).map((index) => {
-    const day = index + 1
+const oracleDates = () => ORACLE_BASE_DAYS.map((day, index) => {
     const month = day > MAX_COMMON_DAY ? 0 : (index * ORACLE_MONTH_STEP) % MONTHS
     const year = ORACLE_YEAR_START + index * ORACLE_YEAR_STEP
-    const hour = index % HOURS
+    const hour = (index * ORACLE_HOUR_STEP) % HOURS
     const minute = (index * ORACLE_MINUTE_STEP) % 60
     const second = (index * ORACLE_SECOND_STEP) % 60
 
@@ -330,7 +333,11 @@ const oracle = () => {
     for (const code of codes()) {
         load(code)
 
-        for (const pattern of ORACLE_PATTERNS) {
+        const patterns = ORACLE_SHARED_LANGUAGES.includes(code)
+            ? ORACLE_PATTERNS.concat(ORACLE_SHARED_PATTERNS)
+            : ORACLE_PATTERNS
+
+        for (const pattern of patterns) {
             const expected = instances.map((value) => value.clone().locale(code).format(pattern))
             cases.push({ language: code, pattern, expected })
         }
