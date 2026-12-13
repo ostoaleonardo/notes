@@ -61,8 +61,9 @@ pub struct ConnectionSummary {
 }
 
 fn kind_of(value: &str) -> Result<Kind, EngineError> {
-	Kind::parse(value)
-		.ok_or_else(|| EngineError::InvalidQuery(format!("{ERROR_UNKNOWN_ENTITY_KIND}{value}")))
+	Kind::parse(value).ok_or_else(|| EngineError::InvalidQuery {
+		reason: format!("{ERROR_UNKNOWN_ENTITY_KIND}{value}"),
+	})
 }
 
 fn entity_of(record: &ConnectionEntity) -> Result<Entity, EngineError> {
@@ -204,8 +205,8 @@ impl Engine {
 	}
 
 	pub fn connection_pending(&self, tab: String) -> Result<Vec<ConnectionCard>, EngineError> {
-		let tab = Pending::parse(&tab).ok_or_else(|| {
-			EngineError::InvalidQuery(format!("{ERROR_UNKNOWN_PENDING_TAB}{tab}"))
+		let tab = Pending::parse(&tab).ok_or_else(|| EngineError::InvalidQuery {
+			reason: format!("{ERROR_UNKNOWN_PENDING_TAB}{tab}"),
 		})?;
 
 		Ok(self

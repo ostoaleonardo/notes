@@ -48,22 +48,21 @@ pub enum Value {
 }
 
 #[derive(Debug, thiserror::Error, uniffi::Error)]
-#[uniffi(flat_error)]
 pub enum EngineError {
-	#[error("{0}")]
-	Busy(String),
-	#[error("{0}")]
-	Database(String),
-	#[error("{0}")]
-	Collation(String),
-	#[error("{0}")]
-	Io(String),
-	#[error("{0}")]
-	AlreadyExists(String),
-	#[error("{0}")]
-	InvalidName(String),
-	#[error("{0}")]
-	InvalidQuery(String),
+	#[error("{reason}")]
+	Busy { reason: String },
+	#[error("{reason}")]
+	Database { reason: String },
+	#[error("{reason}")]
+	Collation { reason: String },
+	#[error("{reason}")]
+	Io { reason: String },
+	#[error("{reason}")]
+	AlreadyExists { reason: String },
+	#[error("{reason}")]
+	InvalidName { reason: String },
+	#[error("{reason}")]
+	InvalidQuery { reason: String },
 }
 
 impl From<engine::error::Error> for EngineError {
@@ -71,13 +70,27 @@ impl From<engine::error::Error> for EngineError {
 		let report = error.report();
 
 		match report.code {
-			ErrorCode::Busy => Self::Busy(report.message),
-			ErrorCode::Database => Self::Database(report.message),
-			ErrorCode::Collation => Self::Collation(report.message),
-			ErrorCode::Io => Self::Io(report.message),
-			ErrorCode::AlreadyExists => Self::AlreadyExists(report.message),
-			ErrorCode::InvalidName => Self::InvalidName(report.message),
-			ErrorCode::InvalidQuery => Self::InvalidQuery(report.message),
+			ErrorCode::Busy => Self::Busy {
+				reason: report.message,
+			},
+			ErrorCode::Database => Self::Database {
+				reason: report.message,
+			},
+			ErrorCode::Collation => Self::Collation {
+				reason: report.message,
+			},
+			ErrorCode::Io => Self::Io {
+				reason: report.message,
+			},
+			ErrorCode::AlreadyExists => Self::AlreadyExists {
+				reason: report.message,
+			},
+			ErrorCode::InvalidName => Self::InvalidName {
+				reason: report.message,
+			},
+			ErrorCode::InvalidQuery => Self::InvalidQuery {
+				reason: report.message,
+			},
 		}
 	}
 }
@@ -119,23 +132,25 @@ impl From<Value> for model::Value {
 
 impl From<uniffi::UnexpectedUniFFICallbackError> for EngineError {
 	fn from(error: uniffi::UnexpectedUniFFICallbackError) -> Self {
-		Self::Io(error.to_string())
+		Self::Io {
+			reason: error.to_string(),
+		}
 	}
 }
 
 impl From<EngineError> for engine::error::Error {
 	fn from(error: EngineError) -> Self {
-		let message = match error {
-			EngineError::Busy(message)
-			| EngineError::Database(message)
-			| EngineError::Collation(message)
-			| EngineError::Io(message)
-			| EngineError::AlreadyExists(message)
-			| EngineError::InvalidName(message)
-			| EngineError::InvalidQuery(message) => message,
+		let reason = match error {
+			EngineError::Busy { reason }
+			| EngineError::Database { reason }
+			| EngineError::Collation { reason }
+			| EngineError::Io { reason }
+			| EngineError::AlreadyExists { reason }
+			| EngineError::InvalidName { reason }
+			| EngineError::InvalidQuery { reason } => reason,
 		};
 
-		Self::Io(std::io::Error::other(message))
+		Self::Io(std::io::Error::other(reason))
 	}
 }
 
@@ -157,7 +172,9 @@ impl TryFrom<NoteFieldsRequest> for NoteFields {
 		let properties = match serde_json::from_str(&record.properties_json) {
 			Ok(serde_json::Value::Object(map)) => map,
 			_ => {
-				return Err(EngineError::Io(ERROR_PROPERTIES_NOT_OBJECT.to_string()));
+				return Err(EngineError::Io {
+					reason: ERROR_PROPERTIES_NOT_OBJECT.to_string(),
+				});
 			}
 		};
 
@@ -366,5 +383,19 @@ impl From<NoteMerge> for MergeReport {
 			parts: merge.parts.into(),
 			lost_text: merge.lost_text,
 		}
+	}
+}
+
+#[cfg(test)]
+mod tests {
+	use super::*;
+
+	#[test]
+	fn an_error_returned_by_a_callback_can_be_lifted() {
+		let error = EngineError::from(engine::error::Error::Io(std::io::Error::other("denied")));
+		let buffer = <EngineError as uniffi::LowerError<crate::UniFfiTag>>::lower_error(error);
+		let lifted = <EngineError as uniffi::Lift<crate::UniFfiTag>>::try_lift(buffer);
+
+		assert!(lifted.is_ok());
 	}
 }

@@ -1,6 +1,6 @@
 use super::constants::{
-	CORRUPT_SUFFIX, DEFAULT_MAX_AGE_MS, DEFAULT_MAX_VERSIONS, ERROR_LOCK_POISONED, KEY_ENTRIES,
-	NOTES_FOLDER, PATH_SEPARATOR, VERSIONS_SUFFIX,
+	CORRUPT_SUFFIX, DEFAULT_MAX_AGE_MS, DEFAULT_MAX_VERSIONS, KEY_ENTRIES, NOTES_FOLDER,
+	PATH_SEPARATOR, VERSIONS_SUFFIX,
 };
 use super::store::{NewVersion, commit_version};
 use crate::clock::now_ms;
@@ -9,7 +9,7 @@ use crate::repository::RepositoryFiles;
 use crate::source::percent::{decode, encode};
 use serde_json::Value;
 use std::io;
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use uuid::Uuid;
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -52,10 +52,8 @@ impl RepositoryVersions {
 		}
 	}
 
-	fn lock(&self) -> Result<std::sync::MutexGuard<'_, ()>> {
-		self.guard
-			.lock()
-			.map_err(|_| Error::Io(io::Error::other(ERROR_LOCK_POISONED)))
+	fn lock(&self) -> MutexGuard<'_, ()> {
+		self.guard.lock().unwrap_or_else(PoisonError::into_inner)
 	}
 
 	fn read_valid(&self, directory: &str, filename: &str) -> Result<Option<String>> {
@@ -75,27 +73,27 @@ impl RepositoryVersions {
 	}
 
 	pub fn read(&self, note_path: &str) -> Result<Option<String>> {
-		let _lock = self.lock()?;
+		let _lock = self.lock();
 
 		self.read_valid(NOTES_FOLDER, &filename_of(note_path))
 	}
 
 	pub fn write(&self, note_path: &str, json: &str) -> Result<()> {
-		let _lock = self.lock()?;
+		let _lock = self.lock();
 
 		self.repository
 			.write_text(&notes_path(&filename_of(note_path)), json)
 	}
 
 	pub fn delete(&self, note_path: &str) -> Result<()> {
-		let _lock = self.lock()?;
+		let _lock = self.lock();
 
 		self.repository
 			.delete_file(&notes_path(&filename_of(note_path)))
 	}
 
 	pub fn commit(&self, note_path: &str, version: &NewVersion<'_>) -> Result<bool> {
-		let _lock = self.lock()?;
+		let _lock = self.lock();
 		let filename = filename_of(note_path);
 		let raw = self.read_valid(NOTES_FOLDER, &filename)?;
 
@@ -135,13 +133,13 @@ impl RepositoryVersions {
 	}
 
 	pub fn rename(&self, old_path: &str, new_path: &str) -> Result<()> {
-		let _lock = self.lock()?;
+		let _lock = self.lock();
 
 		self.move_store(old_path, new_path)
 	}
 
 	pub fn replace(&self, old_path: &str, new_path: &str) -> Result<()> {
-		let _lock = self.lock()?;
+		let _lock = self.lock();
 		let moving = self.read_valid(NOTES_FOLDER, &filename_of(old_path))?;
 		let has_history = moving
 			.is_some_and(|raw| !is_empty_store(&serde_json::from_str(&raw).unwrap_or(Value::Null)));
@@ -184,7 +182,7 @@ impl RepositoryVersions {
 	}
 
 	pub fn rename_under(&self, old_prefix: &str, new_prefix: &str) -> Result<()> {
-		let _lock = self.lock()?;
+		let _lock = self.lock();
 
 		for note_path in self.paths_under(old_prefix)? {
 			let renamed = format!("{new_prefix}{}", &note_path[old_prefix.len()..]);
@@ -196,7 +194,7 @@ impl RepositoryVersions {
 	}
 
 	pub fn delete_under(&self, prefix: &str) -> Result<()> {
-		let _lock = self.lock()?;
+		let _lock = self.lock();
 
 		for note_path in self.paths_under(prefix)? {
 			self.repository
@@ -207,7 +205,7 @@ impl RepositoryVersions {
 	}
 
 	pub fn migrate_legacy(&self, folder: &str, folder_path: &str) -> Result<()> {
-		let _lock = self.lock()?;
+		let _lock = self.lock();
 
 		for name in self.repository.list_files(folder)? {
 			let Some(filename) = name.strip_suffix(VERSIONS_SUFFIX) else {

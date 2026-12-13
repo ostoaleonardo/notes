@@ -4,14 +4,11 @@ pub mod paths;
 use crate::error::{Error, Result};
 use crate::repository::RepositoryFiles;
 use crate::versions::{NOTES_FOLDER, VERSIONS_SUFFIX};
-use constants::{
-	BACKSLASH, CORRUPT_SUFFIX, ERROR_INVALID_JSON, ERROR_LOCK_POISONED, PATH_SEPARATOR,
-	STATE_EXTENSION,
-};
+use constants::{BACKSLASH, CORRUPT_SUFFIX, ERROR_INVALID_JSON, PATH_SEPARATOR, STATE_EXTENSION};
 use paths::{PATH_FILES, PathFile};
 use serde_json::Value;
 use std::io::{self, ErrorKind};
-use std::sync::{Arc, Mutex, MutexGuard};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 pub struct RepositoryState {
 	repository: Arc<dyn RepositoryFiles>,
@@ -43,15 +40,13 @@ impl RepositoryState {
 		}
 	}
 
-	fn lock(&self) -> Result<MutexGuard<'_, ()>> {
-		self.guard
-			.lock()
-			.map_err(|_| Error::Io(io::Error::other(ERROR_LOCK_POISONED)))
+	fn lock(&self) -> MutexGuard<'_, ()> {
+		self.guard.lock().unwrap_or_else(PoisonError::into_inner)
 	}
 
 	pub fn read(&self, name: &str) -> Result<Option<String>> {
 		let path = state_path(name)?;
-		let _lock = self.lock()?;
+		let _lock = self.lock();
 
 		let Some(text) = self.repository.read_text(&path)? else {
 			return Ok(None);
@@ -73,14 +68,14 @@ impl RepositoryState {
 		serde_json::from_str::<Value>(json)
 			.map_err(|_| Error::Io(io::Error::new(ErrorKind::InvalidData, ERROR_INVALID_JSON)))?;
 
-		let _lock = self.lock()?;
+		let _lock = self.lock();
 
 		self.repository.write_text(&path, json)
 	}
 
 	pub fn delete(&self, name: &str) -> Result<()> {
 		let path = state_path(name)?;
-		let _lock = self.lock()?;
+		let _lock = self.lock();
 
 		self.repository.delete_file(&path)
 	}
@@ -90,7 +85,7 @@ impl RepositoryState {
 			return Ok(());
 		}
 
-		let _lock = self.lock()?;
+		let _lock = self.lock();
 		let mut failure = None;
 
 		for file in PATH_FILES {
