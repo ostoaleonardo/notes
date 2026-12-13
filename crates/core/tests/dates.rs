@@ -365,6 +365,14 @@ mod locale_data {
 	}
 
 	#[test]
+	fn writes_and_reads_the_arabic_comma() {
+		let ar = locale_for("ar");
+
+		assert_eq!(written("ar", "dddd, D"), "الجمعة، ٢٥");
+		assert_eq!(parse_date("الجمعة، ٢٥", "dddd, D", ar), Some(125));
+	}
+
+	#[test]
 	fn reads_both_forms_of_a_month() {
 		let ru = locale_for("ru");
 
@@ -524,6 +532,63 @@ mod daily_navigation {
 		assert_eq!(
 			adjacent_title(&list, "Ideas", "DD-MM-YYYY", true, en()),
 			None
+		);
+	}
+}
+
+mod moment_oracle {
+	use super::*;
+	use serde_json::Value;
+
+	const ORACLE: &str = include_str!("fixtures/moment-oracle.json");
+
+	#[test]
+	fn writes_what_moment_writes() {
+		let oracle: Value = serde_json::from_str(ORACLE).unwrap();
+		let moments: Vec<Moment> = oracle["moments"]
+			.as_array()
+			.unwrap()
+			.iter()
+			.map(|parts| {
+				let parts: Vec<i32> = parts
+					.as_array()
+					.unwrap()
+					.iter()
+					.map(|part| part.as_i64().unwrap() as i32)
+					.collect();
+
+				Moment::from_parts(&parts).unwrap()
+			})
+			.collect();
+		let mut differences = Vec::new();
+
+		for case in oracle["cases"].as_array().unwrap() {
+			let language = case["language"].as_str().unwrap();
+			let pattern = case["pattern"].as_str().unwrap();
+			let expected = case["expected"].as_array().unwrap();
+
+			for (moment, want) in moments.iter().zip(expected) {
+				let got = format_date(moment, pattern, locale_for(language));
+
+				if got != want.as_str().unwrap() {
+					differences.push(format!(
+						"{language} {pattern:?} {}-{}-{}: got {got:?}, moment {want}",
+						moment.year, moment.month, moment.day
+					));
+				}
+			}
+		}
+
+		assert!(
+			differences.is_empty(),
+			"{} differences, first ones:\n{}",
+			differences.len(),
+			differences
+				.iter()
+				.take(25)
+				.cloned()
+				.collect::<Vec<_>>()
+				.join("\n")
 		);
 	}
 }

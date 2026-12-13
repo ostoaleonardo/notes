@@ -12,8 +12,8 @@ pub use constants::{DEFAULT_DATE_FORMAT, DEFAULT_TIME_FORMAT, PARTS_LEN};
 
 use crate::names::{has_illegal_chars, is_clean_name, sanitize_filename};
 use constants::{
-	DECIMAL_RADIX, ESCAPE_CLOSE, ESCAPE_OPEN, HOURS_PER_HALF_DAY, PAD_WIDTH, PATH_SEPARATOR,
-	SHAPE_TOKEN, YEAR_SHORT_MODULUS, YEAR_WIDTH, issue,
+	ASCII_COMMA, DECIMAL_RADIX, ESCAPE_CLOSE, ESCAPE_OPEN, HOURS_PER_HALF_DAY, PAD_WIDTH,
+	PATH_SEPARATOR, SHAPE_TOKEN, YEAR_SHORT_MODULUS, YEAR_WIDTH, issue,
 };
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -181,15 +181,23 @@ fn month_in_format(parts: &[Segment], index: usize, context: MonthContext) -> bo
 	}
 }
 
-fn localize_digits(text: String, locale: &Locale) -> String {
-	let Some(digits) = locale.digits else {
-		return text;
-	};
-
+fn localize_symbols(text: String, locale: &Locale) -> String {
 	text.chars()
-		.map(|character| match character.to_digit(DECIMAL_RADIX) {
-			Some(value) => digits.chars().nth(value as usize).unwrap_or(character),
-			None => character,
+		.map(|character| {
+			if character == ASCII_COMMA
+				&& let Some(comma) = locale.comma
+			{
+				return comma.to_string();
+			}
+
+			match (character.to_digit(DECIMAL_RADIX), locale.digits) {
+				(Some(value), Some(digits)) => digits
+					.chars()
+					.nth(value as usize)
+					.unwrap_or(character)
+					.to_string(),
+				_ => character.to_string(),
+			}
 		})
 		.collect()
 }
@@ -211,7 +219,7 @@ pub fn format_date(moment: &Moment, pattern: &str, locale: &Locale) -> String {
 		})
 		.collect();
 
-	localize_digits(text, locale)
+	localize_symbols(text, locale)
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

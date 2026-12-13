@@ -21,6 +21,7 @@ pub struct Locale {
 	pub meridiem_upper: [&'static str; 24],
 	pub ordinal_day: [&'static str; 31],
 	pub digits: Option<&'static str>,
+	pub comma: Option<&'static str>,
 	pub month_context: MonthContext,
 }
 

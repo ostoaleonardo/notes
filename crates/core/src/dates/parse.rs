@@ -1,6 +1,7 @@
 use super::constants::PATH_SEPARATOR;
 use super::constants::{
-	DECIMAL_RADIX, MAX_FLEXIBLE_DIGITS, MAX_ORDINAL_SUFFIX_CHARS, MONTH_COUNT, ORDINAL_SUFFIX_MARKS,
+	ASCII_COMMA, DECIMAL_RADIX, MAX_FLEXIBLE_DIGITS, MAX_ORDINAL_SUFFIX_CHARS, MONTH_COUNT,
+	ORDINAL_SUFFIX_MARKS,
 };
 use super::constants::{
 	DEFAULT_DATE_FORMAT, MAX_DAY, MAX_MONTH, MONTH_KEY_FACTOR, SHORT_YEAR_BASE, YEAR_KEY_FACTOR,
@@ -185,18 +186,25 @@ fn name_segments(parts: Vec<Segment<'_>>) -> Vec<Segment<'_>> {
 	name
 }
 
-fn latin_digits(text: &str, locale: &Locale) -> String {
-	let Some(digits) = locale.digits else {
-		return text.to_string();
-	};
-
+fn latin_symbols(text: &str, locale: &Locale) -> String {
 	text.chars()
-		.map(
-			|character| match digits.chars().position(|local| local == character) {
+		.map(|character| {
+			if locale
+				.comma
+				.is_some_and(|comma| comma.starts_with(character))
+			{
+				return ASCII_COMMA;
+			}
+
+			let position = locale
+				.digits
+				.and_then(|digits| digits.chars().position(|local| local == character));
+
+			match position {
 				Some(value) => char::from_digit(value as u32, DECIMAL_RADIX).unwrap_or(character),
 				None => character,
-			},
-		)
+			}
+		})
 		.collect()
 }
 
@@ -207,7 +215,7 @@ pub fn parse_date(text: &str, pattern: &str, locale: &Locale) -> Option<i32> {
 		month: 1,
 		day: 1,
 	};
-	let read = read_segments(&parts, &latin_digits(text, locale), start, locale)?;
+	let read = read_segments(&parts, &latin_symbols(text, locale), start, locale)?;
 
 	Some(read.year * YEAR_KEY_FACTOR + read.month * MONTH_KEY_FACTOR + read.day)
 }

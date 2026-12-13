@@ -15,6 +15,7 @@ pub(super) static LOCALES: [Locale; 15] = [
 		meridiem_upper: ["ص", "ص", "ص", "ص", "ص", "ص", "ص", "ص", "ص", "ص", "ص", "ص", "م", "م", "م", "م", "م", "م", "م", "م", "م", "م", "م", "م"],
 		ordinal_day: ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31"],
 		digits: Some("٠١٢٣٤٥٦٧٨٩"),
+		comma: Some("،"),
 		month_context: MonthContext::None,
 	},
 	Locale {
@@ -29,6 +30,7 @@ pub(super) static LOCALES: [Locale; 15] = [
 		meridiem_upper: ["AM", "AM", "AM", "AM", "AM", "AM", "AM", "AM", "AM", "AM", "AM", "AM", "PM", "PM", "PM", "PM", "PM", "PM", "PM", "PM", "PM", "PM", "PM", "PM"],
 		ordinal_day: ["1.", "2.", "3.", "4.", "5.", "6.", "7.", "8.", "9.", "10.", "11.", "12.", "13.", "14.", "15.", "16.", "17.", "18.", "19.", "20.", "21.", "22.", "23.", "24.", "25.", "26.", "27.", "28.", "29.", "30.", "31."],
 		digits: None,
+		comma: None,
 		month_context: MonthContext::AfterDayDot,
 	},
 	Locale {
@@ -43,6 +45,7 @@ pub(super) static LOCALES: [Locale; 15] = [
 		meridiem_upper: ["AM", "AM", "AM", "AM", "AM", "AM", "AM", "AM", "AM", "AM", "AM", "AM", "PM", "PM", "PM", "PM", "PM", "PM", "PM", "PM", "PM", "PM", "PM", "PM"],
 		ordinal_day: ["1.", "2.", "3.", "4.", "5.", "6.", "7.", "8.", "9.", "10.", "11.", "12.", "13.", "14.", "15.", "16.", "17.", "18.", "19.", "20.", "21.", "22.", "23.", "24.", "25.", "26.", "27.", "28.", "29.", "30.", "31."],
 		digits: None,
+		comma: None,
 		month_context: MonthContext::None,
 	},
 	Locale {
@@ -57,6 +60,7 @@ pub(super) static LOCALES: [Locale; 15] = [
 		meridiem_upper: ["AM", "AM", "AM", "AM", "AM", "AM", "AM", "AM", "AM", "AM", "AM", "AM", "PM", "PM", "PM", "PM", "PM", "PM", "PM", "PM", "PM", "PM", "PM", "PM"],
 		ordinal_day: ["1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th", "9th", "10th", "11th", "12th", "13th", "14th", "15th", "16th", "17th", "18th", "19th", "20th", "21st", "22nd", "23rd", "24th", "25th", "26th", "27th", "28th", "29th", "30th", "31st"],
 		digits: None,
+		comma: None,
 		month_context: MonthContext::None,
 	},
 	Locale {
@@ -71,6 +75,7 @@ pub(super) static LOCALES: [Locale; 15] = [
 		meridiem_upper: ["AM", "AM", "AM", "AM", "AM", "AM", "AM", "AM", "AM", "AM", "AM", "AM", "PM", "PM", "PM", "PM", "PM", "PM", "PM", "PM", "PM", "PM", "PM", "PM"],
 		ordinal_day: ["1º", "2º", "3º", "4º", "5º", "6º", "7º", "8º", "9º", "10º", "11º", "12º", "13º", "14º", "15º", "16º", "17º", "18º", "19º", "20º", "21º", "22º", "23º", "24º", "25º", "26º", "27º", "28º", "29º", "30º", "31º"],
 		digits: None,
+		comma: None,
 		month_context: MonthContext::None,
 	},
 	Locale {
@@ -85,6 +90,7 @@ pub(super) static LOCALES: [Locale; 15] = [
 		meridiem_upper: ["AM", "AM", "AM", "AM", "AM", "AM", "AM", "AM", "AM", "AM", "AM", "AM", "PM", "PM", "PM", "PM", "PM", "PM", "PM", "PM", "PM", "PM", "PM", "PM"],
 		ordinal_day: ["1er", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31"],
 		digits: None,
+		comma: None,
 		month_context: MonthContext::None,
 	},
 	Locale {
@@ -99,6 +105,7 @@ pub(super) static LOCALES: [Locale; 15] = [
 		meridiem_upper: ["AM", "AM", "AM", "AM", "AM", "AM", "AM", "AM", "AM", "AM", "AM", "AM", "PM", "PM", "PM", "PM", "PM", "PM", "PM", "PM", "PM", "PM", "PM", "PM"],
 		ordinal_day: ["1º", "2º", "3º", "4º", "5º", "6º", "7º", "8º", "9º", "10º", "11º", "12º", "13º", "14º", "15º", "16º", "17º", "18º", "19º", "20º", "21º", "22º", "23º", "24º", "25º", "26º", "27º", "28º", "29º", "30º", "31º"],
 		digits: None,
+		comma: None,
 		month_context: MonthContext::None,
 	},
 	Locale {
@@ -113,6 +120,7 @@ pub(super) static LOCALES: [Locale; 15] = [
 		meridiem_upper: ["午前", "午前", "午前", "午前", "午前", "午前", "午前", "午前", "午前", "午前", "午前", "午前", "午後", "午後", "午後", "午後", "午後", "午後", "午後", "午後", "午後", "午後", "午後", "午後"],
 		ordinal_day: ["1日", "2日", "3日", "4日", "5日", "6日", "7日", "8日", "9日", "10日", "11日", "12日", "13日", "14日", "15日", "16日", "17日", "18日", "19日", "20日", "21日", "22日", "23日", "24日", "25日", "26日", "27日", "28日", "29日", "30日", "31日"],
 		digits: None,
+		comma: None,
 		month_context: MonthContext::None,
 	},
 	Locale {
@@ -127,6 +135,7 @@ pub(super) static LOCALES: [Locale; 15] = [
 		meridiem_upper: ["오전", "오전", "오전", "오전", "오전", "오전", "오전", "오전", "오전", "오전", "오전", "오전", "오후", "오후", "오후", "오후", "오후", "오후", "오후", "오후", "오후", "오후", "오후", "오후"],
 		ordinal_day: ["1일", "2일", "3일", "4일", "5일", "6일", "7일", "8일", "9일", "10일", "11일", "12일", "13일", "14일", "15일", "16일", "17일", "18일", "19일", "20일", "21일", "22일", "23일", "24일", "25일", "26일", "27일", "28일", "29일", "30일", "31일"],
 		digits: None,
+		comma: None,
 		month_context: MonthContext::None,
 	},
 	Locale {
@@ -141,6 +150,7 @@ pub(super) static LOCALES: [Locale; 15] = [
 		meridiem_upper: ["AM", "AM", "AM", "AM", "AM", "AM", "AM", "AM", "AM", "AM", "AM", "AM", "PM", "PM", "PM", "PM", "PM", "PM", "PM", "PM", "PM", "PM", "PM", "PM"],
 		ordinal_day: ["1ste", "2de", "3de", "4de", "5de", "6de", "7de", "8ste", "9de", "10de", "11de", "12de", "13de", "14de", "15de", "16de", "17de", "18de", "19de", "20ste", "21ste", "22ste", "23ste", "24ste", "25ste", "26ste", "27ste", "28ste", "29ste", "30ste", "31ste"],
 		digits: None,
+		comma: None,
 		month_context: MonthContext::None,
 	},
 	Locale {
@@ -155,6 +165,7 @@ pub(super) static LOCALES: [Locale; 15] = [
 		meridiem_upper: ["AM", "AM", "AM", "AM", "AM", "AM", "AM", "AM", "AM", "AM", "AM", "AM", "PM", "PM", "PM", "PM", "PM", "PM", "PM", "PM", "PM", "PM", "PM", "PM"],
 		ordinal_day: ["1º", "2º", "3º", "4º", "5º", "6º", "7º", "8º", "9º", "10º", "11º", "12º", "13º", "14º", "15º", "16º", "17º", "18º", "19º", "20º", "21º", "22º", "23º", "24º", "25º", "26º", "27º", "28º", "29º", "30º", "31º"],
 		digits: None,
+		comma: None,
 		month_context: MonthContext::None,
 	},
 	Locale {
@@ -169,6 +180,7 @@ pub(super) static LOCALES: [Locale; 15] = [
 		meridiem_upper: ["ночи", "ночи", "ночи", "ночи", "утра", "утра", "утра", "утра", "утра", "утра", "утра", "утра", "дня", "дня", "дня", "дня", "дня", "вечера", "вечера", "вечера", "вечера", "вечера", "вечера", "вечера"],
 		ordinal_day: ["1-го", "2-го", "3-го", "4-го", "5-го", "6-го", "7-го", "8-го", "9-го", "10-го", "11-го", "12-го", "13-го", "14-го", "15-го", "16-го", "17-го", "18-го", "19-го", "20-го", "21-го", "22-го", "23-го", "24-го", "25-го", "26-го", "27-го", "28-го", "29-го", "30-го", "31-го"],
 		digits: None,
+		comma: None,
 		month_context: MonthContext::AfterDay,
 	},
 	Locale {
@@ -183,6 +195,7 @@ pub(super) static LOCALES: [Locale; 15] = [
 		meridiem_upper: ["AM", "AM", "AM", "AM", "AM", "AM", "AM", "AM", "AM", "AM", "AM", "AM", "PM", "PM", "PM", "PM", "PM", "PM", "PM", "PM", "PM", "PM", "PM", "PM"],
 		ordinal_day: ["1:a", "2:a", "3:e", "4:e", "5:e", "6:e", "7:e", "8:e", "9:e", "10:e", "11:e", "12:e", "13:e", "14:e", "15:e", "16:e", "17:e", "18:e", "19:e", "20:e", "21:a", "22:a", "23:e", "24:e", "25:e", "26:e", "27:e", "28:e", "29:e", "30:e", "31:a"],
 		digits: None,
+		comma: None,
 		month_context: MonthContext::None,
 	},
 	Locale {
@@ -197,6 +210,7 @@ pub(super) static LOCALES: [Locale; 15] = [
 		meridiem_upper: ["ÖÖ", "ÖÖ", "ÖÖ", "ÖÖ", "ÖÖ", "ÖÖ", "ÖÖ", "ÖÖ", "ÖÖ", "ÖÖ", "ÖÖ", "ÖÖ", "ÖS", "ÖS", "ÖS", "ÖS", "ÖS", "ÖS", "ÖS", "ÖS", "ÖS", "ÖS", "ÖS", "ÖS"],
 		ordinal_day: ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31"],
 		digits: None,
+		comma: None,
 		month_context: MonthContext::None,
 	},
 	Locale {
@@ -211,6 +225,7 @@ pub(super) static LOCALES: [Locale; 15] = [
 		meridiem_upper: ["ночі", "ночі", "ночі", "ночі", "ранку", "ранку", "ранку", "ранку", "ранку", "ранку", "ранку", "ранку", "дня", "дня", "дня", "дня", "дня", "вечора", "вечора", "вечора", "вечора", "вечора", "вечора", "вечора"],
 		ordinal_day: ["1-го", "2-го", "3-го", "4-го", "5-го", "6-го", "7-го", "8-го", "9-го", "10-го", "11-го", "12-го", "13-го", "14-го", "15-го", "16-го", "17-го", "18-го", "19-го", "20-го", "21-го", "22-го", "23-го", "24-го", "25-го", "26-го", "27-го", "28-го", "29-го", "30-го", "31-го"],
 		digits: None,
+		comma: None,
 		month_context: MonthContext::AfterDay,
 	},
 ];
