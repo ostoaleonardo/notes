@@ -35,5 +35,7 @@ internal fun ModuleDefinitionBuilder.defineTemplates() {
 
     Function("splitTitlePath") { formatted: String -> splitTitlePath(formatted) }
 
-    Function("checkTitleFormat") { pattern: String -> checkTitleFormat(pattern) }
+    Function("checkTitleFormat") { pattern: String, language: String ->
+        checkTitleFormat(pattern, language)
+    }
 }

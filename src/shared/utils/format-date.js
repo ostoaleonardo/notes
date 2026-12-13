@@ -10,4 +10,6 @@ export const formatDate = (pattern, { language, fallback, now = new Date() }) =>
     )
 )
 
-export const checkTitleFormat = (pattern) => repositoryEngine.checkTitleFormat(pattern || '')
+export const checkTitleFormat = (pattern, language) => (
+    repositoryEngine.checkTitleFormat(pattern || '', language || '')
+)

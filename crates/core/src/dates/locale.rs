@@ -35,6 +35,7 @@ pub struct Locale {
 	pub ordinal_weekday: [&'static str; 7],
 	pub ordinal_day_of_year: [&'static str; 366],
 	pub weekdays_min: [&'static str; 7],
+	pub long_formats: [&'static str; 10],
 	pub week_dow: i32,
 	pub week_doy: i32,
 	pub ordinal_week: [&'static str; 53],

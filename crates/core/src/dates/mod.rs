@@ -1,10 +1,12 @@
 mod constants;
 mod locale;
 mod locales;
+mod long_format;
 mod parse;
 mod tokens;
 
 pub use locale::{Era, Locale, MonthContext, locale_for};
+use long_format::expand_format;
 pub use parse::{adjacent_title, parse_date};
 use tokens::{TOKENS, Token, spec_of};
 
@@ -450,7 +452,8 @@ fn localize_symbols(text: String, locale: &Locale) -> String {
 }
 
 pub fn format_date(moment: &Moment, pattern: &str, locale: &Locale) -> String {
-	let parts = segments(pattern);
+	let expanded = expand_format(pattern, locale);
+	let parts = segments(&expanded);
 
 	let text = parts
 		.iter()
@@ -496,12 +499,13 @@ fn shape_of(parts: &[Segment]) -> String {
 		.collect()
 }
 
-pub fn check_title_format(pattern: &str) -> Option<TitleFormatIssue> {
+pub fn check_title_format(pattern: &str, locale: &Locale) -> Option<TitleFormatIssue> {
 	if pattern.trim().is_empty() {
 		return None;
 	}
 
-	let parts = segments(pattern);
+	let expanded = expand_format(pattern, locale);
+	let parts = segments(&expanded);
 	let shape = shape_of(&parts);
 	let names: Vec<&str> = shape.split(PATH_SEPARATOR).collect();
 

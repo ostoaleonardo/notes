@@ -30,7 +30,7 @@ export const FormatDialog = ({
     const { currentLanguage } = useLanguage()
     const [draft, setDraft] = useState(value)
 
-    const issue = validate ? checkTitleFormat(draft) : ''
+    const issue = validate ? checkTitleFormat(draft, currentLanguage) : ''
     const preview = formatDate(draft, { language: currentLanguage, fallback })
 
     return (

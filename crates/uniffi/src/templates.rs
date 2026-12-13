@@ -64,7 +64,7 @@ pub fn split_title_path(formatted: String) -> Vec<String> {
 }
 
 #[uniffi::export]
-pub fn check_title_format(pattern: String) -> String {
-	engine::dates::check_title_format(&pattern)
+pub fn check_title_format(pattern: String, language: String) -> String {
+	engine::dates::check_title_format(&pattern, locale_for(&language))
 		.map_or_else(String::new, |issue| issue.as_str().to_string())
 }

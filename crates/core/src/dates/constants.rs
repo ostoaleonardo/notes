@@ -27,6 +27,10 @@ pub const DAYS_IN_COMMON_YEAR: i32 = 365;
 pub const DAYS_IN_LEAP_YEAR: i32 = 366;
 pub const ISO_WEEK_DOW: i32 = 1;
 pub const ISO_WEEK_DOY: i32 = 4;
+pub const LONG_FORMAT_KEYS: [&str; 10] = [
+	"LTS", "LT", "LLLL", "LLL", "LL", "L", "llll", "lll", "ll", "l",
+];
+pub const MAX_LONG_FORMAT_PASSES: usize = 6;
 pub const DECIMAL_RADIX: u32 = 10;
 pub const HOURS_PER_HALF_DAY: u32 = 12;
 pub const YEAR_SHORT_MODULUS: i32 = 100;

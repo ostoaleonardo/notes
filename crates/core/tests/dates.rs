@@ -138,29 +138,29 @@ mod title_format {
 
 	#[test]
 	fn accepts_formats_with_a_date_token() {
-		assert_eq!(check_title_format("YYYY-MM-DD"), None);
-		assert_eq!(check_title_format("YYYY-MM"), None);
-		assert_eq!(check_title_format("dddd [week]"), None);
+		assert_eq!(check_title_format("YYYY-MM-DD", en()), None);
+		assert_eq!(check_title_format("YYYY-MM", en()), None);
+		assert_eq!(check_title_format("dddd [week]", en()), None);
 	}
 
 	#[test]
 	fn treats_an_empty_format_as_the_default() {
-		assert_eq!(check_title_format(""), None);
-		assert_eq!(check_title_format("   "), None);
+		assert_eq!(check_title_format("", en()), None);
+		assert_eq!(check_title_format("   ", en()), None);
 	}
 
 	#[test]
 	fn rejects_formats_without_any_date_token() {
 		assert_eq!(
-			check_title_format("abc"),
+			check_title_format("abc", en()),
 			Some(TitleFormatIssue::NoDateToken)
 		);
 		assert_eq!(
-			check_title_format("HH:mm"),
+			check_title_format("HH:mm", en()),
 			Some(TitleFormatIssue::InvalidChars)
 		);
 		assert_eq!(
-			check_title_format("HH[h]mm"),
+			check_title_format("HH[h]mm", en()),
 			Some(TitleFormatIssue::NoDateToken)
 		);
 	}
@@ -168,15 +168,15 @@ mod title_format {
 	#[test]
 	fn rejects_characters_a_file_name_cannot_hold() {
 		assert_eq!(
-			check_title_format("YYYY-MM-DD [a|b]"),
+			check_title_format("YYYY-MM-DD [a|b]", en()),
 			Some(TitleFormatIssue::InvalidChars)
 		);
 	}
 
 	#[test]
 	fn accepts_folders_separated_by_a_slash() {
-		assert_eq!(check_title_format("YYYY/MM/DD"), None);
-		assert_eq!(check_title_format("YYYY/MM/YYYY-MM-DD"), None);
+		assert_eq!(check_title_format("YYYY/MM/DD", en()), None);
+		assert_eq!(check_title_format("YYYY/MM/YYYY-MM-DD", en()), None);
 	}
 
 	#[test]
@@ -190,7 +190,7 @@ mod title_format {
 			"YYYY/ /DD",
 		] {
 			assert_eq!(
-				check_title_format(pattern),
+				check_title_format(pattern, en()),
 				Some(TitleFormatIssue::InvalidPath),
 				"{pattern}"
 			);
@@ -201,7 +201,7 @@ mod title_format {
 	fn rejects_characters_that_break_links() {
 		for pattern in ["YYYY #DD", "YYYY [^]DD", "YYYY/MM/DD ]"] {
 			assert_eq!(
-				check_title_format(pattern),
+				check_title_format(pattern, en()),
 				Some(TitleFormatIssue::InvalidChars),
 				"{pattern}"
 			);
@@ -212,7 +212,7 @@ mod title_format {
 	fn rejects_names_a_file_system_would_change() {
 		for pattern in ["YYYY/[CON]/DD", "YYYY/MM./DD", "YYYY/ MM/DD", "YYYY/MM /DD"] {
 			assert_eq!(
-				check_title_format(pattern),
+				check_title_format(pattern, en()),
 				Some(TitleFormatIssue::InvalidPath),
 				"{pattern}"
 			);
@@ -349,12 +349,75 @@ mod calendar_tokens {
 
 	#[test]
 	fn treats_calendar_tokens_as_date_tokens() {
-		assert_eq!(check_title_format("[Q]Q"), None);
-		assert_eq!(check_title_format("DDDD"), None);
+		assert_eq!(check_title_format("[Q]Q", en()), None);
+		assert_eq!(check_title_format("DDDD", en()), None);
 		assert_eq!(
-			check_title_format("kk"),
+			check_title_format("kk", en()),
 			Some(TitleFormatIssue::NoDateToken)
 		);
+	}
+}
+
+mod long_formats {
+	use super::*;
+
+	fn written(language: &str, pattern: &str) -> String {
+		format_date(&afternoon(), pattern, locale_for(language))
+	}
+
+	#[test]
+	fn expands_each_long_format_with_the_language() {
+		assert_eq!(written("en", "L"), "12/25/2026");
+		assert_eq!(written("en", "LL"), "December 25, 2026");
+		assert_eq!(written("es", "LL"), "25 de diciembre de 2026");
+		assert_eq!(written("de", "L"), "25.12.2026");
+		assert_eq!(written("en", "LT"), "3:30 PM");
+		assert_eq!(written("fr", "LTS"), "15:30:45");
+	}
+
+	#[test]
+	fn derives_the_short_forms_from_the_long_ones() {
+		assert_eq!(written("en", "l"), "12/25/2026");
+		assert_eq!(written("en", "ll"), "Dec 25, 2026");
+		assert_eq!(written("en", "llll"), "Fri, Dec 25, 2026 3:30 PM");
+	}
+
+	#[test]
+	fn keeps_escaped_text_and_mixes_with_other_tokens() {
+		assert_eq!(written("en", "[LL] L"), "LL 12/25/2026");
+		assert_eq!(written("en", "L [-] LT"), "12/25/2026 - 3:30 PM");
+	}
+
+	#[test]
+	fn validates_the_expanded_format() {
+		assert_eq!(check_title_format("LL", en()), None);
+		assert_eq!(
+			check_title_format("LT", en()),
+			Some(TitleFormatIssue::InvalidChars)
+		);
+		assert_eq!(
+			check_title_format("LLL", en()),
+			Some(TitleFormatIssue::InvalidChars)
+		);
+		assert_eq!(check_title_format("L", en()), None);
+	}
+
+	#[test]
+	fn splits_a_slash_long_format_into_folders() {
+		let title = written("en", "L");
+
+		assert_eq!(split_title_path(&title), ["12", "25", "2026"]);
+	}
+
+	#[test]
+	fn reads_titles_written_with_a_long_format() {
+		let es = locale_for("es");
+
+		assert_eq!(
+			parse_date("25 de diciembre de 2026", "LL", es),
+			Some(20261225)
+		);
+		assert_eq!(parse_date("3 de enero de 2027", "LL", es), Some(20270103));
 	}
 }
 
@@ -532,7 +595,7 @@ mod eras {
 	fn treats_era_letters_as_tokens_so_they_must_be_escaped() {
 		assert_eq!(written("en", &on(2026, 1, 1), "[Note] YYYY"), "Note 2026");
 		assert_eq!(
-			check_title_format("[CON]"),
+			check_title_format("[CON]", en()),
 			Some(TitleFormatIssue::InvalidPath)
 		);
 	}

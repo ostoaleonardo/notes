@@ -14,7 +14,7 @@ export const getDailyNoteTitle = ({
     format = DEFAULT_DAILY_NOTE_SETTINGS.format,
     language = DEFAULT_LANGUAGE
 } = {}) => formatDate(
-    checkTitleFormat(format) ? '' : format,
+    checkTitleFormat(format, language) ? '' : format,
     { language, fallback: DEFAULT_DAILY_NOTE_SETTINGS.format, now: date }
 )
 

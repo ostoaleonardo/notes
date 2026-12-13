@@ -43,7 +43,7 @@
   - [`outgoingLinks` · async](#outgoinglinksrepositoryid-titles-aliases-paths-content-selfpath--async)
   - [`renderTemplate` · sync](#rendertemplatecontent-title-moment-language-dateformat-timeformat--sync)
   - [`formatDate` · sync](#formatdatemoment-language-pattern-fallback--sync)
-  - [`checkTitleFormat` · sync](#checktitleformatpattern--sync)
+  - [`checkTitleFormat` · sync](#checktitleformatpattern-language--sync)
   - [`adjacentDailyTitle` · sync](#adjacentdailytitletitles-current-pattern-previous-language--sync)
 - [Search](#search)
   - [`searchOpen` · async](#searchopenrepositoryid-rooturi-requestjson--async)
@@ -304,7 +304,7 @@ Links of a note text, in order of appearance and without repeats: `{ key, path, 
 
 ### `renderTemplate(content, title, moment, language, dateFormat, timeFormat)` · sync
 
-Replaces `{{title}}`, `{{date}}` and `{{time}}` in a template. `moment` is `[year, month, day, hour, minute, second, weekday, millisecond, offset]` (month 1-12, weekday 0 = Sunday, local time, `offset` in minutes east of UTC); `language` is an app language code (`es`, `pt`…); a region suffix is ignored and an unknown language writes in English. Names, ordinals, AM/PM and digits come from the engine's language tables, generated from Moment.js (`npm run gen:locales`), so results match Obsidian. `dateFormat` and `timeFormat` are the defaults (empty means `YYYY-MM-DD` and `HH:mm`); `{{date:FORMAT}}` and `{{time:FORMAT}}` override them once. Tokens (Moment.js): `YYYY YY y yy yyy yyyy yo N NN NNN NNNN NNNNN W WW Wo w ww wo e GG GGGG GGGGG gg gggg ggggg S… (1 to 9 digits) X x Z ZZ Q Qo MMMM MMM MM Mo M DDDD DDDo DDD DD Do D dddd ddd dd do d E HH H kk k hh h mm m ss s A a`, `[text]` stays literal. Unknown variables are left as they are; an invalid `moment` returns the content unchanged.
+Replaces `{{title}}`, `{{date}}` and `{{time}}` in a template. `moment` is `[year, month, day, hour, minute, second, weekday, millisecond, offset]` (month 1-12, weekday 0 = Sunday, local time, `offset` in minutes east of UTC); `language` is an app language code (`es`, `pt`…); a region suffix is ignored and an unknown language writes in English. Names, ordinals, AM/PM and digits come from the engine's language tables, generated from Moment.js (`npm run gen:locales`), so results match Obsidian. `dateFormat` and `timeFormat` are the defaults (empty means `YYYY-MM-DD` and `HH:mm`); `{{date:FORMAT}}` and `{{time:FORMAT}}` override them once. Tokens (Moment.js): `L LL LLL LLLL LT LTS l ll lll llll`, `YYYY YY y yy yyy yyyy yo N NN NNN NNNN NNNNN W WW Wo w ww wo e GG GGGG GGGGG gg gggg ggggg S… (1 to 9 digits) X x Z ZZ Q Qo MMMM MMM MM Mo M DDDD DDDo DDD DD Do D dddd ddd dd do d E HH H kk k hh h mm m ss s A a`, `[text]` stays literal. Unknown variables are left as they are; an invalid `moment` returns the content unchanged.
 
 ```js
 RepositoryEngine.renderTemplate('{{date:dddd}}', 'Plan', moment, names, '', '')
@@ -314,9 +314,9 @@ RepositoryEngine.renderTemplate('{{date:dddd}}', 'Plan', moment, names, '', '')
 
 Formats a date with the same tokens as `renderTemplate`. An empty `pattern` uses `fallback`; an invalid `moment` returns an empty string.
 
-### `checkTitleFormat(pattern)` · sync
+### `checkTitleFormat(pattern, language)` · sync
 
-Checks a note-name format: `'no_date_token'` when it has no date token, `'invalid_chars'` when its literal text has a character a file name cannot hold (`\ : * ? " < > |`), `'invalid_path'` when a `/`-separated folder name is empty, `.` or `..`, `''` when it is valid or empty. A `/` in the format separates folders; the last part is the note name.
+Checks a note-name format: `'no_date_token'` when it has no date token, `'invalid_chars'` when its literal text has a character a file name cannot hold (`\ : * ? " < > |`), `'invalid_path'` when a `/`-separated folder name is empty, `.` or `..`, `''` when it is valid or empty. Long-format tokens (`L LL LLL LLLL LT LTS` and their lowercase forms) are expanded for `language` before checking. A `/` in the format separates folders; the last part is the note name.
 
 ### `adjacentDailyTitle(titles, current, pattern, previous, language)` · sync
 

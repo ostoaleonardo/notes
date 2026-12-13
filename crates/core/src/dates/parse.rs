@@ -7,7 +7,7 @@ use super::constants::{
 	DEFAULT_DATE_FORMAT, MAX_DAY, MAX_MONTH, MONTH_KEY_FACTOR, SHORT_YEAR_BASE, YEAR_KEY_FACTOR,
 };
 use super::tokens::{Field, NameList, Read, spec_of};
-use super::{Locale, Segment, check_title_format, segments};
+use super::{Locale, Segment, check_title_format, expand_format, segments};
 
 #[derive(Clone, Copy)]
 struct Fields {
@@ -148,8 +148,8 @@ fn read_segments(
 	}
 }
 
-fn effective_pattern(pattern: &str) -> &str {
-	if pattern.trim().is_empty() || check_title_format(pattern).is_some() {
+fn effective_pattern<'a>(pattern: &'a str, locale: &Locale) -> &'a str {
+	if pattern.trim().is_empty() || check_title_format(pattern, locale).is_some() {
 		DEFAULT_DATE_FORMAT
 	} else {
 		pattern
@@ -209,7 +209,8 @@ fn latin_symbols(text: &str, locale: &Locale) -> String {
 }
 
 pub fn parse_date(text: &str, pattern: &str, locale: &Locale) -> Option<i32> {
-	let parts = name_segments(segments(effective_pattern(pattern)));
+	let expanded = expand_format(effective_pattern(pattern, locale), locale);
+	let parts = name_segments(segments(&expanded));
 	let start = Fields {
 		year: 0,
 		month: 1,
