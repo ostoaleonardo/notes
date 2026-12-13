@@ -97,6 +97,22 @@
 	"date": {
 		"updated": "Gewijzigd:"
 	},
+	"format_tokens": {
+		"title": "Opmaaktokens",
+		"button": "Opmaaktokens bekijken",
+		"copy": "{{token}} kopiëren",
+		"note": "Tekst tussen [haakjes] blijft zoals hij is. Een notatie met : kan geen notitie benoemen, en / maakt mappen.",
+		"groups": {
+			"year": "Jaar",
+			"month": "Maand",
+			"day": "Dag",
+			"weekday": "Weekdag",
+			"week": "Week",
+			"time": "Tijd",
+			"era": "Tijdperk",
+			"long": "Lange notaties"
+		}
+	},
 	"settings": {
 		"general": {
 			"title": "Algemeen",
@@ -188,6 +204,7 @@
 				"none": "Geen"
 			},
 			"format": {
+				"custom": "Aangepast",
 				"title": "Notatie van dagelijkse notitie"
 			}
 		},
@@ -249,7 +266,7 @@
 			"help": {
 				"date": "Vervangt {{variable}}. Gebruik {{override}} om het één keer te wijzigen. Tekst tussen [haakjes] blijft ongewijzigd.",
 				"time": "Vervangt {{variable}}. Gebruik {{override}} om het één keer te wijzigen. Tekst tussen [haakjes] blijft ongewijzigd.",
-				"daily_note": "Geeft elke dagelijkse notitie een naam, zoals YYYY-MM-DD. Als de naam zich herhaalt, wordt dezelfde notitie geopend. Gebruik / voor mappen."
+				"daily_note": "Geeft elke dagelijkse notitie een naam, zoals YYYY-MM-DD. Als de naam zich herhaalt, wordt dezelfde notitie geopend. Gebruik / voor mappen. Letters zoals N, y, Q of E zijn tokens; zet letterlijke tekst tussen [haakjes]."
 			},
 			"preview": "Voorbeeld: {{value}}",
 			"error": {
@@ -607,6 +624,7 @@
 		"button": "Toegang toestaan"
 	},
 	"templates": {
+		"variables": "Variabelen",
 		"names": {
 			"journal": "Dagboek",
 			"checklist": "Checklist",

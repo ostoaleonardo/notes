@@ -97,6 +97,22 @@
 	"date": {
 		"updated": "Güncellendi:"
 	},
+	"format_tokens": {
+		"title": "Biçim belirteçleri",
+		"button": "Biçim belirteçlerini göster",
+		"copy": "{{token}} kopyala",
+		"note": "[Köşeli parantez] içindeki metin olduğu gibi kalır. : içeren bir biçim not adı olamaz, / ise klasör oluşturur.",
+		"groups": {
+			"year": "Yıl",
+			"month": "Ay",
+			"day": "Gün",
+			"weekday": "Haftanın günü",
+			"week": "Hafta",
+			"time": "Saat",
+			"era": "Çağ",
+			"long": "Uzun biçimler"
+		}
+	},
 	"settings": {
 		"general": {
 			"title": "Genel",
@@ -188,6 +204,7 @@
 				"none": "Yok"
 			},
 			"format": {
+				"custom": "Özel",
 				"title": "Günlük not biçimi"
 			}
 		},
@@ -249,7 +266,7 @@
 			"help": {
 				"date": "{{variable}} ifadesini değiştirir. Bir kereliğine değiştirmek için {{override}} kullanın. [Köşeli parantez] içindeki metin olduğu gibi kalır.",
 				"time": "{{variable}} ifadesini değiştirir. Bir kereliğine değiştirmek için {{override}} kullanın. [Köşeli parantez] içindeki metin olduğu gibi kalır.",
-				"daily_note": "Her günlük notu adlandırır, örneğin YYYY-MM-DD. Ad tekrarlanırsa aynı not açılır. Klasörler için / kullanın."
+				"daily_note": "Her günlük notu adlandırır, örneğin YYYY-MM-DD. Ad tekrarlanırsa aynı not açılır. Klasörler için / kullanın. N, y, Q veya E gibi harfler belirteçtir; düz metni [köşeli parantez] içine alın."
 			},
 			"preview": "Önizleme: {{value}}",
 			"error": {
@@ -607,6 +624,7 @@
 		"button": "Erişime izin ver"
 	},
 	"templates": {
+		"variables": "Değişkenler",
 		"names": {
 			"journal": "Günlük",
 			"checklist": "Kontrol listesi",

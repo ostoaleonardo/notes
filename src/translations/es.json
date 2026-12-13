@@ -97,6 +97,22 @@
 	"date": {
 		"updated": "Actualizado:"
 	},
+	"format_tokens": {
+		"title": "Tokens de formato",
+		"button": "Ver tokens de formato",
+		"copy": "Copiar {{token}}",
+		"note": "El texto entre [corchetes] se deja igual. Un formato con : no sirve para nombrar una nota, y / crea carpetas.",
+		"groups": {
+			"year": "Año",
+			"month": "Mes",
+			"day": "Día",
+			"weekday": "Día de la semana",
+			"week": "Semana",
+			"time": "Hora",
+			"era": "Era",
+			"long": "Formatos largos"
+		}
+	},
 	"settings": {
 		"general": {
 			"title": "General",
@@ -200,7 +216,7 @@
 			"help": {
 				"date": "Reemplaza {{variable}}. Usa {{override}} para cambiarlo una vez. El texto entre [corchetes] se deja igual.",
 				"time": "Reemplaza {{variable}}. Usa {{override}} para cambiarlo una vez. El texto entre [corchetes] se deja igual.",
-				"daily_note": "Nombra cada nota diaria, como YYYY-MM-DD. Si el nombre se repite, se abre la misma nota. Usa / para crear carpetas."
+				"daily_note": "Nombra cada nota diaria, como YYYY-MM-DD. Si el nombre se repite, se abre la misma nota. Usa / para crear carpetas. Letras como N, y, Q o E son tokens; escribe el texto literal entre [corchetes]."
 			},
 			"preview": "Vista previa: {{value}}",
 			"error": {
@@ -217,6 +233,7 @@
 		"daily_note": {
 			"title": "Nota diaria",
 			"format": {
+				"custom": "Personalizado",
 				"title": "Formato de la nota diaria"
 			},
 			"folder": {
@@ -548,6 +565,7 @@
 		}
 	},
 	"templates": {
+		"variables": "Variables",
 		"names": {
 			"journal": "Diario",
 			"checklist": "Checklist",

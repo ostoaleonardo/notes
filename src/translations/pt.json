@@ -97,6 +97,22 @@
 	"date": {
 		"updated": "Atualizado:"
 	},
+	"format_tokens": {
+		"title": "Tokens de formato",
+		"button": "Ver tokens de formato",
+		"copy": "Copiar {{token}}",
+		"note": "O texto entre [colchetes] fica como está. Um formato com : não pode nomear uma nota, e / cria pastas.",
+		"groups": {
+			"year": "Ano",
+			"month": "Mês",
+			"day": "Dia",
+			"weekday": "Dia da semana",
+			"week": "Semana",
+			"time": "Hora",
+			"era": "Era",
+			"long": "Formatos longos"
+		}
+	},
 	"settings": {
 		"general": {
 			"title": "Geral",
@@ -188,6 +204,7 @@
 				"none": "Nenhum"
 			},
 			"format": {
+				"custom": "Personalizado",
 				"title": "Formato da nota diária"
 			}
 		},
@@ -249,7 +266,7 @@
 			"help": {
 				"date": "Substitui {{variable}}. Use {{override}} para alterá-lo uma vez. O texto entre [colchetes] permanece igual.",
 				"time": "Substitui {{variable}}. Use {{override}} para alterá-lo uma vez. O texto entre [colchetes] permanece igual.",
-				"daily_note": "Dá nome a cada nota diária, como YYYY-MM-DD. Se o nome se repetir, a mesma nota é aberta. Use / para criar pastas."
+				"daily_note": "Dá nome a cada nota diária, como YYYY-MM-DD. Se o nome se repetir, a mesma nota é aberta. Use / para criar pastas. Letras como N, y, Q ou E são tokens; coloque o texto literal entre [colchetes]."
 			},
 			"preview": "Pré-visualização: {{value}}",
 			"error": {
@@ -607,6 +624,7 @@
 		"button": "Permitir acesso"
 	},
 	"templates": {
+		"variables": "Variáveis",
 		"names": {
 			"journal": "Diário",
 			"checklist": "Lista de verificação",

@@ -13,6 +13,8 @@ import { MarkdownGroupSheet } from './markdown-group-sheet'
 
 import { useBottomSheet } from '@/shared/hooks/use-bottom-sheet'
 
+import { CalendarClock } from '@/icons/calendar-clock'
+import { DataObject } from '@/icons/data-object'
 import { NoteStack } from '@/icons/note-stack'
 import { Redo } from '@/icons/redo'
 import { Search } from '@/icons/search'
@@ -50,10 +52,26 @@ export const MarkdownToolbar = memo(({
         onRunAction(action)
     }, [closeGroup, onRunAction])
 
-    const controls = MARKDOWN_CONTROLS.filter((control) => !control.scope || control.scope === scope)
     const formatting = mode !== EDITOR_MODES.READ && isFocused
 
+    const tokensButton = actions?.onOpenTokens && {
+        key: TOOLBAR_BUTTON_KEYS.TOKENS,
+        label: 'format_tokens.button',
+        icon: CalendarClock,
+        onPress: actions.onOpenTokens
+    }
+
+    const variablesButton = actions?.onOpenVariables && {
+        key: TOOLBAR_BUTTON_KEYS.VARIABLES,
+        label: 'templates.variables',
+        icon: DataObject,
+        onPress: actions.onOpenVariables
+    }
+
+    const templateButtons = [variablesButton, tokensButton].filter(Boolean)
+
     const idleButtons = [
+        ...templateButtons,
         {
             key: TOOLBAR_BUTTON_KEYS.UNDO,
             label: 'button.undo',
@@ -118,7 +136,8 @@ export const MarkdownToolbar = memo(({
                         exiting={FadeOutRight}
                         style={styles.row}
                     >
-                        {controls.map(({ action, group: groupKey, Icon, divider }, index) => {
+                        {templateButtons.map(renderButton)}
+                        {MARKDOWN_CONTROLS.map(({ action, group: groupKey, Icon, divider }, index) => {
                             if (divider) {
                                 return (
                                     <VerticalDivider

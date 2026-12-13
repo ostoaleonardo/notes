@@ -43,6 +43,7 @@ export const LOG_MESSAGES = {
     ERROR_LISTING_ATTACHMENTS: 'error listing attachment files',
     ERROR_CONNECTIONS_CONTEXT: 'error updating the connection graph context',
     ERROR_CONNECTIONS_QUERY: 'error querying the connection graph',
+    ERROR_COPYING_TOKEN: 'Error copying a format token',
     ERROR_LISTING_TEMPLATES: 'error listing templates',
     ERROR_OPENING_DAILY_NOTE: 'error opening the daily note',
     ERROR_LOADING_NOTE: 'error loading note',

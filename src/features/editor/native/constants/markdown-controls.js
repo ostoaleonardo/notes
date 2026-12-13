@@ -1,5 +1,4 @@
 import { AttachFile } from '@/icons/attach-file'
-import { CalendarToday } from '@/icons/calendar-today'
 import { Checklist } from '@/icons/checklist'
 import { CollapseContent } from '@/icons/collapse-content'
 import { Code } from '@/icons/code'
@@ -21,11 +20,9 @@ import { FormatStrikethrough } from '@/icons/format-strikethrough'
 import { HorizontalRule } from '@/icons/horizontal-rule'
 import { Link } from '@/icons/link'
 import { Picture } from '@/icons/picture'
-import { Schedule } from '@/icons/schedule'
 import { Table } from '@/icons/table'
 import { Title } from '@/icons/title'
 
-import { TEMPLATE_SCOPE } from '@/shared/constants/toolbar'
 import { MARKDOWN_ACTIONS } from '@/shared/constants/markdown-actions'
 
 const MARKDOWN_GROUP_KEYS = {
@@ -81,9 +78,5 @@ export const MARKDOWN_CONTROLS = [
     { group: MARKDOWN_GROUP_KEYS.INSERT },
     { action: MARKDOWN_ACTIONS.CODE, Icon: Code },
     { action: MARKDOWN_ACTIONS.QUOTE, Icon: FormaQuote },
-    { action: MARKDOWN_ACTIONS.HR, Icon: HorizontalRule },
-    { divider: true, scope: TEMPLATE_SCOPE },
-    { action: MARKDOWN_ACTIONS.INSERT_DATE, Icon: CalendarToday, scope: TEMPLATE_SCOPE },
-    { action: MARKDOWN_ACTIONS.INSERT_TIME, Icon: Schedule, scope: TEMPLATE_SCOPE },
-    { action: MARKDOWN_ACTIONS.INSERT_TITLE, Icon: Title, scope: TEMPLATE_SCOPE }
+    { action: MARKDOWN_ACTIONS.HR, Icon: HorizontalRule }
 ]

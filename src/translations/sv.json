@@ -97,6 +97,22 @@
 	"date": {
 		"updated": "Uppdaterad:"
 	},
+	"format_tokens": {
+		"title": "Formattoken",
+		"button": "Visa formattoken",
+		"copy": "Kopiera {{token}}",
+		"note": "Text inom [hakparenteser] lämnas som den är. Ett format med : kan inte namnge en anteckning, och / skapar mappar.",
+		"groups": {
+			"year": "År",
+			"month": "Månad",
+			"day": "Dag",
+			"weekday": "Veckodag",
+			"week": "Vecka",
+			"time": "Tid",
+			"era": "Era",
+			"long": "Långa format"
+		}
+	},
 	"settings": {
 		"general": {
 			"title": "Allmänt",
@@ -188,6 +204,7 @@
 				"none": "Ingen"
 			},
 			"format": {
+				"custom": "Anpassat",
 				"title": "Format för dagsanteckning"
 			}
 		},
@@ -249,7 +266,7 @@
 			"help": {
 				"date": "Ersätter {{variable}}. Använd {{override}} för att ändra den en gång. Text inom [hakparenteser] lämnas som den är.",
 				"time": "Ersätter {{variable}}. Använd {{override}} för att ändra den en gång. Text inom [hakparenteser] lämnas som den är.",
-				"daily_note": "Namnger varje dagsanteckning, till exempel YYYY-MM-DD. Om namnet upprepas öppnas samma anteckning. Använd / för mappar."
+				"daily_note": "Namnger varje dagsanteckning, till exempel YYYY-MM-DD. Om namnet upprepas öppnas samma anteckning. Använd / för mappar. Bokstäver som N, y, Q eller E är token; skriv bokstavlig text inom [hakparenteser]."
 			},
 			"preview": "Förhandsvisning: {{value}}",
 			"error": {
@@ -607,6 +624,7 @@
 		"button": "Tillåt åtkomst"
 	},
 	"templates": {
+		"variables": "Variabler",
 		"names": {
 			"journal": "Dagbok",
 			"checklist": "Checklista",

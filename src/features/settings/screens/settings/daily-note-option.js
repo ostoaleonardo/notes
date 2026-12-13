@@ -3,8 +3,8 @@ import { useTranslation } from 'react-i18next'
 
 import { SelectOption } from './select-option'
 import { PositionGroup } from '@/ui/position-group'
-import { ListItem } from '@/ui/list-item'
 import { FormatDialog } from './format-dialog'
+import { FormatTokenSheet } from '@/shared/components/format-token-sheet'
 
 import { useDailyNoteSettings } from '@/shared/hooks/use-daily-note-settings'
 import { useFolders } from '@/shared/hooks/use-folders'
@@ -12,13 +12,18 @@ import { useTemplates } from '@/shared/hooks/use-templates'
 import { useFolderOptions } from '@/features/settings/hooks/use-folder-options'
 import { logError } from '@/shared/utils/log-error'
 import { getDailyNoteTitle } from '@/shared/utils/daily-note'
+import { formatDate } from '@/shared/utils/format-date'
 import { useLanguage } from '@/shared/hooks/use-language'
 
-import { ArrowForward } from '@/icons/arrow-forward'
+import { CalendarClock } from '@/icons/calendar-clock'
 
 import { DEFAULT_DAILY_NOTE_SETTINGS } from '@/shared/constants/daily-note-settings'
 import { LOG_MESSAGES } from '@/shared/constants/log-messages'
 import { TEST_IDS } from '@/shared/constants/test-ids'
+import {
+    CUSTOM_FORMAT,
+    DAILY_NOTE_FORMAT_PRESETS
+} from '@/features/settings/constants/daily-note-formats'
 
 export const DailyNoteOption = () => {
     const { t } = useTranslation()
@@ -30,6 +35,7 @@ export const DailyNoteOption = () => {
 
     const [templates, setTemplates] = useState([])
     const [formatDialog, setFormatDialog] = useState(false)
+    const [tokens, setTokens] = useState(false)
 
     const folder = useFolderOptions(settings.folderPath, t('settings.daily_note.folder.root'))
 
@@ -54,6 +60,25 @@ export const DailyNoteOption = () => {
         updateSettings({ format: format || DEFAULT_DAILY_NOTE_SETTINGS.format })
         setFormatDialog(false)
     }, [updateSettings])
+
+    const onSelectFormat = useCallback((format) => {
+        if (format === CUSTOM_FORMAT) setFormatDialog(true)
+        else updateSettings({ format })
+    }, [updateSettings])
+
+    const formatItems = useMemo(() => [
+        ...DAILY_NOTE_FORMAT_PRESETS.map((format) => ({
+            value: format,
+            title: formatDate(format, { language: currentLanguage })
+        })),
+        { value: CUSTOM_FORMAT, title: t('settings.daily_note.format.custom') }
+    ], [currentLanguage, t])
+
+    const tokensAction = useMemo(() => ({
+        icon: CalendarClock,
+        label: t('format_tokens.button'),
+        onPress: () => setTokens(true)
+    }), [t])
 
     const onSelectTemplate = useCallback((filename) => {
         updateSettings({ template: filename })
@@ -80,11 +105,16 @@ export const DailyNoteOption = () => {
                     onSelect={onSelectFolder}
                     testID={TEST_IDS.SETTING_DAILY_NOTE_FOLDER}
                 />
-                <ListItem
+                <SelectOption
+                    fitContent
                     title={t('settings.daily_note.format.title')}
                     description={getDailyNoteTitle({ format: settings.format, language: currentLanguage })}
-                    trailingIcon={ArrowForward}
-                    onPress={() => setFormatDialog(true)}
+                    items={formatItems}
+                    selectedValue={DAILY_NOTE_FORMAT_PRESETS.includes(settings.format)
+                        ? settings.format
+                        : CUSTOM_FORMAT}
+                    trailingAction={tokensAction}
+                    onSelect={onSelectFormat}
                 />
                 <SelectOption
                     title={t('settings.daily_note.template.title')}
@@ -109,6 +139,8 @@ export const DailyNoteOption = () => {
                     onDismiss={() => setFormatDialog(false)}
                 />
             )}
+
+            {tokens && <FormatTokenSheet onClose={() => setTokens(false)} />}
         </>
     )
 }

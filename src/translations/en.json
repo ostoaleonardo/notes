@@ -97,6 +97,22 @@
 	"date": {
 		"updated": "Updated:"
 	},
+	"format_tokens": {
+		"title": "Format tokens",
+		"button": "View format tokens",
+		"copy": "Copy {{token}}",
+		"note": "Text in [brackets] stays as is. A format with : cannot name a note, and / creates folders.",
+		"groups": {
+			"year": "Year",
+			"month": "Month",
+			"day": "Day",
+			"weekday": "Weekday",
+			"week": "Week",
+			"time": "Time",
+			"era": "Era",
+			"long": "Long formats"
+		}
+	},
 	"settings": {
 		"general": {
 			"title": "General",
@@ -200,7 +216,7 @@
 			"help": {
 				"date": "Replaces {{variable}}. Use {{override}} to change it once. Text in [brackets] stays as is.",
 				"time": "Replaces {{variable}}. Use {{override}} to change it once. Text in [brackets] stays as is.",
-				"daily_note": "Names each daily note, like YYYY-MM-DD. If the name repeats, the same note opens. Use / for folders."
+				"daily_note": "Names each daily note, like YYYY-MM-DD. If the name repeats, the same note opens. Use / for folders. Letters such as N, y, Q or E are tokens; put literal text in [brackets]."
 			},
 			"preview": "Preview: {{value}}",
 			"error": {
@@ -217,6 +233,7 @@
 		"daily_note": {
 			"title": "Daily note",
 			"format": {
+				"custom": "Custom",
 				"title": "Daily note format"
 			},
 			"folder": {
@@ -548,6 +565,7 @@
 		}
 	},
 	"templates": {
+		"variables": "Variables",
 		"names": {
 			"journal": "Journal",
 			"checklist": "Checklist",

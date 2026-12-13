@@ -97,6 +97,22 @@
 	"date": {
 		"updated": "Mis à jour :"
 	},
+	"format_tokens": {
+		"title": "Jetons de format",
+		"button": "Voir les jetons de format",
+		"copy": "Copier {{token}}",
+		"note": "Le texte entre [crochets] reste tel quel. Un format avec : ne peut pas nommer une note, et / crée des dossiers.",
+		"groups": {
+			"year": "Année",
+			"month": "Mois",
+			"day": "Jour",
+			"weekday": "Jour de la semaine",
+			"week": "Semaine",
+			"time": "Heure",
+			"era": "Ère",
+			"long": "Formats longs"
+		}
+	},
 	"settings": {
 		"general": {
 			"title": "Général",
@@ -188,6 +204,7 @@
 				"none": "Aucun"
 			},
 			"format": {
+				"custom": "Personnalisé",
 				"title": "Format de la note quotidienne"
 			}
 		},
@@ -249,7 +266,7 @@
 			"help": {
 				"date": "Remplace {{variable}}. Utilisez {{override}} pour le changer une fois. Le texte entre [crochets] reste tel quel.",
 				"time": "Remplace {{variable}}. Utilisez {{override}} pour le changer une fois. Le texte entre [crochets] reste tel quel.",
-				"daily_note": "Nomme chaque note quotidienne, par exemple YYYY-MM-DD. Si le nom se répète, la même note s'ouvre. Utilisez / pour créer des dossiers."
+				"daily_note": "Nomme chaque note quotidienne, par exemple YYYY-MM-DD. Si le nom se répète, la même note s'ouvre. Utilisez / pour créer des dossiers. Des lettres comme N, y, Q ou E sont des jetons ; placez le texte littéral entre [crochets]."
 			},
 			"preview": "Aperçu : {{value}}",
 			"error": {
@@ -607,6 +624,7 @@
 		"button": "Autoriser l'accès"
 	},
 	"templates": {
+		"variables": "Variables",
 		"names": {
 			"journal": "Journal",
 			"checklist": "Liste de contrôle",

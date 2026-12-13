@@ -1,14 +1,15 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { ListItem } from '@/ui/list-item'
 import { PositionGroup } from '@/ui/position-group'
 import { FormatDialog } from './format-dialog'
+import { FormatTokenSheet } from '@/shared/components/format-token-sheet'
 
 import { useRepositorySettings } from '@/shared/hooks/use-repository-settings'
 import { useRenderTemplate } from '@/shared/hooks/use-render-template'
 
-import { ArrowForward } from '@/icons/arrow-forward'
+import { CalendarClock } from '@/icons/calendar-clock'
 
 import {
     TEMPLATE_DATE_FORMAT_HINT,
@@ -36,6 +37,13 @@ export const TemplatesOption = () => {
     const renderTemplate = useRenderTemplate()
 
     const [editing, setEditing] = useState(null)
+    const [tokens, setTokens] = useState(false)
+
+    const tokensAction = useMemo(() => ({
+        icon: CalendarClock,
+        label: t('format_tokens.button'),
+        onPress: () => setTokens(true)
+    }), [t])
 
     const onSave = (value) => {
         updateSettings({ [FORMATS[editing].setting]: value })
@@ -50,7 +58,7 @@ export const TemplatesOption = () => {
                         key={key}
                         title={t(`settings.templates.${key}_format`)}
                         description={renderTemplate(entry.variable)}
-                        trailingIcon={ArrowForward}
+                        trailingAction={tokensAction}
                         onPress={() => setEditing(key)}
                     />
                 ))}
@@ -66,6 +74,8 @@ export const TemplatesOption = () => {
                     onDismiss={() => setEditing(null)}
                 />
             )}
+
+            {tokens && <FormatTokenSheet onClose={() => setTokens(false)} />}
         </>
     )
 }

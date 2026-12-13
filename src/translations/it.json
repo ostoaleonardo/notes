@@ -97,6 +97,22 @@
 	"date": {
 		"updated": "Aggiornato:"
 	},
+	"format_tokens": {
+		"title": "Token di formato",
+		"button": "Vedi i token di formato",
+		"copy": "Copia {{token}}",
+		"note": "Il testo tra [parentesi] resta invariato. Un formato con : non può dare nome a una nota, e / crea cartelle.",
+		"groups": {
+			"year": "Anno",
+			"month": "Mese",
+			"day": "Giorno",
+			"weekday": "Giorno della settimana",
+			"week": "Settimana",
+			"time": "Ora",
+			"era": "Era",
+			"long": "Formati lunghi"
+		}
+	},
 	"settings": {
 		"general": {
 			"title": "Generale",
@@ -188,6 +204,7 @@
 				"none": "Nessuno"
 			},
 			"format": {
+				"custom": "Personalizzato",
 				"title": "Formato della nota giornaliera"
 			}
 		},
@@ -249,7 +266,7 @@
 			"help": {
 				"date": "Sostituisce {{variable}}. Usa {{override}} per cambiarlo una sola volta. Il testo tra [parentesi quadre] resta invariato.",
 				"time": "Sostituisce {{variable}}. Usa {{override}} per cambiarlo una sola volta. Il testo tra [parentesi quadre] resta invariato.",
-				"daily_note": "Dà il nome a ogni nota giornaliera, ad esempio YYYY-MM-DD. Se il nome si ripete, si apre la stessa nota. Usa / per creare cartelle."
+				"daily_note": "Dà il nome a ogni nota giornaliera, ad esempio YYYY-MM-DD. Se il nome si ripete, si apre la stessa nota. Usa / per creare cartelle. Lettere come N, y, Q o E sono token; scrivi il testo letterale tra [parentesi quadre]."
 			},
 			"preview": "Anteprima: {{value}}",
 			"error": {
@@ -607,6 +624,7 @@
 		"button": "Consenti accesso"
 	},
 	"templates": {
+		"variables": "Variabili",
 		"names": {
 			"journal": "Diario",
 			"checklist": "Lista di controllo",

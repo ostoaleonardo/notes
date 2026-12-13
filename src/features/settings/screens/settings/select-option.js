@@ -18,17 +18,20 @@ export const SelectOption = ({
     items,
     selectedValue,
     testID,
+    trailingAction,
+    fitContent = false,
     onSelect
 }) => {
     const menu = useMenuAction()
-    const maxHeight = items.length * SIZE.lg > SIZE.xxxxxl ? SIZE.xxxxxl : undefined
+    const maxHeight = !fitContent && items.length * SIZE.lg > SIZE.xxxxxl ? SIZE.xxxxxl : undefined
 
     return (
         <View>
             <ListItem
                 title={title}
                 description={description}
-                trailingIcon={ArrowForward}
+                trailingIcon={trailingAction ? undefined : ArrowForward}
+                trailingAction={trailingAction}
                 onPress={menu.onOpen}
                 testID={testID}
             />

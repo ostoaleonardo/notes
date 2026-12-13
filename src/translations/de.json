@@ -97,6 +97,22 @@
 	"date": {
 		"updated": "Aktualisiert:"
 	},
+	"format_tokens": {
+		"title": "Format-Token",
+		"button": "Format-Token ansehen",
+		"copy": "{{token}} kopieren",
+		"note": "Text in [Klammern] bleibt unverändert. Ein Format mit : kann keine Notiz benennen, und / legt Ordner an.",
+		"groups": {
+			"year": "Jahr",
+			"month": "Monat",
+			"day": "Tag",
+			"weekday": "Wochentag",
+			"week": "Woche",
+			"time": "Uhrzeit",
+			"era": "Ära",
+			"long": "Lange Formate"
+		}
+	},
 	"settings": {
 		"general": {
 			"title": "Allgemein",
@@ -188,6 +204,7 @@
 				"none": "Keine"
 			},
 			"format": {
+				"custom": "Eigenes",
 				"title": "Format der täglichen Notiz"
 			}
 		},
@@ -249,7 +266,7 @@
 			"help": {
 				"date": "Ersetzt {{variable}}. Mit {{override}} änderst du es einmalig. Text in [Klammern] bleibt unverändert.",
 				"time": "Ersetzt {{variable}}. Mit {{override}} änderst du es einmalig. Text in [Klammern] bleibt unverändert.",
-				"daily_note": "Benennt jede tägliche Notiz, z. B. YYYY-MM-DD. Wiederholt sich der Name, wird dieselbe Notiz geöffnet. Mit / legst du Ordner an."
+				"daily_note": "Benennt jede tägliche Notiz, z. B. YYYY-MM-DD. Wiederholt sich der Name, wird dieselbe Notiz geöffnet. Mit / legst du Ordner an. Buchstaben wie N, y, Q oder E sind Token; festen Text setzt du in [eckige Klammern]."
 			},
 			"preview": "Vorschau: {{value}}",
 			"error": {
@@ -607,6 +624,7 @@
 		"button": "Zugriff erlauben"
 	},
 	"templates": {
+		"variables": "Variablen",
 		"names": {
 			"journal": "Tagebuch",
 			"checklist": "Checkliste",

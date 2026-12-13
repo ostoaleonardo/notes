@@ -5,9 +5,11 @@ import { router, useLocalSearchParams } from 'expo-router'
 import { useLatestRef } from '@/ui/hooks/use-latest-ref'
 import { EditorShell } from '@/features/editor/native/screens/notes/editor-shell'
 import { TemplateEditorForm } from '@/features/templates/screens/templates/template-editor-form'
+import { TemplateVariablesSheet } from '@/features/templates/screens/templates/template-variables-sheet'
 import { TemplatePlaceholdersDialog } from '@/features/templates/screens/templates/template-placeholders-dialog'
 import { LoadingOverlay } from '@/ui/layout'
 import { ConfirmDialog } from '@/shared/components/confirm-dialog'
+import { FormatTokenSheet } from '@/shared/components/format-token-sheet'
 import { showSnackbar } from '@/ui/snackbar/snackbar-host'
 
 import { useAutosave } from '@/shared/hooks/use-autosave'
@@ -53,6 +55,8 @@ export const TemplateScreen = () => {
     const [mode, setMode] = useState(EDITOR_MODES.LIVE)
     const [placeholdersVisible, setPlaceholdersVisible] = useState(false)
     const [deleteDialogVisible, setDeleteDialogVisible] = useState(false)
+    const [tokensVisible, setTokensVisible] = useState(false)
+    const [variablesVisible, setVariablesVisible] = useState(false)
 
     const chrome = useEditorChrome()
     const { recentsSheet, searchSheet } = chrome
@@ -72,10 +76,23 @@ export const TemplateScreen = () => {
 
     const versionHistory = useVersionHistory({ location, latestContent, onRestore: onRestoreVersion })
 
+    const onOpenTokens = useCallback(() => setTokensVisible(true), [])
+    const onCloseTokens = useCallback(() => setTokensVisible(false), [])
+
+    const onOpenVariables = useCallback(() => setVariablesVisible(true), [])
+    const onCloseVariables = useCallback(() => setVariablesVisible(false), [])
+
     const editorActions = useMemo(() => ({
+        onOpenTokens,
+        onOpenVariables,
         onOpenRecents: recentsSheet.onOpen,
         onOpenSearch: searchSheet.onOpen
-    }), [recentsSheet.onOpen, searchSheet.onOpen])
+    }), [
+        onOpenTokens,
+        onOpenVariables,
+        recentsSheet.onOpen,
+        searchSheet.onOpen
+    ])
 
     const onConfirmDelete = async () => {
         try {
@@ -167,6 +184,15 @@ export const TemplateScreen = () => {
                         visible={placeholdersVisible}
                         onDismiss={onClosePlaceholders}
                     />
+
+                    {tokensVisible && <FormatTokenSheet onClose={onCloseTokens} />}
+
+                    {variablesVisible && (
+                        <TemplateVariablesSheet
+                            onClose={onCloseVariables}
+                            onInsert={chrome.onRunAction}
+                        />
+                    )}
 
                     <ConfirmDialog
                         visible={deleteDialogVisible}

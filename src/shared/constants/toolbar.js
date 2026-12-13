@@ -3,7 +3,9 @@ export const TOOLBAR_BUTTON_KEYS = {
     REDO: 'redo',
     SEARCH: 'search',
     RECENT: 'recent',
-    TEMPLATES: 'templates'
+    TEMPLATES: 'templates',
+    TOKENS: 'tokens',
+    VARIABLES: 'variables'
 }
 
 export const TEMPLATE_SCOPE = 'template'

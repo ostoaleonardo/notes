@@ -97,6 +97,22 @@
 	"date": {
 		"updated": "Upraveno:"
 	},
+	"format_tokens": {
+		"title": "Tokeny formátu",
+		"button": "Zobrazit tokeny formátu",
+		"copy": "Kopírovat {{token}}",
+		"note": "Text v [závorkách] zůstane beze změny. Formát s : nelze použít v názvu poznámky a / vytváří složky.",
+		"groups": {
+			"year": "Rok",
+			"month": "Měsíc",
+			"day": "Den",
+			"weekday": "Den v týdnu",
+			"week": "Týden",
+			"time": "Čas",
+			"era": "Éra",
+			"long": "Dlouhé formáty"
+		}
+	},
 	"settings": {
 		"general": {
 			"title": "Obecné",
@@ -188,6 +204,7 @@
 				"none": "Žádná"
 			},
 			"format": {
+				"custom": "Vlastní",
 				"title": "Formát denní poznámky"
 			}
 		},
@@ -255,7 +272,7 @@
 			"help": {
 				"date": "Nahradí {{variable}}. Použijte {{override}} pro jednorázovou změnu. Text v [závorkách] zůstane beze změny.",
 				"time": "Nahradí {{variable}}. Použijte {{override}} pro jednorázovou změnu. Text v [závorkách] zůstane beze změny.",
-				"daily_note": "Pojmenuje každou denní poznámku, např. YYYY-MM-DD. Pokud se název opakuje, otevře se stejná poznámka. Znak / vytvoří složky."
+				"daily_note": "Pojmenuje každou denní poznámku, např. YYYY-MM-DD. Pokud se název opakuje, otevře se stejná poznámka. Znak / vytvoří složky. Písmena jako N, y, Q nebo E jsou tokeny; doslovný text dej do [hranatých závorek]."
 			},
 			"preview": "Náhled: {{value}}",
 			"error": {
@@ -623,6 +640,7 @@
 		"button": "Povolit přístup"
 	},
 	"templates": {
+		"variables": "Proměnné",
 		"names": {
 			"journal": "Deník",
 			"checklist": "Kontrolní seznam",
