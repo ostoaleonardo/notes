@@ -7,7 +7,7 @@ import { EntityBadge } from './entity-badge'
 import { RelationList } from './relation-list'
 import { SECTION_ICONS } from './entity-icon'
 import { ButtonGroup } from '@/ui/button/button-group'
-import { TonalButton } from '@/ui/button/tonal-button'
+import { IconButton } from '@/ui/button/icon-button'
 import { ModalBottomSheet } from '@/ui/modal/modal-bottom-sheet'
 import { EmptyMessage } from '@/ui/modal/empty-message'
 import { Typography } from '@/ui/typography'
@@ -21,7 +21,7 @@ import { connectionQueries } from '@/shared/utils/connection-engine'
 import { entityKey } from '@/shared/utils/connection-entity'
 import { findSectionById, resolveSection, sectionId } from '@/features/connections/utils/section-tabs'
 
-import { ICON_TOGGLE } from '@/shared/constants/components'
+import { ICON_TOGGLE, SHEET } from '@/shared/constants/components'
 import { RELATIONS_SHEET } from '@/shared/constants/connections'
 import {
     CONNECTION_TAB_LABELS,
@@ -87,7 +87,12 @@ export const RelationsSheet = memo(({
             contentContainerStyle={styles.sheet}
         >
             {entity && (
-                <View style={[styles.container, !primary && !listed && { paddingBottom: BOTTOM_GAP }]}>
+                <View
+                    style={[
+                        styles.container,
+                        !listed && { paddingBottom: BOTTOM_GAP }
+                    ]}
+                >
                     <View style={styles.header}>
                         <EntityBadge
                             entity={entity}
@@ -113,16 +118,28 @@ export const RelationsSheet = memo(({
                                 {subtitle}
                             </Typography>
                         </View>
+
+                        {primary && (
+                            <IconButton
+                                icon={primary.icon}
+                                label={primary.label}
+                                testID={TEST_IDS.CONNECTIONS_RELATIONS_PRIMARY}
+                                onPress={onPrimary}
+                            />
+                        )}
                     </View>
 
                     {tabs.length > 0 && (
                         <ScrollView
                             horizontal
-                            showsHorizontalScrollIndicator={false}
                             style={styles.tabsScroll}
                             contentContainerStyle={styles.tabs}
+                            showsHorizontalScrollIndicator={false}
                         >
-                            <ButtonGroup expandSelected buttons={tabs} />
+                            <ButtonGroup
+                                expandSelected={true}
+                                buttons={tabs}
+                            />
                         </ScrollView>
                     )}
 
@@ -142,16 +159,6 @@ export const RelationsSheet = memo(({
                         )}
                     </View>
 
-                    {primary && (
-                        <View style={[styles.footer, { paddingBottom: BOTTOM_GAP }]}>
-                            <TonalButton
-                                testID={TEST_IDS.CONNECTIONS_RELATIONS_PRIMARY}
-                                onPress={onPrimary}
-                            >
-                                {primary.label}
-                            </TonalButton>
-                        </View>
-                    )}
                 </View>
             )}
         </ModalBottomSheet>
@@ -192,14 +199,7 @@ const styles = StyleSheet.create({
         flexShrink: 1
     },
     empty: {
-        paddingTop: SPACING.md,
+        minHeight: SHEET.emptyHeight,
         paddingHorizontal: SPACING.xl
-    },
-    footer: {
-        gap: SPACING.sm,
-        paddingHorizontal: SPACING.lg,
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'center'
     }
 })

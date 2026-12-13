@@ -131,6 +131,7 @@ export const SLIDER = {
 
 export const SHEET = {
     topPadding: SIZE.xxl,
+    emptyHeight: 192,
     snapPoints: {
         tall: ['50%', '95%'],
         search: ['90%']

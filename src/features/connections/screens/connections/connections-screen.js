@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useMemo } from 'react'
 import { BackHandler, StyleSheet, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { AppBar } from '@/shared/components/app-bar/app-bar'
 import { LoadingOverlay } from '@/ui/layout'
+import { BlurTarget, BlurTargetProvider } from '@/ui/blur/blur-target'
 import { ConnectionSheets } from '@/features/connections/screens/connections/connection-sheets'
 import { ConnectionsAppBar } from '@/features/connections/screens/connections/connections-app-bar'
 import { FocusCrumbs } from '@/features/connections/screens/connections/focus-crumbs'
@@ -16,15 +16,17 @@ import { useDeferredReady } from '@/shared/hooks/use-deferred-ready'
 import { useFocusNavigation } from '@/shared/hooks/use-focus-navigation'
 import { useNotesLoading } from '@/shared/hooks/use-notes-loading'
 
+import { Add } from '@/icons/add'
+import { OpenInNew } from '@/icons/open-in-new'
+
 import { CONNECTION_TYPES } from '@/shared/constants/connections'
-import { BOTTOM_GAP, SPACING } from '@/shared/constants/theme'
+import { SPACING } from '@/shared/constants/theme'
 
 const { NOTE, FILE, MISSING } = CONNECTION_TYPES
 
 const ConnectionsContent = () => {
     const { t } = useTranslation()
     const loading = useNotesLoading()
-    const insets = useSafeAreaInsets()
     const session = useConnectionsSession()
 
     const {
@@ -73,10 +75,10 @@ const ConnectionsContent = () => {
 
     const sheetPrimary = useMemo(() => {
         if (focus.type === NOTE || focus.type === FILE) {
-            return { label: t('connections.open'), onPress: onOpenEntity }
+            return { icon: OpenInNew, label: t('connections.open'), onPress: onOpenEntity }
         }
 
-        if (focus.type === MISSING) return { label: t('notes.create'), onPress: onCreate }
+        if (focus.type === MISSING) return { icon: Add, label: t('notes.create'), onPress: onCreate }
 
         return null
     }, [focus.type, t, onOpenEntity, onCreate])
@@ -93,30 +95,27 @@ const ConnectionsContent = () => {
                 <FocusCrumbs trail={trail} onJump={jump} />
             </View>
 
-            <View style={styles.body}>
-                <FocusStage
-                    focus={focus}
-                    satellites={satellites}
-                    hasPager={pages > 1}
-                    emptyLabel={t('connections.no_relations')}
-                    loading={loading || !ready}
-                    onPressNode={onPressNode}
-                    onSwipe={turnPage}
-                />
+            <BlurTargetProvider style={styles.body}>
+                <BlurTarget style={styles.body}>
+                    <FocusStage
+                        focus={focus}
+                        satellites={satellites}
+                        hasPager={pages > 1}
+                        emptyLabel={t('connections.no_relations')}
+                        loading={loading || !ready}
+                        onPressNode={onPressNode}
+                        onSwipe={turnPage}
+                    />
+                </BlurTarget>
 
                 {pages > 1 && (
-                    <View
-                        pointerEvents='box-none'
-                        style={[styles.pager, { paddingBottom: insets.bottom + BOTTOM_GAP }]}
-                    >
-                        <FocusPager
-                            page={page}
-                            pages={pages}
-                            onTurn={turnPage}
-                        />
-                    </View>
+                    <FocusPager
+                        page={page}
+                        pages={pages}
+                        onTurn={turnPage}
+                    />
                 )}
-            </View>
+            </BlurTargetProvider>
 
             <ConnectionSheets
                 session={session}
@@ -152,11 +151,5 @@ const styles = StyleSheet.create({
     },
     body: {
         flex: 1
-    },
-    pager: {
-        left: 0,
-        right: 0,
-        bottom: 0,
-        position: 'absolute'
     }
 })

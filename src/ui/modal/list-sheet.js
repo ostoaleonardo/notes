@@ -62,7 +62,7 @@ const styles = StyleSheet.create({
         paddingHorizontal: SPACING.lg
     },
     empty: {
-        paddingVertical: SPACING.xxxl,
+        minHeight: SHEET.emptyHeight,
         paddingHorizontal: SPACING.lg
     }
 })
