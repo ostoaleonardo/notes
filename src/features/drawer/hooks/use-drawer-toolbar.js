@@ -35,13 +35,13 @@ export const useDrawerToolbar = ({ folderPath, isRoot, dialogs, onCreateNote, cl
             onPress: onCreateFolderNote,
             accessibilityLabel: t('repositories.create_note')
         },
-        {
+        ...(isRoot ? [{
             key: 'daily-note',
             testID: TEST_IDS.DRAWER_DAILY_NOTE,
             icon: CalendarToday,
             onPress: onOpenDailyNote,
             accessibilityLabel: t('drawer.daily_note')
-        },
+        }] : []),
         {
             key: 'import-note',
             testID: TEST_IDS.DRAWER_IMPORT_NOTE,
