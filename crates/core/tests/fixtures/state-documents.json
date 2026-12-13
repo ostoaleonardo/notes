@@ -1,0 +1,445 @@
+{
+	"pinned.json": [
+		{
+			"input": [],
+			"expected": []
+		},
+		{
+			"input": [
+				{
+					"type": "file",
+					"path": "a.md",
+					"ctime": 1
+				},
+				{
+					"type": "folder",
+					"path": "Work"
+				},
+				3
+			],
+			"expected": [
+				{
+					"type": "file",
+					"path": "a.md",
+					"ctime": 1
+				},
+				{
+					"type": "folder",
+					"path": "Work"
+				},
+				3
+			]
+		},
+		{
+			"input": {},
+			"expected": []
+		},
+		{
+			"input": null,
+			"expected": []
+		},
+		{
+			"input": "text",
+			"expected": []
+		}
+	],
+	"recents.json": [
+		{
+			"input": {},
+			"expected": {
+				"active": "",
+				"recents": []
+			}
+		},
+		{
+			"input": null,
+			"expected": {
+				"active": "",
+				"recents": []
+			}
+		},
+		{
+			"input": [],
+			"expected": {
+				"active": "",
+				"recents": []
+			}
+		},
+		{
+			"input": "text",
+			"expected": {
+				"active": "",
+				"recents": []
+			}
+		},
+		{
+			"input": 7,
+			"expected": {
+				"active": "",
+				"recents": []
+			}
+		},
+		{
+			"input": {
+				"active": "a.md",
+				"recents": [
+					"a.md",
+					"b.md"
+				],
+				"extra": {
+					"a": 1
+				}
+			},
+			"expected": {
+				"extra": {
+					"a": 1
+				},
+				"active": "a.md",
+				"recents": [
+					"a.md",
+					"b.md"
+				]
+			}
+		},
+		{
+			"input": {
+				"active": 4,
+				"recents": [
+					"a.md",
+					4,
+					null,
+					"b.md"
+				]
+			},
+			"expected": {
+				"active": "",
+				"recents": [
+					"a.md",
+					"b.md"
+				]
+			}
+		},
+		{
+			"input": {
+				"active": null,
+				"recents": "a.md"
+			},
+			"expected": {
+				"active": "",
+				"recents": []
+			}
+		}
+	],
+	"drawer.json": [
+		{
+			"input": {},
+			"expected": {
+				"sort": "name-asc",
+				"view": "notes",
+				"collapsed": [],
+				"tagSort": "name-asc"
+			}
+		},
+		{
+			"input": null,
+			"expected": {
+				"sort": "name-asc",
+				"view": "notes",
+				"collapsed": [],
+				"tagSort": "name-asc"
+			}
+		},
+		{
+			"input": [],
+			"expected": {
+				"sort": "name-asc",
+				"view": "notes",
+				"collapsed": [],
+				"tagSort": "name-asc"
+			}
+		},
+		{
+			"input": "text",
+			"expected": {
+				"sort": "name-asc",
+				"view": "notes",
+				"collapsed": [],
+				"tagSort": "name-asc"
+			}
+		},
+		{
+			"input": 7,
+			"expected": {
+				"sort": "name-asc",
+				"view": "notes",
+				"collapsed": [],
+				"tagSort": "name-asc"
+			}
+		},
+		{
+			"input": {
+				"sort": "modified-desc",
+				"tagSort": "count-desc",
+				"view": "tags",
+				"collapsed": [
+					"A"
+				],
+				"extra": 1
+			},
+			"expected": {
+				"extra": 1,
+				"sort": "modified-desc",
+				"view": "tags",
+				"collapsed": [
+					"A"
+				],
+				"tagSort": "count-desc"
+			}
+		},
+		{
+			"input": {
+				"sort": "nope",
+				"tagSort": "nope",
+				"view": "nope",
+				"collapsed": [
+					"A",
+					1,
+					null
+				]
+			},
+			"expected": {
+				"sort": "name-asc",
+				"view": "notes",
+				"collapsed": [
+					"A"
+				],
+				"tagSort": "name-asc"
+			}
+		},
+		{
+			"input": {
+				"sort": 1,
+				"view": null,
+				"collapsed": {}
+			},
+			"expected": {
+				"sort": "name-asc",
+				"view": "notes",
+				"collapsed": [],
+				"tagSort": "name-asc"
+			}
+		}
+	],
+	"searches.json": [
+		{
+			"input": {},
+			"expected": {
+				"saved": [],
+				"recent": [],
+				"sort": "name-asc",
+				"matchCase": false,
+				"moreContext": false
+			}
+		},
+		{
+			"input": null,
+			"expected": {
+				"saved": [],
+				"recent": [],
+				"sort": "name-asc",
+				"matchCase": false,
+				"moreContext": false
+			}
+		},
+		{
+			"input": [],
+			"expected": {
+				"saved": [],
+				"recent": [],
+				"sort": "name-asc",
+				"matchCase": false,
+				"moreContext": false
+			}
+		},
+		{
+			"input": "text",
+			"expected": {
+				"saved": [],
+				"recent": [],
+				"sort": "name-asc",
+				"matchCase": false,
+				"moreContext": false
+			}
+		},
+		{
+			"input": 7,
+			"expected": {
+				"saved": [],
+				"recent": [],
+				"sort": "name-asc",
+				"matchCase": false,
+				"moreContext": false
+			}
+		},
+		{
+			"input": {
+				"sort": "name-desc",
+				"matchCase": true,
+				"moreContext": true,
+				"saved": [
+					{
+						"query": "a",
+						"matchCase": true
+					},
+					{
+						"query": "b",
+						"matchCase": "yes",
+						"old": 1
+					}
+				],
+				"recent": [
+					"x"
+				],
+				"extra": 1
+			},
+			"expected": {
+				"extra": 1,
+				"saved": [
+					{
+						"query": "a",
+						"matchCase": true
+					},
+					{
+						"query": "b",
+						"matchCase": false
+					}
+				],
+				"recent": [
+					"x"
+				],
+				"sort": "name-desc",
+				"matchCase": true,
+				"moreContext": true
+			}
+		},
+		{
+			"input": {
+				"sort": "nope",
+				"matchCase": 1,
+				"saved": [
+					{
+						"query": 2
+					},
+					null,
+					"a",
+					[]
+				],
+				"recent": [
+					1,
+					"y"
+				]
+			},
+			"expected": {
+				"saved": [],
+				"recent": [
+					"y"
+				],
+				"sort": "name-asc",
+				"matchCase": false,
+				"moreContext": false
+			}
+		},
+		{
+			"input": {
+				"saved": {},
+				"recent": "x"
+			},
+			"expected": {
+				"saved": [],
+				"recent": [],
+				"sort": "name-asc",
+				"matchCase": false,
+				"moreContext": false
+			}
+		}
+	],
+	"daily-notes.json": [
+		{
+			"input": {},
+			"expected": {
+				"folder": "",
+				"format": "YYYY-MM-DD",
+				"template": ""
+			}
+		},
+		{
+			"input": null,
+			"expected": {
+				"folder": "",
+				"format": "YYYY-MM-DD",
+				"template": ""
+			}
+		},
+		{
+			"input": [],
+			"expected": {
+				"folder": "",
+				"format": "YYYY-MM-DD",
+				"template": ""
+			}
+		},
+		{
+			"input": "text",
+			"expected": {
+				"folder": "",
+				"format": "YYYY-MM-DD",
+				"template": ""
+			}
+		},
+		{
+			"input": 7,
+			"expected": {
+				"folder": "",
+				"format": "YYYY-MM-DD",
+				"template": ""
+			}
+		},
+		{
+			"input": {
+				"folder": "Daily",
+				"format": "YYYY",
+				"template": "day.md",
+				"extra": true
+			},
+			"expected": {
+				"extra": true,
+				"folder": "Daily",
+				"format": "YYYY",
+				"template": "day.md"
+			}
+		},
+		{
+			"input": {
+				"folder": 1,
+				"format": null,
+				"template": []
+			},
+			"expected": {
+				"folder": "",
+				"format": "YYYY-MM-DD",
+				"template": ""
+			}
+		},
+		{
+			"input": {
+				"folder": "",
+				"format": ""
+			},
+			"expected": {
+				"folder": "",
+				"format": "",
+				"template": ""
+			}
+		}
+	]
+}

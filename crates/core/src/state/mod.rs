@@ -1,11 +1,12 @@
 mod constants;
+pub mod documents;
 pub mod paths;
 
 use crate::error::{Error, Result};
 use crate::repository::RepositoryFiles;
 use crate::versions::{NOTES_FOLDER, VERSIONS_SUFFIX};
 use constants::{BACKSLASH, CORRUPT_SUFFIX, ERROR_INVALID_JSON, PATH_SEPARATOR, STATE_EXTENSION};
-use paths::{PATH_FILES, PathFile};
+use documents::{PATH_DOCUMENTS, Rewrite};
 use serde_json::Value;
 use std::io::{self, ErrorKind};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
@@ -88,8 +89,8 @@ impl RepositoryState {
 		let _lock = self.lock();
 		let mut failure = None;
 
-		for file in PATH_FILES {
-			if let Err(error) = self.rewrite_file(file, from, to) {
+		for (name, rewrite) in PATH_DOCUMENTS {
+			if let Err(error) = self.rewrite_file(name, *rewrite, from, to) {
 				failure.get_or_insert(error);
 			}
 		}
@@ -97,8 +98,8 @@ impl RepositoryState {
 		failure.map_or(Ok(()), Err)
 	}
 
-	fn rewrite_file(&self, file: &PathFile, from: &str, to: &str) -> Result<()> {
-		let path = state_path(file.name)?;
+	fn rewrite_file(&self, name: &str, rewrite: Rewrite, from: &str, to: &str) -> Result<()> {
+		let path = state_path(name)?;
 
 		let Some(text) = self.repository.read_text(&path)? else {
 			return Ok(());
@@ -108,7 +109,7 @@ impl RepositoryState {
 			return Ok(());
 		};
 
-		if file.rewrite(&mut document, from, to) {
+		if rewrite(&mut document, from, to) {
 			self.repository.write_text(&path, &document.to_string())?;
 		}
 
