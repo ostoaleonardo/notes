@@ -385,17 +385,3 @@ impl From<NoteMerge> for MergeReport {
 		}
 	}
 }
-
-#[cfg(test)]
-mod tests {
-	use super::*;
-
-	#[test]
-	fn an_error_returned_by_a_callback_can_be_lifted() {
-		let error = EngineError::from(engine::error::Error::Io(std::io::Error::other("denied")));
-		let buffer = <EngineError as uniffi::LowerError<crate::UniFfiTag>>::lower_error(error);
-		let lifted = <EngineError as uniffi::Lift<crate::UniFfiTag>>::try_lift(buffer);
-
-		assert!(lifted.is_ok());
-	}
-}

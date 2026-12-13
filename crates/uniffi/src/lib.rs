@@ -15,6 +15,8 @@ mod search;
 mod source;
 mod sync;
 mod templates;
+#[cfg(test)]
+mod tests;
 
 use records::EngineError;
 
