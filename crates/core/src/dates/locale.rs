@@ -9,6 +9,16 @@ pub enum MonthContext {
 }
 
 #[derive(Debug, PartialEq, Eq)]
+pub struct Era {
+	pub since: i32,
+	pub until: i32,
+	pub offset: i32,
+	pub name: &'static str,
+	pub narrow: &'static str,
+	pub abbr: &'static str,
+}
+
+#[derive(Debug, PartialEq, Eq)]
 pub struct Locale {
 	pub code: &'static str,
 	pub months_long: [&'static str; 12],
@@ -25,6 +35,8 @@ pub struct Locale {
 	pub ordinal_weekday: [&'static str; 7],
 	pub ordinal_day_of_year: [&'static str; 366],
 	pub weekdays_min: [&'static str; 7],
+	pub ordinal_era_year: [&'static str; 200],
+	pub eras: &'static [Era],
 	pub digits: Option<&'static str>,
 	pub comma: Option<&'static str>,
 	pub month_context: MonthContext,

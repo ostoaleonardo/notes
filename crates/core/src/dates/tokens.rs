@@ -23,6 +23,11 @@ pub(super) enum Token {
 	DayOfYearPadded,
 	DayOfYear,
 	DayOfYearOrdinal,
+	EraAbbr,
+	EraName,
+	EraNarrow,
+	EraYear(usize),
+	EraYearOrdinal,
 	Hour24Padded,
 	Hour24,
 	Hour1To24Padded,
@@ -91,7 +96,7 @@ const fn spec(text: &'static str, token: Token, date: bool, read: Option<Read>) 
 	}
 }
 
-pub(super) const TOKENS: [TokenSpec; 33] = [
+pub(super) const TOKENS: [TokenSpec; 43] = [
 	spec(
 		"YYYY",
 		Token::Year,
@@ -153,6 +158,16 @@ pub(super) const TOKENS: [TokenSpec; 33] = [
 	spec("E", Token::IsoWeekday, true, None),
 	spec("Qo", Token::QuarterOrdinal, true, None),
 	spec("Q", Token::Quarter, true, None),
+	spec("NNNNN", Token::EraNarrow, true, None),
+	spec("NNNN", Token::EraName, true, None),
+	spec("NNN", Token::EraAbbr, true, None),
+	spec("NN", Token::EraAbbr, true, None),
+	spec("N", Token::EraAbbr, true, None),
+	spec("yyyy", Token::EraYear(4), true, None),
+	spec("yyy", Token::EraYear(3), true, None),
+	spec("yy", Token::EraYear(2), true, None),
+	spec("yo", Token::EraYearOrdinal, true, None),
+	spec("y", Token::EraYear(1), true, None),
 	spec("kk", Token::Hour1To24Padded, false, None),
 	spec("k", Token::Hour1To24, false, None),
 	spec("HH", Token::Hour24Padded, false, None),

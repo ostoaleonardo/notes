@@ -4,7 +4,7 @@ mod locales;
 mod parse;
 mod tokens;
 
-pub use locale::{Locale, MonthContext, locale_for};
+pub use locale::{Era, Locale, MonthContext, locale_for};
 pub use parse::{adjacent_title, parse_date};
 use tokens::{TOKENS, Token, spec_of};
 
@@ -12,10 +12,10 @@ pub use constants::{DEFAULT_DATE_FORMAT, DEFAULT_TIME_FORMAT, PARTS_LEN};
 
 use crate::names::{has_illegal_chars, is_clean_name, sanitize_filename};
 use constants::{
-	ASCII_COMMA, CENTURY, DAY_OF_YEAR_WIDTH, DAYS_IN_MONTH, DECIMAL_RADIX, ESCAPE_CLOSE,
-	ESCAPE_OPEN, FEBRUARY, HOURS_PER_DAY, HOURS_PER_HALF_DAY, ISO_SUNDAY, LEAP_CENTURY_CYCLE,
-	LEAP_CYCLE, MONTHS_PER_QUARTER, PAD_WIDTH, PATH_SEPARATOR, SHAPE_TOKEN, SUNDAY,
-	YEAR_SHORT_MODULUS, YEAR_WIDTH, issue,
+	ASCII_COMMA, CENTURY, DAY_OF_YEAR_WIDTH, DAYS_IN_MONTH, DECIMAL_RADIX, ERA_ORDINAL_LEN,
+	ERA_ORDINAL_PERIOD, ESCAPE_CLOSE, ESCAPE_OPEN, FEBRUARY, HOURS_PER_DAY, HOURS_PER_HALF_DAY,
+	ISO_SUNDAY, LEAP_CENTURY_CYCLE, LEAP_CYCLE, MONTH_KEY_FACTOR, MONTHS_PER_QUARTER, PAD_WIDTH,
+	PATH_SEPARATOR, SHAPE_TOKEN, SUNDAY, YEAR_KEY_FACTOR, YEAR_SHORT_MODULUS, YEAR_WIDTH, issue,
 };
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -83,6 +83,43 @@ fn day_of_year(moment: &Moment) -> u32 {
 	before + leap + moment.day
 }
 
+fn era_key(moment: &Moment) -> i32 {
+	moment.year * YEAR_KEY_FACTOR + moment.month as i32 * MONTH_KEY_FACTOR + moment.day as i32
+}
+
+fn era_of<'a>(moment: &Moment, locale: &'a Locale) -> Option<&'a Era> {
+	let key = era_key(moment);
+
+	locale.eras.iter().find(|era| {
+		(era.since <= key && key <= era.until) || (era.until <= key && key <= era.since)
+	})
+}
+
+fn era_year(moment: &Moment, locale: &Locale) -> i32 {
+	let Some(era) = era_of(moment, locale) else {
+		return moment.year;
+	};
+
+	let direction = if era.since <= era.until { 1 } else { -1 };
+
+	(moment.year - era.since.div_euclid(YEAR_KEY_FACTOR)) * direction + era.offset
+}
+
+fn era_ordinal(year: i32, locale: &Locale) -> String {
+	let number = year.unsigned_abs() as usize;
+
+	if number < ERA_ORDINAL_LEN {
+		return locale.ordinal_era_year[number].to_string();
+	}
+
+	let index = ERA_ORDINAL_PERIOD + number % ERA_ORDINAL_PERIOD;
+	let suffix = locale.ordinal_era_year[index]
+		.strip_prefix(&index.to_string())
+		.unwrap_or_default();
+
+	format!("{year}{suffix}")
+}
+
 fn half_day_hour(hour: u32) -> u32 {
 	match hour % HOURS_PER_HALF_DAY {
 		0 => HOURS_PER_HALF_DAY,
@@ -125,6 +162,17 @@ fn render(token: Token, moment: &Moment, locale: &Locale, in_format: bool) -> St
 		Token::DayOfYearOrdinal => {
 			locale.ordinal_day_of_year[day_of_year(moment) as usize - 1].to_string()
 		}
+		Token::EraAbbr => era_of(moment, locale)
+			.map_or("", |era| era.abbr)
+			.to_string(),
+		Token::EraName => era_of(moment, locale)
+			.map_or("", |era| era.name)
+			.to_string(),
+		Token::EraNarrow => era_of(moment, locale)
+			.map_or("", |era| era.narrow)
+			.to_string(),
+		Token::EraYear(width) => format!("{:0width$}", era_year(moment, locale)),
+		Token::EraYearOrdinal => era_ordinal(era_year(moment, locale), locale),
 		Token::Hour1To24Padded => padded(hour_1_to_24(moment.hour)),
 		Token::Hour1To24 => hour_1_to_24(moment.hour).to_string(),
 		Token::Hour24Padded => padded(moment.hour),

@@ -210,7 +210,7 @@ mod title_format {
 
 	#[test]
 	fn rejects_names_a_file_system_would_change() {
-		for pattern in ["YYYY/CON/DD", "YYYY/MM./DD", "YYYY/ MM/DD", "YYYY/MM /DD"] {
+		for pattern in ["YYYY/[CON]/DD", "YYYY/MM./DD", "YYYY/ MM/DD", "YYYY/MM /DD"] {
 			assert_eq!(
 				check_title_format(pattern),
 				Some(TitleFormatIssue::InvalidPath),
@@ -352,6 +352,69 @@ mod calendar_tokens {
 		assert_eq!(
 			check_title_format("kk"),
 			Some(TitleFormatIssue::NoDateToken)
+		);
+	}
+}
+
+mod eras {
+	use super::*;
+
+	fn written(language: &str, moment: &Moment, pattern: &str) -> String {
+		format_date(moment, pattern, locale_for(language))
+	}
+
+	fn on(year: i32, month: u32, day: u32) -> Moment {
+		Moment {
+			year,
+			month,
+			day,
+			hour: 12,
+			minute: 0,
+			second: 0,
+			weekday: 0,
+		}
+	}
+
+	#[test]
+	fn writes_the_common_era_in_every_size() {
+		assert_eq!(
+			written("en", &on(2026, 12, 12), "N NN NNN NNNN NNNNN"),
+			"AD AD AD Anno Domini AD"
+		);
+		assert_eq!(
+			written("es", &on(2026, 12, 12), "y yy yyy yyyy yo"),
+			"2026 2026 2026 2026 2026º"
+		);
+	}
+
+	#[test]
+	fn counts_years_before_the_common_era_backwards() {
+		assert_eq!(
+			written("en", &on(-5, 1, 1), "NNNN y yo"),
+			"Before Christ 6 6th"
+		);
+	}
+
+	#[test]
+	fn writes_japanese_eras_with_their_boundaries() {
+		assert_eq!(written("ja", &on(2019, 5, 1), "N y yy"), "R 1 01");
+		assert_eq!(written("ja", &on(2019, 4, 30), "NNNN y"), "平成 31");
+		assert_eq!(written("ja", &on(1989, 1, 8), "NNNNN y"), "㍻ 1");
+		assert_eq!(written("ja", &on(1989, 1, 7), "NNNN y"), "昭和 64");
+		assert_eq!(written("ja", &on(2026, 12, 12), "NNNN yo"), "令和 8年");
+	}
+
+	#[test]
+	fn writes_the_first_japanese_year_with_the_special_word() {
+		assert_eq!(written("ja", &on(2019, 5, 1), "yo"), "元年");
+	}
+
+	#[test]
+	fn treats_era_letters_as_tokens_so_they_must_be_escaped() {
+		assert_eq!(written("en", &on(2026, 1, 1), "[Note] YYYY"), "Note 2026");
+		assert_eq!(
+			check_title_format("[CON]"),
+			Some(TitleFormatIssue::InvalidPath)
 		);
 	}
 }
