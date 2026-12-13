@@ -1,5 +1,4 @@
 import { repositoryEngine } from '@/shared/utils/repository-engine'
-import { getDateNames } from '@/shared/utils/date-names'
 import { momentParts } from '@/shared/utils/moment-parts'
 
 export const renderTemplate = (content, {
@@ -12,7 +11,7 @@ export const renderTemplate = (content, {
     content,
     title || '',
     momentParts(now),
-    getDateNames(language),
+    language || '',
     dateFormat || '',
     timeFormat || ''
 )

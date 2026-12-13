@@ -28,6 +28,8 @@
     "audit:dupes": "jscpd src app --threshold 1 --min-lines 5 --min-tokens 40 --ignore \"**/__tests__/**,**/dom-tests/**,**/__fixtures__/**,src/icons/**,src/translations/**\"",
     "audit:dead": "knip",
     "audit:compiler": "node scripts/compiler-check.js",
+    "gen:locales": "node scripts/generate-locales.js",
+    "audit:locales": "node scripts/generate-locales.js --check",
     "eas-build-pre-install": "bash scripts/eas-install-rust.sh",
     "test:perf": "jest --selectProjects perf --runInBand",
     "bench:device": "bash scripts/bench-device.sh",
@@ -125,6 +127,7 @@
     "jest-expo": "~58.0.16",
     "jscpd": "^5.4.3",
     "knip": "^6.49.0",
+    "moment": "2.31.0",
     "patch-package": "^8.0.1",
     "test-renderer": "^1.3.1"
   },

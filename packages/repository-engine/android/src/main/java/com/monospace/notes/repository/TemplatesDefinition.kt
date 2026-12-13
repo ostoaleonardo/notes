@@ -12,15 +12,15 @@ internal fun ModuleDefinitionBuilder.defineTemplates() {
             content: String,
             title: String,
             moment: List<Int>,
-            names: List<String>,
+            language: String,
             dateFormat: String,
             timeFormat: String
         ->
-        renderTemplate(content, title, moment, names, dateFormat, timeFormat)
+        renderTemplate(content, title, moment, language, dateFormat, timeFormat)
     }
 
-    Function("formatDate") { moment: List<Int>, names: List<String>, pattern: String, fallback: String ->
-        formatDate(moment, names, pattern, fallback)
+    Function("formatDate") { moment: List<Int>, language: String, pattern: String, fallback: String ->
+        formatDate(moment, language, pattern, fallback)
     }
 
     Function("adjacentDailyTitle") {
@@ -28,9 +28,9 @@ internal fun ModuleDefinitionBuilder.defineTemplates() {
             current: String,
             pattern: String,
             previous: Boolean,
-            names: List<String>
+            language: String
         ->
-        adjacentDailyTitle(titles, current, pattern, previous, names)
+        adjacentDailyTitle(titles, current, pattern, previous, language)
     }
 
     Function("splitTitlePath") { formatted: String -> splitTitlePath(formatted) }

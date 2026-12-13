@@ -1,6 +1,5 @@
 import { ROOT_FOLDER_PATH, findFolder } from '@/shared/utils/folder-paths'
 
-import { getDateNames } from '@/shared/utils/date-names'
 import { repositoryEngine } from '@/shared/utils/repository-engine'
 import { checkTitleFormat, formatDate } from '@/shared/utils/format-date'
 
@@ -70,7 +69,7 @@ export const findAdjacentDailyNote = (
         current.title,
         format || '',
         direction === DAILY_DIRECTIONS.PREVIOUS,
-        getDateNames(language)
+        language
     )
 
     return title ? siblings.find((note) => note.title === title) : null

@@ -4,14 +4,12 @@ pub const DEFAULT_TIME_FORMAT: &str = "HH:mm";
 pub const ESCAPE_OPEN: char = '[';
 pub const ESCAPE_CLOSE: char = ']';
 
-pub const MONTH_COUNT: usize = 12;
-pub const WEEKDAY_COUNT: usize = 7;
-pub const MERIDIEM_COUNT: usize = 2;
-pub const ORDINAL_COUNT: usize = 31;
-pub const NAMES_LEN: usize = 2 * MONTH_COUNT + 2 * WEEKDAY_COUNT + MERIDIEM_COUNT + ORDINAL_COUNT;
+pub const DEFAULT_LOCALE_CODE: &str = "en";
+pub const LOCALE_CODE_SEPARATORS: [char; 2] = ['-', '_'];
 
+pub const MONTH_COUNT: usize = 12;
+pub const DECIMAL_RADIX: u32 = 10;
 pub const HOURS_PER_HALF_DAY: u32 = 12;
-pub const NOON_HOUR: u32 = 12;
 pub const YEAR_SHORT_MODULUS: i32 = 100;
 pub const PAD_WIDTH: usize = 2;
 pub const YEAR_WIDTH: usize = 4;

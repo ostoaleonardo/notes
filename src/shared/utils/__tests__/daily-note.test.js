@@ -136,13 +136,10 @@ describe('adjacent daily notes', () => {
         expect(findAdjacentDailyNote(notes, notes[1], 'next')).toBe(notes[2])
     })
 
-    test('asks the engine with the date names of the language', () => {
-        findAdjacentDailyNote(notes, notes[1], 'previous', 'MMMM YYYY', 'en')
+    test('asks the engine with the language of the app', () => {
+        findAdjacentDailyNote(notes, notes[1], 'previous', 'MMMM YYYY', 'es')
 
-        const names = RepositoryEngine.adjacentDailyTitle.mock.calls.at(-1)[4]
-
-        expect(names).toHaveLength(71)
-        expect(names).toContain('January')
+        expect(RepositoryEngine.adjacentDailyTitle.mock.calls.at(-1)[4]).toBe('es')
     })
 
     test('ignores daily notes of other folders', () => {
@@ -159,7 +156,7 @@ describe('adjacent daily notes', () => {
             '02-01-2026',
             'DD-MM-YYYY',
             true,
-            expect.any(Array)
+            'en'
         )
     })
 

@@ -1,70 +1,11 @@
 use engine::dates::{
-	DateNames, Moment, TitleFormatIssue, adjacent_title, check_title_format, format_date,
+	Locale, Moment, TitleFormatIssue, adjacent_title, check_title_format, format_date, locale_for,
 	parse_date, split_title_path,
 };
 use engine::templates::{TemplateContext, render_template};
 
-fn ordinal(day: u32) -> String {
-	let suffix = match (day % 10, day % 100) {
-		(_, 11..=13) => "th",
-		(1, _) => "st",
-		(2, _) => "nd",
-		(3, _) => "rd",
-		_ => "th",
-	};
-
-	format!("{day}{suffix}")
-}
-
-fn names() -> DateNames {
-	let list: Vec<String> = [
-		"January",
-		"February",
-		"March",
-		"April",
-		"May",
-		"June",
-		"July",
-		"August",
-		"September",
-		"October",
-		"November",
-		"December",
-		"Jan",
-		"Feb",
-		"Mar",
-		"Apr",
-		"May",
-		"Jun",
-		"Jul",
-		"Aug",
-		"Sep",
-		"Oct",
-		"Nov",
-		"Dec",
-		"Sunday",
-		"Monday",
-		"Tuesday",
-		"Wednesday",
-		"Thursday",
-		"Friday",
-		"Saturday",
-		"Sun",
-		"Mon",
-		"Tue",
-		"Wed",
-		"Thu",
-		"Fri",
-		"Sat",
-		"am",
-		"pm",
-	]
-	.iter()
-	.map(|name| name.to_string())
-	.chain((1..=31).map(ordinal))
-	.collect();
-
-	DateNames::from_list(&list).expect("names")
+fn en() -> &'static Locale {
+	locale_for("en")
 }
 
 fn morning() -> Moment {
@@ -80,7 +21,7 @@ fn midnight() -> Moment {
 }
 
 fn format(moment: &Moment, pattern: &str) -> String {
-	format_date(moment, pattern, &names())
+	format_date(moment, pattern, en())
 }
 
 mod format_tokens {
@@ -128,10 +69,17 @@ mod format_tokens {
 	}
 
 	#[test]
-	fn rejects_invalid_parts_and_name_lists() {
+	fn falls_back_to_english_for_an_unknown_language() {
+		assert_eq!(locale_for("xx").code, "en");
+		assert_eq!(locale_for("es-MX").code, "es");
+		assert_eq!(locale_for("pt_BR").code, "pt");
+		assert_eq!(locale_for("fr").code, "fr");
+	}
+
+	#[test]
+	fn rejects_invalid_parts() {
 		assert!(Moment::from_parts(&[2026, 13, 1, 0, 0, 0, 0]).is_none());
 		assert!(Moment::from_parts(&[2026, 1, 1]).is_none());
-		assert!(DateNames::from_list(&[]).is_none());
 	}
 }
 
@@ -139,11 +87,10 @@ mod template_variables {
 	use super::*;
 
 	fn render(content: &str, date_format: &str, time_format: &str) -> String {
-		let names = names();
 		let context = TemplateContext {
 			title: "Plan",
 			moment: afternoon(),
-			names: &names,
+			locale: en(),
 			date_format,
 			time_format,
 		};
@@ -285,17 +232,15 @@ mod title_format {
 
 	#[test]
 	fn reads_variable_width_numbers_by_backtracking() {
-		assert_eq!(parse_date("2026121", "YYYYMD", &names()), Some(20261201));
-		assert_eq!(parse_date("20261212", "YYYYMD", &names()), Some(20261212));
-		assert_eq!(parse_date("202615", "YYYYMD", &names()), Some(20260105));
-		assert_eq!(parse_date("2026112", "YYYYMD", &names()), Some(20261102));
-		assert_eq!(parse_date("2026", "YYYYMD", &names()), None);
+		assert_eq!(parse_date("2026121", "YYYYMD", en()), Some(20261201));
+		assert_eq!(parse_date("20261212", "YYYYMD", en()), Some(20261212));
+		assert_eq!(parse_date("202615", "YYYYMD", en()), Some(20260105));
+		assert_eq!(parse_date("2026112", "YYYYMD", en()), Some(20261102));
+		assert_eq!(parse_date("2026", "YYYYMD", en()), None);
 	}
 
 	#[test]
 	fn writes_the_day_with_its_ordinal() {
-		let names = names();
-
 		for (day, expected) in [
 			(1, "1st"),
 			(2, "2nd"),
@@ -305,7 +250,7 @@ mod title_format {
 		] {
 			let moment = Moment { day, ..afternoon() };
 
-			assert_eq!(format_date(&moment, "Do", &names), expected);
+			assert_eq!(format_date(&moment, "Do", en()), expected);
 		}
 	}
 
@@ -317,32 +262,26 @@ mod title_format {
 			"December 12º, 2026",
 		] {
 			assert_eq!(
-				parse_date(text, "MMMM Do, YYYY", &names()),
+				parse_date(text, "MMMM Do, YYYY", en()),
 				Some(20261212),
 				"{text}"
 			);
 		}
 
-		assert_eq!(
-			parse_date("12.12.2026", "Do.MM.YYYY", &names()),
-			Some(20261212)
-		);
-		assert_eq!(parse_date("12日", "Do", &names()), Some(112));
+		assert_eq!(parse_date("12.12.2026", "Do.MM.YYYY", en()), Some(20261212));
+		assert_eq!(parse_date("12日", "Do", en()), Some(112));
 	}
 
 	#[test]
 	fn reads_an_ordinal_of_one_digit_before_text() {
-		assert_eq!(
-			parse_date("5th of May", "Do [of] MMMM", &names()),
-			Some(505)
-		);
-		assert_eq!(parse_date("5 of May", "Do [of] MMMM", &names()), Some(505));
+		assert_eq!(parse_date("5th of May", "Do [of] MMMM", en()), Some(505));
+		assert_eq!(parse_date("5 of May", "Do [of] MMMM", en()), Some(505));
 	}
 
 	#[test]
 	fn rejects_an_ordinal_that_is_not_a_day() {
-		assert_eq!(parse_date("40th", "Do", &names()), None);
-		assert_eq!(parse_date("th", "Do", &names()), None);
+		assert_eq!(parse_date("40th", "Do", en()), None);
+		assert_eq!(parse_date("th", "Do", en()), None);
 	}
 
 	#[test]
@@ -350,6 +289,96 @@ mod title_format {
 		assert_eq!(TitleFormatIssue::NoDateToken.as_str(), "no_date_token");
 		assert_eq!(TitleFormatIssue::InvalidChars.as_str(), "invalid_chars");
 		assert_eq!(TitleFormatIssue::InvalidPath.as_str(), "invalid_path");
+	}
+}
+
+mod locale_data {
+	use super::*;
+
+	fn written(language: &str, pattern: &str) -> String {
+		format_date(&afternoon(), pattern, locale_for(language))
+	}
+
+	#[test]
+	fn uses_the_genitive_month_after_a_day() {
+		assert_eq!(written("ru", "D MMMM YYYY"), "25 декабря 2026");
+		assert_eq!(written("ru", "MMMM YYYY"), "декабрь 2026");
+		assert_eq!(written("ru", "Do [de] MMMM"), "25-го de декабря");
+		assert_eq!(written("ru", "D-MMMM"), "25-декабрь");
+		assert_eq!(written("uk", "D MMMM"), "25 грудня");
+	}
+
+	#[test]
+	fn needs_a_dot_in_the_czech_rule_to_be_optional() {
+		assert_eq!(written("cs", "D. MMMM"), "25. prosince");
+		assert_eq!(written("cs", "D MMMM"), "25 prosince");
+		assert_eq!(written("cs", "MMMM"), "prosinec");
+	}
+
+	#[test]
+	fn writes_the_ordinal_of_each_language() {
+		assert_eq!(written("fr", "Do"), "25");
+		assert_eq!(written("tr", "Do"), "25");
+		assert_eq!(written("es", "Do"), "25º");
+		assert_eq!(written("sv", "Do"), "25:e");
+		assert_eq!(written("nl", "Do"), "25ste");
+		assert_eq!(written("ja", "Do"), "25日");
+		assert_eq!(written("de", "Do"), "25.");
+	}
+
+	#[test]
+	fn writes_the_first_french_day_with_er() {
+		let first = Moment {
+			day: 1,
+			..afternoon()
+		};
+
+		assert_eq!(format_date(&first, "Do", locale_for("fr")), "1er");
+	}
+
+	#[test]
+	fn picks_the_period_of_the_day_by_hour() {
+		let evening = Moment {
+			hour: 19,
+			..afternoon()
+		};
+
+		assert_eq!(written("ru", "A"), "дня");
+		assert_eq!(format_date(&evening, "A", locale_for("ru")), "вечера");
+		assert_eq!(format_date(&morning(), "A", locale_for("ru")), "утра");
+		assert_eq!(written("en", "A a"), "PM pm");
+		assert_eq!(format_date(&morning(), "A a", locale_for("en")), "AM am");
+	}
+
+	#[test]
+	fn writes_arabic_indic_digits_everywhere() {
+		assert_eq!(written("ar", "YYYY-MM-DD"), "٢٠٢٦-١٢-٢٥");
+		assert_eq!(written("ar", "D [de] MMMM"), "٢٥ de ديسمبر");
+	}
+
+	#[test]
+	fn reads_arabic_indic_digits_back() {
+		assert_eq!(
+			parse_date("٢٠٢٦-١٢-٢٥", "YYYY-MM-DD", locale_for("ar")),
+			Some(20261225)
+		);
+	}
+
+	#[test]
+	fn reads_both_forms_of_a_month() {
+		let ru = locale_for("ru");
+
+		assert_eq!(
+			parse_date("25 декабря 2026", "D MMMM YYYY", ru),
+			Some(20261225)
+		);
+		assert_eq!(parse_date("декабрь 2026", "MMMM YYYY", ru), Some(20261201));
+	}
+
+	#[test]
+	fn keeps_the_dots_of_abbreviated_names() {
+		assert_eq!(written("es", "MMM"), "dic.");
+		assert_eq!(written("de", "ddd"), "Fr.");
 	}
 }
 
@@ -362,62 +391,53 @@ mod daily_navigation {
 
 	#[test]
 	fn reads_a_title_written_with_the_format() {
+		assert_eq!(parse_date("2026-12-05", "YYYY-MM-DD", en()), Some(20261205));
+		assert_eq!(parse_date("05-12-2026", "DD-MM-YYYY", en()), Some(20261205));
+		assert_eq!(parse_date("26.5.3", "YY.M.D", en()), Some(20260503));
 		assert_eq!(
-			parse_date("2026-12-05", "YYYY-MM-DD", &names()),
-			Some(20261205)
-		);
-		assert_eq!(
-			parse_date("05-12-2026", "DD-MM-YYYY", &names()),
-			Some(20261205)
-		);
-		assert_eq!(parse_date("26.5.3", "YY.M.D", &names()), Some(20260503));
-		assert_eq!(
-			parse_date("2026 week 12-05", "YYYY [week] MM-DD", &names()),
+			parse_date("2026 week 12-05", "YYYY [week] MM-DD", en()),
 			Some(20261205)
 		);
 	}
 
 	#[test]
 	fn rejects_titles_that_do_not_match_the_format() {
-		assert_eq!(parse_date("2026-13-05", "YYYY-MM-DD", &names()), None);
-		assert_eq!(parse_date("2026-12-05 extra", "YYYY-MM-DD", &names()), None);
-		assert_eq!(parse_date("Meeting notes", "YYYY-MM-DD", &names()), None);
-		assert_eq!(parse_date("2026-12", "YYYY-MM-DD", &names()), None);
+		assert_eq!(parse_date("2026-13-05", "YYYY-MM-DD", en()), None);
+		assert_eq!(parse_date("2026-12-05 extra", "YYYY-MM-DD", en()), None);
+		assert_eq!(parse_date("Meeting notes", "YYYY-MM-DD", en()), None);
+		assert_eq!(parse_date("2026-12", "YYYY-MM-DD", en()), None);
 	}
 
 	#[test]
 	fn reads_month_names_in_the_language() {
 		assert_eq!(
-			parse_date("December 2026", "MMMM YYYY", &names()),
+			parse_date("December 2026", "MMMM YYYY", en()),
 			Some(20261201)
 		);
 		assert_eq!(
-			parse_date("Dec 5, 2026", "MMM D, YYYY", &names()),
+			parse_date("Dec 5, 2026", "MMM D, YYYY", en()),
 			Some(20261205)
 		);
-		assert_eq!(parse_date("Smarch 2026", "MMMM YYYY", &names()), None);
+		assert_eq!(parse_date("Smarch 2026", "MMMM YYYY", en()), None);
 	}
 
 	#[test]
 	fn reads_weekday_names_without_using_them() {
 		assert_eq!(
-			parse_date("Saturday, 12 December", "dddd, D MMMM", &names()),
+			parse_date("Saturday, 12 December", "dddd, D MMMM", en()),
 			Some(1212)
 		);
 		assert_eq!(
-			parse_date("Someday, 12 December", "dddd, D MMMM", &names()),
+			parse_date("Someday, 12 December", "dddd, D MMMM", en()),
 			None
 		);
-		assert_eq!(parse_date("Sat", "ddd", &names()), Some(101));
+		assert_eq!(parse_date("Sat", "ddd", en()), Some(101));
 	}
 
 	#[test]
 	fn prefers_the_longest_matching_name() {
-		assert_eq!(
-			parse_date("May 2026", "MMMM YYYY", &names()),
-			Some(20260501)
-		);
-		assert_eq!(parse_date("Mar 2026", "MMM YYYY", &names()), Some(20260301));
+		assert_eq!(parse_date("May 2026", "MMMM YYYY", en()), Some(20260501));
+		assert_eq!(parse_date("Mar 2026", "MMM YYYY", en()), Some(20260301));
 	}
 
 	#[test]
@@ -425,11 +445,11 @@ mod daily_navigation {
 		let list = titles(&["November 2026", "December 2026", "January 2027"]);
 
 		assert_eq!(
-			adjacent_title(&list, "December 2026", "MMMM YYYY", true, &names()),
+			adjacent_title(&list, "December 2026", "MMMM YYYY", true, en()),
 			Some("November 2026".to_string())
 		);
 		assert_eq!(
-			adjacent_title(&list, "December 2026", "MMMM YYYY", false, &names()),
+			adjacent_title(&list, "December 2026", "MMMM YYYY", false, en()),
 			Some("January 2027".to_string())
 		);
 	}
@@ -438,30 +458,24 @@ mod daily_navigation {
 	fn does_not_navigate_formats_that_only_hold_a_weekday() {
 		let list = titles(&["Saturday", "Sunday"]);
 
-		assert_eq!(
-			adjacent_title(&list, "Saturday", "dddd", false, &names()),
-			None
-		);
+		assert_eq!(adjacent_title(&list, "Saturday", "dddd", false, en()), None);
 	}
 
 	#[test]
 	fn falls_back_to_the_default_format_when_it_is_invalid() {
-		assert_eq!(parse_date("2026-12-05", "abc", &names()), Some(20261205));
-		assert_eq!(parse_date("2026-12-05", "", &names()), Some(20261205));
+		assert_eq!(parse_date("2026-12-05", "abc", en()), Some(20261205));
+		assert_eq!(parse_date("2026-12-05", "", en()), Some(20261205));
 	}
 
 	#[test]
 	fn reads_only_the_name_part_of_a_format_with_folders() {
-		assert_eq!(parse_date("12", "YYYY/MM/DD", &names()), Some(112));
+		assert_eq!(parse_date("12", "YYYY/MM/DD", en()), Some(112));
 		assert_eq!(
-			parse_date("2026-12-12", "YYYY/MM/YYYY-MM-DD", &names()),
+			parse_date("2026-12-12", "YYYY/MM/YYYY-MM-DD", en()),
 			Some(20261212)
 		);
-		assert_eq!(parse_date("12", "YYYY/MM/[day ]DD", &names()), None);
-		assert_eq!(
-			parse_date("day 12", "YYYY/MM/[day ]DD", &names()),
-			Some(112)
-		);
+		assert_eq!(parse_date("12", "YYYY/MM/[day ]DD", en()), None);
+		assert_eq!(parse_date("day 12", "YYYY/MM/[day ]DD", en()), Some(112));
 	}
 
 	#[test]
@@ -469,13 +483,10 @@ mod daily_navigation {
 		let list = titles(&["01", "11", "12", "Ideas"]);
 
 		assert_eq!(
-			adjacent_title(&list, "12", "YYYY/MM/DD", true, &names()),
+			adjacent_title(&list, "12", "YYYY/MM/DD", true, en()),
 			Some("11".to_string())
 		);
-		assert_eq!(
-			adjacent_title(&list, "12", "YYYY/MM/DD", false, &names()),
-			None
-		);
+		assert_eq!(adjacent_title(&list, "12", "YYYY/MM/DD", false, en()), None);
 	}
 
 	#[test]
@@ -483,11 +494,11 @@ mod daily_navigation {
 		let list = titles(&["05-12-2026", "20-11-2026", "01-01-2027", "Ideas"]);
 
 		assert_eq!(
-			adjacent_title(&list, "05-12-2026", "DD-MM-YYYY", true, &names()),
+			adjacent_title(&list, "05-12-2026", "DD-MM-YYYY", true, en()),
 			Some("20-11-2026".to_string())
 		);
 		assert_eq!(
-			adjacent_title(&list, "05-12-2026", "DD-MM-YYYY", false, &names()),
+			adjacent_title(&list, "05-12-2026", "DD-MM-YYYY", false, en()),
 			Some("01-01-2027".to_string())
 		);
 	}
@@ -497,7 +508,7 @@ mod daily_navigation {
 		let list = titles(&["31-12-2025", "02-01-2026"]);
 
 		assert_eq!(
-			adjacent_title(&list, "02-01-2026", "DD-MM-YYYY", true, &names()),
+			adjacent_title(&list, "02-01-2026", "DD-MM-YYYY", true, en()),
 			Some("31-12-2025".to_string())
 		);
 	}
@@ -507,11 +518,11 @@ mod daily_navigation {
 		let list = titles(&["05-12-2026"]);
 
 		assert_eq!(
-			adjacent_title(&list, "05-12-2026", "DD-MM-YYYY", false, &names()),
+			adjacent_title(&list, "05-12-2026", "DD-MM-YYYY", false, en()),
 			None
 		);
 		assert_eq!(
-			adjacent_title(&list, "Ideas", "DD-MM-YYYY", true, &names()),
+			adjacent_title(&list, "Ideas", "DD-MM-YYYY", true, en()),
 			None
 		);
 	}

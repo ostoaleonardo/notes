@@ -1,13 +1,13 @@
 mod constants;
 
-use crate::dates::{DEFAULT_DATE_FORMAT, DEFAULT_TIME_FORMAT, DateNames, Moment, format_date};
+use crate::dates::{DEFAULT_DATE_FORMAT, DEFAULT_TIME_FORMAT, Locale, Moment, format_date};
 use crate::syntax::patterns::TEMPLATE_VARIABLE;
 use constants::{DATE_KEY, FORMAT_GROUP, KEY_GROUP, TIME_KEY, TITLE_KEY};
 
 pub struct TemplateContext<'a> {
 	pub title: &'a str,
 	pub moment: Moment,
-	pub names: &'a DateNames,
+	pub locale: &'a Locale,
 	pub date_format: &'a str,
 	pub time_format: &'a str,
 }
@@ -30,12 +30,12 @@ pub fn render_template(content: &str, context: &TemplateContext) -> String {
 				DATE_KEY => format_date(
 					&context.moment,
 					format.unwrap_or(or_default(context.date_format, DEFAULT_DATE_FORMAT)),
-					context.names,
+					context.locale,
 				),
 				TIME_KEY => format_date(
 					&context.moment,
 					format.unwrap_or(or_default(context.time_format, DEFAULT_TIME_FORMAT)),
-					context.names,
+					context.locale,
 				),
 				TITLE_KEY => context.title.to_string(),
 				_ => captures[0].to_string(),

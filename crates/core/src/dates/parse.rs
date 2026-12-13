@@ -1,10 +1,12 @@
 use super::constants::PATH_SEPARATOR;
 use super::constants::{
+	DECIMAL_RADIX, MAX_FLEXIBLE_DIGITS, MAX_ORDINAL_SUFFIX_CHARS, MONTH_COUNT, ORDINAL_SUFFIX_MARKS,
+};
+use super::constants::{
 	DEFAULT_DATE_FORMAT, MAX_DAY, MAX_MONTH, MONTH_KEY_FACTOR, SHORT_YEAR_BASE, YEAR_KEY_FACTOR,
 };
-use super::constants::{MAX_FLEXIBLE_DIGITS, MAX_ORDINAL_SUFFIX_CHARS, ORDINAL_SUFFIX_MARKS};
 use super::tokens::{Field, NameList, Read, spec_of};
-use super::{DateNames, Segment, check_title_format, segments};
+use super::{Locale, Segment, check_title_format, segments};
 
 #[derive(Clone, Copy)]
 struct Fields {
@@ -27,12 +29,12 @@ fn is_valid(fields: Fields) -> bool {
 	(1..=MAX_MONTH as i32).contains(&fields.month) && (1..=MAX_DAY as i32).contains(&fields.day)
 }
 
-fn name_list(names: &DateNames, list: NameList) -> &[String] {
+fn name_lists(locale: &Locale, list: NameList) -> Vec<&'static str> {
 	match list {
-		NameList::MonthLong => &names.months_long,
-		NameList::MonthShort => &names.months_short,
-		NameList::WeekdayLong => &names.weekdays_long,
-		NameList::WeekdayShort => &names.weekdays_short,
+		NameList::MonthLong => [locale.months_long, locale.months_long_format].concat(),
+		NameList::MonthShort => [locale.months_short, locale.months_short_format].concat(),
+		NameList::WeekdayLong => locale.weekdays_long.to_vec(),
+		NameList::WeekdayShort => locale.weekdays_short.to_vec(),
 	}
 }
 
@@ -77,15 +79,16 @@ fn ordinal_suffix_ends(text: &str) -> Vec<usize> {
 	ends
 }
 
-fn read_names<'t>(list: NameList, names: &DateNames, text: &'t str) -> Vec<(Option<i32>, &'t str)> {
-	let mut found: Vec<(Option<i32>, &str)> = name_list(names, list)
-		.iter()
+fn read_names<'t>(list: NameList, locale: &Locale, text: &'t str) -> Vec<(Option<i32>, &'t str)> {
+	let is_month = matches!(list, NameList::MonthLong | NameList::MonthShort);
+
+	let mut found: Vec<(Option<i32>, &str)> = name_lists(locale, list)
+		.into_iter()
 		.enumerate()
 		.filter(|(_, name)| !name.is_empty())
 		.filter_map(|(index, name)| {
-			let rest = text.strip_prefix(name.as_str())?;
-			let month = matches!(list, NameList::MonthLong | NameList::MonthShort)
-				.then_some(index as i32 + 1);
+			let rest = text.strip_prefix(name)?;
+			let month = is_month.then_some((index % MONTH_COUNT) as i32 + 1);
 
 			Some((month, rest))
 		})
@@ -100,31 +103,36 @@ fn read_segments(
 	parts: &[Segment<'_>],
 	text: &str,
 	fields: Fields,
-	names: &DateNames,
+	locale: &Locale,
 ) -> Option<Fields> {
 	let Some((segment, tail)) = parts.split_first() else {
 		return (text.is_empty() && is_valid(fields)).then_some(fields);
 	};
 
 	match segment {
-		Segment::Literal(literal) => {
-			read_segments(tail, text.strip_prefix(literal)?, fields, names)
+		Segment::Literal(literal) | Segment::Escaped(literal) => {
+			read_segments(tail, text.strip_prefix(literal)?, fields, locale)
 		}
 		Segment::Token(token) => match spec_of(*token).read? {
 			Read::Digits(read) => (read.min..=read.max).rev().find_map(|width| {
 				let (value, rest) = digit_run(text, width)?;
 
-				read_segments(tail, rest, apply(fields, read.field, value), names)
+				read_segments(tail, rest, apply(fields, read.field, value), locale)
 			}),
 			Read::Ordinal => (1..=MAX_FLEXIBLE_DIGITS).rev().find_map(|width| {
 				let (value, after) = digit_run(text, width)?;
 
 				ordinal_suffix_ends(after).into_iter().find_map(|end| {
-					read_segments(tail, &after[end..], apply(fields, Field::Day, value), names)
+					read_segments(
+						tail,
+						&after[end..],
+						apply(fields, Field::Day, value),
+						locale,
+					)
 				})
 			}),
 			Read::Name(list) => {
-				read_names(list, names, text)
+				read_names(list, locale, text)
 					.into_iter()
 					.find_map(|(month, rest)| {
 						let next = Fields {
@@ -132,7 +140,7 @@ fn read_segments(
 							..fields
 						};
 
-						read_segments(tail, rest, next, names)
+						read_segments(tail, rest, next, locale)
 					})
 			}
 		},
@@ -148,9 +156,11 @@ fn effective_pattern(pattern: &str) -> &str {
 }
 
 fn name_segments(parts: Vec<Segment<'_>>) -> Vec<Segment<'_>> {
-	let last_folder = parts.iter().rposition(
-		|segment| matches!(segment, Segment::Literal(text) if text.contains(PATH_SEPARATOR)),
-	);
+	let last_folder = parts.iter().rposition(|segment| {
+		segment
+			.text()
+			.is_some_and(|text| text.contains(PATH_SEPARATOR))
+	});
 
 	let Some(index) = last_folder else {
 		return parts;
@@ -160,7 +170,7 @@ fn name_segments(parts: Vec<Segment<'_>>) -> Vec<Segment<'_>> {
 
 	for (position, segment) in parts.into_iter().enumerate() {
 		match segment {
-			Segment::Literal(text) if position == index => {
+			Segment::Literal(text) | Segment::Escaped(text) if position == index => {
 				let tail = text.rsplit(PATH_SEPARATOR).next().unwrap_or_default();
 
 				if !tail.is_empty() {
@@ -175,14 +185,29 @@ fn name_segments(parts: Vec<Segment<'_>>) -> Vec<Segment<'_>> {
 	name
 }
 
-pub fn parse_date(text: &str, pattern: &str, names: &DateNames) -> Option<i32> {
+fn latin_digits(text: &str, locale: &Locale) -> String {
+	let Some(digits) = locale.digits else {
+		return text.to_string();
+	};
+
+	text.chars()
+		.map(
+			|character| match digits.chars().position(|local| local == character) {
+				Some(value) => char::from_digit(value as u32, DECIMAL_RADIX).unwrap_or(character),
+				None => character,
+			},
+		)
+		.collect()
+}
+
+pub fn parse_date(text: &str, pattern: &str, locale: &Locale) -> Option<i32> {
 	let parts = name_segments(segments(effective_pattern(pattern)));
 	let start = Fields {
 		year: 0,
 		month: 1,
 		day: 1,
 	};
-	let read = read_segments(&parts, text, start, names)?;
+	let read = read_segments(&parts, &latin_digits(text, locale), start, locale)?;
 
 	Some(read.year * YEAR_KEY_FACTOR + read.month * MONTH_KEY_FACTOR + read.day)
 }
@@ -192,12 +217,12 @@ pub fn adjacent_title(
 	current: &str,
 	pattern: &str,
 	previous: bool,
-	names: &DateNames,
+	locale: &Locale,
 ) -> Option<String> {
-	let current_key = parse_date(current, pattern, names)?;
+	let current_key = parse_date(current, pattern, locale)?;
 
 	let candidates = titles.iter().filter_map(|title| {
-		let key = parse_date(title, pattern, names)?;
+		let key = parse_date(title, pattern, locale)?;
 		let beyond = if previous {
 			key < current_key
 		} else {

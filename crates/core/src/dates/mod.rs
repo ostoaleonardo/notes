@@ -1,18 +1,18 @@
 mod constants;
+mod locale;
+mod locales;
 mod parse;
 mod tokens;
 
+pub use locale::{Locale, MonthContext, locale_for};
 pub use parse::{adjacent_title, parse_date};
 use tokens::{TOKENS, Token, spec_of};
 
-pub use constants::{
-	DEFAULT_DATE_FORMAT, DEFAULT_TIME_FORMAT, MERIDIEM_COUNT, MONTH_COUNT, NAMES_LEN, PARTS_LEN,
-	WEEKDAY_COUNT,
-};
+pub use constants::{DEFAULT_DATE_FORMAT, DEFAULT_TIME_FORMAT, PARTS_LEN};
 
 use crate::names::{has_illegal_chars, is_clean_name, sanitize_filename};
 use constants::{
-	ESCAPE_CLOSE, ESCAPE_OPEN, HOURS_PER_HALF_DAY, NOON_HOUR, PAD_WIDTH, PATH_SEPARATOR,
+	DECIMAL_RADIX, ESCAPE_CLOSE, ESCAPE_OPEN, HOURS_PER_HALF_DAY, PAD_WIDTH, PATH_SEPARATOR,
 	SHAPE_TOKEN, YEAR_SHORT_MODULUS, YEAR_WIDTH, issue,
 };
 
@@ -50,45 +50,8 @@ impl Moment {
 	}
 }
 
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct DateNames {
-	pub months_long: Vec<String>,
-	pub months_short: Vec<String>,
-	pub weekdays_long: Vec<String>,
-	pub weekdays_short: Vec<String>,
-	pub meridiems: Vec<String>,
-	pub ordinals: Vec<String>,
-}
-
-impl DateNames {
-	pub fn from_list(names: &[String]) -> Option<Self> {
-		if names.len() != NAMES_LEN {
-			return None;
-		}
-
-		let (months_long, rest) = names.split_at(MONTH_COUNT);
-		let (months_short, rest) = rest.split_at(MONTH_COUNT);
-		let (weekdays_long, rest) = rest.split_at(WEEKDAY_COUNT);
-		let (weekdays_short, rest) = rest.split_at(WEEKDAY_COUNT);
-		let (meridiems, ordinals) = rest.split_at(MERIDIEM_COUNT);
-
-		Some(Self {
-			months_long: months_long.to_vec(),
-			months_short: months_short.to_vec(),
-			weekdays_long: weekdays_long.to_vec(),
-			weekdays_short: weekdays_short.to_vec(),
-			meridiems: meridiems.to_vec(),
-			ordinals: ordinals.to_vec(),
-		})
-	}
-}
-
 fn padded(value: u32) -> String {
 	format!("{value:0PAD_WIDTH$}")
-}
-
-fn name(list: &[String], index: usize) -> &str {
-	list.get(index).map_or("", String::as_str)
 }
 
 fn half_day_hour(hour: u32) -> u32 {
@@ -98,23 +61,27 @@ fn half_day_hour(hour: u32) -> u32 {
 	}
 }
 
-fn render(token: Token, moment: &Moment, names: &DateNames) -> String {
+fn render(token: Token, moment: &Moment, locale: &Locale, in_format: bool) -> String {
 	let month = (moment.month - 1) as usize;
 	let weekday = moment.weekday as usize;
-	let afternoon = usize::from(moment.hour >= NOON_HOUR);
+	let (months_long, months_short) = if in_format {
+		(&locale.months_long_format, &locale.months_short_format)
+	} else {
+		(&locale.months_long, &locale.months_short)
+	};
 
 	match token {
 		Token::Year => format!("{:0YEAR_WIDTH$}", moment.year),
 		Token::YearShort => padded(moment.year.rem_euclid(YEAR_SHORT_MODULUS) as u32),
-		Token::MonthLong => name(&names.months_long, month).to_string(),
-		Token::MonthShort => name(&names.months_short, month).to_string(),
+		Token::MonthLong => months_long[month].to_string(),
+		Token::MonthShort => months_short[month].to_string(),
 		Token::MonthPadded => padded(moment.month),
 		Token::Month => moment.month.to_string(),
 		Token::DayPadded => padded(moment.day),
 		Token::Day => moment.day.to_string(),
-		Token::DayOrdinal => name(&names.ordinals, (moment.day - 1) as usize).to_string(),
-		Token::WeekdayLong => name(&names.weekdays_long, weekday).to_string(),
-		Token::WeekdayShort => name(&names.weekdays_short, weekday).to_string(),
+		Token::DayOrdinal => locale.ordinal_day[(moment.day - 1) as usize].to_string(),
+		Token::WeekdayLong => locale.weekdays_long[weekday].to_string(),
+		Token::WeekdayShort => locale.weekdays_short[weekday].to_string(),
 		Token::Weekday => moment.weekday.to_string(),
 		Token::Hour24Padded => padded(moment.hour),
 		Token::Hour24 => moment.hour.to_string(),
@@ -124,14 +91,24 @@ fn render(token: Token, moment: &Moment, names: &DateNames) -> String {
 		Token::Minute => moment.minute.to_string(),
 		Token::SecondPadded => padded(moment.second),
 		Token::Second => moment.second.to_string(),
-		Token::MeridiemUpper => name(&names.meridiems, afternoon).to_uppercase(),
-		Token::MeridiemLower => name(&names.meridiems, afternoon).to_string(),
+		Token::MeridiemUpper => locale.meridiem_upper[moment.hour as usize].to_string(),
+		Token::MeridiemLower => locale.meridiem_lower[moment.hour as usize].to_string(),
 	}
 }
 
 enum Segment<'a> {
 	Token(Token),
 	Literal(&'a str),
+	Escaped(&'a str),
+}
+
+impl<'a> Segment<'a> {
+	fn text(&self) -> Option<&'a str> {
+		match self {
+			Self::Literal(text) | Self::Escaped(text) => Some(text),
+			Self::Token(_) => None,
+		}
+	}
 }
 
 fn segments(pattern: &str) -> Vec<Segment<'_>> {
@@ -142,7 +119,7 @@ fn segments(pattern: &str) -> Vec<Segment<'_>> {
 		if first == ESCAPE_OPEN
 			&& let Some(close) = rest.find(ESCAPE_CLOSE)
 		{
-			parts.push(Segment::Literal(&rest[first.len_utf8()..close]));
+			parts.push(Segment::Escaped(&rest[first.len_utf8()..close]));
 			rest = &rest[close + ESCAPE_CLOSE.len_utf8()..];
 			continue;
 		}
@@ -162,14 +139,79 @@ fn segments(pattern: &str) -> Vec<Segment<'_>> {
 	parts
 }
 
-pub fn format_date(moment: &Moment, pattern: &str, names: &DateNames) -> String {
-	segments(pattern)
-		.into_iter()
-		.map(|segment| match segment {
-			Segment::Token(token) => render(token, moment, names),
-			Segment::Literal(text) => text.to_string(),
+fn is_day(segment: &Segment) -> bool {
+	matches!(
+		segment,
+		Segment::Token(Token::Day | Token::DayPadded | Token::DayOrdinal)
+	)
+}
+
+fn is_separator(segment: &Segment) -> bool {
+	match segment {
+		Segment::Escaped(_) => true,
+		Segment::Literal(text) => text.chars().all(char::is_whitespace),
+		Segment::Token(_) => false,
+	}
+}
+
+fn month_in_format(parts: &[Segment], index: usize, context: MonthContext) -> bool {
+	if context == MonthContext::None {
+		return false;
+	}
+
+	let before = &parts[..index];
+	let separators = before
+		.iter()
+		.rev()
+		.take_while(|part| is_separator(part))
+		.count();
+
+	if separators == 0 {
+		return false;
+	}
+
+	let rest = &before[..before.len() - separators];
+
+	match (rest.last(), context) {
+		(Some(day), _) if is_day(day) => true,
+		(Some(Segment::Literal(".")), MonthContext::AfterDayDot) => {
+			rest.len() >= 2 && is_day(&rest[rest.len() - 2])
+		}
+		_ => false,
+	}
+}
+
+fn localize_digits(text: String, locale: &Locale) -> String {
+	let Some(digits) = locale.digits else {
+		return text;
+	};
+
+	text.chars()
+		.map(|character| match character.to_digit(DECIMAL_RADIX) {
+			Some(value) => digits.chars().nth(value as usize).unwrap_or(character),
+			None => character,
 		})
 		.collect()
+}
+
+pub fn format_date(moment: &Moment, pattern: &str, locale: &Locale) -> String {
+	let parts = segments(pattern);
+
+	let text = parts
+		.iter()
+		.enumerate()
+		.map(|(index, segment)| match segment {
+			Segment::Token(token) => {
+				let in_format = matches!(token, Token::MonthLong | Token::MonthShort)
+					&& month_in_format(&parts, index, locale.month_context);
+
+				render(*token, moment, locale, in_format)
+			}
+			Segment::Literal(text) | Segment::Escaped(text) => (*text).to_string(),
+		})
+		.collect();
+
+	localize_digits(text, locale)
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -192,9 +234,9 @@ impl TitleFormatIssue {
 fn shape_of(parts: &[Segment]) -> String {
 	parts
 		.iter()
-		.map(|segment| match segment {
-			Segment::Literal(text) => (*text).to_string(),
-			Segment::Token(_) => SHAPE_TOKEN.to_string(),
+		.map(|segment| match segment.text() {
+			Some(text) => text.to_string(),
+			None => SHAPE_TOKEN.to_string(),
 		})
 		.collect()
 }

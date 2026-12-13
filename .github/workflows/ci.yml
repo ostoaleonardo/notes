@@ -21,6 +21,7 @@ jobs:
       - run: npm run audit:dead
       - run: npm run audit:dupes
       - run: npm run audit:compiler
+      - run: npm run audit:locales
 
   kotlin:
     runs-on: ubuntu-latest

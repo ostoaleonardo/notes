@@ -41,10 +41,10 @@
   - [`planHeadingRenames` · async](#planheadingrenamesrepositoryid-titles-aliases-paths-previous-next-path--async)
   - [`renameHeadingLinksInBodies` · async](#renameheadinglinksinbodiesrepositoryid-titles-aliases-paths-targetpath-renames-bodies-bodypaths--async)
   - [`outgoingLinks` · async](#outgoinglinksrepositoryid-titles-aliases-paths-content-selfpath--async)
-  - [`renderTemplate` · sync](#rendertemplatecontent-title-moment-names-dateformat-timeformat--sync)
-  - [`formatDate` · sync](#formatdatemoment-names-pattern-fallback--sync)
+  - [`renderTemplate` · sync](#rendertemplatecontent-title-moment-language-dateformat-timeformat--sync)
+  - [`formatDate` · sync](#formatdatemoment-language-pattern-fallback--sync)
   - [`checkTitleFormat` · sync](#checktitleformatpattern--sync)
-  - [`adjacentDailyTitle` · sync](#adjacentdailytitletitles-current-pattern-previous-names--sync)
+  - [`adjacentDailyTitle` · sync](#adjacentdailytitletitles-current-pattern-previous-language--sync)
 - [Search](#search)
   - [`searchOpen` · async](#searchopenrepositoryid-rooturi-requestjson--async)
   - [`searchStep` · async](#searchstepid-size--async)
@@ -302,25 +302,25 @@ Updates the `[[Note#Heading]]` links to the renamed headings of `targetPath` in 
 
 Links of a note text, in order of appearance and without repeats: `{ key, path, title }`. `path` is `null` for missing notes (`key` is `missing:` plus the lowercase name). Links to the note itself, to attachments and inside code are skipped.
 
-### `renderTemplate(content, title, moment, names, dateFormat, timeFormat)` · sync
+### `renderTemplate(content, title, moment, language, dateFormat, timeFormat)` · sync
 
-Replaces `{{title}}`, `{{date}}` and `{{time}}` in a template. `moment` is `[year, month, day, hour, minute, second, weekday]` (month 1-12, weekday 0 = Sunday, local time); `names` are 71 strings: 12 long months, 12 short months, 7 long weekdays, 7 short weekdays (Sunday first), `am`, `pm`, and the 31 day ordinals of the language (`1st` to `31st`, used by `Do`). `dateFormat` and `timeFormat` are the defaults (empty means `YYYY-MM-DD` and `HH:mm`); `{{date:FORMAT}}` and `{{time:FORMAT}}` override them once. Tokens: `YYYY YY MMMM MMM MM M DD Do D dddd ddd d HH H hh h mm m ss s A a`, `[text]` stays literal. Unknown variables are left as they are; invalid `moment` or `names` return the content unchanged.
+Replaces `{{title}}`, `{{date}}` and `{{time}}` in a template. `moment` is `[year, month, day, hour, minute, second, weekday]` (month 1-12, weekday 0 = Sunday, local time); `language` is an app language code (`es`, `pt`…); a region suffix is ignored and an unknown language writes in English. Names, ordinals, AM/PM and digits come from the engine's language tables, generated from Moment.js (`npm run gen:locales`), so results match Obsidian. `dateFormat` and `timeFormat` are the defaults (empty means `YYYY-MM-DD` and `HH:mm`); `{{date:FORMAT}}` and `{{time:FORMAT}}` override them once. Tokens: `YYYY YY MMMM MMM MM M DD Do D dddd ddd d HH H hh h mm m ss s A a`, `[text]` stays literal. Unknown variables are left as they are; an invalid `moment` returns the content unchanged.
 
 ```js
 RepositoryEngine.renderTemplate('{{date:dddd}}', 'Plan', moment, names, '', '')
 ```
 
-### `formatDate(moment, names, pattern, fallback)` · sync
+### `formatDate(moment, language, pattern, fallback)` · sync
 
-Formats a date with the same tokens as `renderTemplate`. An empty `pattern` uses `fallback`; invalid `moment` or `names` return an empty string.
+Formats a date with the same tokens as `renderTemplate`. An empty `pattern` uses `fallback`; an invalid `moment` returns an empty string.
 
 ### `checkTitleFormat(pattern)` · sync
 
 Checks a note-name format: `'no_date_token'` when it has no date token, `'invalid_chars'` when its literal text has a character a file name cannot hold (`\ : * ? " < > |`), `'invalid_path'` when a `/`-separated folder name is empty, `.` or `..`, `''` when it is valid or empty. A `/` in the format separates folders; the last part is the note name.
 
-### `adjacentDailyTitle(titles, current, pattern, previous, names)` · sync
+### `adjacentDailyTitle(titles, current, pattern, previous, language)` · sync
 
-Title of the closest earlier (`previous`) or later daily note among `titles`, ordered by the date each title holds under `pattern` (an empty or invalid pattern means `YYYY-MM-DD`). With a `/` in the pattern only the part after the last `/` (the note name) is read, so navigation stays inside one folder. `names` is the 71-name list of `formatDate`. Numeric tokens (`YYYY YY MM M DD D`), the day with an ordinal (`Do`, any 0 to 3 letter suffix after the number is accepted) and month names (`MMMM MMM`) give the date; weekday names (`dddd ddd`) must match but do not change it; hour, minute, second, `d` and meridiem tokens cannot be read. A format without a year orders by month and day only. The result is `''` when there is no neighbour, `current` does not match, or `names` is invalid.
+Title of the closest earlier (`previous`) or later daily note among `titles`, ordered by the date each title holds under `pattern` (an empty or invalid pattern means `YYYY-MM-DD`). With a `/` in the pattern only the part after the last `/` (the note name) is read, so navigation stays inside one folder. `language` selects the names, as in `formatDate`. Numeric tokens (`YYYY YY MM M DD D`), the day with an ordinal (`Do`, any 0 to 3 letter suffix after the number is accepted) and month names (`MMMM MMM`) give the date; weekday names (`dddd ddd`) must match but do not change it; hour, minute, second, `d` and meridiem tokens cannot be read. A format without a year orders by month and day only. The result is `''` when there is no neighbour or `current` does not match.
 
 ```js
 RepositoryEngine.adjacentDailyTitle(['31-12-2025', '02-01-2026'], '02-01-2026', 'DD-MM-YYYY', true, names)

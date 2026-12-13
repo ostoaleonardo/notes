@@ -214,7 +214,7 @@ jest.mock('repository-engine', () => {
             },
             resolveAttachmentTarget: jest.fn(),
             findAttachmentIndex: jest.fn(),
-            formatDate: (moment, names, pattern, fallback) => {
+            formatDate: (moment, language, pattern, fallback) => {
                 const [year, month, day] = moment.map(String)
 
                 return (pattern || fallback)

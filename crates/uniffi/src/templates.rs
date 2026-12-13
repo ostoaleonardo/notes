@@ -1,4 +1,4 @@
-use engine::dates::{DateNames, Moment};
+use engine::dates::{Moment, locale_for};
 use engine::templates::TemplateContext;
 
 #[uniffi::export]
@@ -6,12 +6,11 @@ pub fn render_template(
 	content: String,
 	title: String,
 	moment: Vec<i32>,
-	names: Vec<String>,
+	language: String,
 	date_format: String,
 	time_format: String,
 ) -> String {
-	let (Some(moment), Some(names)) = (Moment::from_parts(&moment), DateNames::from_list(&names))
-	else {
+	let Some(moment) = Moment::from_parts(&moment) else {
 		return content;
 	};
 
@@ -20,7 +19,7 @@ pub fn render_template(
 		&TemplateContext {
 			title: &title,
 			moment,
-			names: &names,
+			locale: locale_for(&language),
 			date_format: &date_format,
 			time_format: &time_format,
 		},
@@ -30,12 +29,11 @@ pub fn render_template(
 #[uniffi::export]
 pub fn format_date(
 	moment: Vec<i32>,
-	names: Vec<String>,
+	language: String,
 	pattern: String,
 	fallback: String,
 ) -> String {
-	let (Some(moment), Some(names)) = (Moment::from_parts(&moment), DateNames::from_list(&names))
-	else {
+	let Some(moment) = Moment::from_parts(&moment) else {
 		return String::new();
 	};
 
@@ -45,7 +43,7 @@ pub fn format_date(
 		&pattern
 	};
 
-	engine::dates::format_date(&moment, pattern, &names)
+	engine::dates::format_date(&moment, pattern, locale_for(&language))
 }
 
 #[uniffi::export]
@@ -54,13 +52,10 @@ pub fn adjacent_daily_title(
 	current: String,
 	pattern: String,
 	previous: bool,
-	names: Vec<String>,
+	language: String,
 ) -> String {
-	let Some(names) = DateNames::from_list(&names) else {
-		return String::new();
-	};
-
-	engine::dates::adjacent_title(&titles, &current, &pattern, previous, &names).unwrap_or_default()
+	engine::dates::adjacent_title(&titles, &current, &pattern, previous, locale_for(&language))
+		.unwrap_or_default()
 }
 
 #[uniffi::export]
