@@ -9,15 +9,15 @@ fn en() -> &'static Locale {
 }
 
 fn morning() -> Moment {
-	Moment::from_parts(&[2026, 3, 5, 9, 7, 4, 4]).expect("moment")
+	Moment::from_parts(&[2026, 3, 5, 9, 7, 4, 4, 0, 0]).expect("moment")
 }
 
 fn afternoon() -> Moment {
-	Moment::from_parts(&[2026, 12, 25, 15, 30, 45, 5]).expect("moment")
+	Moment::from_parts(&[2026, 12, 25, 15, 30, 45, 5, 0, 0]).expect("moment")
 }
 
 fn midnight() -> Moment {
-	Moment::from_parts(&[2026, 1, 1, 0, 0, 0, 4]).expect("moment")
+	Moment::from_parts(&[2026, 1, 1, 0, 0, 0, 4, 0, 0]).expect("moment")
 }
 
 fn format(moment: &Moment, pattern: &str) -> String {
@@ -60,7 +60,7 @@ mod format_tokens {
 
 	#[test]
 	fn passes_through_separators_and_unknown_letters() {
-		assert_eq!(format(&morning(), "YYYY/MM/DD - x"), "2026/03/05 - x");
+		assert_eq!(format(&morning(), "YYYY/MM/DD - j"), "2026/03/05 - j");
 	}
 
 	#[test]
@@ -78,7 +78,7 @@ mod format_tokens {
 
 	#[test]
 	fn rejects_invalid_parts() {
-		assert!(Moment::from_parts(&[2026, 13, 1, 0, 0, 0, 0]).is_none());
+		assert!(Moment::from_parts(&[2026, 13, 1, 0, 0, 0, 0, 0, 0]).is_none());
 		assert!(Moment::from_parts(&[2026, 1, 1]).is_none());
 	}
 }
@@ -308,6 +308,8 @@ mod calendar_tokens {
 			minute: 0,
 			second: 0,
 			weekday,
+			millisecond: 0,
+			offset: 0,
 		}
 	}
 
@@ -356,6 +358,58 @@ mod calendar_tokens {
 	}
 }
 
+mod time_zone_tokens {
+	use super::*;
+
+	fn at(parts: [i32; 9], pattern: &str) -> String {
+		let moment = Moment::from_parts(&parts).expect("moment");
+
+		format_date(&moment, pattern, en())
+	}
+
+	#[test]
+	fn writes_the_offset_with_and_without_a_colon() {
+		let utc = [2026, 12, 12, 18, 0, 0, 6, 0, 0];
+		let mexico = [2026, 12, 12, 18, 0, 0, 6, 0, -360];
+		let india = [2026, 12, 12, 18, 0, 0, 6, 0, 330];
+
+		assert_eq!(at(utc, "Z ZZ"), "+00:00 +0000");
+		assert_eq!(at(mexico, "Z ZZ"), "-06:00 -0600");
+		assert_eq!(at(india, "Z ZZ"), "+05:30 +0530");
+	}
+
+	#[test]
+	fn writes_the_instant_as_unix_time() {
+		let utc = [1970, 1, 1, 0, 0, 1, 4, 250, 0];
+		let mexico = [2026, 12, 12, 12, 0, 0, 6, 5, -360];
+
+		assert_eq!(at(utc, "X x"), "1 1250");
+		assert_eq!(at(mexico, "X x"), "1797098400 1797098400005");
+	}
+
+	#[test]
+	fn floors_unix_seconds_before_the_epoch() {
+		let before = [1969, 12, 31, 23, 59, 59, 3, 500, 0];
+
+		assert_eq!(at(before, "X x"), "-1 -500");
+	}
+
+	#[test]
+	fn writes_fractions_of_a_second() {
+		let value = [2026, 1, 1, 0, 0, 0, 4, 45, 0];
+
+		assert_eq!(at(value, "S SS SSS"), "0 04 045");
+		assert_eq!(at(value, "SSSS SSSSSSSSS"), "0450 045000000");
+	}
+
+	#[test]
+	fn rejects_a_moment_with_an_impossible_offset_or_millisecond() {
+		assert!(Moment::from_parts(&[2026, 1, 1, 0, 0, 0, 4, 1000, 0]).is_none());
+		assert!(Moment::from_parts(&[2026, 1, 1, 0, 0, 0, 4, 0, 1441]).is_none());
+		assert!(Moment::from_parts(&[2026, 1, 1, 0, 0, 0, 4]).is_none());
+	}
+}
+
 mod eras {
 	use super::*;
 
@@ -372,6 +426,8 @@ mod eras {
 			minute: 0,
 			second: 0,
 			weekday: 0,
+			millisecond: 0,
+			offset: 0,
 		}
 	}
 

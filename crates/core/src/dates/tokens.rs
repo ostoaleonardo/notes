@@ -28,6 +28,11 @@ pub(super) enum Token {
 	EraNarrow,
 	EraYear(usize),
 	EraYearOrdinal,
+	Fraction(usize),
+	Unix,
+	UnixMillis,
+	Offset,
+	OffsetCompact,
 	Hour24Padded,
 	Hour24,
 	Hour1To24Padded,
@@ -96,7 +101,7 @@ const fn spec(text: &'static str, token: Token, date: bool, read: Option<Read>) 
 	}
 }
 
-pub(super) const TOKENS: [TokenSpec; 43] = [
+pub(super) const TOKENS: [TokenSpec; 56] = [
 	spec(
 		"YYYY",
 		Token::Year,
@@ -168,6 +173,19 @@ pub(super) const TOKENS: [TokenSpec; 43] = [
 	spec("yy", Token::EraYear(2), true, None),
 	spec("yo", Token::EraYearOrdinal, true, None),
 	spec("y", Token::EraYear(1), true, None),
+	spec("SSSSSSSSS", Token::Fraction(9), false, None),
+	spec("SSSSSSSS", Token::Fraction(8), false, None),
+	spec("SSSSSSS", Token::Fraction(7), false, None),
+	spec("SSSSSS", Token::Fraction(6), false, None),
+	spec("SSSSS", Token::Fraction(5), false, None),
+	spec("SSSS", Token::Fraction(4), false, None),
+	spec("SSS", Token::Fraction(3), false, None),
+	spec("SS", Token::Fraction(2), false, None),
+	spec("S", Token::Fraction(1), false, None),
+	spec("X", Token::Unix, true, None),
+	spec("x", Token::UnixMillis, true, None),
+	spec("ZZ", Token::OffsetCompact, false, None),
+	spec("Z", Token::Offset, false, None),
 	spec("kk", Token::Hour1To24Padded, false, None),
 	spec("k", Token::Hour1To24, false, None),
 	spec("HH", Token::Hour24Padded, false, None),

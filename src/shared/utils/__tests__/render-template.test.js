@@ -12,15 +12,14 @@ describe('render template through the core', () => {
     })
 
     test('sends the local date and time of now as parts', () => {
-        renderTemplate('{{date}}', {
-            language: 'es',
-            now: new Date(2026, 11, 25, 15, 30, 45)
-        })
+        const now = new Date(2026, 11, 25, 15, 30, 45, 123)
+
+        renderTemplate('{{date}}', { language: 'es', now })
 
         expect(RepositoryEngine.renderTemplate).toHaveBeenCalledWith(
             '{{date}}',
             '',
-            [2026, 12, 25, 15, 30, 45, 5],
+            [2026, 12, 25, 15, 30, 45, 5, 123, 0 - now.getTimezoneOffset()],
             'es',
             '',
             ''

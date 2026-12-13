@@ -12,10 +12,15 @@ pub use constants::{DEFAULT_DATE_FORMAT, DEFAULT_TIME_FORMAT, PARTS_LEN};
 
 use crate::names::{has_illegal_chars, is_clean_name, sanitize_filename};
 use constants::{
-	ASCII_COMMA, CENTURY, DAY_OF_YEAR_WIDTH, DAYS_IN_MONTH, DECIMAL_RADIX, ERA_ORDINAL_LEN,
-	ERA_ORDINAL_PERIOD, ESCAPE_CLOSE, ESCAPE_OPEN, FEBRUARY, HOURS_PER_DAY, HOURS_PER_HALF_DAY,
-	ISO_SUNDAY, LEAP_CENTURY_CYCLE, LEAP_CYCLE, MONTH_KEY_FACTOR, MONTHS_PER_QUARTER, PAD_WIDTH,
-	PATH_SEPARATOR, SHAPE_TOKEN, SUNDAY, YEAR_KEY_FACTOR, YEAR_SHORT_MODULUS, YEAR_WIDTH, issue,
+	ASCII_COMMA, CENTURY, CENTURY_YEARS, CIVIL_EPOCH_SHIFT, CIVIL_ERA_YEARS, CIVIL_MONTH_BIAS,
+	CIVIL_MONTH_DAYS, CIVIL_MONTH_SPAN, DAY_OF_YEAR_WIDTH, DAYS_IN_MONTH, DAYS_PER_ERA,
+	DAYS_PER_YEAR, DECIMAL_RADIX, ERA_ORDINAL_LEN, ERA_ORDINAL_PERIOD, ESCAPE_CLOSE, ESCAPE_OPEN,
+	FEBRUARY, HOURS_PER_DAY, HOURS_PER_HALF_DAY, ISO_SUNDAY, LEAP_CENTURY_CYCLE, LEAP_CYCLE,
+	LEAP_CYCLE_YEARS, MARCH_SHIFT, MAX_OFFSET_MINUTES, MILLIS_PER_SECOND, MILLIS_PER_SECOND_WIDE,
+	MILLISECOND_DIGITS, MINUTES_PER_HOUR, MONTH_KEY_FACTOR, MONTHS_PER_QUARTER, MONTHS_PER_YEAR,
+	OFFSET_SEPARATOR, PAD_WIDTH, PATH_SEPARATOR, SECONDS_PER_DAY, SECONDS_PER_HOUR,
+	SECONDS_PER_MINUTE, SHAPE_TOKEN, SUNDAY, YEAR_KEY_FACTOR, YEAR_SHORT_MODULUS, YEAR_WIDTH,
+	issue,
 };
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -27,18 +32,33 @@ pub struct Moment {
 	pub minute: u32,
 	pub second: u32,
 	pub weekday: u32,
+	pub millisecond: u32,
+	pub offset: i32,
 }
 
 impl Moment {
 	pub fn from_parts(parts: &[i32]) -> Option<Self> {
-		let [year, month, day, hour, minute, second, weekday] =
-			<[i32; PARTS_LEN]>::try_from(parts).ok()?;
+		let [
+			year,
+			month,
+			day,
+			hour,
+			minute,
+			second,
+			weekday,
+			millisecond,
+			offset,
+		] = <[i32; PARTS_LEN]>::try_from(parts).ok()?;
 		let month = u32::try_from(month).ok().filter(|m| (1..=12).contains(m))?;
 		let day = u32::try_from(day).ok().filter(|d| (1..=31).contains(d))?;
 		let hour = u32::try_from(hour).ok().filter(|h| *h < 24)?;
 		let minute = u32::try_from(minute).ok().filter(|m| *m < 60)?;
 		let second = u32::try_from(second).ok().filter(|s| *s < 60)?;
 		let weekday = u32::try_from(weekday).ok().filter(|w| *w < 7)?;
+		let millisecond = u32::try_from(millisecond)
+			.ok()
+			.filter(|ms| *ms < MILLIS_PER_SECOND)?;
+		let offset = Some(offset).filter(|minutes| minutes.abs() <= MAX_OFFSET_MINUTES)?;
 
 		Some(Self {
 			year,
@@ -48,6 +68,8 @@ impl Moment {
 			minute,
 			second,
 			weekday,
+			millisecond,
+			offset,
 		})
 	}
 }
@@ -120,6 +142,52 @@ fn era_ordinal(year: i32, locale: &Locale) -> String {
 	format!("{year}{suffix}")
 }
 
+fn days_from_civil(year: i32, month: u32, day: u32) -> i64 {
+	let year = i64::from(year) - i64::from(month <= FEBRUARY);
+	let era = year.div_euclid(CIVIL_ERA_YEARS);
+	let year_of_era = year.rem_euclid(CIVIL_ERA_YEARS);
+	let shifted_month = (i64::from(month) + MARCH_SHIFT) % MONTHS_PER_YEAR;
+	let day_of_year = (CIVIL_MONTH_DAYS * shifted_month + CIVIL_MONTH_BIAS) / CIVIL_MONTH_SPAN
+		+ i64::from(day)
+		- 1;
+	let day_of_era = year_of_era * DAYS_PER_YEAR + year_of_era / LEAP_CYCLE_YEARS
+		- year_of_era / CENTURY_YEARS
+		+ day_of_year;
+
+	era * DAYS_PER_ERA + day_of_era - CIVIL_EPOCH_SHIFT
+}
+
+fn epoch_millis(moment: &Moment) -> i64 {
+	let seconds = days_from_civil(moment.year, moment.month, moment.day) * SECONDS_PER_DAY
+		+ i64::from(moment.hour) * SECONDS_PER_HOUR
+		+ i64::from(moment.minute) * SECONDS_PER_MINUTE
+		+ i64::from(moment.second)
+		- i64::from(moment.offset) * SECONDS_PER_MINUTE;
+
+	seconds * MILLIS_PER_SECOND_WIDE + i64::from(moment.millisecond)
+}
+
+fn offset_text(offset: i32, separator: &str) -> String {
+	let sign = if offset < 0 { '-' } else { '+' };
+	let minutes = offset.unsigned_abs();
+
+	format!(
+		"{sign}{:0PAD_WIDTH$}{separator}{:0PAD_WIDTH$}",
+		minutes / MINUTES_PER_HOUR,
+		minutes % MINUTES_PER_HOUR
+	)
+}
+
+fn fraction(millisecond: u32, digits: usize) -> String {
+	let value = if digits <= MILLISECOND_DIGITS {
+		millisecond / 10_u32.pow((MILLISECOND_DIGITS - digits) as u32)
+	} else {
+		millisecond * 10_u32.pow((digits - MILLISECOND_DIGITS) as u32)
+	};
+
+	format!("{value:0digits$}")
+}
+
 fn half_day_hour(hour: u32) -> u32 {
 	match hour % HOURS_PER_HALF_DAY {
 		0 => HOURS_PER_HALF_DAY,
@@ -173,6 +241,13 @@ fn render(token: Token, moment: &Moment, locale: &Locale, in_format: bool) -> St
 			.to_string(),
 		Token::EraYear(width) => format!("{:0width$}", era_year(moment, locale)),
 		Token::EraYearOrdinal => era_ordinal(era_year(moment, locale), locale),
+		Token::Fraction(digits) => fraction(moment.millisecond, digits),
+		Token::Unix => epoch_millis(moment)
+			.div_euclid(MILLIS_PER_SECOND_WIDE)
+			.to_string(),
+		Token::UnixMillis => epoch_millis(moment).to_string(),
+		Token::Offset => offset_text(moment.offset, OFFSET_SEPARATOR),
+		Token::OffsetCompact => offset_text(moment.offset, ""),
 		Token::Hour1To24Padded => padded(hour_1_to_24(moment.hour)),
 		Token::Hour1To24 => hour_1_to_24(moment.hour).to_string(),
 		Token::Hour24Padded => padded(moment.hour),

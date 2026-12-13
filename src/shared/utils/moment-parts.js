@@ -5,5 +5,7 @@ export const momentParts = (date) => [
     date.getHours(),
     date.getMinutes(),
     date.getSeconds(),
-    date.getDay()
+    date.getDay(),
+    date.getMilliseconds(),
+    0 - Math.round(date.getTimezoneOffset())
 ]

@@ -12,6 +12,7 @@ const ORACLE_PATTERNS = [
     'D MMMM YYYY', 'dddd, D MMMM YYYY', 'D. MMMM', 'D MMM', 'MMMM YYYY',
     'Do [de] MMMM', 'hh:mm A', 'YYYY/MM/DD',
     'Q', 'Qo', 'Mo', 'do', 'DDDo', 'DDD', 'DDDD', 'E', 'k', 'kk', 'dd', '[Q]Q-YYYY', 'DDDD/YYYY',
+    'S', 'SS', 'SSS', 'SSSS', 'SSSSSSSSS', 'X', 'x', 'Z', 'ZZ', 'HH:mm:ss.SSS Z', 'YYYY-MM-DD[T]HH:mm:ssZZ',
     'N', 'NN', 'NNN', 'NNNN', 'NNNNN', 'y', 'yy', 'yyy', 'yyyy', 'yo', 'NNNN y', 'yo [year]'
 ]
 const ORACLE_YEAR_START = 2000
@@ -20,6 +21,9 @@ const ORACLE_MONTH_STEP = 5
 const ORACLE_MINUTE_STEP = 7
 const ORACLE_SECOND_STEP = 11
 const MAX_COMMON_DAY = 28
+const ORACLE_OFFSETS = [0, -360, 330, 545, -570, 840, -720]
+const ORACLE_MILLISECOND_STEP = 137
+const MILLISECONDS = 1000
 const EXTRA_ORACLE_DATES = [
     [2024, 11, 31, 23, 59, 59], [2023, 11, 31, 12, 0, 0], [2024, 1, 29, 0, 0, 0],
     [2019, 5, 15, 12, 0, 0], [2010, 4, 5, 12, 0, 0], [1980, 2, 3, 12, 0, 0],
@@ -294,23 +298,30 @@ const oracleDates = () => range(DAYS).map((index) => {
     return [year, month, day, hour, minute, second]
 }).concat(EXTRA_ORACLE_DATES)
 
+const oracleInstances = () => oracleDates().map((parts, index) => {
+    const millisecond = (index * ORACLE_MILLISECOND_STEP) % MILLISECONDS
+    const offset = ORACLE_OFFSETS[index % ORACLE_OFFSETS.length]
+
+    return moment.utc([...parts, millisecond]).utcOffset(offset, true)
+})
+
 const oracle = () => {
-    const dates = oracleDates()
+    const instances = oracleInstances()
     const cases = []
 
     for (const code of codes()) {
         load(code)
 
         for (const pattern of ORACLE_PATTERNS) {
-            const expected = dates.map((parts) => moment.utc(parts).locale(code).format(pattern))
+            const expected = instances.map((value) => value.clone().locale(code).format(pattern))
             cases.push({ language: code, pattern, expected })
         }
     }
 
-    const moments = dates.map((parts) => {
-        const value = moment.utc(parts)
-        return [value.year(), value.month() + 1, value.date(), value.hour(), value.minute(), value.second(), value.day()]
-    })
+    const moments = instances.map((value) => [
+        value.year(), value.month() + 1, value.date(), value.hour(), value.minute(),
+        value.second(), value.day(), value.millisecond(), value.utcOffset()
+    ])
 
     return fill(ORACLE_TEMPLATE, {
         source: quote(`moment@${moment.version}`),
