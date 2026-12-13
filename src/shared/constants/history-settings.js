@@ -1,10 +1,15 @@
-export const HISTORY_INTERVAL_MINUTES = [1, 2, 5, 10, 15, 30, 60]
-export const HISTORY_RETENTION_DAYS = [0, 7, 30, 90, 365]
-export const HISTORY_MAX_VERSIONS = [25, 50, 100, 200, 500]
+import { defaultOf, valuesOf } from '@/shared/constants/state-schema-values'
+import { STATE_FILES } from '@/shared/constants/repository-state'
 
-export const DEFAULT_HISTORY_INTERVAL = 5
-export const DEFAULT_HISTORY_RETENTION = 0
-export const DEFAULT_HISTORY_MAX_VERSIONS = 200
+const fromRecovery = (read, field) => read(STATE_FILES.FILE_RECOVERY, field)
+
+export const HISTORY_INTERVAL_MINUTES = fromRecovery(valuesOf, 'interval')
+export const HISTORY_RETENTION_DAYS = fromRecovery(valuesOf, 'retention')
+export const HISTORY_MAX_VERSIONS = fromRecovery(valuesOf, 'maxVersions')
+
+export const DEFAULT_HISTORY_INTERVAL = fromRecovery(defaultOf, 'interval')
+export const DEFAULT_HISTORY_RETENTION = fromRecovery(defaultOf, 'retention')
+export const DEFAULT_HISTORY_MAX_VERSIONS = fromRecovery(defaultOf, 'maxVersions')
 
 export const HISTORY_RETENTION_UNLIMITED = 0
 

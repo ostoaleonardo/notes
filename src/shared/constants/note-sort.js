@@ -1,3 +1,6 @@
+import { STATE_FILES } from '@/shared/constants/repository-state'
+import { defaultOf } from '@/shared/constants/state-schema-values'
+
 export const NOTE_SORTS = {
     NAME_ASC: 'name-asc',
     NAME_DESC: 'name-desc',
@@ -6,7 +9,7 @@ export const NOTE_SORTS = {
     CREATED_DESC: 'created-desc',
     CREATED_ASC: 'created-asc'
 }
-export const DEFAULT_NOTE_SORT = NOTE_SORTS.NAME_ASC
+export const DEFAULT_NOTE_SORT = defaultOf(STATE_FILES.DRAWER, 'sort')
 export const NOTE_SORT_LABELS = {
     [NOTE_SORTS.NAME_ASC]: 'drawer.sort.name_asc',
     [NOTE_SORTS.NAME_DESC]: 'drawer.sort.name_desc',

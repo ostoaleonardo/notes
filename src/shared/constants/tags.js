@@ -1,3 +1,6 @@
+import { STATE_FILES } from '@/shared/constants/repository-state'
+import { defaultOf } from '@/shared/constants/state-schema-values'
+
 export const TAG_PATH_SEPARATOR = '/'
 export const TAG_WORD_JOINER = '-'
 export const TAG_LINK_SCHEME = 'tag://'
@@ -8,7 +11,7 @@ export const TAG_SORTS = {
     COUNT_DESC: 'count-desc',
     COUNT_ASC: 'count-asc'
 }
-export const DEFAULT_TAG_SORT = TAG_SORTS.NAME_ASC
+export const DEFAULT_TAG_SORT = defaultOf(STATE_FILES.DRAWER, 'tagSort')
 export const TAG_SORT_LABELS = {
     [TAG_SORTS.NAME_ASC]: 'drawer.sort.name_asc',
     [TAG_SORTS.NAME_DESC]: 'drawer.sort.name_desc',

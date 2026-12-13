@@ -1,4 +1,6 @@
 import { SETTING_KEYS } from '@/shared/constants/setting-keys'
+import { STATE_FILES } from '@/shared/constants/repository-state'
+import { defaultOf } from '@/shared/constants/state-schema-values'
 
 export const EDITOR_FONT_SIZES = {
     small: 12,
@@ -13,20 +15,17 @@ export const EDITOR_LINE_WIDTHS = {
     narrow: '680px'
 }
 
-export const DEFAULT_EDITOR_FONT_SIZE = 'default'
-export const DEFAULT_EDITOR_LINE_WIDTH = 'full'
-
 export const EDITOR_TAB_SIZES = {
     2: 2,
     4: 4,
     8: 8
 }
 
-const DEFAULT_EDITOR_LINE_NUMBERS = false
-const DEFAULT_EDITOR_SPELLCHECK = true
-const DEFAULT_EDITOR_AUTOCORRECT = true
-export const DEFAULT_EDITOR_TAB_SIZE = 4
-const DEFAULT_EDITOR_INLINE_TITLE = true
+const fromRepository = (field) => defaultOf(STATE_FILES.REPOSITORY, field)
+
+export const DEFAULT_EDITOR_FONT_SIZE = fromRepository('fontSize')
+export const DEFAULT_EDITOR_LINE_WIDTH = fromRepository('maxWidth')
+export const DEFAULT_EDITOR_TAB_SIZE = fromRepository('tabSize')
 
 export const EDITOR_DISPLAY_OPTIONS = [
     {
@@ -57,27 +56,27 @@ export const EDITOR_DISPLAY_OPTIONS = [
         settingKey: SETTING_KEYS.EDITOR_LINE_NUMBERS,
         translationKey: 'settings.editor.line_numbers',
         toggle: true,
-        defaultValue: DEFAULT_EDITOR_LINE_NUMBERS
+        defaultValue: fromRepository('lineNumbers')
     },
     {
         name: 'spellcheck',
         settingKey: SETTING_KEYS.EDITOR_SPELLCHECK,
         translationKey: 'settings.editor.spellcheck',
         toggle: true,
-        defaultValue: DEFAULT_EDITOR_SPELLCHECK
+        defaultValue: fromRepository('spellcheck')
     },
     {
         name: 'autocorrect',
         settingKey: SETTING_KEYS.EDITOR_AUTOCORRECT,
         translationKey: 'settings.editor.autocorrect',
         toggle: true,
-        defaultValue: DEFAULT_EDITOR_AUTOCORRECT
+        defaultValue: fromRepository('autocorrect')
     },
     {
         name: 'inlineTitle',
         settingKey: SETTING_KEYS.EDITOR_INLINE_TITLE,
         translationKey: 'settings.editor.inline_title',
         toggle: true,
-        defaultValue: DEFAULT_EDITOR_INLINE_TITLE
+        defaultValue: fromRepository('inlineTitle')
     }
 ]

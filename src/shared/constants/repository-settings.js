@@ -1,4 +1,3 @@
-import { DEFAULT_ATTACHMENT_FOLDER } from '@/shared/constants/attachments'
 import { SETTING_KEYS } from '@/shared/constants/setting-keys'
 
 export const NEW_FILE_LOCATIONS = {
@@ -15,14 +14,4 @@ export const REPOSITORY_SETTING_KEYS = {
     alwaysUpdateLinks: SETTING_KEYS.ALWAYS_UPDATE_LINKS,
     templateDateFormat: SETTING_KEYS.TEMPLATE_DATE_FORMAT,
     templateTimeFormat: SETTING_KEYS.TEMPLATE_TIME_FORMAT
-}
-
-export const DEFAULT_REPOSITORY_SETTINGS = {
-    newFileLocation: NEW_FILE_LOCATIONS.ROOT,
-    newFileFolderPath: '',
-    attachmentFolderPath: DEFAULT_ATTACHMENT_FOLDER,
-    useMarkdownLinks: false,
-    alwaysUpdateLinks: false,
-    templateDateFormat: '',
-    templateTimeFormat: ''
 }

@@ -1,22 +1,17 @@
-const RECENT_NOTES_LIMIT = 10
-const RECENT_SEARCHES_LIMIT = 5
-const NOTE_SORTS = [
-    'name-asc',
-    'name-desc',
-    'modified-desc',
-    'modified-asc',
-    'created-desc',
-    'created-asc'
-]
-const TAG_SORTS = ['name-asc', 'name-desc', 'count-desc', 'count-asc']
-const DRAWER_VIEWS = ['notes', 'templates', 'tags', 'files']
+const schema = require('../src/shared/constants/state-schema.json')
+
+const { recentNotes: RECENT_NOTES_LIMIT, recentSearches: RECENT_SEARCHES_LIMIT } = schema.limits
+const DRAWER = schema['drawer.json']
+const DAILY_NOTES = schema['daily-notes.json']
 
 const isObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value)
 const object = (value) => (isObject(value) ? value : {})
 const array = (value) => (Array.isArray(value) ? value : [])
 const text = (value, fallback = '') => (typeof value === 'string' ? value : fallback)
 const texts = (value) => array(value).filter((entry) => typeof entry === 'string')
-const oneOf = (value, allowed) => (allowed.includes(value) ? value : allowed[0])
+const oneOf = (value, { values, default: fallback }) => (
+    values.includes(value) ? value : fallback
+)
 
 const pushFront = (values, value, limit) => (
     [value, ...values.filter((entry) => entry !== value)].slice(0, limit)
@@ -53,7 +48,35 @@ const assigned = (document, values) => ({
 
 const allowed = (value, values) => (values.includes(value) ? value : undefined)
 
+const accepts = ({ values, default: fallback }, value) => (
+    values ? values.includes(value) : typeof value === typeof fallback
+)
+
+const settingsDocument = (fields) => ({
+    normalize: (data) => {
+        const source = object(data)
+
+        return {
+            ...source,
+            ...Object.fromEntries(Object.entries(fields).map(([name, field]) => [
+                name,
+                accepts(field, source[name]) ? source[name] : field.default
+            ]))
+        }
+    },
+    actions: {
+        set: (document, { values }) => assigned(document, Object.fromEntries(
+            Object.entries(values).filter(([name, value]) => (
+                name in fields && accepts(fields[name], value)
+            ))
+        ))
+    }
+})
+
 const DOCUMENTS = {
+    'appearance.json': settingsDocument(schema['appearance.json']),
+    'repository.json': settingsDocument(schema['repository.json']),
+    'file-recovery.json': settingsDocument(schema['file-recovery.json']),
     'pinned.json': {
         normalize: array,
         actions: { setPaths: setPinnedPaths }
@@ -84,17 +107,17 @@ const DOCUMENTS = {
 
             return {
                 ...rest,
-                sort: oneOf(sort, NOTE_SORTS),
-                tagSort: oneOf(tagSort, TAG_SORTS),
-                view: oneOf(view, DRAWER_VIEWS),
+                sort: oneOf(sort, DRAWER.sort),
+                tagSort: oneOf(tagSort, DRAWER.tagSort),
+                view: oneOf(view, DRAWER.view),
                 collapsed: texts(collapsed)
             }
         },
         actions: {
             set: (document, { sort, tagSort, view }) => assigned(document, {
-                sort: allowed(sort, NOTE_SORTS),
-                tagSort: allowed(tagSort, TAG_SORTS),
-                view: allowed(view, DRAWER_VIEWS)
+                sort: allowed(sort, DRAWER.sort.values),
+                tagSort: allowed(tagSort, DRAWER.tagSort.values),
+                view: allowed(view, DRAWER.view.values)
             }),
             setCollapsed: (document, { paths }) => ({ ...document, collapsed: paths })
         }
@@ -105,7 +128,7 @@ const DOCUMENTS = {
 
             return {
                 ...rest,
-                sort: oneOf(sort, NOTE_SORTS),
+                sort: oneOf(sort, DRAWER.sort),
                 matchCase: matchCase === true,
                 moreContext: moreContext === true,
                 saved: array(saved)
@@ -136,7 +159,7 @@ const DOCUMENTS = {
                 recent: document.recent.filter((entry) => entry !== query)
             }),
             set: (document, { sort, matchCase, moreContext }) => assigned(document, {
-                sort: allowed(sort, NOTE_SORTS),
+                sort: allowed(sort, DRAWER.sort.values),
                 matchCase,
                 moreContext
             })
@@ -149,7 +172,7 @@ const DOCUMENTS = {
             return {
                 ...rest,
                 folder: text(folder),
-                format: text(format, 'YYYY-MM-DD'),
+                format: text(format, DAILY_NOTES.format.default),
                 template: text(template)
             }
         },

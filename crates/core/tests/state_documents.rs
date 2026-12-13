@@ -1,9 +1,13 @@
 use engine::state::documents::{
-	DailyNotes, Drawer, Pinned, Recents, Searches, StateDocument, apply, normalize,
+	Appearance, DailyNotes, Drawer, FileRecovery, Pinned, Recents, RepositorySettings, Searches,
+	Settings, StateDocument, apply, normalize, schema,
 };
 use serde_json::Value;
+use std::path::Path;
 
 const CASES: &str = include_str!("fixtures/state-documents.json");
+const SCHEMA_PATH: &str = "../../src/shared/constants/state-schema.json";
+const UPDATE_SCHEMA: &str = "UPDATE_SCHEMA";
 const ACTIONS: &str = include_str!("fixtures/state-actions.json");
 
 fn check<T: StateDocument>() {
@@ -42,6 +46,25 @@ fn searches_are_read_like_the_app_reads_them() {
 #[test]
 fn daily_note_settings_are_read_like_the_app_reads_them() {
 	check::<DailyNotes>();
+}
+
+#[test]
+fn settings_are_read_like_the_app_reads_them() {
+	check::<Settings<Appearance>>();
+	check::<Settings<RepositorySettings>>();
+	check::<Settings<FileRecovery>>();
+}
+
+#[test]
+fn the_schema_the_app_imports_is_up_to_date() {
+	let expected = format!("{}\n", serde_json::to_string_pretty(&schema()).unwrap());
+	let path = Path::new(env!("CARGO_MANIFEST_DIR")).join(SCHEMA_PATH);
+
+	if std::env::var_os(UPDATE_SCHEMA).is_some() {
+		std::fs::write(&path, &expected).unwrap();
+	}
+
+	assert_eq!(std::fs::read_to_string(path).unwrap(), expected);
 }
 
 #[test]

@@ -599,5 +599,145 @@
 			"folder": "Daily"
 		},
 		"expected": null
+	},
+	{
+		"name": "changes a theme",
+		"file": "appearance.json",
+		"document": {
+			"theme": "system",
+			"accent": "white",
+			"headingFont": "ntype82"
+		},
+		"action": {
+			"type": "set",
+			"values": {
+				"theme": "dark"
+			}
+		},
+		"expected": {
+			"theme": "dark",
+			"accent": "white",
+			"headingFont": "ntype82"
+		}
+	},
+	{
+		"name": "rejects an unknown accent",
+		"file": "appearance.json",
+		"document": {
+			"theme": "system",
+			"accent": "white",
+			"headingFont": "ntype82"
+		},
+		"action": {
+			"type": "set",
+			"values": {
+				"accent": "pink"
+			}
+		},
+		"expected": null
+	},
+	{
+		"name": "changes several repository settings",
+		"file": "repository.json",
+		"document": {
+			"startupBehavior": "last",
+			"deleteBehavior": "repository-trash",
+			"fontSize": "default",
+			"maxWidth": "full",
+			"tabSize": 4,
+			"lineNumbers": false,
+			"spellcheck": true,
+			"autocorrect": true,
+			"inlineTitle": true,
+			"pdfEmbed": "external",
+			"showProperties": true,
+			"newFileLocation": "root",
+			"newFileFolderPath": "",
+			"attachmentFolderPath": "files",
+			"useMarkdownLinks": false,
+			"alwaysUpdateLinks": false,
+			"templateDateFormat": "",
+			"templateTimeFormat": ""
+		},
+		"action": {
+			"type": "set",
+			"values": {
+				"tabSize": 2,
+				"lineNumbers": true,
+				"newFileFolderPath": "Work"
+			}
+		},
+		"expected": {
+			"startupBehavior": "last",
+			"deleteBehavior": "repository-trash",
+			"fontSize": "default",
+			"maxWidth": "full",
+			"tabSize": 2,
+			"lineNumbers": true,
+			"spellcheck": true,
+			"autocorrect": true,
+			"inlineTitle": true,
+			"pdfEmbed": "external",
+			"showProperties": true,
+			"newFileLocation": "root",
+			"newFileFolderPath": "Work",
+			"attachmentFolderPath": "files",
+			"useMarkdownLinks": false,
+			"alwaysUpdateLinks": false,
+			"templateDateFormat": "",
+			"templateTimeFormat": ""
+		}
+	},
+	{
+		"name": "rejects a tab size outside the options",
+		"file": "repository.json",
+		"document": {
+			"startupBehavior": "last",
+			"deleteBehavior": "repository-trash",
+			"fontSize": "default",
+			"maxWidth": "full",
+			"tabSize": 4,
+			"lineNumbers": false,
+			"spellcheck": true,
+			"autocorrect": true,
+			"inlineTitle": true,
+			"pdfEmbed": "external",
+			"showProperties": true,
+			"newFileLocation": "root",
+			"newFileFolderPath": "",
+			"attachmentFolderPath": "files",
+			"useMarkdownLinks": false,
+			"alwaysUpdateLinks": false,
+			"templateDateFormat": "",
+			"templateTimeFormat": ""
+		},
+		"action": {
+			"type": "set",
+			"values": {
+				"tabSize": 3,
+				"unknown": 1
+			}
+		},
+		"expected": null
+	},
+	{
+		"name": "changes the history retention",
+		"file": "file-recovery.json",
+		"document": {
+			"interval": 5,
+			"retention": 0,
+			"maxVersions": 200
+		},
+		"action": {
+			"type": "set",
+			"values": {
+				"retention": 30
+			}
+		},
+		"expected": {
+			"interval": 5,
+			"retention": 30,
+			"maxVersions": 200
+		}
 	}
 ]

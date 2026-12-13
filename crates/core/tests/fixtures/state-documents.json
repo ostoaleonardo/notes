@@ -441,5 +441,449 @@
 				"template": ""
 			}
 		}
+	],
+	"appearance.json": [
+		{
+			"input": {},
+			"expected": {
+				"theme": "system",
+				"accent": "white",
+				"headingFont": "ntype82"
+			}
+		},
+		{
+			"input": null,
+			"expected": {
+				"theme": "system",
+				"accent": "white",
+				"headingFont": "ntype82"
+			}
+		},
+		{
+			"input": [],
+			"expected": {
+				"theme": "system",
+				"accent": "white",
+				"headingFont": "ntype82"
+			}
+		},
+		{
+			"input": "text",
+			"expected": {
+				"theme": "system",
+				"accent": "white",
+				"headingFont": "ntype82"
+			}
+		},
+		{
+			"input": {
+				"theme": "system",
+				"accent": "blue",
+				"headingFont": "geist",
+				"extra": {
+					"a": 1
+				}
+			},
+			"expected": {
+				"extra": {
+					"a": 1
+				},
+				"theme": "system",
+				"accent": "blue",
+				"headingFont": "geist"
+			}
+		},
+		{
+			"input": {
+				"theme": "nope",
+				"accent": "nope",
+				"headingFont": "nope"
+			},
+			"expected": {
+				"theme": "system",
+				"accent": "white",
+				"headingFont": "ntype82"
+			}
+		},
+		{
+			"input": {
+				"theme": 7,
+				"accent": 7,
+				"headingFont": 7
+			},
+			"expected": {
+				"theme": "system",
+				"accent": "white",
+				"headingFont": "ntype82"
+			}
+		},
+		{
+			"input": {
+				"theme": null,
+				"accent": null,
+				"headingFont": null
+			},
+			"expected": {
+				"theme": "system",
+				"accent": "white",
+				"headingFont": "ntype82"
+			}
+		}
+	],
+	"repository.json": [
+		{
+			"input": {},
+			"expected": {
+				"startupBehavior": "last",
+				"deleteBehavior": "repository-trash",
+				"fontSize": "default",
+				"maxWidth": "full",
+				"tabSize": 4,
+				"lineNumbers": false,
+				"spellcheck": true,
+				"autocorrect": true,
+				"inlineTitle": true,
+				"pdfEmbed": "external",
+				"showProperties": true,
+				"newFileLocation": "root",
+				"newFileFolderPath": "",
+				"attachmentFolderPath": "files",
+				"useMarkdownLinks": false,
+				"alwaysUpdateLinks": false,
+				"templateDateFormat": "",
+				"templateTimeFormat": ""
+			}
+		},
+		{
+			"input": null,
+			"expected": {
+				"startupBehavior": "last",
+				"deleteBehavior": "repository-trash",
+				"fontSize": "default",
+				"maxWidth": "full",
+				"tabSize": 4,
+				"lineNumbers": false,
+				"spellcheck": true,
+				"autocorrect": true,
+				"inlineTitle": true,
+				"pdfEmbed": "external",
+				"showProperties": true,
+				"newFileLocation": "root",
+				"newFileFolderPath": "",
+				"attachmentFolderPath": "files",
+				"useMarkdownLinks": false,
+				"alwaysUpdateLinks": false,
+				"templateDateFormat": "",
+				"templateTimeFormat": ""
+			}
+		},
+		{
+			"input": [],
+			"expected": {
+				"startupBehavior": "last",
+				"deleteBehavior": "repository-trash",
+				"fontSize": "default",
+				"maxWidth": "full",
+				"tabSize": 4,
+				"lineNumbers": false,
+				"spellcheck": true,
+				"autocorrect": true,
+				"inlineTitle": true,
+				"pdfEmbed": "external",
+				"showProperties": true,
+				"newFileLocation": "root",
+				"newFileFolderPath": "",
+				"attachmentFolderPath": "files",
+				"useMarkdownLinks": false,
+				"alwaysUpdateLinks": false,
+				"templateDateFormat": "",
+				"templateTimeFormat": ""
+			}
+		},
+		{
+			"input": "text",
+			"expected": {
+				"startupBehavior": "last",
+				"deleteBehavior": "repository-trash",
+				"fontSize": "default",
+				"maxWidth": "full",
+				"tabSize": 4,
+				"lineNumbers": false,
+				"spellcheck": true,
+				"autocorrect": true,
+				"inlineTitle": true,
+				"pdfEmbed": "external",
+				"showProperties": true,
+				"newFileLocation": "root",
+				"newFileFolderPath": "",
+				"attachmentFolderPath": "files",
+				"useMarkdownLinks": false,
+				"alwaysUpdateLinks": false,
+				"templateDateFormat": "",
+				"templateTimeFormat": ""
+			}
+		},
+		{
+			"input": {
+				"startupBehavior": "daily",
+				"deleteBehavior": "permanent",
+				"fontSize": "extra_large",
+				"maxWidth": "narrow",
+				"tabSize": 8,
+				"lineNumbers": false,
+				"spellcheck": false,
+				"autocorrect": false,
+				"inlineTitle": false,
+				"pdfEmbed": "external",
+				"showProperties": false,
+				"newFileLocation": "folder",
+				"newFileFolderPath": "Work",
+				"attachmentFolderPath": "Work",
+				"useMarkdownLinks": false,
+				"alwaysUpdateLinks": false,
+				"templateDateFormat": "Work",
+				"templateTimeFormat": "Work",
+				"extra": {
+					"a": 1
+				}
+			},
+			"expected": {
+				"extra": {
+					"a": 1
+				},
+				"startupBehavior": "daily",
+				"deleteBehavior": "permanent",
+				"fontSize": "extra_large",
+				"maxWidth": "narrow",
+				"tabSize": 8,
+				"lineNumbers": false,
+				"spellcheck": false,
+				"autocorrect": false,
+				"inlineTitle": false,
+				"pdfEmbed": "external",
+				"showProperties": false,
+				"newFileLocation": "folder",
+				"newFileFolderPath": "Work",
+				"attachmentFolderPath": "Work",
+				"useMarkdownLinks": false,
+				"alwaysUpdateLinks": false,
+				"templateDateFormat": "Work",
+				"templateTimeFormat": "Work"
+			}
+		},
+		{
+			"input": {
+				"startupBehavior": "nope",
+				"deleteBehavior": "nope",
+				"fontSize": "nope",
+				"maxWidth": "nope",
+				"tabSize": "nope",
+				"lineNumbers": "nope",
+				"spellcheck": "nope",
+				"autocorrect": "nope",
+				"inlineTitle": "nope",
+				"pdfEmbed": "nope",
+				"showProperties": "nope",
+				"newFileLocation": "nope",
+				"newFileFolderPath": "nope",
+				"attachmentFolderPath": "nope",
+				"useMarkdownLinks": "nope",
+				"alwaysUpdateLinks": "nope",
+				"templateDateFormat": "nope",
+				"templateTimeFormat": "nope"
+			},
+			"expected": {
+				"startupBehavior": "last",
+				"deleteBehavior": "repository-trash",
+				"fontSize": "default",
+				"maxWidth": "full",
+				"tabSize": 4,
+				"lineNumbers": false,
+				"spellcheck": true,
+				"autocorrect": true,
+				"inlineTitle": true,
+				"pdfEmbed": "external",
+				"showProperties": true,
+				"newFileLocation": "root",
+				"newFileFolderPath": "nope",
+				"attachmentFolderPath": "nope",
+				"useMarkdownLinks": false,
+				"alwaysUpdateLinks": false,
+				"templateDateFormat": "nope",
+				"templateTimeFormat": "nope"
+			}
+		},
+		{
+			"input": {
+				"startupBehavior": 7,
+				"deleteBehavior": 7,
+				"fontSize": 7,
+				"maxWidth": 7,
+				"tabSize": 7,
+				"lineNumbers": 7,
+				"spellcheck": 7,
+				"autocorrect": 7,
+				"inlineTitle": 7,
+				"pdfEmbed": 7,
+				"showProperties": 7,
+				"newFileLocation": 7,
+				"newFileFolderPath": 7,
+				"attachmentFolderPath": 7,
+				"useMarkdownLinks": 7,
+				"alwaysUpdateLinks": 7,
+				"templateDateFormat": 7,
+				"templateTimeFormat": 7
+			},
+			"expected": {
+				"startupBehavior": "last",
+				"deleteBehavior": "repository-trash",
+				"fontSize": "default",
+				"maxWidth": "full",
+				"tabSize": 4,
+				"lineNumbers": false,
+				"spellcheck": true,
+				"autocorrect": true,
+				"inlineTitle": true,
+				"pdfEmbed": "external",
+				"showProperties": true,
+				"newFileLocation": "root",
+				"newFileFolderPath": "",
+				"attachmentFolderPath": "files",
+				"useMarkdownLinks": false,
+				"alwaysUpdateLinks": false,
+				"templateDateFormat": "",
+				"templateTimeFormat": ""
+			}
+		},
+		{
+			"input": {
+				"startupBehavior": null,
+				"deleteBehavior": null,
+				"fontSize": null,
+				"maxWidth": null,
+				"tabSize": null,
+				"lineNumbers": null,
+				"spellcheck": null,
+				"autocorrect": null,
+				"inlineTitle": null,
+				"pdfEmbed": null,
+				"showProperties": null,
+				"newFileLocation": null,
+				"newFileFolderPath": null,
+				"attachmentFolderPath": null,
+				"useMarkdownLinks": null,
+				"alwaysUpdateLinks": null,
+				"templateDateFormat": null,
+				"templateTimeFormat": null
+			},
+			"expected": {
+				"startupBehavior": "last",
+				"deleteBehavior": "repository-trash",
+				"fontSize": "default",
+				"maxWidth": "full",
+				"tabSize": 4,
+				"lineNumbers": false,
+				"spellcheck": true,
+				"autocorrect": true,
+				"inlineTitle": true,
+				"pdfEmbed": "external",
+				"showProperties": true,
+				"newFileLocation": "root",
+				"newFileFolderPath": "",
+				"attachmentFolderPath": "files",
+				"useMarkdownLinks": false,
+				"alwaysUpdateLinks": false,
+				"templateDateFormat": "",
+				"templateTimeFormat": ""
+			}
+		}
+	],
+	"file-recovery.json": [
+		{
+			"input": {},
+			"expected": {
+				"interval": 5,
+				"retention": 0,
+				"maxVersions": 200
+			}
+		},
+		{
+			"input": null,
+			"expected": {
+				"interval": 5,
+				"retention": 0,
+				"maxVersions": 200
+			}
+		},
+		{
+			"input": [],
+			"expected": {
+				"interval": 5,
+				"retention": 0,
+				"maxVersions": 200
+			}
+		},
+		{
+			"input": "text",
+			"expected": {
+				"interval": 5,
+				"retention": 0,
+				"maxVersions": 200
+			}
+		},
+		{
+			"input": {
+				"interval": 60,
+				"retention": 365,
+				"maxVersions": 500,
+				"extra": {
+					"a": 1
+				}
+			},
+			"expected": {
+				"extra": {
+					"a": 1
+				},
+				"interval": 60,
+				"retention": 365,
+				"maxVersions": 500
+			}
+		},
+		{
+			"input": {
+				"interval": "nope",
+				"retention": "nope",
+				"maxVersions": "nope"
+			},
+			"expected": {
+				"interval": 5,
+				"retention": 0,
+				"maxVersions": 200
+			}
+		},
+		{
+			"input": {
+				"interval": 7,
+				"retention": 7,
+				"maxVersions": 7
+			},
+			"expected": {
+				"interval": 5,
+				"retention": 7,
+				"maxVersions": 200
+			}
+		},
+		{
+			"input": {
+				"interval": null,
+				"retention": null,
+				"maxVersions": null
+			},
+			"expected": {
+				"interval": 5,
+				"retention": 0,
+				"maxVersions": 200
+			}
+		}
 	]
 }

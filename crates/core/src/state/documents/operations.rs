@@ -1,4 +1,7 @@
-use super::{DailyNotes, Drawer, Pinned, Recents, Searches, StateActions, StateDocument};
+use super::{
+	Appearance, DailyNotes, Drawer, FileRecovery, Pinned, Recents, RepositorySettings, Searches,
+	Settings, StateActions, StateDocument,
+};
 use crate::error::{Error, Result};
 use crate::state::invalid_json;
 use serde_json::Value;
@@ -23,6 +26,10 @@ fn applied<T: StateActions>(document: Value, action: &str) -> Result<Option<Stri
 	Ok((next != current).then(|| next.to_string()))
 }
 
+type AppearanceSettings = Settings<Appearance>;
+type RepositoryDocument = Settings<RepositorySettings>;
+type RecoverySettings = Settings<FileRecovery>;
+
 pub fn normalize(name: &str, json: &str) -> Result<String> {
 	let document = value(json)?;
 
@@ -32,6 +39,9 @@ pub fn normalize(name: &str, json: &str) -> Result<String> {
 		Drawer::NAME => normalized::<Drawer>(document),
 		Searches::NAME => normalized::<Searches>(document),
 		DailyNotes::NAME => normalized::<DailyNotes>(document),
+		AppearanceSettings::NAME => normalized::<AppearanceSettings>(document),
+		RepositoryDocument::NAME => normalized::<RepositoryDocument>(document),
+		RecoverySettings::NAME => normalized::<RecoverySettings>(document),
 		_ => return Err(Error::InvalidName(name.to_string())),
 	};
 
@@ -47,6 +57,9 @@ pub fn apply(name: &str, json: &str, action: &str) -> Result<Option<String>> {
 		Drawer::NAME => applied::<Drawer>(document, action),
 		Searches::NAME => applied::<Searches>(document, action),
 		DailyNotes::NAME => applied::<DailyNotes>(document, action),
+		AppearanceSettings::NAME => applied::<AppearanceSettings>(document, action),
+		RepositoryDocument::NAME => applied::<RepositoryDocument>(document, action),
+		RecoverySettings::NAME => applied::<RecoverySettings>(document, action),
 		_ => Err(Error::InvalidName(name.to_string())),
 	}
 }

@@ -1,0 +1,199 @@
+{
+  "appearance.json": {
+    "theme": {
+      "values": [
+        "light",
+        "dark",
+        "system"
+      ],
+      "default": "system"
+    },
+    "accent": {
+      "values": [
+        "white",
+        "red",
+        "yellow",
+        "blue"
+      ],
+      "default": "white"
+    },
+    "headingFont": {
+      "values": [
+        "ntype82",
+        "geist"
+      ],
+      "default": "ntype82"
+    }
+  },
+  "repository.json": {
+    "startupBehavior": {
+      "values": [
+        "home",
+        "new",
+        "last",
+        "daily"
+      ],
+      "default": "last"
+    },
+    "deleteBehavior": {
+      "values": [
+        "repository-trash",
+        "permanent"
+      ],
+      "default": "repository-trash"
+    },
+    "fontSize": {
+      "values": [
+        "small",
+        "default",
+        "large",
+        "extra_large"
+      ],
+      "default": "default"
+    },
+    "maxWidth": {
+      "values": [
+        "full",
+        "wide",
+        "narrow"
+      ],
+      "default": "full"
+    },
+    "tabSize": {
+      "values": [
+        2,
+        4,
+        8
+      ],
+      "default": 4
+    },
+    "lineNumbers": {
+      "default": false
+    },
+    "spellcheck": {
+      "default": true
+    },
+    "autocorrect": {
+      "default": true
+    },
+    "inlineTitle": {
+      "default": true
+    },
+    "pdfEmbed": {
+      "values": [
+        "embedded",
+        "external"
+      ],
+      "default": "external"
+    },
+    "showProperties": {
+      "default": true
+    },
+    "newFileLocation": {
+      "values": [
+        "root",
+        "current",
+        "folder"
+      ],
+      "default": "root"
+    },
+    "newFileFolderPath": {
+      "default": ""
+    },
+    "attachmentFolderPath": {
+      "default": "files"
+    },
+    "useMarkdownLinks": {
+      "default": false
+    },
+    "alwaysUpdateLinks": {
+      "default": false
+    },
+    "templateDateFormat": {
+      "default": ""
+    },
+    "templateTimeFormat": {
+      "default": ""
+    }
+  },
+  "file-recovery.json": {
+    "interval": {
+      "values": [
+        1,
+        2,
+        5,
+        10,
+        15,
+        30,
+        60
+      ],
+      "default": 5
+    },
+    "retention": {
+      "values": [
+        0,
+        7,
+        30,
+        90,
+        365
+      ],
+      "default": 0
+    },
+    "maxVersions": {
+      "values": [
+        25,
+        50,
+        100,
+        200,
+        500
+      ],
+      "default": 200
+    }
+  },
+  "drawer.json": {
+    "sort": {
+      "values": [
+        "name-asc",
+        "name-desc",
+        "modified-desc",
+        "modified-asc",
+        "created-desc",
+        "created-asc"
+      ],
+      "default": "name-asc"
+    },
+    "tagSort": {
+      "values": [
+        "name-asc",
+        "name-desc",
+        "count-desc",
+        "count-asc"
+      ],
+      "default": "name-asc"
+    },
+    "view": {
+      "values": [
+        "notes",
+        "templates",
+        "tags",
+        "files"
+      ],
+      "default": "notes"
+    }
+  },
+  "daily-notes.json": {
+    "folder": {
+      "default": ""
+    },
+    "format": {
+      "default": "YYYY-MM-DD"
+    },
+    "template": {
+      "default": ""
+    }
+  },
+  "limits": {
+    "recentNotes": 10,
+    "recentSearches": 5
+  }
+}

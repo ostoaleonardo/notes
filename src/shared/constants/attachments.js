@@ -1,3 +1,6 @@
+import { STATE_FILES } from '@/shared/constants/repository-state'
+import { defaultOf } from '@/shared/constants/state-schema-values'
+
 export const ATTACHMENT_LOCATIONS = {
     REPOSITORY: 'repository',
     SAME_FOLDER: 'same',
@@ -5,7 +8,10 @@ export const ATTACHMENT_LOCATIONS = {
     FOLDER: 'folder'
 }
 
-export const DEFAULT_ATTACHMENT_FOLDER = 'files'
+export const DEFAULT_ATTACHMENT_FOLDER = defaultOf(
+    STATE_FILES.REPOSITORY,
+    'attachmentFolderPath'
+)
 export const ATTACHMENT_FOLDER_LOCATIONS = [
     ATTACHMENT_LOCATIONS.SUBFOLDER,
     ATTACHMENT_LOCATIONS.FOLDER
