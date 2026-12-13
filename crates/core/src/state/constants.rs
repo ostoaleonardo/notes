@@ -13,5 +13,5 @@ pub const RECENTS_ACTIVE_FIELD: &str = "active";
 pub const RECENTS_LIST_FIELD: &str = "recents";
 pub const DRAWER_COLLAPSED_FIELD: &str = "collapsed";
 pub const DAILY_NOTES_FOLDER_FIELD: &str = "folder";
-pub const NEW_FILE_FOLDER_FIELD: &str = "new-file-folder-path";
-pub const ATTACHMENT_FOLDER_FIELD: &str = "attachment-folder-path";
+pub const NEW_FILE_FOLDER_FIELD: &str = "newFileFolderPath";
+pub const ATTACHMENT_FOLDER_FIELD: &str = "attachmentFolderPath";

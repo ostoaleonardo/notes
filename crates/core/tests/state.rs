@@ -215,15 +215,15 @@ mod rewrite_paths {
 		put(
 			&directory,
 			"repository.json",
-			r#"{"new-file-folder-path":"Work","attachment-folder-path":"Work/files","sort":"a"}"#,
+			r#"{"newFileFolderPath":"Work","attachmentFolderPath":"Work/files","sort":"a"}"#,
 		);
 		state(&directory).rewrite_paths("Work", "Jobs").unwrap();
 
 		assert_eq!(
 			stored(&directory, "repository.json"),
 			json!({
-				"new-file-folder-path": "Jobs",
-				"attachment-folder-path": "Jobs/files",
+				"newFileFolderPath": "Jobs",
+				"attachmentFolderPath": "Jobs/files",
 				"sort": "a"
 			})
 		);
