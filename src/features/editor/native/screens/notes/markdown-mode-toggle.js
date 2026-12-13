@@ -27,7 +27,6 @@ export const MarkdownModeToggle = ({
     scope,
     isFocused,
     search,
-    onOpenPlaceholders,
     onOpenVersionHistory,
     onOpenOutline,
     onOpenOutgoingLinks,
@@ -57,7 +56,6 @@ export const MarkdownModeToggle = ({
     const templateActionsGroups = useTemplateActionsMenu({
         onTrigger: trigger,
         onSetMode,
-        onOpenPlaceholders,
         onOpenVersionHistory,
         onOpenDeleteDialog
     })

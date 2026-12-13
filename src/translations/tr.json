@@ -645,12 +645,6 @@
 			"message": "Bu şablon cihazınızdan kalıcı olarak silinecek."
 		},
 		"placeholders": {
-			"title": "Not başlığı",
-			"view": "Kullanılabilir değişkenleri görüntüle",
-			"heading": "Kullanılabilir değişkenler",
-			"date": "Geçerli tarih",
-			"time": "Geçerli saat",
-			"example": "ör. {{value}}",
 			"title_example": "Toplantı notları"
 		}
 	},

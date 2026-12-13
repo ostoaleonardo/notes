@@ -645,12 +645,6 @@
 			"message": "このテンプレートはデバイスから完全に削除されます。"
 		},
 		"placeholders": {
-			"title": "メモのタイトル",
-			"view": "使用できる変数を表示",
-			"heading": "使用できる変数",
-			"date": "現在の日付",
-			"time": "現在の時刻",
-			"example": "例: {{value}}",
 			"title_example": "会議メモ"
 		}
 	},

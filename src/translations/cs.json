@@ -661,12 +661,6 @@
 			"message": "Tato šablona bude z vašeho zařízení trvale smazána."
 		},
 		"placeholders": {
-			"title": "Název poznámky",
-			"view": "Zobrazit dostupné proměnné",
-			"heading": "Dostupné proměnné",
-			"date": "Aktuální datum",
-			"time": "Aktuální čas",
-			"example": "např. {{value}}",
 			"title_example": "Poznámky ze schůzky"
 		}
 	},

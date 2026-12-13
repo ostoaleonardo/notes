@@ -645,12 +645,6 @@
 			"message": "Diese Vorlage wird dauerhaft von deinem Gerät gelöscht."
 		},
 		"placeholders": {
-			"title": "Notiztitel",
-			"view": "Verfügbare Variablen anzeigen",
-			"heading": "Verfügbare Variablen",
-			"date": "Aktuelles Datum",
-			"time": "Aktuelle Uhrzeit",
-			"example": "z. B. {{value}}",
 			"title_example": "Besprechungsnotizen"
 		}
 	},

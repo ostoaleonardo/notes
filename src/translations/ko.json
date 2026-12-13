@@ -645,12 +645,6 @@
 			"message": "이 템플릿이 기기에서 영구적으로 삭제됩니다."
 		},
 		"placeholders": {
-			"title": "노트 제목",
-			"view": "사용 가능한 변수 보기",
-			"heading": "사용 가능한 변수",
-			"date": "현재 날짜",
-			"time": "현재 시간",
-			"example": "예: {{value}}",
 			"title_example": "회의록"
 		}
 	},

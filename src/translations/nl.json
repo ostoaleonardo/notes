@@ -645,12 +645,6 @@
 			"message": "Deze sjabloon wordt permanent van je apparaat verwijderd."
 		},
 		"placeholders": {
-			"title": "Notitietitel",
-			"view": "Beschikbare variabelen bekijken",
-			"heading": "Beschikbare variabelen",
-			"date": "Huidige datum",
-			"time": "Huidige tijd",
-			"example": "bijv. {{value}}",
 			"title_example": "Vergadernotities"
 		}
 	},

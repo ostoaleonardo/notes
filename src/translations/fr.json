@@ -645,12 +645,6 @@
 			"message": "Ce modèle sera définitivement supprimé de votre appareil."
 		},
 		"placeholders": {
-			"title": "Titre de la note",
-			"view": "Voir les variables disponibles",
-			"heading": "Variables disponibles",
-			"date": "Date actuelle",
-			"time": "Heure actuelle",
-			"example": "ex. {{value}}",
 			"title_example": "Notes de réunion"
 		}
 	},

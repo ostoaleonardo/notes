@@ -645,12 +645,6 @@
 			"message": "Isso excluirá permanentemente este modelo do seu dispositivo."
 		},
 		"placeholders": {
-			"title": "Título da nota",
-			"view": "Ver variáveis disponíveis",
-			"heading": "Variáveis disponíveis",
-			"date": "Data atual",
-			"time": "Hora atual",
-			"example": "ex.: {{value}}",
 			"title_example": "Notas da reunião"
 		}
 	},

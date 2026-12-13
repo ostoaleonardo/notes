@@ -586,12 +586,6 @@
 			"message": "Esto eliminará permanentemente esta plantilla del dispositivo."
 		},
 		"placeholders": {
-			"title": "Título de la nota",
-			"view": "Ver variables disponibles",
-			"heading": "Variables disponibles",
-			"date": "Fecha actual",
-			"time": "Hora actual",
-			"example": "ej. {{value}}",
 			"title_example": "Notas de la reunión"
 		}
 	},

@@ -645,12 +645,6 @@
 			"message": "Mallen raderas permanent från din enhet."
 		},
 		"placeholders": {
-			"title": "Anteckningens titel",
-			"view": "Visa tillgängliga variabler",
-			"heading": "Tillgängliga variabler",
-			"date": "Aktuellt datum",
-			"time": "Aktuell tid",
-			"example": "t.ex. {{value}}",
 			"title_example": "Mötesanteckningar"
 		}
 	},

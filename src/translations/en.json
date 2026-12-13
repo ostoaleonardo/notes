@@ -586,12 +586,6 @@
 			"message": "This will permanently delete this template from your device."
 		},
 		"placeholders": {
-			"title": "Note title",
-			"view": "View available variables",
-			"heading": "Available variables",
-			"date": "Current date",
-			"time": "Current time",
-			"example": "e.g. {{value}}",
 			"title_example": "Meeting notes"
 		}
 	},

@@ -645,12 +645,6 @@
 			"message": "Questo modello verrà eliminato definitivamente dal tuo dispositivo."
 		},
 		"placeholders": {
-			"title": "Titolo della nota",
-			"view": "Mostra le variabili disponibili",
-			"heading": "Variabili disponibili",
-			"date": "Data corrente",
-			"time": "Ora corrente",
-			"example": "es. {{value}}",
 			"title_example": "Appunti della riunione"
 		}
 	},

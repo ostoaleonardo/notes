@@ -6,7 +6,6 @@ import { useLatestRef } from '@/ui/hooks/use-latest-ref'
 import { EditorShell } from '@/features/editor/native/screens/notes/editor-shell'
 import { TemplateEditorForm } from '@/features/templates/screens/templates/template-editor-form'
 import { TemplateVariablesSheet } from '@/features/templates/screens/templates/template-variables-sheet'
-import { TemplatePlaceholdersDialog } from '@/features/templates/screens/templates/template-placeholders-dialog'
 import { LoadingOverlay } from '@/ui/layout'
 import { ConfirmDialog } from '@/shared/components/confirm-dialog'
 import { FormatTokenSheet } from '@/shared/components/format-token-sheet'
@@ -53,7 +52,6 @@ export const TemplateScreen = () => {
     const [name, setName] = useState('')
     const [content, setContent] = useState('')
     const [mode, setMode] = useState(EDITOR_MODES.LIVE)
-    const [placeholdersVisible, setPlaceholdersVisible] = useState(false)
     const [deleteDialogVisible, setDeleteDialogVisible] = useState(false)
     const [tokensVisible, setTokensVisible] = useState(false)
     const [variablesVisible, setVariablesVisible] = useState(false)
@@ -113,13 +111,9 @@ export const TemplateScreen = () => {
     const onOpenDeleteDialog = useCallback(() => setDeleteDialogVisible(true), [])
     const onCloseDeleteDialog = useCallback(() => setDeleteDialogVisible(false), [])
 
-    const onOpenPlaceholders = useCallback(() => setPlaceholdersVisible(true), [])
-    const onClosePlaceholders = useCallback(() => setPlaceholdersVisible(false), [])
-
     const toggleProps = useMemo(() => ({
-        onOpenPlaceholders,
         onOpenDeleteDialog
-    }), [onOpenPlaceholders, onOpenDeleteDialog])
+    }), [onOpenDeleteDialog])
 
     const loadTemplate = useEffectEvent((isCancelled) => {
         getTemplate(filename)
@@ -180,11 +174,6 @@ export const TemplateScreen = () => {
             versionHistory={versionHistory}
             sheets={(
                 <>
-                    <TemplatePlaceholdersDialog
-                        visible={placeholdersVisible}
-                        onDismiss={onClosePlaceholders}
-                    />
-
                     {tokensVisible && <FormatTokenSheet onClose={onCloseTokens} />}
 
                     {variablesVisible && (
