@@ -13,6 +13,7 @@ mod records;
 mod repository;
 mod search;
 mod source;
+mod state;
 mod sync;
 mod templates;
 #[cfg(test)]

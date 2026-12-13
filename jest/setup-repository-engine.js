@@ -234,6 +234,10 @@ jest.mock('repository-engine', () => {
                 return (previous ? candidates.at(-1) : candidates[0]) || ''
             }),
             splitTitlePath: (formatted) => formatted.split('/'),
+            stateNormalize: (name, json) => require('../jest/core-state').stateNormalize(name, json),
+            stateApply: (name, json, action) => (
+                require('../jest/core-state').stateApply(name, json, action)
+            ),
             checkTitleFormat: jest.fn(() => ''),
             renderTemplate: (content, title) => content.replace(/\{\{\s*title\s*\}\}/g, title),
             sanitizeAttachmentFolder: jest.fn(),

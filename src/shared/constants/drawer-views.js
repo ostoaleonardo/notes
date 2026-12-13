@@ -12,8 +12,6 @@ export const DRAWER_VIEW_LABELS = {
     [DRAWER_VIEWS.FILES]: 'drawer.files'
 }
 
-export const DEFAULT_DRAWER_VIEW = DRAWER_VIEWS.NOTES
-
 export const DRAWER_ITEM_TYPES = {
     REPOSITORY: 'repository',
     NOTE: 'note',

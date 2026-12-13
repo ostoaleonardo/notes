@@ -1,5 +1,6 @@
 use engine::repository::FsRepository;
 use engine::state::RepositoryState;
+use engine::state::documents::apply;
 use serde_json::{Value, json};
 use std::sync::Arc;
 use std::time::Instant;
@@ -58,4 +59,27 @@ fn times_reading_and_renaming_over_the_state_files() {
 		state.rewrite_paths(from, to).unwrap();
 	}
 	println!("rename rewrite {:?}", start.elapsed() / ROUNDS);
+}
+
+#[test]
+#[ignore]
+fn times_one_action_over_each_document() {
+	let [pinned, recents, drawer, daily, _] = documents();
+	let actions = [
+		(pinned, r#"{"type":"setPaths","paths":["a.md"],"now":1}"#),
+		(recents, r#"{"type":"register","path":"a.md"}"#),
+		(drawer, r#"{"type":"set","view":"tags"}"#),
+		(daily, r#"{"type":"set","format":"YYYY"}"#),
+	];
+
+	for ((name, document), action) in actions {
+		let json = document.to_string();
+		let start = Instant::now();
+
+		for _ in 0..ROUNDS {
+			apply(name, &json, action).unwrap();
+		}
+
+		println!("apply {name} {:?}", start.elapsed() / ROUNDS);
+	}
 }

@@ -1,0 +1,603 @@
+[
+	{
+		"name": "pins a note at the end",
+		"file": "pinned.json",
+		"document": [
+			{
+				"type": "file",
+				"ctime": 1,
+				"path": "a.md"
+			}
+		],
+		"action": {
+			"type": "setPaths",
+			"paths": [
+				"a.md",
+				"b.md"
+			],
+			"now": 9
+		},
+		"expected": [
+			{
+				"type": "file",
+				"ctime": 1,
+				"path": "a.md"
+			},
+			{
+				"type": "file",
+				"ctime": 9,
+				"path": "b.md"
+			}
+		]
+	},
+	{
+		"name": "unpins a note",
+		"file": "pinned.json",
+		"document": [
+			{
+				"type": "file",
+				"ctime": 1,
+				"path": "a.md"
+			},
+			{
+				"type": "file",
+				"ctime": 1,
+				"path": "b.md"
+			}
+		],
+		"action": {
+			"type": "setPaths",
+			"paths": [
+				"b.md"
+			],
+			"now": 9
+		},
+		"expected": [
+			{
+				"type": "file",
+				"ctime": 1,
+				"path": "b.md"
+			}
+		]
+	},
+	{
+		"name": "keeps folders and headings",
+		"file": "pinned.json",
+		"document": [
+			{
+				"type": "folder",
+				"path": "Work"
+			},
+			{
+				"type": "file",
+				"path": "a.md",
+				"subpath": "#x"
+			},
+			{
+				"type": "file",
+				"ctime": 1,
+				"path": "a.md"
+			}
+		],
+		"action": {
+			"type": "setPaths",
+			"paths": [],
+			"now": 9
+		},
+		"expected": [
+			{
+				"type": "folder",
+				"path": "Work"
+			},
+			{
+				"type": "file",
+				"path": "a.md",
+				"subpath": "#x"
+			}
+		]
+	},
+	{
+		"name": "ignores an unchanged selection",
+		"file": "pinned.json",
+		"document": [
+			{
+				"type": "file",
+				"ctime": 1,
+				"path": "a.md"
+			}
+		],
+		"action": {
+			"type": "setPaths",
+			"paths": [
+				"a.md"
+			],
+			"now": 9
+		},
+		"expected": null
+	},
+	{
+		"name": "pins each path once",
+		"file": "pinned.json",
+		"document": [],
+		"action": {
+			"type": "setPaths",
+			"paths": [
+				"a.md",
+				"a.md"
+			],
+			"now": 9
+		},
+		"expected": [
+			{
+				"type": "file",
+				"ctime": 9,
+				"path": "a.md"
+			}
+		]
+	},
+	{
+		"name": "puts the opened note first",
+		"file": "recents.json",
+		"document": {
+			"extra": 1,
+			"active": "a.md",
+			"recents": [
+				"a.md",
+				"b.md"
+			]
+		},
+		"action": {
+			"type": "register",
+			"path": "b.md"
+		},
+		"expected": {
+			"extra": 1,
+			"active": "b.md",
+			"recents": [
+				"b.md",
+				"a.md"
+			]
+		}
+	},
+	{
+		"name": "keeps the latest ten notes",
+		"file": "recents.json",
+		"document": {
+			"active": "",
+			"recents": [
+				"n0.md",
+				"n1.md",
+				"n2.md",
+				"n3.md",
+				"n4.md",
+				"n5.md",
+				"n6.md",
+				"n7.md",
+				"n8.md",
+				"n9.md"
+			]
+		},
+		"action": {
+			"type": "register",
+			"path": "new.md"
+		},
+		"expected": {
+			"active": "new.md",
+			"recents": [
+				"new.md",
+				"n0.md",
+				"n1.md",
+				"n2.md",
+				"n3.md",
+				"n4.md",
+				"n5.md",
+				"n6.md",
+				"n7.md",
+				"n8.md"
+			]
+		}
+	},
+	{
+		"name": "ignores the note already on top",
+		"file": "recents.json",
+		"document": {
+			"active": "a.md",
+			"recents": [
+				"a.md"
+			]
+		},
+		"action": {
+			"type": "register",
+			"path": "a.md"
+		},
+		"expected": null
+	},
+	{
+		"name": "removes a recent note",
+		"file": "recents.json",
+		"document": {
+			"active": "a.md",
+			"recents": [
+				"a.md",
+				"b.md"
+			]
+		},
+		"action": {
+			"type": "remove",
+			"path": "a.md"
+		},
+		"expected": {
+			"active": "a.md",
+			"recents": [
+				"b.md"
+			]
+		}
+	},
+	{
+		"name": "clears the recent notes",
+		"file": "recents.json",
+		"document": {
+			"active": "a.md",
+			"recents": [
+				"a.md"
+			]
+		},
+		"action": {
+			"type": "clear"
+		},
+		"expected": {
+			"active": "a.md",
+			"recents": []
+		}
+	},
+	{
+		"name": "forgets the open note",
+		"file": "recents.json",
+		"document": {
+			"active": "a.md",
+			"recents": [
+				"a.md"
+			]
+		},
+		"action": {
+			"type": "clearActive"
+		},
+		"expected": {
+			"active": "",
+			"recents": [
+				"a.md"
+			]
+		}
+	},
+	{
+		"name": "changes the sort",
+		"file": "drawer.json",
+		"document": {
+			"sort": "name-asc",
+			"tagSort": "name-asc",
+			"view": "notes",
+			"collapsed": []
+		},
+		"action": {
+			"type": "set",
+			"sort": "modified-desc"
+		},
+		"expected": {
+			"sort": "modified-desc",
+			"tagSort": "name-asc",
+			"view": "notes",
+			"collapsed": []
+		}
+	},
+	{
+		"name": "changes the view and the tag sort",
+		"file": "drawer.json",
+		"document": {
+			"sort": "name-asc",
+			"tagSort": "name-asc",
+			"view": "notes",
+			"collapsed": []
+		},
+		"action": {
+			"type": "set",
+			"view": "tags",
+			"tagSort": "count-desc"
+		},
+		"expected": {
+			"sort": "name-asc",
+			"tagSort": "count-desc",
+			"view": "tags",
+			"collapsed": []
+		}
+	},
+	{
+		"name": "rejects an unknown view",
+		"file": "drawer.json",
+		"document": {
+			"sort": "name-asc",
+			"tagSort": "name-asc",
+			"view": "notes",
+			"collapsed": []
+		},
+		"action": {
+			"type": "set",
+			"view": "nope"
+		},
+		"expected": null
+	},
+	{
+		"name": "stores the collapsed folders",
+		"file": "drawer.json",
+		"document": {
+			"sort": "name-asc",
+			"tagSort": "name-asc",
+			"view": "notes",
+			"collapsed": []
+		},
+		"action": {
+			"type": "setCollapsed",
+			"paths": [
+				"Templates/A"
+			]
+		},
+		"expected": {
+			"sort": "name-asc",
+			"tagSort": "name-asc",
+			"view": "notes",
+			"collapsed": [
+				"Templates/A"
+			]
+		}
+	},
+	{
+		"name": "saves a trimmed search on top",
+		"file": "searches.json",
+		"document": {
+			"sort": "name-asc",
+			"matchCase": false,
+			"moreContext": false,
+			"saved": [
+				{
+					"query": "a",
+					"matchCase": false
+				}
+			],
+			"recent": []
+		},
+		"action": {
+			"type": "toggleSaved",
+			"query": " b ",
+			"matchCase": true
+		},
+		"expected": {
+			"sort": "name-asc",
+			"matchCase": false,
+			"moreContext": false,
+			"saved": [
+				{
+					"query": "b",
+					"matchCase": true
+				},
+				{
+					"query": "a",
+					"matchCase": false
+				}
+			],
+			"recent": []
+		}
+	},
+	{
+		"name": "removes a saved search when toggled again",
+		"file": "searches.json",
+		"document": {
+			"sort": "name-asc",
+			"matchCase": false,
+			"moreContext": false,
+			"saved": [
+				{
+					"query": "a",
+					"matchCase": false
+				}
+			],
+			"recent": []
+		},
+		"action": {
+			"type": "toggleSaved",
+			"query": "a",
+			"matchCase": true
+		},
+		"expected": {
+			"sort": "name-asc",
+			"matchCase": false,
+			"moreContext": false,
+			"saved": [],
+			"recent": []
+		}
+	},
+	{
+		"name": "ignores a blank search",
+		"file": "searches.json",
+		"document": {
+			"sort": "name-asc",
+			"matchCase": false,
+			"moreContext": false,
+			"saved": [],
+			"recent": []
+		},
+		"action": {
+			"type": "toggleSaved",
+			"query": "  ",
+			"matchCase": false
+		},
+		"expected": null
+	},
+	{
+		"name": "removes a saved search",
+		"file": "searches.json",
+		"document": {
+			"sort": "name-asc",
+			"matchCase": false,
+			"moreContext": false,
+			"saved": [
+				{
+					"query": "a",
+					"matchCase": false
+				},
+				{
+					"query": "b",
+					"matchCase": false
+				}
+			],
+			"recent": []
+		},
+		"action": {
+			"type": "removeSaved",
+			"query": "a"
+		},
+		"expected": {
+			"sort": "name-asc",
+			"matchCase": false,
+			"moreContext": false,
+			"saved": [
+				{
+					"query": "b",
+					"matchCase": false
+				}
+			],
+			"recent": []
+		}
+	},
+	{
+		"name": "keeps the latest five searches",
+		"file": "searches.json",
+		"document": {
+			"sort": "name-asc",
+			"matchCase": false,
+			"moreContext": false,
+			"saved": [],
+			"recent": [
+				"q0",
+				"q1",
+				"q2",
+				"q3",
+				"q4"
+			]
+		},
+		"action": {
+			"type": "registerRecent",
+			"query": "new"
+		},
+		"expected": {
+			"sort": "name-asc",
+			"matchCase": false,
+			"moreContext": false,
+			"saved": [],
+			"recent": [
+				"new",
+				"q0",
+				"q1",
+				"q2",
+				"q3"
+			]
+		}
+	},
+	{
+		"name": "ignores an empty search",
+		"file": "searches.json",
+		"document": {
+			"sort": "name-asc",
+			"matchCase": false,
+			"moreContext": false,
+			"saved": [],
+			"recent": []
+		},
+		"action": {
+			"type": "registerRecent",
+			"query": ""
+		},
+		"expected": null
+	},
+	{
+		"name": "removes a recent search",
+		"file": "searches.json",
+		"document": {
+			"sort": "name-asc",
+			"matchCase": false,
+			"moreContext": false,
+			"saved": [],
+			"recent": [
+				"a",
+				"b"
+			]
+		},
+		"action": {
+			"type": "removeRecent",
+			"query": "a"
+		},
+		"expected": {
+			"sort": "name-asc",
+			"matchCase": false,
+			"moreContext": false,
+			"saved": [],
+			"recent": [
+				"b"
+			]
+		}
+	},
+	{
+		"name": "changes the search options",
+		"file": "searches.json",
+		"document": {
+			"sort": "name-asc",
+			"matchCase": false,
+			"moreContext": false,
+			"saved": [],
+			"recent": []
+		},
+		"action": {
+			"type": "set",
+			"sort": "name-desc",
+			"matchCase": true,
+			"moreContext": true
+		},
+		"expected": {
+			"sort": "name-desc",
+			"matchCase": true,
+			"moreContext": true,
+			"saved": [],
+			"recent": []
+		}
+	},
+	{
+		"name": "changes only the given daily note setting",
+		"file": "daily-notes.json",
+		"document": {
+			"folder": "Daily",
+			"format": "YYYY-MM-DD",
+			"template": ""
+		},
+		"action": {
+			"type": "set",
+			"format": "YYYY"
+		},
+		"expected": {
+			"folder": "Daily",
+			"format": "YYYY",
+			"template": ""
+		}
+	},
+	{
+		"name": "ignores the same daily note settings",
+		"file": "daily-notes.json",
+		"document": {
+			"folder": "Daily",
+			"format": "YYYY-MM-DD",
+			"template": ""
+		},
+		"action": {
+			"type": "set",
+			"folder": "Daily"
+		},
+		"expected": null
+	}
+]

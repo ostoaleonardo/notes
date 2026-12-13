@@ -1,7 +1,10 @@
-use super::fields::{object, text, texts};
-use super::{PathDocument, StateDocument};
-use crate::state::constants::{RECENTS_ACTIVE_FIELD, RECENTS_FILE, RECENTS_LIST_FIELD};
+use super::fields::{object, push_front, text, texts};
+use super::{PathDocument, StateActions, StateDocument};
+use crate::state::constants::{
+	RECENT_NOTES_LIMIT, RECENTS_ACTIVE_FIELD, RECENTS_FILE, RECENTS_LIST_FIELD,
+};
 use crate::state::paths::{rewrite_list_field, rewrite_text_field};
+use serde::Deserialize;
 use serde_json::{Map, Value};
 
 pub struct Recents {
@@ -30,6 +33,31 @@ impl StateDocument for Recents {
 		document.insert(RECENTS_LIST_FIELD.to_string(), self.recents.into());
 
 		Value::Object(document)
+	}
+}
+
+#[derive(Deserialize)]
+#[serde(tag = "type", rename_all = "camelCase")]
+pub enum RecentsAction {
+	Register { path: String },
+	Remove { path: String },
+	Clear,
+	ClearActive,
+}
+
+impl StateActions for Recents {
+	type Action = RecentsAction;
+
+	fn apply(&mut self, action: Self::Action) {
+		match action {
+			RecentsAction::Register { path } => {
+				push_front(&mut self.recents, path.clone(), RECENT_NOTES_LIMIT);
+				self.active = path;
+			}
+			RecentsAction::Remove { path } => self.recents.retain(|entry| *entry != path),
+			RecentsAction::Clear => self.recents.clear(),
+			RecentsAction::ClearActive => self.active.clear(),
+		}
 	}
 }
 

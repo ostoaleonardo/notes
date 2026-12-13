@@ -1,60 +1,55 @@
 import { useCallback } from 'react'
 
 import { useRepositoryStateFile } from '@/shared/hooks/use-repository-state-file'
-import {
-    isSameSearches,
-    parseSearches,
-    registerRecentSearch,
-    removeRecentSearch,
-    removeSavedSearch,
-    serializeSearches,
-    toggleSavedSearch
-} from '@/features/search/utils/searches-state'
+import { applyStateAction, stateCodec } from '@/shared/utils/state-document'
 
 import { LOG_MESSAGES } from '@/shared/constants/log-messages'
-import { RECENT_SEARCHES_LIMIT } from '@/shared/constants/default-values'
+import { STATE_ACTIONS } from '@/shared/constants/state-actions'
 import { STATE_FILES } from '@/shared/constants/repository-state'
 
 const FALLBACK = {}
+const CODEC = stateCodec(STATE_FILES.SEARCHES)
 
 export function useSearches() {
     const { model, update } = useRepositoryStateFile({
         file: STATE_FILES.SEARCHES,
         fallback: FALLBACK,
-        parse: parseSearches,
-        serialize: serializeSearches,
-        isSame: isSameSearches,
+        ...CODEC,
         readError: LOG_MESSAGES.ERROR_READING_SEARCHES,
         saveError: LOG_MESSAGES.ERROR_SAVING_SEARCHES
     })
 
-    const toggleSaved = useCallback((query, matchCase) => {
-        update((current) => toggleSavedSearch(current, query, matchCase))
+    const dispatch = useCallback((action) => {
+        update((current) => applyStateAction(STATE_FILES.SEARCHES, current, action))
     }, [update])
+
+    const toggleSaved = useCallback((query, matchCase) => {
+        dispatch({ type: STATE_ACTIONS.TOGGLE_SAVED, query, matchCase })
+    }, [dispatch])
 
     const removeSaved = useCallback((query) => {
-        update((current) => removeSavedSearch(current, query))
-    }, [update])
+        dispatch({ type: STATE_ACTIONS.REMOVE_SAVED, query })
+    }, [dispatch])
 
     const registerRecent = useCallback((query) => {
-        update((current) => registerRecentSearch(current, query, RECENT_SEARCHES_LIMIT))
-    }, [update])
+        dispatch({ type: STATE_ACTIONS.REGISTER_RECENT, query })
+    }, [dispatch])
 
     const removeRecent = useCallback((query) => {
-        update((current) => removeRecentSearch(current, query))
-    }, [update])
+        dispatch({ type: STATE_ACTIONS.REMOVE_RECENT, query })
+    }, [dispatch])
 
     const setSort = useCallback((sort) => {
-        update((current) => ({ ...current, sort }))
-    }, [update])
+        dispatch({ type: STATE_ACTIONS.SET, sort })
+    }, [dispatch])
 
     const setMatchCase = useCallback((matchCase) => {
-        update((current) => ({ ...current, matchCase }))
-    }, [update])
+        dispatch({ type: STATE_ACTIONS.SET, matchCase })
+    }, [dispatch])
 
     const setMoreContext = useCallback((moreContext) => {
-        update((current) => ({ ...current, moreContext }))
-    }, [update])
+        dispatch({ type: STATE_ACTIONS.SET, moreContext })
+    }, [dispatch])
 
     return {
         saved: model.saved,

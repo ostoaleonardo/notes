@@ -1,10 +1,13 @@
-use super::StateDocument;
-use super::fields::{array, is_true, object, one_of, text, texts};
+use super::fields::{
+	array, assign, assign_allowed, is_true, object, one_of, push_front, text, texts,
+};
+use super::{StateActions, StateDocument};
 use crate::state::constants::{
-	DEFAULT_NOTE_SORT, NOTE_SORTS, SEARCHES_FILE, SEARCHES_MATCH_CASE_FIELD,
+	DEFAULT_NOTE_SORT, NOTE_SORTS, RECENT_SEARCHES_LIMIT, SEARCHES_FILE, SEARCHES_MATCH_CASE_FIELD,
 	SEARCHES_MORE_CONTEXT_FIELD, SEARCHES_QUERY_FIELD, SEARCHES_RECENT_FIELD, SEARCHES_SAVED_FIELD,
 	SEARCHES_SORT_FIELD,
 };
+use serde::Deserialize;
 use serde_json::{Map, Value};
 
 pub struct SavedSearch {
@@ -89,5 +92,86 @@ impl StateDocument for Searches {
 		document.insert(SEARCHES_RECENT_FIELD.to_string(), self.recent.into());
 
 		Value::Object(document)
+	}
+}
+
+#[derive(Deserialize)]
+#[serde(
+	tag = "type",
+	rename_all = "camelCase",
+	rename_all_fields = "camelCase"
+)]
+pub enum SearchesAction {
+	ToggleSaved {
+		query: String,
+		match_case: bool,
+	},
+	RemoveSaved {
+		query: String,
+	},
+	RegisterRecent {
+		query: String,
+	},
+	RemoveRecent {
+		query: String,
+	},
+	Set {
+		sort: Option<String>,
+		match_case: Option<bool>,
+		more_context: Option<bool>,
+	},
+}
+
+impl Searches {
+	fn toggle_saved(&mut self, query: &str, match_case: bool) {
+		let query = query.trim();
+
+		if query.is_empty() {
+			return;
+		}
+
+		let count = self.saved.len();
+
+		self.saved.retain(|entry| entry.query != query);
+
+		if self.saved.len() == count {
+			self.saved.insert(
+				0,
+				SavedSearch {
+					query: query.to_string(),
+					match_case,
+				},
+			);
+		}
+	}
+}
+
+impl StateActions for Searches {
+	type Action = SearchesAction;
+
+	fn apply(&mut self, action: Self::Action) {
+		match action {
+			SearchesAction::ToggleSaved { query, match_case } => {
+				self.toggle_saved(&query, match_case);
+			}
+			SearchesAction::RemoveSaved { query } => {
+				self.saved.retain(|entry| entry.query != query);
+			}
+			SearchesAction::RegisterRecent { query } => {
+				if !query.is_empty() {
+					push_front(&mut self.recent, query, RECENT_SEARCHES_LIMIT);
+				}
+			}
+			SearchesAction::RemoveRecent { query } => self.recent.retain(|entry| *entry != query),
+			SearchesAction::Set {
+				sort,
+				match_case,
+				more_context,
+			} => {
+				assign_allowed(&mut self.sort, sort, &NOTE_SORTS);
+				assign(&mut self.match_case, match_case);
+				assign(&mut self.more_context, more_context);
+			}
+		}
 	}
 }

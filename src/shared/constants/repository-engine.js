@@ -72,6 +72,8 @@ export const REPOSITORY_ENGINE_METHODS = [
     'searchStep',
     'searchWarm',
     'stateDelete',
+    'stateNormalize',
+    'stateApply',
     'stateRead',
     'stateWrite',
     'storageRoots',

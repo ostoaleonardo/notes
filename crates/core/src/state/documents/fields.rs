@@ -37,3 +37,21 @@ pub fn one_of(value: Option<Value>, allowed: &[&str], fallback: &str) -> String 
 pub fn is_true(value: Option<&Value>) -> bool {
 	value == Some(&Value::Bool(true))
 }
+
+pub fn push_front(values: &mut Vec<String>, value: String, limit: usize) {
+	values.retain(|entry| *entry != value);
+	values.insert(0, value);
+	values.truncate(limit);
+}
+
+pub fn assign_allowed(target: &mut String, value: Option<String>, allowed: &[&str]) {
+	if let Some(value) = value.filter(|value| allowed.contains(&value.as_str())) {
+		*target = value;
+	}
+}
+
+pub fn assign<T>(target: &mut T, value: Option<T>) {
+	if let Some(value) = value {
+		*target = value;
+	}
+}

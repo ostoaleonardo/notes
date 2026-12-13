@@ -33,6 +33,10 @@ fn state_path(name: &str) -> Result<String> {
 	Ok(format!("{NOTES_FOLDER}{PATH_SEPARATOR}{name}"))
 }
 
+fn invalid_json() -> Error {
+	Error::Io(io::Error::new(ErrorKind::InvalidData, ERROR_INVALID_JSON))
+}
+
 impl RepositoryState {
 	pub fn new(repository: Arc<dyn RepositoryFiles>) -> Self {
 		Self {
@@ -66,8 +70,7 @@ impl RepositoryState {
 	pub fn write(&self, name: &str, json: &str) -> Result<()> {
 		let path = state_path(name)?;
 
-		serde_json::from_str::<Value>(json)
-			.map_err(|_| Error::Io(io::Error::new(ErrorKind::InvalidData, ERROR_INVALID_JSON)))?;
+		serde_json::from_str::<Value>(json).map_err(|_| invalid_json())?;
 
 		let _lock = self.lock();
 

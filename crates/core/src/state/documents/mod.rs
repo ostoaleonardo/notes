@@ -1,6 +1,7 @@
 mod daily_notes;
 mod drawer;
 mod fields;
+mod operations;
 mod pinned;
 mod recents;
 mod repository;
@@ -8,11 +9,13 @@ mod searches;
 
 pub use daily_notes::DailyNotes;
 pub use drawer::Drawer;
+pub use operations::{apply, normalize};
 pub use pinned::Pinned;
 pub use recents::Recents;
 pub use repository::RepositorySettings;
 pub use searches::{SavedSearch, Searches};
 
+use serde::de::DeserializeOwned;
 use serde_json::Value;
 
 pub trait PathDocument {
@@ -27,6 +30,12 @@ pub trait StateDocument {
 	fn parse(value: Value) -> Self;
 
 	fn into_value(self) -> Value;
+}
+
+pub trait StateActions: StateDocument {
+	type Action: DeserializeOwned;
+
+	fn apply(&mut self, action: Self::Action);
 }
 
 pub type Rewrite = fn(&mut Value, &str, &str) -> bool;

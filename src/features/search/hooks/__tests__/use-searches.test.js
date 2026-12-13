@@ -2,7 +2,7 @@ import { act, renderHook, waitFor } from '@testing-library/react-native'
 
 import { useSearches } from '../use-searches'
 
-import { RECENT_SEARCHES_LIMIT } from '@/shared/constants/default-values'
+import { RECENT_SEARCHES_LIMIT } from '../../../../../jest/core-state'
 
 const mockFileStorage = {
     readState: jest.fn(),
