@@ -6,6 +6,7 @@ import { SelectOption } from './select-option'
 import { SettingSelectOption } from './setting-select-option'
 import { Dialog } from '@/ui/dialog'
 import { FilledButton } from '@/ui/button/filled-button'
+import { TextButton } from '@/ui/button/text-button'
 import { PositionGroup } from '@/ui/position-group'
 import { FilledTextField } from '@/ui/input/filled-text-field'
 
@@ -59,6 +60,8 @@ export const AttachmentsOption = () => {
         setDialogVisible(true)
     }
 
+    const onCloseDialog = () => setDialogVisible(false)
+
     const onSaveFolder = () => {
         updateSettings({
             attachmentFolderPath: encodeAttachmentPath({
@@ -99,7 +102,12 @@ export const AttachmentsOption = () => {
             <Dialog
                 title={t('settings.attachments.folder')}
                 visible={dialogVisible}
-                onDismiss={() => setDialogVisible(false)}
+                onDismiss={onCloseDialog}
+                dismiss={(
+                    <TextButton onPress={onCloseDialog}>
+                        {t('button.cancel')}
+                    </TextButton>
+                )}
                 confirm={(
                     <FilledButton onPress={onSaveFolder}>
                         {t('button.update')}

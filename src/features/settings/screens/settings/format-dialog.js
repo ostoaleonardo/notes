@@ -6,6 +6,7 @@ import { fillMaxWidth } from '@expo/ui/jetpack-compose/modifiers'
 import { Dialog } from '@/ui/dialog'
 import { DialogText } from '@/ui/dialog-text'
 import { FilledButton } from '@/ui/button/filled-button'
+import { TextButton } from '@/ui/button/text-button'
 import { FilledTextField } from '@/ui/input/filled-text-field'
 
 import { useLanguage } from '@/shared/hooks/use-language'
@@ -38,6 +39,11 @@ export const FormatDialog = ({
             visible
             title={title}
             onDismiss={onDismiss}
+            dismiss={(
+                <TextButton onPress={onDismiss}>
+                    {t('button.cancel')}
+                </TextButton>
+            )}
             confirm={(
                 <FilledButton
                     disabled={Boolean(issue)}

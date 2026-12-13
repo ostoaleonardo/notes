@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 
 import { Dialog } from '@/ui/dialog'
 import { FilledButton } from '@/ui/button/filled-button'
+import { TextButton } from '@/ui/button/text-button'
 import { FilledTextField } from '@/ui/input/filled-text-field'
 
 import { useEditDialogInput } from '@/shared/hooks/use-dialog-input'
@@ -57,6 +58,11 @@ export const RenameFolderDialog = ({
             visible={visible}
             onDismiss={onDismiss}
             locked={updating}
+            dismiss={(
+                <TextButton disabled={updating} onPress={onDismiss}>
+                    {t('button.cancel')}
+                </TextButton>
+            )}
             confirm={(
                 <FilledButton
                     loading={updating}
