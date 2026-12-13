@@ -13,9 +13,10 @@ pub use constants::{DEFAULT_DATE_FORMAT, DEFAULT_TIME_FORMAT, PARTS_LEN};
 use crate::names::{has_illegal_chars, is_clean_name, sanitize_filename};
 use constants::{
 	ASCII_COMMA, CENTURY, CENTURY_YEARS, CIVIL_EPOCH_SHIFT, CIVIL_ERA_YEARS, CIVIL_MONTH_BIAS,
-	CIVIL_MONTH_DAYS, CIVIL_MONTH_SPAN, DAY_OF_YEAR_WIDTH, DAYS_IN_MONTH, DAYS_PER_ERA,
-	DAYS_PER_YEAR, DECIMAL_RADIX, ERA_ORDINAL_LEN, ERA_ORDINAL_PERIOD, ESCAPE_CLOSE, ESCAPE_OPEN,
-	FEBRUARY, HOURS_PER_DAY, HOURS_PER_HALF_DAY, ISO_SUNDAY, LEAP_CENTURY_CYCLE, LEAP_CYCLE,
+	CIVIL_MONTH_DAYS, CIVIL_MONTH_SPAN, DAY_OF_YEAR_WIDTH, DAYS_IN_COMMON_YEAR, DAYS_IN_LEAP_YEAR,
+	DAYS_IN_MONTH, DAYS_PER_ERA, DAYS_PER_WEEK, DAYS_PER_YEAR, DECIMAL_RADIX, EPOCH_WEEKDAY,
+	ERA_ORDINAL_LEN, ERA_ORDINAL_PERIOD, ESCAPE_CLOSE, ESCAPE_OPEN, FEBRUARY, HOURS_PER_DAY,
+	HOURS_PER_HALF_DAY, ISO_SUNDAY, ISO_WEEK_DOW, ISO_WEEK_DOY, LEAP_CENTURY_CYCLE, LEAP_CYCLE,
 	LEAP_CYCLE_YEARS, MARCH_SHIFT, MAX_OFFSET_MINUTES, MILLIS_PER_SECOND, MILLIS_PER_SECOND_WIDE,
 	MILLISECOND_DIGITS, MINUTES_PER_HOUR, MONTH_KEY_FACTOR, MONTHS_PER_QUARTER, MONTHS_PER_YEAR,
 	OFFSET_SEPARATOR, PAD_WIDTH, PATH_SEPARATOR, SECONDS_PER_DAY, SECONDS_PER_HOUR,
@@ -188,6 +189,74 @@ fn fraction(millisecond: u32, digits: usize) -> String {
 	format!("{value:0digits$}")
 }
 
+fn weekday_of(year: i32, month: u32, day: u32) -> i32 {
+	(days_from_civil(year, month, day) + EPOCH_WEEKDAY).rem_euclid(DAYS_PER_WEEK) as i32
+}
+
+fn days_in_year(year: i32) -> i32 {
+	if is_leap_year(year) {
+		DAYS_IN_LEAP_YEAR
+	} else {
+		DAYS_IN_COMMON_YEAR
+	}
+}
+
+fn first_week_offset(year: i32, dow: i32, doy: i32) -> i32 {
+	let first_day = DAYS_PER_WEEK as i32 + dow - doy;
+	let weekday = weekday_of(year, 1, first_day.max(1) as u32);
+	let local_weekday = (DAYS_PER_WEEK as i32 + weekday - dow).rem_euclid(DAYS_PER_WEEK as i32);
+
+	-local_weekday + first_day - 1
+}
+
+fn weeks_in_year(year: i32, dow: i32, doy: i32) -> i32 {
+	let offset = first_week_offset(year, dow, doy);
+	let next = first_week_offset(year + 1, dow, doy);
+
+	(days_in_year(year) - offset + next) / DAYS_PER_WEEK as i32
+}
+
+fn week_of_year(moment: &Moment, dow: i32, doy: i32) -> (i32, i32) {
+	let offset = first_week_offset(moment.year, dow, doy);
+	let week = (day_of_year(moment) as i32 - offset - 1).div_euclid(DAYS_PER_WEEK as i32) + 1;
+
+	if week < 1 {
+		let year = moment.year - 1;
+
+		return (week + weeks_in_year(year, dow, doy), year);
+	}
+
+	let weeks = weeks_in_year(moment.year, dow, doy);
+
+	if week > weeks {
+		return (week - weeks, moment.year + 1);
+	}
+
+	(week, moment.year)
+}
+
+fn iso_week(moment: &Moment) -> (i32, i32) {
+	week_of_year(moment, ISO_WEEK_DOW, ISO_WEEK_DOY)
+}
+
+fn locale_week(moment: &Moment, locale: &Locale) -> (i32, i32) {
+	week_of_year(moment, locale.week_dow, locale.week_doy)
+}
+
+fn week_ordinal(table: &[&str; 53], week: i32) -> String {
+	table[week as usize - 1].to_string()
+}
+
+fn week_year_text(year: i32, width: usize) -> String {
+	let value = if width == PAD_WIDTH {
+		year % YEAR_SHORT_MODULUS
+	} else {
+		year
+	};
+
+	format!("{value:0width$}")
+}
+
 fn half_day_hour(hour: u32) -> u32 {
 	match hour % HOURS_PER_HALF_DAY {
 		0 => HOURS_PER_HALF_DAY,
@@ -241,6 +310,17 @@ fn render(token: Token, moment: &Moment, locale: &Locale, in_format: bool) -> St
 			.to_string(),
 		Token::EraYear(width) => format!("{:0width$}", era_year(moment, locale)),
 		Token::EraYearOrdinal => era_ordinal(era_year(moment, locale), locale),
+		Token::IsoWeek => iso_week(moment).0.to_string(),
+		Token::IsoWeekPadded => format!("{:0PAD_WIDTH$}", iso_week(moment).0),
+		Token::IsoWeekOrdinal => week_ordinal(&locale.ordinal_iso_week, iso_week(moment).0),
+		Token::Week => locale_week(moment, locale).0.to_string(),
+		Token::WeekPadded => format!("{:0PAD_WIDTH$}", locale_week(moment, locale).0),
+		Token::WeekOrdinal => week_ordinal(&locale.ordinal_week, locale_week(moment, locale).0),
+		Token::IsoWeekYear(width) => week_year_text(iso_week(moment).1, width),
+		Token::WeekYear(width) => week_year_text(locale_week(moment, locale).1, width),
+		Token::LocaleWeekday => ((moment.weekday as i32 + DAYS_PER_WEEK as i32 - locale.week_dow)
+			% DAYS_PER_WEEK as i32)
+			.to_string(),
 		Token::Fraction(digits) => fraction(moment.millisecond, digits),
 		Token::Unix => epoch_millis(moment)
 			.div_euclid(MILLIS_PER_SECOND_WIDE)

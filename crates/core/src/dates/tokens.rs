@@ -29,6 +29,15 @@ pub(super) enum Token {
 	EraYear(usize),
 	EraYearOrdinal,
 	Fraction(usize),
+	IsoWeek,
+	IsoWeekPadded,
+	IsoWeekOrdinal,
+	Week,
+	WeekPadded,
+	WeekOrdinal,
+	IsoWeekYear(usize),
+	WeekYear(usize),
+	LocaleWeekday,
 	Unix,
 	UnixMillis,
 	Offset,
@@ -101,7 +110,7 @@ const fn spec(text: &'static str, token: Token, date: bool, read: Option<Read>) 
 	}
 }
 
-pub(super) const TOKENS: [TokenSpec; 56] = [
+pub(super) const TOKENS: [TokenSpec; 69] = [
 	spec(
 		"YYYY",
 		Token::Year,
@@ -186,6 +195,19 @@ pub(super) const TOKENS: [TokenSpec; 56] = [
 	spec("x", Token::UnixMillis, true, None),
 	spec("ZZ", Token::OffsetCompact, false, None),
 	spec("Z", Token::Offset, false, None),
+	spec("GGGGG", Token::IsoWeekYear(5), true, None),
+	spec("GGGG", Token::IsoWeekYear(4), true, None),
+	spec("GG", Token::IsoWeekYear(2), true, None),
+	spec("ggggg", Token::WeekYear(5), true, None),
+	spec("gggg", Token::WeekYear(4), true, None),
+	spec("gg", Token::WeekYear(2), true, None),
+	spec("WW", Token::IsoWeekPadded, true, None),
+	spec("Wo", Token::IsoWeekOrdinal, true, None),
+	spec("W", Token::IsoWeek, true, None),
+	spec("ww", Token::WeekPadded, true, None),
+	spec("wo", Token::WeekOrdinal, true, None),
+	spec("w", Token::Week, true, None),
+	spec("e", Token::LocaleWeekday, true, None),
 	spec("kk", Token::Hour1To24Padded, false, None),
 	spec("k", Token::Hour1To24, false, None),
 	spec("HH", Token::Hour24Padded, false, None),

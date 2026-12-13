@@ -358,6 +358,69 @@ mod calendar_tokens {
 	}
 }
 
+mod week_tokens {
+	use super::*;
+
+	fn on(year: i32, month: u32, day: u32, weekday: u32) -> Moment {
+		Moment::from_parts(&[
+			year,
+			month as i32,
+			day as i32,
+			12,
+			0,
+			0,
+			weekday as i32,
+			0,
+			0,
+		])
+		.expect("moment")
+	}
+
+	fn written(language: &str, moment: &Moment, pattern: &str) -> String {
+		format_date(moment, pattern, locale_for(language))
+	}
+
+	#[test]
+	fn numbers_iso_weeks_across_the_year_boundary() {
+		assert_eq!(
+			written("en", &on(2021, 1, 3, 0), "GGGG-[W]WW-E"),
+			"2020-W53-7"
+		);
+		assert_eq!(
+			written("en", &on(2024, 12, 30, 1), "GGGG-[W]WW-E"),
+			"2025-W01-1"
+		);
+		assert_eq!(
+			written("en", &on(2026, 1, 1, 4), "GGGG-WW GG"),
+			"2026-01 26"
+		);
+	}
+
+	#[test]
+	fn follows_the_first_day_of_the_week_of_each_language() {
+		let sunday = on(2021, 1, 3, 0);
+
+		assert_eq!(written("en", &sunday, "gggg w e"), "2021 2 0");
+		assert_eq!(written("es", &sunday, "gggg w e"), "2020 53 6");
+		assert_eq!(written("ar", &sunday, "gggg w e"), "٢٠٢١ ٢ ١");
+	}
+
+	#[test]
+	fn writes_the_week_ordinals_of_the_language() {
+		let day = on(2026, 12, 12, 6);
+
+		assert_eq!(written("en", &day, "Wo wo"), "50th 50th");
+		assert_eq!(written("fr", &day, "Wo"), "50e");
+	}
+
+	#[test]
+	fn pads_week_years_to_their_width() {
+		let day = on(2026, 12, 12, 6);
+
+		assert_eq!(written("en", &day, "GGGGG ggggg gg"), "02026 02026 26");
+	}
+}
+
 mod time_zone_tokens {
 	use super::*;
 

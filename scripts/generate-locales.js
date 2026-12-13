@@ -13,6 +13,7 @@ const ORACLE_PATTERNS = [
     'Do [de] MMMM', 'hh:mm A', 'YYYY/MM/DD',
     'Q', 'Qo', 'Mo', 'do', 'DDDo', 'DDD', 'DDDD', 'E', 'k', 'kk', 'dd', '[Q]Q-YYYY', 'DDDD/YYYY',
     'S', 'SS', 'SSS', 'SSSS', 'SSSSSSSSS', 'X', 'x', 'Z', 'ZZ', 'HH:mm:ss.SSS Z', 'YYYY-MM-DD[T]HH:mm:ssZZ',
+    'W', 'WW', 'Wo', 'w', 'ww', 'wo', 'GG', 'GGGG', 'GGGGG', 'gg', 'gggg', 'ggggg', 'e', 'gggg-[W]ww-e', 'GGGG-[W]WW-E',
     'N', 'NN', 'NNN', 'NNNN', 'NNNNN', 'y', 'yy', 'yyy', 'yyyy', 'yo', 'NNNN y', 'yo [year]'
 ]
 const ORACLE_YEAR_START = 2000
@@ -28,7 +29,9 @@ const EXTRA_ORACLE_DATES = [
     [2024, 11, 31, 23, 59, 59], [2023, 11, 31, 12, 0, 0], [2024, 1, 29, 0, 0, 0],
     [2019, 5, 15, 12, 0, 0], [2010, 4, 5, 12, 0, 0], [1980, 2, 3, 12, 0, 0],
     [1920, 1, 2, 12, 0, 0], [1890, 6, 7, 12, 0, 0], [1850, 0, 1, 12, 0, 0],
-    [40, 5, 5, 12, 0, 0], [1, 2, 3, 12, 0, 0]
+    [40, 5, 5, 12, 0, 0], [1, 2, 3, 12, 0, 0],
+    [2021, 0, 3, 12, 0, 0], [2020, 11, 31, 12, 0, 0], [2026, 0, 1, 12, 0, 0], [2027, 0, 3, 12, 0, 0],
+    [2018, 11, 31, 12, 0, 0], [2016, 0, 2, 12, 0, 0], [2015, 11, 31, 12, 0, 0], [2022, 0, 1, 12, 0, 0]
 ]
 const BUILT_IN_LOCALE = 'en'
 const MONTHS = 12
@@ -45,7 +48,10 @@ const ERA_YEAR_FACTOR = 10000
 const ERA_MONTH_FACTOR = 100
 const ERA_MIN = 'i32::MIN'
 const ERA_MAX = 'i32::MAX'
-const PERIODS = { MONTH: 'M', QUARTER: 'Q', DAY_OF_YEAR: 'DDD', WEEKDAY: 'd' }
+const WEEKS = 53
+const PERIODS = {
+    MONTH: 'M', QUARTER: 'Q', DAY_OF_YEAR: 'DDD', WEEKDAY: 'd', WEEK: 'w', ISO_WEEK: 'W'
+}
 const DIGITS = '0123456789'
 const COMMA = ','
 const REFERENCE_YEAR = 2023
@@ -81,7 +87,7 @@ const ENTRY_TEMPLATE = `\tLocale {
 \t\tweekdays_short: {{weekdays_short}},
 \t\tmeridiem_lower: {{meridiem_lower}},
 \t\tmeridiem_upper: {{meridiem_upper}},
-\t\tordinal_day: {{ordinal_day}},\n\t\tordinal_month: {{ordinal_month}},\n\t\tordinal_quarter: {{ordinal_quarter}},\n\t\tordinal_weekday: {{ordinal_weekday}},\n\t\tordinal_day_of_year: {{ordinal_day_of_year}},\n\t\tweekdays_min: {{weekdays_min}},\n\t\tordinal_era_year: {{ordinal_era_year}},\n\t\teras: &[\n{{eras}}\n\t\t],
+\t\tordinal_day: {{ordinal_day}},\n\t\tordinal_month: {{ordinal_month}},\n\t\tordinal_quarter: {{ordinal_quarter}},\n\t\tordinal_weekday: {{ordinal_weekday}},\n\t\tordinal_day_of_year: {{ordinal_day_of_year}},\n\t\tweekdays_min: {{weekdays_min}},\n\t\tweek_dow: {{week_dow}},\n\t\tweek_doy: {{week_doy}},\n\t\tordinal_week: {{ordinal_week}},\n\t\tordinal_iso_week: {{ordinal_iso_week}},\n\t\tordinal_era_year: {{ordinal_era_year}},\n\t\teras: &[\n{{eras}}\n\t\t],
 \t\tdigits: {{digits}},
 \t\tcomma: {{comma}},
 \t\tmonth_context: MonthContext::{{month_context}},
@@ -222,6 +228,10 @@ const describe = (code) => {
         ordinalWeekday: ordinals(data, PERIODS.WEEKDAY, WEEKDAYS, 0),
         ordinalDayOfYear: ordinals(data, PERIODS.DAY_OF_YEAR, DAYS_IN_LEAP_YEAR, 1),
         weekdaysMin: weekdayList((value) => data.weekdaysMin(value)),
+        weekDow: String(data.firstDayOfWeek()),
+        weekDoy: String(data.firstDayOfYear()),
+        ordinalWeek: ordinals(data, PERIODS.WEEK, WEEKS, 1),
+        ordinalIsoWeek: ordinals(data, PERIODS.ISO_WEEK, WEEKS, 1),
         eraOrdinals: eraOrdinals(data),
         eras: eras(data),
         digits: digits(data),
@@ -254,6 +264,10 @@ const entry = (locale) => fill(ENTRY_TEMPLATE, {
     ordinal_weekday: list(locale.ordinalWeekday),
     ordinal_day_of_year: list(locale.ordinalDayOfYear),
     weekdays_min: list(locale.weekdaysMin),
+    week_dow: locale.weekDow,
+    week_doy: locale.weekDoy,
+    ordinal_week: list(locale.ordinalWeek),
+    ordinal_iso_week: list(locale.ordinalIsoWeek),
     ordinal_era_year: list(locale.eraOrdinals),
     eras: locale.eras.map((era) => fill(ERA_TEMPLATE, era)).join('\n'),
     digits: optional(locale.digits),
