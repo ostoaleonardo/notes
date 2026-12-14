@@ -300,7 +300,7 @@ fn removing_a_folder_can_keep_its_versions() {
 }
 
 #[test]
-fn trashing_a_note_moves_it_keeping_its_time_and_versions_and_drops_its_index_row() {
+fn trashing_a_note_moves_it_with_its_time_and_versions_and_drops_its_index_row() {
 	let fixture = populated();
 	let before = fixture.modified("Folder/a.md");
 
@@ -314,7 +314,8 @@ fn trashing_a_note_moves_it_keeping_its_time_and_versions_and_drops_its_index_ro
 	assert_eq!(fixture.read(".trash/a.md"), "# A\n");
 	assert_eq!(fixture.modified(".trash/a.md"), before);
 	assert_eq!(fixture.indexed(), ["Folder/Sub/b.md", "Other/c.md"]);
-	assert!(fixture.has_versions("Folder/a.md"));
+	assert!(fixture.has_versions(".trash/a.md"));
+	assert!(!fixture.has_versions("Folder/a.md"));
 }
 
 #[test]

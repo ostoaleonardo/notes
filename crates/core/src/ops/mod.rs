@@ -202,6 +202,10 @@ impl Engine {
 			}
 		}
 
+		let _ = repository
+			.versions
+			.rename(&source, &join(trash_path, &target_name));
+
 		self.remove(folder_path, &[filename.to_string()])?;
 
 		Ok(target_name)
