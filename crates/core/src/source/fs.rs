@@ -1,20 +1,31 @@
 use super::constants::{HIDDEN_PREFIX, NOTE_EXTENSION};
-use super::{NoteReader, NoteSource};
+use super::{CreationSource, NoteReader, NoteSource};
 use crate::convert::{millis_i64, size_i64};
 use crate::error::Result;
 use crate::model::{FileStamp, NoteFile, SourceFile};
 use rayon::prelude::*;
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 use std::time::UNIX_EPOCH;
 
 pub struct FsSource {
 	root: PathBuf,
+	creation: Option<Arc<dyn CreationSource>>,
 }
 
 impl FsSource {
 	pub fn new(root: impl Into<PathBuf>) -> Self {
-		Self { root: root.into() }
+		Self {
+			root: root.into(),
+			creation: None,
+		}
+	}
+
+	pub fn with_creation(mut self, creation: Arc<dyn CreationSource>) -> Self {
+		self.creation = Some(creation);
+
+		self
 	}
 
 	fn describe(&self, name: String) -> Option<SourceFile> {
@@ -44,6 +55,15 @@ impl NoteSource for FsSource {
 			.into_par_iter()
 			.filter_map(|name| self.describe(name))
 			.collect())
+	}
+
+	fn created(&self, files: &[&SourceFile]) -> Result<Vec<Option<i64>>> {
+		let Some(creation) = &self.creation else {
+			return Ok(vec![None; files.len()]);
+		};
+		let filenames: Vec<String> = files.iter().map(|file| file.filename.clone()).collect();
+
+		creation.created(&filenames)
 	}
 }
 

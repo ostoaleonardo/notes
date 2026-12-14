@@ -15,6 +15,8 @@ pub struct UnindexedNote {
 	pub title: String,
 	pub modified: i64,
 	#[serde(default)]
+	pub created: i64,
+	#[serde(default)]
 	pub size: i64,
 	#[serde(default)]
 	pub tags: Vec<String>,
@@ -37,13 +39,15 @@ fn compare(sort: Sort, left: &Ranked, right: &Ranked) -> Ordering {
 	let by_note_id = left.candidate.note_id.cmp(&right.candidate.note_id);
 	let by_modified = left.candidate.modified.cmp(&right.candidate.modified);
 
+	let by_created = left.candidate.created.cmp(&right.candidate.created);
+
 	match sort {
 		Sort::NameAsc => by_key.then(by_note_id),
 		Sort::NameDesc => by_key.then(by_note_id).reverse(),
-		Sort::ModifiedDesc | Sort::CreatedDesc => {
-			by_modified.reverse().then(by_key).then(by_note_id)
-		}
-		Sort::ModifiedAsc | Sort::CreatedAsc => by_modified.then(by_key).then(by_note_id),
+		Sort::ModifiedDesc => by_modified.reverse().then(by_key).then(by_note_id),
+		Sort::ModifiedAsc => by_modified.then(by_key).then(by_note_id),
+		Sort::CreatedDesc => by_created.reverse().then(by_key).then(by_note_id),
+		Sort::CreatedAsc => by_created.then(by_key).then(by_note_id),
 	}
 }
 
@@ -94,6 +98,7 @@ pub fn combine(
 				modified: note.modified,
 				size: note.size,
 				title: note.title,
+				created: note.created,
 			},
 		});
 	}

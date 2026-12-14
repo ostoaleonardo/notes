@@ -15,6 +15,7 @@ fn input(name: &str, text: &str) -> NoteInput {
 		modified: MODIFIED,
 		size: text.len() as i64,
 		text: text.to_string(),
+		created: None,
 	}
 }
 

@@ -13,6 +13,7 @@ internal fun ModuleDefinitionBuilder.defineIndex(runtime: RepositoryRuntime) = w
         indexLock.withLock {
             withContext(Dispatchers.IO) {
                 val stats = indexRepository(
+                    context,
                     engine(repositoryId),
                     rootOf(repositoryId),
                     folderPath

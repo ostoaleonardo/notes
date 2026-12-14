@@ -35,6 +35,7 @@ const toUnindexed = (note) => ({
     filename: note.filename,
     title: note.title,
     modified: note.updatedAt,
+    created: note.createdAt,
     tags: note.tags ?? [],
     properties: note.properties ?? {}
 })

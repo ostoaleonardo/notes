@@ -48,6 +48,10 @@ impl Index {
 		reader::indexed_notes(&self.connection)
 	}
 
+	pub fn created_of(&self, folder_path: &str, filename: &str) -> Result<Option<i64>> {
+		reader::created_of(&self.connection, folder_path, filename)
+	}
+
 	pub fn query(&self, statement: &str, params: &[Value]) -> Result<QueryResult> {
 		reader::query(&self.connection, statement, params)
 	}

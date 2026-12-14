@@ -50,6 +50,10 @@ impl Engine {
 			.write(folder_path, &[], filenames, &self.sort_keys)
 	}
 
+	pub(crate) fn created_of(&self, folder_path: &str, filename: &str) -> Result<Option<i64>> {
+		self.open()?.created_of(folder_path, filename)
+	}
+
 	pub fn write(&self, folder_path: &str, inputs: Vec<NoteInput>) -> Result<BatchStats> {
 		let parse_start = Instant::now();
 

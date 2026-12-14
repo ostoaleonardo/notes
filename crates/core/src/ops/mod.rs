@@ -248,6 +248,7 @@ impl Engine {
 			.stat(filename)?
 			.ok_or_else(|| Error::Io(io::Error::new(ErrorKind::NotFound, target.clone())))?;
 
+		let created = self.created_of(from_path, filename).ok().flatten();
 		let _ = self.remove(from_path, &[filename.to_string()]);
 
 		if let Some(text) = repository.ops.read_text(&target)? {
@@ -258,6 +259,7 @@ impl Engine {
 					modified: stamp.modified,
 					size: stamp.size,
 					text,
+					created,
 				}],
 			);
 		}

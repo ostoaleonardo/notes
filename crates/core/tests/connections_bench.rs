@@ -26,6 +26,7 @@ fn times_the_connection_queries_over_twenty_thousand_notes() {
 				modified: 1,
 				size: text.len() as i64,
 				text,
+				created: None,
 			}
 		})
 		.collect();

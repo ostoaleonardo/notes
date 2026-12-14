@@ -104,6 +104,7 @@ fn write_notes(connection: &Connection, folder_paths: &[String], out: &mut Strin
 
 		let note_id: i64 = row.get(sql::list_note_column::NOTE_ID)?;
 		let modified: i64 = row.get(sql::list_note_column::MODIFIED)?;
+		let created: i64 = row.get(sql::list_note_column::CREATED)?;
 		let invalid: i64 = row.get(sql::list_note_column::INVALID_FRONTMATTER)?;
 		let raw: Option<String> = row.get(sql::list_note_column::FRONTMATTER)?;
 		let (invalid_raw, valid_raw) = if invalid == 0 {
@@ -138,7 +139,7 @@ fn write_notes(connection: &Connection, folder_paths: &[String], out: &mut Strin
 			&row.get::<_, String>(sql::list_note_column::TITLE)?,
 		);
 		out.push(token::SEPARATOR);
-		number_field(out, key::CREATED_AT, modified);
+		number_field(out, key::CREATED_AT, created);
 		out.push(token::SEPARATOR);
 		number_field(out, key::UPDATED_AT, modified);
 		out.push(token::SEPARATOR);

@@ -32,6 +32,11 @@ impl Engine {
 			self.remove(folder_path, &plan.removed)?;
 		}
 
+		let created = if changed.is_empty() {
+			Vec::new()
+		} else {
+			source.created(&changed)?
+		};
 		let total = count_u32(changed.len());
 		let mut stats = SyncStats {
 			total: plan.unchanged + plan.added + plan.updated,
@@ -70,13 +75,20 @@ impl Engine {
 			});
 
 			let mut done = 0;
+			let mut created = created.into_iter();
 
 			for message in receiver {
 				let (batch, texts, read_ms) = message?;
 				let inputs: Vec<NoteInput> = batch
 					.iter()
 					.zip(texts)
-					.filter_map(|(file, text)| text.map(|text| NoteInput::from_file(file, text)))
+					.map(|(file, text)| (file, text, created.next().flatten()))
+					.filter_map(|(file, text, created)| {
+						text.map(|text| NoteInput {
+							created,
+							..NoteInput::from_file(file, text)
+						})
+					})
 					.collect();
 
 				stats.unreadable += count_u32(batch.len() - inputs.len());

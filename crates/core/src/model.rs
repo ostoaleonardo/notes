@@ -43,6 +43,7 @@ pub struct NoteInput {
 	pub modified: i64,
 	pub size: i64,
 	pub text: String,
+	pub created: Option<i64>,
 }
 
 #[derive(Debug, Clone)]
@@ -113,6 +114,7 @@ impl NoteInput {
 			modified: file.modified,
 			size: file.size,
 			text,
+			created: None,
 		}
 	}
 }

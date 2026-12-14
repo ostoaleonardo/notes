@@ -284,17 +284,19 @@ fn order_of(sort: Sort) -> Vec<(&'static str, &'static str)> {
 			(sql::BY_SORT_KEY, sql::DESCENDING),
 			(sql::BY_NOTE_ID, sql::DESCENDING),
 		],
-		Sort::ModifiedDesc | Sort::CreatedDesc => vec![
-			(sql::BY_MODIFIED, sql::DESCENDING),
-			(sql::BY_SORT_KEY, sql::ASCENDING),
-			(sql::BY_NOTE_ID, sql::ASCENDING),
-		],
-		Sort::ModifiedAsc | Sort::CreatedAsc => vec![
-			(sql::BY_MODIFIED, sql::ASCENDING),
-			(sql::BY_SORT_KEY, sql::ASCENDING),
-			(sql::BY_NOTE_ID, sql::ASCENDING),
-		],
+		Sort::ModifiedDesc => by_date(sql::BY_MODIFIED, sql::DESCENDING),
+		Sort::ModifiedAsc => by_date(sql::BY_MODIFIED, sql::ASCENDING),
+		Sort::CreatedDesc => by_date(sql::BY_CREATED, sql::DESCENDING),
+		Sort::CreatedAsc => by_date(sql::BY_CREATED, sql::ASCENDING),
 	}
+}
+
+fn by_date(column: &'static str, direction: &'static str) -> Vec<(&'static str, &'static str)> {
+	vec![
+		(column, direction),
+		(sql::BY_SORT_KEY, sql::ASCENDING),
+		(sql::BY_NOTE_ID, sql::ASCENDING),
+	]
 }
 
 pub fn candidates_sql(

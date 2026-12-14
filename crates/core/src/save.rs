@@ -64,6 +64,8 @@ impl Engine {
 			return Ok(SaveOutcome::Conflict { disk_modified: 0 });
 		}
 
+		let created = self.created_of(folder_path, from)?;
+
 		sink.rename(from, to)?;
 
 		if let Some(history) = history
@@ -74,13 +76,15 @@ impl Engine {
 			return Err(error);
 		}
 
-		let stamp = self.store(folder_path, sink, to, text).inspect_err(|_| {
-			if let Some(history) = history {
-				let _ = history.versions.replace(history.to_path, history.from_path);
-			}
+		let stamp = self
+			.store(folder_path, sink, to, text, created)
+			.inspect_err(|_| {
+				if let Some(history) = history {
+					let _ = history.versions.replace(history.to_path, history.from_path);
+				}
 
-			let _ = sink.rename(to, from);
-		})?;
+				let _ = sink.rename(to, from);
+			})?;
 
 		self.remove(folder_path, &[from.to_string()])?;
 
@@ -103,10 +107,15 @@ impl Engine {
 		sink: &dyn NoteSink,
 		filename: &str,
 		text: &str,
+		created: Option<i64>,
 	) -> Result<FileStamp> {
 		let stamp = sink.write(filename, text)?;
+		let input = NoteInput {
+			created,
+			..note_input(filename, text, &stamp)
+		};
 
-		self.write(folder_path, vec![note_input(filename, text, &stamp)])?;
+		self.write(folder_path, vec![input])?;
 
 		Ok(stamp)
 	}
@@ -149,5 +158,6 @@ fn note_input(filename: &str, text: &str, stamp: &FileStamp) -> NoteInput {
 		modified: stamp.modified,
 		size: stamp.size,
 		text: text.to_string(),
+		created: None,
 	}
 }

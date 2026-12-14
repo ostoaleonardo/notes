@@ -89,6 +89,7 @@ fn never_drops_a_note_the_evaluator_selects() {
 			modified: 1,
 			size: text(&note["file"]).len() as i64,
 			text: text(&note["file"]),
+			created: None,
 		})
 		.collect();
 
@@ -147,6 +148,6 @@ fn orders_candidates_like_the_reference_sorts() {
 			.ends_with("ORDER BY n.modified DESC, n.sort_key ASC, n.note_id ASC")
 	);
 	assert!(
-		tail(Sort::CreatedAsc).ends_with("ORDER BY n.modified ASC, n.sort_key ASC, n.note_id ASC")
+		tail(Sort::CreatedAsc).ends_with("ORDER BY n.created ASC, n.sort_key ASC, n.note_id ASC")
 	);
 }

@@ -60,6 +60,7 @@ fn finds_the_same_notes_as_the_reference_evaluator_through_the_index() {
 			modified: 1,
 			size: file.len() as i64,
 			text: file,
+			created: None,
 		});
 	}
 
@@ -164,6 +165,7 @@ fn stops_when_cancelled_and_reports_unsupported_regexes() {
 				modified: 1,
 				size: 1,
 				text: "a".to_string(),
+				created: None,
 			}],
 		)
 		.unwrap();
@@ -212,6 +214,7 @@ fn reports_how_many_candidates_each_step_scanned() {
 			modified: 1,
 			size: 5,
 			text: "hello".to_string(),
+			created: None,
 		})
 		.collect();
 
@@ -251,6 +254,7 @@ fn note_at(modified: i64) -> NoteInput {
 		modified,
 		size: 5,
 		text: "hello".to_string(),
+		created: None,
 	}
 }
 
@@ -332,6 +336,7 @@ fn indexed_note(filename: &str, modified: i64) -> NoteInput {
 		modified,
 		size: 5,
 		text: "hello".to_string(),
+		created: None,
 	}
 }
 
@@ -341,6 +346,7 @@ fn unindexed_note(filename: &str, title: &str, tags: &[&str]) -> UnindexedNote {
 		filename: filename.to_string(),
 		title: title.to_string(),
 		modified: 9,
+		created: 9,
 		size: 0,
 		tags: tags.iter().map(|tag| tag.to_string()).collect(),
 		properties: serde_json::Map::new(),

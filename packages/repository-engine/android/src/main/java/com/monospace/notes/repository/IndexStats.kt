@@ -1,5 +1,6 @@
 package com.monospace.notes.repository
 
+import android.content.Context
 import uniffi.engine.Engine
 import uniffi.engine.ProgressListener
 
@@ -19,14 +20,17 @@ private class ProgressBridge(private val onProgress: (done: Int, total: Int) -> 
     override fun onProgress(done: UInt, total: UInt) = onProgress(done.toInt(), total.toInt())
 }
 
-fun indexRepository(
+internal fun indexRepository(
+    context: Context,
     engine: Engine,
     rootPath: String,
     folderPath: String,
     onProgress: (done: Int, total: Int) -> Unit
 ): IndexStats {
     val listener = ProgressBridge(onProgress)
-    val report = engine.syncDirectory(folderPath, rootFile(rootPath, folderPath).path, listener)
+    val folder = rootFile(rootPath, folderPath)
+    val creation = MediaStoreCreationSource(context, folder)
+    val report = engine.syncDirectory(folderPath, folder.path, creation, listener)
 
     return IndexStats(
         total = report.total.toInt(),

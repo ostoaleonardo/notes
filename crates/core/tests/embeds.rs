@@ -130,6 +130,7 @@ fn vault(notes: &[(&str, &str)]) -> Vault {
 					modified: 1,
 					size: text.len() as i64,
 					text: text.to_string(),
+					created: None,
 				}],
 			)
 			.unwrap();

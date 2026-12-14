@@ -2,7 +2,7 @@ use super::{folders, sql};
 use crate::error::{Error, Result};
 use crate::model::{FileMeta, IndexedNotes, QueryResult, Value};
 use rusqlite::types::{Value as SqlValue, ValueRef};
-use rusqlite::{Connection, params_from_iter};
+use rusqlite::{Connection, OptionalExtension, params_from_iter};
 use std::collections::HashMap;
 
 pub fn metas(connection: &Connection, folder_path: &str) -> Result<HashMap<String, FileMeta>> {
@@ -22,6 +22,23 @@ pub fn metas(connection: &Connection, folder_path: &str) -> Result<HashMap<Strin
 	})?;
 
 	Ok(rows.collect::<std::result::Result<_, _>>()?)
+}
+
+pub fn created_of(
+	connection: &Connection,
+	folder_path: &str,
+	filename: &str,
+) -> Result<Option<i64>> {
+	let Some(folder_id) = folders::find(connection, folder_path)? else {
+		return Ok(None);
+	};
+
+	Ok(connection
+		.prepare_cached(sql::SELECT_CREATED)?
+		.query_row(rusqlite::params![folder_id, filename], |row| {
+			row.get(sql::FIRST_COLUMN)
+		})
+		.optional()?)
 }
 
 pub fn indexed_notes(connection: &Connection) -> Result<IndexedNotes> {

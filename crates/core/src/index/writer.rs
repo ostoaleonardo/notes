@@ -27,8 +27,14 @@ pub fn write_batch(
 	}
 
 	for note in notes {
-		delete_existing(transaction, folder_id, &note.input.filename)?;
-		insert(transaction, folder_id, note, keys)?;
+		let previous = delete_existing(transaction, folder_id, &note.input.filename)?;
+		insert(
+			transaction,
+			folder_id,
+			note,
+			created_of(note, previous),
+			keys,
+		)?;
 	}
 
 	Ok(())
@@ -54,7 +60,21 @@ pub fn mark_stale(transaction: &Transaction<'_>, folder_path: &str, limit: u32) 
 	Ok(transaction.execute(sql::MARK_NOTES_STALE, params![folder_id, limit])?)
 }
 
-fn delete_existing(transaction: &Transaction<'_>, folder_id: i64, filename: &str) -> Result<()> {
+fn created_of(note: &IndexedNote, previous: Option<i64>) -> i64 {
+	let modified = note.input.modified;
+
+	[note.input.created, previous]
+		.into_iter()
+		.flatten()
+		.fold(modified, i64::min)
+}
+
+fn delete_existing(
+	transaction: &Transaction<'_>,
+	folder_id: i64,
+	filename: &str,
+) -> Result<Option<i64>> {
+	let mut previous = None;
 	let note_id: Option<i64> = transaction
 		.prepare_cached(sql::SELECT_NOTE_ID)?
 		.query_row(params![folder_id, filename], |row| {
@@ -63,6 +83,10 @@ fn delete_existing(transaction: &Transaction<'_>, folder_id: i64, filename: &str
 		.ok();
 
 	if let Some(note_id) = note_id {
+		previous = transaction
+			.prepare_cached(sql::SELECT_CREATED_BY_ID)?
+			.query_row([note_id], |row| row.get(sql::FIRST_COLUMN))
+			.ok();
 		transaction
 			.prepare_cached(sql::DELETE_FTS)?
 			.execute([note_id])?;
@@ -71,13 +95,14 @@ fn delete_existing(transaction: &Transaction<'_>, folder_id: i64, filename: &str
 			.execute([note_id])?;
 	}
 
-	Ok(())
+	Ok(previous)
 }
 
 fn insert(
 	transaction: &Transaction<'_>,
 	folder_id: i64,
 	note: &IndexedNote,
+	created: i64,
 	keys: &SortKeys,
 ) -> Result<()> {
 	let input = &note.input;
@@ -95,6 +120,7 @@ fn insert(
 			input.size,
 			i64::from(parsed.invalid_frontmatter),
 			parsed.frontmatter,
+			created,
 		])?;
 
 	let note_id = transaction.last_insert_rowid();

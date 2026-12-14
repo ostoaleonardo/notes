@@ -15,6 +15,14 @@ pub trait NoteReader: Send + Sync {
 	fn read(&self, files: &[&NoteFile]) -> Result<Vec<Option<String>>>;
 }
 
+pub trait CreationSource: Send + Sync {
+	fn created(&self, filenames: &[String]) -> Result<Vec<Option<i64>>>;
+}
+
 pub trait NoteSource: NoteReader {
 	fn scan(&self) -> Result<Vec<SourceFile>>;
+
+	fn created(&self, files: &[&SourceFile]) -> Result<Vec<Option<i64>>> {
+		Ok(vec![None; files.len()])
+	}
 }

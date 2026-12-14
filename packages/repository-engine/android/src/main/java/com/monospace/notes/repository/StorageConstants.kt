@@ -1,5 +1,7 @@
 package com.monospace.notes.repository
 
+import android.provider.MediaStore
+
 internal const val READ_PARALLELISM = 16
 internal const val STORAGE_ROOT = "/storage"
 internal val NON_VOLUME_NAMES = setOf("emulated", "self")
@@ -9,6 +11,8 @@ internal const val PRIMARY_VOLUME = "primary"
 internal const val VOLUME_SEPARATOR = ":"
 internal const val PATH_SEPARATOR = "/"
 internal const val LOG_TAG = "RepositoryEngine"
+internal const val EXTERNAL_VOLUMES = "external"
+internal const val PATH_SELECTION = "${MediaStore.MediaColumns.DATA} LIKE ?"
 
 internal object EntryKeys {
     const val URI = "uri"

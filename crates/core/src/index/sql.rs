@@ -54,6 +54,7 @@ pub const SCHEMA: &[&str] = &[
 		title TEXT NOT NULL,
 		sort_key TEXT NOT NULL,
 		modified INTEGER NOT NULL,
+		created INTEGER NOT NULL,
 		size INTEGER NOT NULL,
 		invalid_frontmatter INTEGER NOT NULL,
 		frontmatter TEXT,
@@ -133,6 +134,8 @@ pub const SELECT_METAS: &str = "SELECT filename, modified, size FROM notes WHERE
 pub const SELECT_INDEXED: &str = "SELECT p.path, n.filename, n.modified
 	FROM notes n JOIN folder_paths p ON p.folder_id = n.folder_id";
 pub const SELECT_NOTE_ID: &str = "SELECT note_id FROM notes WHERE folder_id = ?1 AND filename = ?2";
+pub const SELECT_CREATED: &str = "SELECT created FROM notes WHERE folder_id = ?1 AND filename = ?2";
+pub const SELECT_CREATED_BY_ID: &str = "SELECT created FROM notes WHERE note_id = ?1";
 pub const DELETE_FTS: &str = "DELETE FROM note_fts WHERE rowid = ?1";
 pub const DELETE_NOTE: &str = "DELETE FROM notes WHERE note_id = ?1";
 pub const DELETE_FTS_BY_FOLDER_TREE: &str = "WITH RECURSIVE subtree(folder_id) AS (
@@ -147,8 +150,8 @@ pub const DELETE_NOTES_BY_FOLDER: &str = "DELETE FROM notes WHERE folder_id = ?1
 pub const MARK_NOTES_STALE: &str = "UPDATE notes SET modified = 0 WHERE note_id IN (SELECT note_id FROM notes WHERE folder_id = ?1 LIMIT ?2)";
 
 pub const INSERT_NOTE: &str = "INSERT INTO notes(
-	folder_id, filename, title, sort_key, modified, size, invalid_frontmatter, frontmatter
-) VALUES(?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)";
+	folder_id, filename, title, sort_key, modified, size, invalid_frontmatter, frontmatter, created
+) VALUES(?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)";
 pub const INSERT_TAG: &str =
 	"INSERT INTO tags(note_id, position, name, inline) VALUES(?1,?2,?3,?4)";
 pub const INSERT_LINK: &str =
@@ -221,7 +224,7 @@ pub fn placeholders(count: usize, offset: usize) -> String {
 }
 
 pub const LIST_NOTES: &str = "SELECT n.note_id, p.path, n.filename, n.title, n.modified,
-	n.invalid_frontmatter, n.frontmatter
+	n.invalid_frontmatter, n.frontmatter, n.created
 	FROM notes n JOIN folder_paths p ON p.folder_id = n.folder_id ORDER BY n.note_id";
 pub const LIST_TAGS: &str = "SELECT note_id, name, inline FROM tags ORDER BY note_id, position";
 pub const LIST_PROPERTIES: &str =
@@ -236,6 +239,7 @@ pub mod list_note_column {
 	pub const MODIFIED: usize = 4;
 	pub const INVALID_FRONTMATTER: usize = 5;
 	pub const FRONTMATTER: usize = 6;
+	pub const CREATED: usize = 7;
 }
 
 pub mod list_child_column {
@@ -259,6 +263,7 @@ pub mod candidate_column {
 	pub const MODIFIED: usize = 3;
 	pub const SIZE: usize = 4;
 	pub const TITLE: usize = 5;
+	pub const CREATED: usize = 6;
 }
 
 pub mod facet_column {

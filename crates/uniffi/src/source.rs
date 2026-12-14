@@ -15,6 +15,27 @@ pub trait NoteSource: Send + Sync {
 }
 
 #[uniffi::export(with_foreign)]
+pub trait CreationSource: Send + Sync {
+	fn created(&self, filenames: Vec<String>) -> Result<Vec<Option<i64>>, EngineError>;
+}
+
+pub struct ForeignCreation {
+	inner: Arc<dyn CreationSource>,
+}
+
+impl ForeignCreation {
+	pub fn new(inner: Arc<dyn CreationSource>) -> Self {
+		Self { inner }
+	}
+}
+
+impl engine::source::CreationSource for ForeignCreation {
+	fn created(&self, filenames: &[String]) -> EngineResult<Vec<Option<i64>>> {
+		Ok(self.inner.created(filenames.to_vec())?)
+	}
+}
+
+#[uniffi::export(with_foreign)]
 pub trait ProgressListener: Send + Sync {
 	fn on_progress(&self, done: u32, total: u32);
 }

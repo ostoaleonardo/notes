@@ -12,6 +12,7 @@ pub struct Candidate {
 	pub modified: i64,
 	pub size: i64,
 	pub title: String,
+	pub created: i64,
 }
 
 #[derive(Debug, Default)]
@@ -34,6 +35,7 @@ pub fn candidates(
 			modified: row.get(sql::candidate_column::MODIFIED)?,
 			size: row.get(sql::candidate_column::SIZE)?,
 			title: row.get(sql::candidate_column::TITLE)?,
+			created: row.get(sql::candidate_column::CREATED)?,
 		})
 	})?;
 
