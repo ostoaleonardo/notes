@@ -32,7 +32,8 @@ const setup = async ({
         deleteFolderIndex: jest.fn(),
         persistRepositories: jest.fn(() => Promise.resolve()),
         persistFolderEntries: jest.fn(() => Promise.resolve()),
-        persistActiveRepository: jest.fn(() => Promise.resolve())
+        persistActiveRepository: jest.fn(() => Promise.resolve()),
+        setScanningFolders: jest.fn()
     }
 
     const hook = await renderHook(() => useRepositorySync(props))
@@ -41,6 +42,14 @@ const setup = async ({
 }
 
 describe('repository sync', () => {
+    test('reports the folder scan as running until it ends', async () => {
+        const { props, result } = await setup({ repositories: [root] })
+
+        await result.current.reconcileFolders()
+
+        expect(props.setScanningFolders.mock.calls).toEqual([[true], [false]])
+    })
+
     test('does nothing while another operation is busy', async () => {
         const { props, result } = await setup({ repositories: [root], busy: true })
 

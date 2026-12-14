@@ -20,6 +20,7 @@ export const RepositoryStateProvider = ({ children }) => {
     const [loading, setLoading] = useState(true)
     const [repositories, setRepositories] = useState([])
     const [folderEntries, setFolderEntries] = useState({})
+    const [scanningFolders, setScanningFolders] = useState(true)
     const [activeRepositoryId, setActiveRepositoryId] = useState('')
     const [pendingWelcomeNoteId, setPendingWelcomeNoteId] = useState(null)
 
@@ -58,11 +59,14 @@ export const RepositoryStateProvider = ({ children }) => {
         activeRepositoryId,
         setActiveRepositoryId,
         loading,
+        scanningFolders,
+        setScanningFolders,
         pendingWelcomeNoteId,
         setPendingWelcomeNoteId,
         busyRef
     }), [
         loading,
+        scanningFolders,
         repositories,
         folderEntries,
         activeRepositoryId,

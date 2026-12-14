@@ -15,12 +15,7 @@ const hasChanges = (stats) => (
 )
 
 export const createRepositoryIndexSync = (fs) => {
-    let running = false
-
-    return async (tree) => {
-        if (running) return true
-        running = true
-
+    const syncTree = async (tree) => {
         let changed = false
 
         try {
@@ -35,11 +30,27 @@ export const createRepositoryIndexSync = (fs) => {
         } catch (error) {
             logError(LOG_MESSAGES.ERROR_INDEXING_REPOSITORY, error)
             return true
-        } finally {
-            running = false
         }
 
         return changed
+    }
+
+    let last = Promise.resolve()
+    let queued = null
+    let latestTree = []
+
+    return (tree) => {
+        latestTree = tree
+
+        if (!queued) {
+            queued = last.then(() => {
+                queued = null
+                return syncTree(latestTree)
+            })
+            last = queued
+        }
+
+        return queued
     }
 }
 

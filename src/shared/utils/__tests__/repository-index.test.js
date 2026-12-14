@@ -59,18 +59,26 @@ describe('repository index sync', () => {
         expect(fs.indexRepository).toHaveBeenCalledTimes(1)
     })
 
-    test('ignores a sync request while another one is running', async () => {
+    test('indexes the latest tree after the running sync finishes', async () => {
         const fs = buildFs()
         let release
-        fs.indexRepository.mockImplementationOnce(() => new Promise((resolve) => { release = resolve }))
+        fs.indexRepository.mockImplementationOnce(() => (
+            new Promise((resolve) => { release = resolve })
+        ))
         const sync = createRepositoryIndexSync(fs)
 
         const first = sync([root])
-        await sync([root])
+        await Promise.resolve()
+        const second = sync([root])
+        const third = sync([root, child])
         release({})
-        await first
+        await Promise.all([first, second, third])
 
-        expect(fs.indexRepository).toHaveBeenCalledTimes(1)
+        expect(fs.indexRepository.mock.calls).toEqual([
+            ['root', ''],
+            ['root', ''],
+            ['root', 'child']
+        ])
     })
 
     test('allows a new sync once the previous one finished', async () => {
@@ -103,20 +111,10 @@ describe('repository index sync', () => {
         expect(await createRepositoryIndexSync(buildFs())([root])).toBe(true)
     })
 
-    test('assumes a change after a failure or while another sync is running', async () => {
+    test('assumes a change after a failure', async () => {
         const fs = buildFs()
         fs.indexRepository.mockRejectedValueOnce(new Error('disk full'))
-        const sync = createRepositoryIndexSync(fs)
 
-        expect(await sync([root])).toBe(true)
-
-        let release
-        fs.indexRepository.mockReturnValueOnce(new Promise((resolve) => { release = resolve }))
-        const first = sync([root])
-
-        expect(await sync([root])).toBe(true)
-
-        release()
-        await first
+        expect(await createRepositoryIndexSync(fs)([root])).toBe(true)
     })
 })

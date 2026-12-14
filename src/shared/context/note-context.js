@@ -9,7 +9,6 @@ import {
 } from 'react'
 
 import { useLatestRef } from '@/ui/hooks/use-latest-ref'
-import { useOnForeground } from '@/shared/hooks/use-on-foreground'
 import { useRepositoryData } from '@/shared/hooks/use-repository-data'
 import { useFolders } from '@/shared/hooks/use-folders'
 import { useStableMap } from '@/shared/hooks/use-stable-map'
@@ -47,8 +46,9 @@ export const NoteProvider = ({ children }) => {
     const loadRepositoryData = useRepositoryData()
 
     const {
-        activeRepository,
-        folders
+        folders,
+        scanningFolders,
+        activeRepository
     } = useFolders()
 
     const { pinned, updatePinned } = useUtils()
@@ -75,7 +75,7 @@ export const NoteProvider = ({ children }) => {
         recent.filter(isStale).forEach((entry) => removeRecent(entry))
     })
 
-    const loadRunRef = useRef({ id: 0, running: false })
+    const loadRunRef = useRef(0)
     const indexedSource = useMemo(() => ({
         sync: syncRepositoryIndex,
         list: loadNotesFromIndex
@@ -93,10 +93,9 @@ export const NoteProvider = ({ children }) => {
     const getNotesRef = useLatestRef(async (isRepositorySwitch) => {
         if (!activeRepository) return
 
-        const run = loadRunRef.current
-        const id = ++run.id
-        const isCurrent = () => run.id === id
-        run.running = true
+        const id = ++loadRunRef.current
+        const isCurrent = () => loadRunRef.current === id
+        let awaitingFolders = false
         bootMark(BOOT_MARKS.LOAD_START, { isRepositorySwitch })
 
         const reportProgress = (done, total) => {
@@ -121,6 +120,9 @@ export const NoteProvider = ({ children }) => {
                 else setIndexingStatus(INDEXING_STARTED)
             }
 
+            awaitingFolders = scanningFolders
+            if (awaitingFolders) return
+
             const stopTracking = trackIndexProgress(activeRepository.id, reportProgress)
             const { notes: loaded, changed } = await loadRepositoryData(
                 folders,
@@ -141,8 +143,7 @@ export const NoteProvider = ({ children }) => {
             if (isCurrent()) setIndexingStatus(null)
         }
 
-        if (isCurrent()) {
-            run.running = false
+        if (isCurrent() && !awaitingFolders) {
             setLoadedRepositoryId(activeRepository.id)
             bootMark(BOOT_MARKS.LOAD_END)
             if (getIndexingStatus()) setIndexingStatus(INDEXING_COMPLETE)
@@ -155,6 +156,8 @@ export const NoteProvider = ({ children }) => {
 
         const isRepositorySwitch = previousRepositoryIdRef.current !== activeRepository.id
         previousRepositoryIdRef.current = activeRepository.id
+        if (scanningFolders && !isRepositorySwitch) return
+
         noteBodies.bind(activeRepository.id)
 
         getNotesRef.current(isRepositorySwitch)
@@ -166,18 +169,16 @@ export const NoteProvider = ({ children }) => {
 
     useEffect(() => {
         reloadForTree()
-    }, [activeRepository?.id, treeKey])
-
-    useOnForeground(() => {
-        if (!loadRunRef.current.running) getNotesRef.current(false)
-    })
+    }, [
+        treeKey,
+        activeRepository?.id,
+        scanningFolders
+    ])
 
     const syncIndex = useEffectEvent(async () => {
         if (!activeRepository) return
 
         const startNotes = notes
-
-        await syncRepositoryIndex(folders)
 
         try {
             await indexCoverage.refresh(startNotes, activeRepository.id)

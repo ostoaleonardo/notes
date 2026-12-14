@@ -23,11 +23,12 @@ export function useRepositorySync({
     deleteFolderIndex,
     persistRepositories,
     persistFolderEntries,
-    persistActiveRepository
+    persistActiveRepository,
+    setScanningFolders
 }) {
     const stateRef = useLatestRef({ repositories, folderEntries })
 
-    const reconcileFolders = useCallback(async () => {
+    const applyDiskFolders = useCallback(async () => {
         if (busyRef.current) return
 
         const scans = await Promise.all(repositories.map(async (repository) => ({
@@ -82,6 +83,16 @@ export function useRepositorySync({
         persistFolderEntries,
         persistActiveRepository
     ])
+
+    const reconcileFolders = useCallback(async () => {
+        setScanningFolders(true)
+
+        try {
+            await applyDiskFolders()
+        } finally {
+            setScanningFolders(false)
+        }
+    }, [applyDiskFolders, setScanningFolders])
 
     return { reconcileFolders }
 }

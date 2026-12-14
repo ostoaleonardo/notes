@@ -28,6 +28,8 @@ export function useRepositoryController() {
         activeRepositoryId,
         setActiveRepositoryId,
         loading,
+        scanningFolders,
+        setScanningFolders,
         pendingWelcomeNoteId,
         setPendingWelcomeNoteId,
         busyRef
@@ -98,7 +100,8 @@ export function useRepositoryController() {
         deleteFolderIndex: fileStorage.deleteFolderIndex,
         persistRepositories,
         persistFolderEntries,
-        persistActiveRepository
+        persistActiveRepository,
+        setScanningFolders
     })
 
     return useMemo(() => ({
@@ -107,6 +110,7 @@ export function useRepositoryController() {
         activeRepository,
         activeRepositoryId,
         loading,
+        scanningFolders,
         pendingWelcomeNoteId,
         clearPendingWelcomeNote: list.clearPendingWelcomeNote,
         addRepository: list.addRepository,
@@ -129,6 +133,7 @@ export function useRepositoryController() {
         activeRepository,
         activeRepositoryId,
         loading,
+        scanningFolders,
         pendingWelcomeNoteId,
         list.clearPendingWelcomeNote,
         list.addRepository,

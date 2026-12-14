@@ -1,5 +1,4 @@
 import { useContext } from 'react'
-import { AppState } from 'react-native'
 import { act, renderHook, waitFor } from '@testing-library/react-native'
 
 import { NoteContext, NoteProvider } from '../note-context'
@@ -16,6 +15,7 @@ let mockReportProgress = () => {}
 
 let mockActiveRepository = null
 let mockFolders = []
+let mockScanningFolders = false
 let mockPinned = new Set()
 let mockRecent = []
 const mockEntryInfo = jest.fn()
@@ -42,7 +42,8 @@ jest.mock('../../hooks/use-repository-data', () => ({
 jest.mock('../../hooks/use-folders', () => ({
     useFolders: () => ({
         activeRepository: mockActiveRepository,
-        folders: mockFolders
+        folders: mockFolders,
+        scanningFolders: mockScanningFolders
     })
 }))
 jest.mock('../../hooks/use-utils', () => ({
@@ -58,6 +59,7 @@ beforeEach(() => {
     jest.clearAllMocks()
     mockActiveRepository = null
     mockFolders = []
+    mockScanningFolders = false
     mockPinned = new Set()
     mockRecent = []
     mockEntryInfo.mockReturnValue(null)
@@ -311,28 +313,47 @@ describe('indexing status', () => {
     })
 })
 
-describe('reload on app foreground', () => {
-    test('refreshes notes without toggling the loading flag', async () => {
-        const root = { id: 'repo-1', uri: 'content://repo-1', path: '' }
+describe('reload after a folder scan', () => {
+    const root = { id: 'repo-1', uri: 'content://repo-1', path: '' }
+
+    test('shows the indexed notes and syncs only once the scan ends', async () => {
         mockActiveRepository = root
         mockFolders = [root]
+        mockScanningFolders = true
+        mockLoadNotesFromIndex.mockResolvedValue([{ path: 'note-1.md', title: 'Stored' }])
+        mockLoadRepositoryData.mockResolvedValue({ notes: [], changed: false })
 
-        const addEventListenerSpy = jest.spyOn(AppState, 'addEventListener')
+        const { result, rerender } = await renderNoteContext()
 
+        expect(result.current.notes).toEqual([{ path: 'note-1.md', title: 'Stored' }])
+        expect(mockLoadRepositoryData).not.toHaveBeenCalled()
+
+        const child = { id: 'repo-1', path: 'child' }
+        mockFolders = [root, child]
+        mockScanningFolders = false
+        await rerender({})
+
+        expect(mockLoadRepositoryData).toHaveBeenCalledTimes(1)
+        expect(mockLoadRepositoryData.mock.calls[0][0]).toEqual([root, child])
+    })
+
+    test('refreshes notes without toggling the loading flag', async () => {
+        mockActiveRepository = root
+        mockFolders = [root]
         mockLoadRepositoryData.mockResolvedValue({ notes: [] })
-        const { result } = await renderNoteContext()
 
-        const [, handler] = addEventListenerSpy.mock.calls.find(([event]) => event === 'change')
+        const { result, rerender } = await renderNoteContext()
 
         mockLoadRepositoryData.mockResolvedValue({
             notes: [{ path: 'note-2.md', title: 'Fresh' }],
             changed: true
         })
+        mockScanningFolders = true
+        await rerender({})
+        mockScanningFolders = false
+        await rerender({})
 
-        await act(async () => {
-            await handler('active')
-        })
-
+        expect(mockLoadRepositoryData).toHaveBeenCalledTimes(2)
         expect(result.current.notes).toEqual([{ path: 'note-2.md', title: 'Fresh' }])
         expect(result.current.loading).toBe(false)
     })

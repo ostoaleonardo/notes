@@ -65,6 +65,8 @@ const renderRepositoryHook = ({
                     activeRepositoryId: activeId,
                     setActiveRepositoryId,
                     loading: false,
+                    scanningFolders: false,
+                    setScanningFolders: jest.fn(),
                     busyRef: { current: false }
                 }}
             >
