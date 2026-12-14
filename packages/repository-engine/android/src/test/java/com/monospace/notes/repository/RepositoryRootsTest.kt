@@ -13,7 +13,19 @@ class RepositoryRootsTest {
     @get:Rule
     val folder = TemporaryFolder()
 
-    private fun runtime() = RepositoryRuntime({ error("unused") }, { _, _ -> })
+    private val recovered = mutableListOf<String>()
+
+    private fun runtime() = RepositoryRuntime({ error("unused") }, { _, _ -> }, { recovered.add(it) })
+
+    @Test
+    fun `pending writes are recovered only the first time a repository is opened`() {
+        val runtime = runtime()
+
+        runtime.open("repo", "/storage/notes")
+        runtime.open("repo", "/storage/notes")
+
+        assertEquals(listOf("/storage/notes"), recovered)
+    }
 
     @Test
     fun `an opened repository resolves to its root`() {

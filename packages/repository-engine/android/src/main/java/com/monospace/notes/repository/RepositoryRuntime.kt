@@ -18,7 +18,8 @@ import java.util.concurrent.ConcurrentHashMap
 
 internal class RepositoryRuntime(
     private val contextProvider: () -> Context,
-    val sendEvent: (String, Map<String, Any?>) -> Unit
+    val sendEvent: (String, Map<String, Any?>) -> Unit,
+    private val recoverWrites: (String) -> Unit = ::recoverPendingWrites
 ) {
     val context: Context
         get() = contextProvider()
@@ -46,7 +47,7 @@ internal class RepositoryRuntime(
 
     fun open(repositoryId: String, rootPath: String) {
         if (roots.put(repositoryId, rootPath) == null) {
-            runCatching { recoverPendingWrites(rootPath) }
+            runCatching { recoverWrites(rootPath) }
                 .onFailure { Log.w(LOG_TAG, "cannot recover pending writes", it) }
         }
 
