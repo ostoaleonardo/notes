@@ -1,5 +1,4 @@
 import {
-    getChildFolderCounts,
     getFolderNoteCount,
     getFolderNoteCounts,
     getRepositoryNoteCount
@@ -49,21 +48,5 @@ describe('repository note counts', () => {
 
     test('returns an empty object for no repositories', async () => {
         expect(await getFolderNoteCounts([], () => [], async () => [])).toEqual({})
-    })
-})
-
-describe('child folder counts', () => {
-    test('counts the direct children of each folder', () => {
-        const descendants = [
-            { path: 'a', parentPath: '' },
-            { path: 'a/b', parentPath: 'a' },
-            { path: 'a/c', parentPath: 'a' }
-        ]
-
-        expect(getChildFolderCounts(descendants)).toEqual({ a: 2 })
-    })
-
-    test('returns an empty object when there are no folders', () => {
-        expect(getChildFolderCounts([])).toEqual({})
     })
 })

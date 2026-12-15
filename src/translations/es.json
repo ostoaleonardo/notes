@@ -77,7 +77,6 @@
 		"create_note": "Crear nota aquí",
 		"add_subfolder": "Agregar subcarpeta",
 		"edit_folder": "Editar carpeta",
-		"no_folders": "Todavía no hay subcarpetas",
 		"add_failed": "No se pudo agregar este repositorio"
 	},
 	"title": {

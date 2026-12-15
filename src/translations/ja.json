@@ -77,7 +77,6 @@
 		"create_note": "ここにメモを作成",
 		"add_subfolder": "サブフォルダを追加",
 		"edit_folder": "フォルダを編集",
-		"no_folders": "サブフォルダはまだありません",
 		"add_failed": "このリポジトリを追加できませんでした"
 	},
 	"title": {

@@ -103,11 +103,6 @@ export const COMPOSE_LIST_ITEM = {
     actionArea: SIZE.sm
 }
 
-export const COMPOSE_DIVIDER = {
-    matchContents: { vertical: true },
-    hostStyle: { width: '100%' }
-}
-
 export const SNACKBAR = {
     matchContents: { vertical: true }
 }

@@ -24,13 +24,3 @@ export const getFolderNoteCounts = async (repositories, getFolders, scanMarkdown
         ])
     ))
 )
-
-export const getChildFolderCounts = (descendants) => {
-    const counts = {}
-
-    descendants.forEach(({ parentPath }) => {
-        if (parentPath) counts[parentPath] = (counts[parentPath] || 0) + 1
-    })
-
-    return counts
-}
