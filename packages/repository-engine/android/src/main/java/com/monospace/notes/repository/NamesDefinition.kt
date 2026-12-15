@@ -8,7 +8,6 @@ import uniffi.engine.decomposeNote
 import uniffi.engine.hasLinkBreakingChars
 import uniffi.engine.mergeNote
 import uniffi.engine.sanitizeFilename
-import uniffi.engine.titleTaken
 import uniffi.engine.uniqueFilename
 
 internal fun ModuleDefinitionBuilder.defineNames(runtime: RepositoryRuntime) = with(runtime) {
@@ -36,10 +35,6 @@ internal fun ModuleDefinitionBuilder.defineNames(runtime: RepositoryRuntime) = w
 
     Function("hasLinkBreakingChars") { title: String ->
         hasLinkBreakingChars(title)
-    }
-
-    Function("titleTaken") { existing: List<String>, title: String, current: String? ->
-        titleTaken(existing, title, current)
     }
 
     Function("mergeNote") { base: Map<String, Any?>, mine: Map<String, Any?>, theirs: Map<String, Any?> ->

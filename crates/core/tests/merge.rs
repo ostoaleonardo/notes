@@ -1,5 +1,4 @@
 use engine::merge::{NoteParts, merge_note, merge_text};
-use engine::names::title_taken;
 
 fn parts(body: &str) -> NoteParts {
 	NoteParts {
@@ -97,19 +96,4 @@ fn prefers_the_draft_field_when_both_changed_it() {
 	theirs.tags = vec!["theirs".to_string()];
 
 	assert_eq!(merge_note(&base, &mine, &theirs).parts.tags, mine.tags);
-}
-
-#[test]
-fn a_title_is_taken_when_another_note_has_the_same_file_name() {
-	let existing = vec!["Plan.md".to_string(), "Ideas.md".to_string()];
-
-	assert!(title_taken(&existing, "plan", None));
-	assert!(!title_taken(&existing, "Roadmap", None));
-}
-
-#[test]
-fn a_note_does_not_clash_with_its_own_file_name() {
-	let existing = vec!["Plan.md".to_string()];
-
-	assert!(!title_taken(&existing, "Plan", Some("Plan.md")));
 }

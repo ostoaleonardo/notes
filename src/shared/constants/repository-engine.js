@@ -79,7 +79,6 @@ export const REPOSITORY_ENGINE_METHODS = [
     'stateUpdate',
     'stateWrite',
     'storageRoots',
-    'titleTaken',
     'trashNote',
     'uniqueFilename',
     'updateNote',

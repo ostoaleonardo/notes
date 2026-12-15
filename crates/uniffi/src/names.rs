@@ -38,11 +38,6 @@ pub fn unique_filename(
 }
 
 #[uniffi::export]
-pub fn title_taken(existing: Vec<String>, title: String, current: Option<String>) -> bool {
-	engine::names::title_taken(&existing, &title, current.as_deref())
-}
-
-#[uniffi::export]
 pub fn merge_note(
 	base: NotePartsRecord,
 	mine: NotePartsRecord,

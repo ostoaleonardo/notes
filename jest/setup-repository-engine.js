@@ -137,12 +137,6 @@ jest.mock('repository-engine', () => {
                 return uniqueFilename(existing, stem, extension, current)
             },
             hasLinkBreakingChars: (title) => /[#^[\]]/.test(title),
-            titleTaken: (existing, title, current) => {
-                const { sanitizeFilename, uniqueFilename } = require('../jest/core-names')
-                const stem = sanitizeFilename(title, '.md')
-
-                return uniqueFilename(existing, stem, '.md', current) !== `${stem}.md`
-            },
             mergeNote: (base, mine, theirs) => {
                 const { mergeNote } = require('../jest/core-merge')
 

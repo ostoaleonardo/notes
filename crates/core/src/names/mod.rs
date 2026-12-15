@@ -3,9 +3,8 @@ mod constants;
 use constants::{
 	ATTACHMENT_EXTENSIONS_BY_MIME, BYTE_ORDER_MARK, DEFAULT_ATTACHMENT_EXTENSION, DEFAULT_FILENAME,
 	EXTENSION_SEPARATOR, FILENAME_MAX_BYTES, FIRST_COPY_NUMBER, ILLEGAL_CHARS, LAST_CONTROL_CHAR,
-	LINK_BREAKING_CHARS, NOTE_EXTENSION, NUMBERED_DEVICE_DIGITS, NUMBERED_DEVICES, PIPE_CHAR,
-	REPLACEMENT_CHAR, RESERVED_DEVICES, RESERVED_SUFFIX, STEM_END, TRAILING_TRIMMED,
-	UNIQUE_SUFFIX_RESERVE_BYTES,
+	LINK_BREAKING_CHARS, NUMBERED_DEVICE_DIGITS, NUMBERED_DEVICES, PIPE_CHAR, REPLACEMENT_CHAR,
+	RESERVED_DEVICES, RESERVED_SUFFIX, STEM_END, TRAILING_TRIMMED, UNIQUE_SUFFIX_RESERVE_BYTES,
 };
 use icu_normalizer::ComposingNormalizerBorrowed;
 use std::collections::HashSet;
@@ -155,12 +154,6 @@ pub fn attachment_filename(mime_type: Option<&str>, source: &str) -> String {
 		.unwrap_or(DEFAULT_ATTACHMENT_EXTENSION);
 
 	format!("{}{EXTENSION_SEPARATOR}{extension}", Uuid::new_v4())
-}
-
-pub fn title_taken(existing: &[String], title: &str, current: Option<&str>) -> bool {
-	let stem = sanitize_filename(title, NOTE_EXTENSION);
-
-	unique_name(existing, &stem, NOTE_EXTENSION, current) != format!("{stem}{NOTE_EXTENSION}")
 }
 
 pub fn unique_name(

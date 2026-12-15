@@ -14,7 +14,6 @@ pub const NUMBERED_DEVICES: [&str; 2] = ["COM", "LPT"];
 pub const NUMBERED_DEVICE_DIGITS: &str = "123456789";
 pub const LINK_BREAKING_CHARS: [char; 4] = ['#', '^', '[', ']'];
 pub const FIRST_COPY_NUMBER: u32 = 2;
-pub const NOTE_EXTENSION: &str = ".md";
 pub const DEFAULT_ATTACHMENT_EXTENSION: &str = "jpg";
 pub const EXTENSION_SEPARATOR: char = '.';
 pub const ATTACHMENT_EXTENSIONS_BY_MIME: [(&str, &str); 4] = [

@@ -26,7 +26,3 @@ export const getUniqueFilename = (
     extension,
     currentFilename
 )
-
-export const isTitleTaken = (existingNames, title, currentFilename) => (
-    repositoryEngine.titleTaken(existingNames, title || '', currentFilename ?? null)
-)
