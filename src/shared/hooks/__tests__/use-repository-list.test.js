@@ -161,14 +161,14 @@ describe('repository list', () => {
                 .toEqual(['Renamed', 'other'])
         })
 
-        test('only changes the name of a repository that is a storage root', async () => {
+        test('refuses to rename a repository that is a storage root', async () => {
             const { props, api } = await setup()
             props.fileStorage.isStorageRoot.mockReturnValue(true)
 
-            const renamed = await api.renameRepository('root', 'Renamed')
+            await api.renameRepository('root', 'Renamed')
 
             expect(props.fileStorage.renameRepositoryDirectory).not.toHaveBeenCalled()
-            expect(renamed).toMatchObject({ rootPath: '/root', name: 'Renamed' })
+            expect(props.persistRepositories).not.toHaveBeenCalled()
         })
 
         test('does nothing when the name is unchanged', async () => {

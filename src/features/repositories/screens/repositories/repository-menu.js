@@ -41,13 +41,15 @@ export const RepositoryMenu = memo(({
             }
         >
             <MenuGroup>
-                <ActionMenuItem
-                    title={t('repositories.rename.title')}
-                    testID={getMenuItemTestId('rename')}
-                    icon={Edit}
-                    action={onRename}
-                    onTrigger={trigger}
-                />
+                {onRename && (
+                    <ActionMenuItem
+                        title={t('repositories.rename.title')}
+                        testID={getMenuItemTestId('rename')}
+                        icon={Edit}
+                        action={onRename}
+                        onTrigger={trigger}
+                    />
+                )}
                 <ActionMenuItem
                     title={t('repositories.forget.title')}
                     testID={getMenuItemTestId('forget')}

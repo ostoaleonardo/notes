@@ -304,14 +304,14 @@ describe('rename folder', () => {
 })
 
 describe('rename repository', () => {
-    test('persists the new name of a storage root without touching the disk', async () => {
-        const { result } = await renderRepositoryHook({ activeRepositoryId: ROOT.id })
+    test('refuses to rename a storage root', async () => {
+        const { result } = await renderRepositoryHook()
 
         await act(async () => {
             await result.current.renameRepository('root-1', 'Renamed')
         })
 
-        expect(persistedValue('folders')[0].name).toBe('Renamed')
+        expect(mockSetItem).not.toHaveBeenCalled()
         expect(mockFileStorage.renameRepositoryDirectory).not.toHaveBeenCalled()
     })
 })

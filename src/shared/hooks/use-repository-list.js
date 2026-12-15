@@ -91,20 +91,12 @@ export function useRepositoryList({
         if (!repository) return null
 
         const folderName = sanitizeFilename(name, '')
-        if (!folderName) return REPOSITORY_RESULTS.ERROR
+        if (!folderName || isStorageRoot(repository.rootPath)) return REPOSITORY_RESULTS.ERROR
+        if (folderName === repository.name) return repository
 
         const persistRenamed = (renamed) => persistRepositories(
             repositories.map((item) => (item.id === id ? renamed : item))
         )
-
-        if (isStorageRoot(repository.rootPath)) {
-            const renamed = { ...repository, name: folderName }
-            await persistRenamed(renamed)
-
-            return renamed
-        }
-
-        if (folderName === repository.name) return repository
 
         const { value: rootPath, error } = await attempt(
             () => renameRepositoryDirectory(id, folderName),

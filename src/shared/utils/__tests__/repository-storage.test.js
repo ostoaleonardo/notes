@@ -1,20 +1,26 @@
-import { needsPathMigration, parseRepositories } from '../repository-storage'
+import {
+    needsPathMigration,
+    parseRepositories,
+    serializeRepositories
+} from '../repository-storage'
 
 const pathFromTreeUri = (uri) => (uri.startsWith('content://') ? `/storage/${uri.slice(10)}` : null)
 
 describe('parse repositories', () => {
     test('converts a stored tree uri to its path', () => {
-        const stored = [{ id: 'a', uri: 'content://notes', name: 'Notes', createdAt: 1 }]
+        const stored = [{ id: 'a', uri: 'content://notes', alias: 'Notes', createdAt: 1 }]
 
         expect(parseRepositories(stored, pathFromTreeUri)).toEqual([
-            { id: 'a', rootPath: '/storage/notes', name: 'Notes', createdAt: 1 }
+            { id: 'a', rootPath: '/storage/notes', name: 'notes', createdAt: 1 }
         ])
     })
 
-    test('keeps the path of an already migrated repository', () => {
-        const stored = [{ id: 'a', rootPath: '/storage/notes', name: 'Notes', createdAt: 1 }]
+    test('names a repository after its folder whatever was stored', () => {
+        const stored = [{ id: 'a', rootPath: '/storage/notes', name: 'Old', createdAt: 1 }]
 
-        expect(parseRepositories(stored, pathFromTreeUri)).toEqual(stored)
+        expect(parseRepositories(stored, pathFromTreeUri)).toEqual([
+            { id: 'a', rootPath: '/storage/notes', name: 'notes', createdAt: 1 }
+        ])
     })
 
     test('drops a repository whose location has no path', () => {
@@ -25,6 +31,16 @@ describe('parse repositories', () => {
 
     test('ignores anything that is not a list of repositories', () => {
         expect(parseRepositories({ id: 'a' }, pathFromTreeUri)).toEqual([])
+    })
+})
+
+describe('serialize repositories', () => {
+    test('stores the location without the name', () => {
+        const repository = { id: 'a', rootPath: '/storage/notes', name: 'notes', createdAt: 1 }
+
+        expect(JSON.parse(serializeRepositories([repository]))).toEqual([
+            { id: 'a', rootPath: '/storage/notes', createdAt: 1 }
+        ])
     })
 })
 

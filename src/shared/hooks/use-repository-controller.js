@@ -12,6 +12,8 @@ import { useSpecialFolders } from './use-special-folders'
 import { useRepositorySync } from './use-repository-sync'
 import { RepositoryStateContext } from '@/shared/context/repository-state-context'
 
+import { serializeRepositories } from '@/shared/utils/repository-storage'
+
 import { STORAGE_KEYS } from '@/shared/constants/storage-keys'
 
 export function useRepositoryController() {
@@ -42,7 +44,7 @@ export function useRepositoryController() {
 
     const persistRepositories = useCallback(async (list) => {
         setRepositories(list)
-        await setItem(STORAGE_KEYS.REPOSITORIES, JSON.stringify(list))
+        await setItem(STORAGE_KEYS.REPOSITORIES, serializeRepositories(list))
     }, [setRepositories, setItem])
 
     const persistFolderEntries = useCallback(async (entries) => {

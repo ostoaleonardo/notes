@@ -34,7 +34,7 @@ export const RepositoryItem = memo(({
     const { t } = useTranslation()
     const { colors } = useTheme()
     const { getRepositoryFolders } = useFolders()
-    const { scanMarkdownFiles } = useFileStorage()
+    const { scanMarkdownFiles, isStorageRoot } = useFileStorage()
     const position = useGroupPosition()
 
     const [expanded, setExpanded] = useState(false)
@@ -44,6 +44,10 @@ export const RepositoryItem = memo(({
     const onPressRename = useCallback(() => onRename(repositoryId), [onRename, repositoryId])
     const onPressForget = useCallback(() => onForget(repositoryId), [onForget, repositoryId])
     const onPressDelete = useCallback(() => onDelete(repositoryId), [onDelete, repositoryId])
+    const canRename = useMemo(
+        () => !isStorageRoot(repository.rootPath),
+        [isStorageRoot, repository.rootPath]
+    )
     const descendants = useMemo(
         () => getRepositoryFolders(repositoryId),
         [getRepositoryFolders, repositoryId]
@@ -103,7 +107,7 @@ export const RepositoryItem = memo(({
                 />
 
                 <RepositoryMenu
-                    onRename={onPressRename}
+                    onRename={canRename ? onPressRename : undefined}
                     onForget={onPressForget}
                     onDelete={onPressDelete}
                 />

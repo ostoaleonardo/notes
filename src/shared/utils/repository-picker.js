@@ -13,5 +13,5 @@ export const pickRepositoryDirectory = async () => {
         })
     }
 
-    return { rootPath, name: directory.name }
+    return { rootPath }
 }

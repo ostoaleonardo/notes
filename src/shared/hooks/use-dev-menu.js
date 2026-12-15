@@ -23,6 +23,7 @@ import { checkIndex } from '@/shared/utils/index-check'
 import { checkScale } from '@/shared/utils/scale-check'
 
 import { APP_STATES } from '@/shared/constants/app-state'
+import { serializeRepositories } from '@/shared/utils/repository-storage'
 import { STORAGE_KEYS } from '@/shared/constants/storage-keys'
 import {
     IMAGES_FOLDER_NAME,
@@ -171,7 +172,7 @@ export function useDevMenu() {
             await writeState(root.id, STATE_FILES.PINNED, pinnedItems)
 
             if (created) {
-                await setItem(STORAGE_KEYS.REPOSITORIES, JSON.stringify([...repositories, created]))
+                await setItem(STORAGE_KEYS.REPOSITORIES, serializeRepositories([...repositories, created]))
             }
             if (!activeRepositoryId) await setItem(STORAGE_KEYS.ACTIVE_REPOSITORY, root.id)
 

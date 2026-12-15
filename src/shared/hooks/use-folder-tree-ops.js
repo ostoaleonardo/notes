@@ -2,6 +2,7 @@ import { useCallback } from 'react'
 
 import { getDefaultTemplates } from '@/shared/utils/default-templates'
 import { repositoryEngine } from '@/shared/utils/repository-engine'
+import { folderNameOf } from '@/shared/utils/folder-paths'
 import { TEMPLATES_FOLDER_NAME } from '@/shared/constants/file-storage'
 
 export function useFolderTreeOps({ fileStorage }) {
@@ -30,7 +31,7 @@ export function useFolderTreeOps({ fileStorage }) {
         return {
             id,
             rootPath: directory.rootPath,
-            name: directory.name,
+            name: folderNameOf(directory.rootPath),
             createdAt
         }
     }, [seedTemplates])

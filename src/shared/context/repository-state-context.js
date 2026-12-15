@@ -9,7 +9,8 @@ import { repositoryEngine } from '@/shared/utils/repository-engine'
 import {
     needsPathMigration,
     parseFolderEntries,
-    parseRepositories
+    parseRepositories,
+    serializeRepositories
 } from '@/shared/utils/repository-storage'
 
 export const RepositoryStateContext = createContext()
@@ -37,7 +38,7 @@ export const RepositoryStateProvider = ({ children }) => {
                 const stored = parseStored(storedRepositories)
                 const parsed = parseRepositories(stored, repositoryEngine.pathFromTreeUri)
 
-                if (needsPathMigration(stored)) await setItem(STORAGE_KEYS.REPOSITORIES, JSON.stringify(parsed))
+                if (needsPathMigration(stored)) await setItem(STORAGE_KEYS.REPOSITORIES, serializeRepositories(parsed))
 
                 parsed.forEach((repository) => repositoryEngine.openRepository(repository.id, repository.rootPath))
                 setRepositories(parsed)
