@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useCallback, useMemo } from 'react'
 import { BasicTextField as ComposeBasicTextField, Box, Host, Text } from '@expo/ui/jetpack-compose'
 import { fillMaxWidth } from '@expo/ui/jetpack-compose/modifiers'
 
@@ -10,6 +10,7 @@ import { PLAIN_INPUT } from '@/ui/tokens/components'
 export const BasicTextField = ({
     value = '',
     onChangeText,
+    onBlur,
     placeholder,
     autoFocus = false,
     textStyle,
@@ -20,6 +21,11 @@ export const BasicTextField = ({
     const { dark } = useTheme()
     const { text, onFocusChanged } = useTextState(value)
     const modifiers = useMemo(() => [fillMaxWidth()], [])
+
+    const onFocusChange = useCallback((focused) => {
+        onFocusChanged(focused)
+        if (!focused) onBlur?.()
+    }, [onFocusChanged, onBlur])
 
     return (
         <Host
@@ -36,7 +42,7 @@ export const BasicTextField = ({
                 cursorColor={cursorColor}
                 textSelectionColors={selectionColors}
                 keyboardOptions={PLAIN_INPUT.keyboardOptions}
-                onFocusChanged={onFocusChanged}
+                onFocusChanged={onFocusChange}
                 onValueChange={onChangeText}
             >
                 <ComposeBasicTextField.DecorationBox>

@@ -6,6 +6,7 @@ import { useFolders } from './use-folders'
 import { getUniqueFilename, sanitizeFilename, stripNoteExtension } from '@/shared/utils/note-filename'
 import { joinPath } from '@/shared/utils/note-path'
 import { joinTemplatePath, splitTemplatePath, templatesFolderOf } from '@/shared/utils/template-path'
+import { saveTemplate } from '@/shared/utils/save-template'
 import { notifyTemplatesChanged } from '@/shared/utils/templates-events'
 
 import { TEMPLATE_FILE_EXTENSION_PATTERN } from '@/shared/constants/markdown-patterns'
@@ -50,7 +51,7 @@ export function useTemplates() {
         readNotes,
         createFolder,
         writeNoteFile,
-        renameNoteFile,
+        saveTemplateFile,
         deleteNoteFile
     } = useFileStorage()
 
@@ -97,29 +98,18 @@ export function useTemplates() {
         return { filename: path, name: stripNoteExtension(base), content: content ?? '' }
     }, [repositoryId, hasTemplatesFolder, fileExists, readNotes])
 
-    const updateTemplate = useCallback(async (currentPath, name, content) => {
-        const { dir, base } = splitTemplatePath(currentPath)
-        const folderPath = templatesFolderOf(dir)
-        if (!await hasTemplatesFolder() || !fileExists(repositoryId, folderPath, base)) return currentPath
+    const updateTemplate = useCallback(async (path, { title = null, content }) => {
+        if (!await hasTemplatesFolder()) return path
 
-        const existingNames = (await scanMarkdownFiles(repositoryId, folderPath)).map((file) => file.name)
-        const filename = getUniqueFilename(existingNames, name, base)
+        const saved = await saveTemplate(
+            { repositoryId, path, title, content },
+            { saveTemplateFile }
+        )
+        if (!saved) return path
 
-        if (filename !== base) {
-            await renameNoteFile(repositoryId, folderPath, base, filename)
-        }
-
-        writeNoteFile(repositoryId, folderPath, filename, content)
         notifyTemplatesChanged()
-        return joinTemplatePath(dir, filename)
-    }, [
-        repositoryId,
-        hasTemplatesFolder,
-        fileExists,
-        scanMarkdownFiles,
-        renameNoteFile,
-        writeNoteFile
-    ])
+        return saved
+    }, [repositoryId, hasTemplatesFolder, saveTemplateFile])
 
     const deleteTemplate = useCallback(async (path) => {
         const { dir, base } = splitTemplatePath(path)

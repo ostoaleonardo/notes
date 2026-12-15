@@ -12,6 +12,7 @@ import { TINT } from '@/ui/tokens/transparent'
 export const TemplateEditorForm = ({
     name,
     setName,
+    onNameBlur,
     content,
     setContent,
     action,
@@ -31,10 +32,12 @@ export const TemplateEditorForm = ({
         fontFamily,
         fontSize: TYPOGRAPHY_SIZE_VARIANTS.headlineSmall
     }), [colors.onBackground, fontFamily])
+
     const titleSelection = useMemo(() => ({
         handleColor: colors.accentText,
         backgroundColor: colors.onBackground + TINT.fill
     }), [colors.accentText, colors.onBackground])
+
     const search = useMemo(() => ({ query: searchQuery, replace: replaceText }), [searchQuery, replaceText])
 
     return (
@@ -48,6 +51,7 @@ export const TemplateEditorForm = ({
                     placeholderColor={colors.onBackground + TINT.placeholder}
                     placeholder={t('placeholder.title')}
                     onChangeText={setName}
+                    onBlur={onNameBlur}
                 />
             </Section>
 

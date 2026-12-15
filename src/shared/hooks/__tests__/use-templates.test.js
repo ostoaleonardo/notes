@@ -12,7 +12,7 @@ const mockFileStorage = {
     readNotes: jest.fn(),
     createFolder: jest.fn(),
     writeNoteFile: jest.fn(),
-    renameNoteFile: jest.fn(async () => { }),
+    saveTemplateFile: jest.fn(),
     deleteNoteFile: jest.fn()
 }
 
@@ -52,9 +52,11 @@ beforeEach(() => {
     mockFileStorage.deleteNoteFile.mockImplementation((_repositoryId, _folderPath, filename) => {
         files.delete(filename)
     })
-    mockFileStorage.renameNoteFile.mockImplementation(async (_repositoryId, _folderPath, oldName, newName) => {
-        files.set(newName, files.get(oldName))
-        files.delete(oldName)
+    mockFileStorage.saveTemplateFile.mockImplementation(async ({ filename, content }) => {
+        if (!files.has(filename)) return { status: 'missing' }
+
+        files.set(filename, content)
+        return { status: 'saved', filename }
     })
 })
 
@@ -132,40 +134,28 @@ describe('get template', () => {
 })
 
 describe('update template', () => {
-    test('rewrites the content without renaming when the name is unchanged', async () => {
+    test('saves the content of the template', async () => {
         files.set('A.md', 'old')
         const { result } = await renderTemplatesHook()
 
-        const filename = await act(async () => result.current.updateTemplate('A.md', 'A', 'new'))
+        const filename = await act(async () => (
+            result.current.updateTemplate('A.md', { content: 'new' })
+        ))
 
         expect(filename).toBe('A.md')
         expect(files.get('A.md')).toBe('new')
-        expect(mockFileStorage.renameNoteFile).not.toHaveBeenCalled()
     })
 
-    test('renames the file when the name changes', async () => {
-        files.set('A.md', 'content')
+    test('announces that templates changed', async () => {
+        files.set('A.md', 'old')
+        const listener = jest.fn()
+        const unsubscribe = subscribeTemplatesChanged(listener)
         const { result } = await renderTemplatesHook()
 
-        const filename = await act(async () =>
-            result.current.updateTemplate('A.md', 'B', 'content')
-        )
+        await act(async () => result.current.updateTemplate('A.md', { content: 'new' }))
 
-        expect(filename).toBe('B.md')
-        expect(files.has('A.md')).toBe(false)
-        expect(files.get('B.md')).toBe('content')
-    })
-})
-
-describe('update template that was deleted', () => {
-    test('does not recreate the file', async () => {
-        const { result } = await renderTemplatesHook()
-
-        const filename = await act(async () => result.current.updateTemplate('A.md', 'A', 'new'))
-
-        expect(filename).toBe('A.md')
-        expect(files.size).toBe(0)
-        expect(mockFileStorage.writeNoteFile).not.toHaveBeenCalled()
+        expect(listener).toHaveBeenCalled()
+        unsubscribe()
     })
 })
 

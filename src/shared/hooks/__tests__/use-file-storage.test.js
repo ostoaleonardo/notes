@@ -186,31 +186,6 @@ describe('write note file', () => {
     })
 })
 
-describe('rename note file', () => {
-    test('moves the content under the new filename and deletes the old file', async () => {
-        const { result } = await renderFileStorageHook()
-
-        seedDirectory('content://repo', [new File('content://repo/old.md')])
-        setFileContent('content://repo/old.md', 'hello world')
-
-        await result.current.renameNoteFile('content://repo', '', 'old.md', 'new.md')
-
-        const children = registry.get('content://repo').children.map((entry) => entry.name)
-        expect(children).toEqual(['new.md'])
-        expect(await new File('content://repo/new.md').text()).toBe('hello world')
-    })
-
-    test('does nothing when the source file does not exist', async () => {
-        const { result } = await renderFileStorageHook()
-
-        seedDirectory('content://repo', [])
-
-        await result.current.renameNoteFile('content://repo', '', 'missing.md', 'new.md')
-
-        expect(registry.get('content://repo').children).toEqual([])
-    })
-})
-
 describe('native note moves', () => {
     const native = jest.requireMock('repository-engine').default
 

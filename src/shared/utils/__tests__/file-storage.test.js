@@ -198,21 +198,6 @@ describe('writing note files', () => {
 })
 
 describe('renaming, moving and deleting notes', () => {
-    test('renames a note file keeping its content', async () => {
-        seedFile(`${FOLDER}/old.md`, 'body')
-
-        await fileStorage.renameNoteFile(ROOT, 'work', 'old.md', 'new.md')
-
-        expect(mockFs.has(`${FOLDER}/old.md`)).toBe(false)
-        expect(readText(`${FOLDER}/new.md`)).toBe('body')
-    })
-
-    test('does nothing when the file to rename is missing', async () => {
-        await fileStorage.renameNoteFile(ROOT, 'work', 'old.md', 'new.md')
-
-        expect(mockFs.has(`${FOLDER}/new.md`)).toBe(false)
-    })
-
     test('deletes a note file and ignores missing ones', () => {
         seedFile(`${FOLDER}/a.md`)
 

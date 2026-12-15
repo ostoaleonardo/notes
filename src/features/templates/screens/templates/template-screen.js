@@ -19,12 +19,13 @@ import { useFolders } from '@/shared/hooks/use-folders'
 import { useTemplates } from '@/shared/hooks/use-templates'
 import { useUtils } from '@/shared/hooks/use-utils'
 import {
+    joinTemplatePath,
     splitTemplatePath,
     templateFolderPath,
     toTemplatePath
 } from '@/shared/utils/template-path'
 import { toggleInSet } from '@/shared/utils/toggle-in-set'
-import { stripNoteExtension } from '@/shared/utils/note-filename'
+import { useTitleCommit } from '@/shared/hooks/use-title-commit'
 import { useVersionHistory } from '@/shared/hooks/use-version-history'
 
 import { EDITOR_MODES } from '@/shared/constants/editor-modes'
@@ -41,12 +42,10 @@ export const TemplateScreen = () => {
     const { removeRecent } = useRecentNotes()
     const { activeRepository } = useFolders()
 
-    useRegisterCurrent(toTemplatePath(filename))
-
     const [loading, setLoading] = useState(true)
     const currentFilename = useRef(filename)
     const [versionFilename, setVersionFilename] = useState(() => splitTemplatePath(filename).base)
-    const originalName = useRef('')
+    const titleRef = useRef('')
     const originalContent = useRef('')
 
     const [name, setName] = useState('')
@@ -55,6 +54,10 @@ export const TemplateScreen = () => {
     const [deleteDialogVisible, setDeleteDialogVisible] = useState(false)
     const [tokensVisible, setTokensVisible] = useState(false)
     const [variablesVisible, setVariablesVisible] = useState(false)
+
+    useRegisterCurrent(toTemplatePath(
+        joinTemplatePath(splitTemplatePath(filename).dir, versionFilename)
+    ))
 
     const chrome = useEditorChrome()
     const { recentsSheet, searchSheet } = chrome
@@ -66,13 +69,6 @@ export const TemplateScreen = () => {
     ), [activeRepository, filename])
 
     const latestContent = useLatestRef({ filename: versionFilename, title: name, content })
-
-    const onRestoreVersion = useCallback((version) => {
-        setName(version.title)
-        setContent(version.content)
-    }, [])
-
-    const versionHistory = useVersionHistory({ location, latestContent, onRestore: onRestoreVersion })
 
     const onOpenTokens = useCallback(() => setTokensVisible(true), [])
     const onCloseTokens = useCallback(() => setTokensVisible(false), [])
@@ -134,7 +130,7 @@ export const TemplateScreen = () => {
 
                 setName(displayName)
                 setContent(template.content)
-                originalName.current = displayName
+                titleRef.current = displayName
                 originalContent.current = template.content
 
                 setLoading(false)
@@ -147,19 +143,46 @@ export const TemplateScreen = () => {
         return () => { cancelled = true }
     }, [filename])
 
-    useAutosave(async () => {
-        const trimmedName = name.trim()
-        if (trimmedName === originalName.current && content === originalContent.current) return
+    const { runExclusive } = useAutosave(async () => {
+        if (content === originalContent.current) return
 
-        const nextName = trimmedName === originalName.current
-            ? stripNoteExtension(splitTemplatePath(currentFilename.current).base)
-            : trimmedName
-
-        currentFilename.current = await updateTemplate(currentFilename.current, nextName, content)
-        setVersionFilename(splitTemplatePath(currentFilename.current).base)
-        originalName.current = trimmedName
+        currentFilename.current = await updateTemplate(currentFilename.current, { content })
         originalContent.current = content
-    }, [name, content], { skip: loading || !name.trim() })
+    }, [content], { skip: loading })
+
+    const { onTitleBlur, onRestoreVersion } = useTitleCommit({
+        title: name,
+        note: content,
+        titleRef,
+        canCommit: () => !!name.trim(),
+        checksLinks: false,
+        setTitle: setName,
+        setNote: setContent,
+        buildPayload: (title, note) => ({ title, note }),
+        runExclusive,
+        saveWithLinkCheck: async (payload) => ({
+            savedNote: payload,
+            path: await updateTemplate(currentFilename.current, {
+                title: payload.title,
+                content: payload.note
+            })
+        }),
+        applySaved: ({ path }) => {
+            currentFilename.current = path
+            setVersionFilename(splitTemplatePath(path).base)
+        },
+        onSaved: (saved) => {
+            originalContent.current = saved
+        }
+    })
+
+    const versionHistory = useVersionHistory({ location, latestContent, onRestore: onRestoreVersion })
+
+    const commitTitleOnLeave = useEffectEvent(() => {
+        if (!loading) onTitleBlur()
+    })
+
+    useEffect(() => () => commitTitleOnLeave(), [])
 
     if (loading) return <LoadingOverlay />
 
@@ -197,6 +220,7 @@ export const TemplateScreen = () => {
             <TemplateEditorForm
                 name={name}
                 setName={setName}
+                onNameBlur={onTitleBlur}
                 content={content}
                 setContent={setContent}
                 action={chrome.action}

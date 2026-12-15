@@ -1,5 +1,4 @@
 import { repositoryEngine } from '@/shared/utils/repository-engine'
-import { joinPath } from '@/shared/utils/note-path'
 import { runStateRewrite } from '@/shared/utils/repository-state-sync'
 
 import { REPOSITORY_TRASH_FOLDER_NAME } from '@/shared/constants/file-storage'
@@ -76,12 +75,10 @@ export const saveRenamedNoteFile = async ({ repositoryId, folderPath, from, to, 
     )
 }
 
-export const renameNoteFile = async (repositoryId, folderPath, oldFilename, newFilename) => {
-    const [content] = await repositoryEngine.readNotes(repositoryId, [joinPath(folderPath, oldFilename)])
-    if (content == null) return
+export const saveTemplateFile = ({ repositoryId, folderPath, filename, title, content }) => {
+    const save = () => repositoryEngine.saveTemplate(repositoryId, folderPath, filename, title, content)
 
-    writeNoteFile(repositoryId, folderPath, newFilename, content)
-    deleteNoteFile(repositoryId, folderPath, oldFilename)
+    return title === null ? save() : runStateRewrite(save)
 }
 
 export const deleteNoteFile = (repositoryId, folderPath, filename) => (

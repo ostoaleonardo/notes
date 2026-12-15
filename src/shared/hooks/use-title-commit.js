@@ -12,6 +12,7 @@ export function useTitleCommit({
     titleRef,
     busyRef,
     canCommit = () => true,
+    checksLinks = true,
     setTitle,
     setNote,
     buildPayload,
@@ -57,7 +58,7 @@ export function useTitleCommit({
     const onTitleBlur = () => {
         const trimmedTitle = title.trim()
 
-        warnTitleLinks(trimmedTitle)
+        if (checksLinks) warnTitleLinks(trimmedTitle)
         commitTitle(trimmedTitle)
     }
 

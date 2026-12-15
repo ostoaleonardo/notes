@@ -60,6 +60,16 @@ describe('title blur', () => {
         expect(options.titleRef.current).toBe('New')
     })
 
+    test('skips the link warning when the document cannot be linked', async () => {
+        const options = buildOptions({ checksLinks: false })
+        const { result } = await renderCommitHook(options)
+
+        await act(async () => result.current.onTitleBlur())
+
+        expect(mockWarnTitleLinks).not.toHaveBeenCalled()
+        expect(options.saveWithLinkCheck).toHaveBeenCalled()
+    })
+
     test('does nothing when the title did not change', async () => {
         const options = buildOptions({ titleRef: { current: 'New' } })
         const { result } = await renderCommitHook(options)
