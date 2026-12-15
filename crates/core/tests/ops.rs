@@ -476,16 +476,15 @@ fn renaming_to_a_name_that_differs_only_in_case_from_a_sibling_is_refused() {
 }
 
 #[test]
-fn renaming_to_a_different_case_of_the_same_folder_is_allowed() {
+fn renaming_to_a_different_case_of_the_same_folder_is_rejected() {
 	let fixture = populated();
 
-	let new_path = fixture
+	let result = fixture
 		.engine
-		.rename_folder(&fixture.repository(), "Folder", "FOLDER")
-		.unwrap();
+		.rename_folder(&fixture.repository(), "Folder", "FOLDER");
 
-	assert_eq!(new_path, "FOLDER");
-	assert!(fixture.exists("FOLDER/a.md"));
+	assert!(matches!(result, Err(Error::AlreadyExists(_))));
+	assert!(fixture.exists("Folder/a.md"));
 }
 
 #[test]

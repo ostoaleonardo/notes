@@ -3,7 +3,7 @@ mod constants;
 use crate::engine::Engine;
 use crate::error::{Error, Result};
 use crate::model::{FileStamp, NoteInput};
-use crate::names::{names_collide, unique_name};
+use crate::names::{Rename, check_rename, names_collide, unique_name};
 use crate::repository::{MoveResult, RepositoryOps, validate_name};
 use crate::source::NoteSink;
 use crate::state::RepositoryState;
@@ -81,16 +81,11 @@ fn collect_folders(
 	Ok(())
 }
 
-fn colliding_sibling(
-	repository: &dyn RepositoryOps,
-	directory: &str,
-	name: &str,
-	ignoring: Option<&str>,
-) -> Result<bool> {
+fn colliding_sibling(repository: &dyn RepositoryOps, directory: &str, name: &str) -> Result<bool> {
 	Ok(repository
 		.list_dir(directory)?
 		.iter()
-		.any(|entry| ignoring != Some(entry.name.as_str()) && names_collide(&entry.name, name)))
+		.any(|entry| names_collide(&entry.name, name)))
 }
 
 fn entry_names(repository: &dyn RepositoryOps, directory: &str) -> Result<Vec<String>> {
@@ -136,7 +131,9 @@ impl Engine {
 			.rsplit_once(PATH_SEPARATOR)
 			.map_or(path, |(_, name)| name);
 
-		if colliding_sibling(repository.ops, parent, new_name, Some(old_name))? {
+		let siblings = entry_names(repository.ops, parent)?;
+
+		if check_rename(&siblings, old_name, new_name) == Rename::Rejected {
 			return Err(Error::AlreadyExists(new_name.to_string()));
 		}
 
@@ -228,7 +225,7 @@ impl Engine {
 		let source = join(from_path, filename);
 		let target = join(to_path, filename);
 
-		if colliding_sibling(repository.ops, to_path, filename, None)? {
+		if colliding_sibling(repository.ops, to_path, filename)? {
 			return Ok(MoveOutcome::TargetExists);
 		}
 

@@ -4,7 +4,7 @@ use crate::engine::Engine;
 use crate::error::Result;
 use crate::merge::{NoteParts, merge_note};
 use crate::model::SaveOutcome;
-use crate::names::{name_key, sanitize_filename, title_taken, unique_name};
+use crate::names::{Rename, check_rename, sanitize_filename, unique_name};
 use crate::ops::Repository;
 use crate::repository::RepositoryOps;
 use crate::source::NoteSink;
@@ -162,13 +162,6 @@ fn plan_external_sync(
 	})
 }
 
-fn only_changes_case(filename: &str, title: &str) -> bool {
-	let stem = sanitize_filename(title, NOTE_EXTENSION);
-	let renamed = format!("{stem}{NOTE_EXTENSION}");
-
-	renamed != filename && name_key(&renamed) == name_key(filename)
-}
-
 impl Engine {
 	pub fn plan_note_update(
 		&self,
@@ -192,11 +185,12 @@ impl Engine {
 
 		let names = markdown_names(repository, request.folder_path)?;
 
-		let rejected = retitled
-			&& (title_taken(&names, request.title, Some(request.previous_filename))
-				|| only_changes_case(request.previous_filename, request.title));
+		let next = format!(
+			"{}{NOTE_EXTENSION}",
+			sanitize_filename(request.title, NOTE_EXTENSION)
+		);
 
-		if rejected {
+		if retitled && check_rename(&names, request.previous_filename, &next) == Rename::Rejected {
 			return Ok(PlanOutcome::DuplicateTitle);
 		}
 

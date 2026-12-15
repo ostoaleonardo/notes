@@ -108,6 +108,28 @@ pub fn names_collide(first: &str, second: &str) -> bool {
 	name_key(first) == name_key(second)
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Rename {
+	Unchanged,
+	Allowed,
+	Rejected,
+}
+
+pub fn check_rename(existing: &[String], current: &str, next: &str) -> Rename {
+	if next == current {
+		return Rename::Unchanged;
+	}
+
+	let taken =
+		names_collide(current, next) || existing.iter().any(|name| names_collide(name, next));
+
+	if taken {
+		Rename::Rejected
+	} else {
+		Rename::Allowed
+	}
+}
+
 pub fn has_link_breaking_chars(title: &str) -> bool {
 	title.contains(LINK_BREAKING_CHARS)
 }

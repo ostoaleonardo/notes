@@ -1,6 +1,6 @@
 use engine::names::{
-	attachment_filename, has_link_breaking_chars, name_key, names_collide, sanitize_filename,
-	unique_name,
+	Rename, attachment_filename, check_rename, has_link_breaking_chars, name_key, names_collide,
+	sanitize_filename, unique_name,
 };
 use proptest::prelude::*;
 use serde_json::Value;
@@ -221,4 +221,26 @@ mod attachment_filename {
 			attachment_filename(None, "a.png")
 		);
 	}
+}
+
+#[test]
+fn a_rename_is_allowed_only_towards_a_free_name() {
+	let existing = ["plan.md".to_string(), "Road.md".to_string()];
+
+	assert_eq!(
+		check_rename(&existing, "plan.md", "plan.md"),
+		Rename::Unchanged
+	);
+	assert_eq!(
+		check_rename(&existing, "plan.md", "Plans.md"),
+		Rename::Allowed
+	);
+	assert_eq!(
+		check_rename(&existing, "plan.md", "Plan.md"),
+		Rename::Rejected
+	);
+	assert_eq!(
+		check_rename(&existing, "plan.md", "road.md"),
+		Rename::Rejected
+	);
 }
