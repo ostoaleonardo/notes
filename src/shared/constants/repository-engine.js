@@ -66,6 +66,7 @@ export const REPOSITORY_ENGINE_METHODS = [
     'sanitizeFilename',
     'saveNote',
     'saveNotes',
+    'saveTemplate',
     'searchClose',
     'searchOpen',
     'searchSnippets',

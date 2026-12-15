@@ -23,7 +23,7 @@ class RepositoryEngineModule : Module() {
         defineState(repositoryRuntime)
         defineNames(repositoryRuntime)
         defineAttachments()
-        defineTemplates()
+        defineTemplates(repositoryRuntime)
         defineSearch(repositoryRuntime)
     }
 }

@@ -1,5 +1,9 @@
+use crate::records::{EngineError, TemplateReport, TemplateSaveRequest};
+use crate::repository::{ForeignRepository, RepositoryFiles, StateHandle, VersionsHandle};
+use crate::source::{ForeignSink, NoteSink};
 use engine::dates::{Moment, locale_for};
 use engine::templates::TemplateContext;
+use std::sync::Arc;
 
 #[uniffi::export]
 pub fn render_template(
@@ -67,4 +71,45 @@ pub fn split_title_path(formatted: String) -> Vec<String> {
 pub fn check_title_format(pattern: String, language: String) -> String {
 	engine::dates::check_title_format(&pattern, locale_for(&language))
 		.map_or_else(String::new, |issue| issue.as_str().to_string())
+}
+
+#[uniffi::export]
+pub fn save_template(
+	repository: Arc<dyn RepositoryFiles>,
+	versions: Arc<VersionsHandle>,
+	state: Arc<StateHandle>,
+	sink: Arc<dyn NoteSink>,
+	request: TemplateSaveRequest,
+) -> Result<TemplateReport, EngineError> {
+	let ops = ForeignRepository::new(repository);
+	let repository = engine::ops::Repository {
+		ops: &ops,
+		versions: versions.core(),
+		state: state.core(),
+	};
+	let sink = ForeignSink::new(sink);
+	let outcome = engine::lifecycle::save_template(
+		&repository,
+		&sink,
+		&engine::lifecycle::TemplateRequest {
+			folder_path: &request.folder_path,
+			filename: &request.filename,
+			title: request.title.as_deref(),
+			text: &request.text,
+		},
+	)?;
+
+	Ok(match outcome {
+		engine::lifecycle::TemplateOutcome::Saved {
+			filename,
+			path,
+			modified,
+		} => TemplateReport::Saved {
+			filename,
+			path,
+			modified,
+		},
+		engine::lifecycle::TemplateOutcome::DuplicateTitle => TemplateReport::DuplicateTitle,
+		engine::lifecycle::TemplateOutcome::Missing => TemplateReport::Missing,
+	})
 }

@@ -66,25 +66,11 @@ impl Engine {
 
 		let created = self.created_of(folder_path, from)?;
 
-		sink.rename(from, to)?;
-
-		if let Some(history) = history
-			&& let Err(error) = history.versions.replace(history.from_path, history.to_path)
-		{
-			let _ = sink.rename(to, from);
-
-			return Err(error);
-		}
+		rename_file(sink, from, to, history)?;
 
 		let stamp = self
 			.store(folder_path, sink, to, text, created)
-			.inspect_err(|_| {
-				if let Some(history) = history {
-					let _ = history.versions.replace(history.to_path, history.from_path);
-				}
-
-				let _ = sink.rename(to, from);
-			})?;
+			.inspect_err(|_| restore_file(sink, from, to, history))?;
 
 		self.remove(folder_path, &[from.to_string()])?;
 
@@ -119,6 +105,38 @@ impl Engine {
 
 		Ok(stamp)
 	}
+}
+
+pub(crate) fn rename_file(
+	sink: &dyn NoteSink,
+	from: &str,
+	to: &str,
+	history: Option<&HistoryMove<'_>>,
+) -> Result<()> {
+	sink.rename(from, to)?;
+
+	if let Some(history) = history
+		&& let Err(error) = history.versions.replace(history.from_path, history.to_path)
+	{
+		let _ = sink.rename(to, from);
+
+		return Err(error);
+	}
+
+	Ok(())
+}
+
+pub(crate) fn restore_file(
+	sink: &dyn NoteSink,
+	from: &str,
+	to: &str,
+	history: Option<&HistoryMove<'_>>,
+) {
+	if let Some(history) = history {
+		let _ = history.versions.replace(history.to_path, history.from_path);
+	}
+
+	let _ = sink.rename(to, from);
 }
 
 enum Put {

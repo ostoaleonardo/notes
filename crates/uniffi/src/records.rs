@@ -330,6 +330,25 @@ pub struct MoveRequest {
 }
 
 #[derive(uniffi::Record)]
+pub struct TemplateSaveRequest {
+	pub folder_path: String,
+	pub filename: String,
+	pub title: Option<String>,
+	pub text: String,
+}
+
+#[derive(uniffi::Enum)]
+pub enum TemplateReport {
+	Saved {
+		filename: String,
+		path: String,
+		modified: i64,
+	},
+	DuplicateTitle,
+	Missing,
+}
+
+#[derive(uniffi::Record)]
 pub struct RenameRequest {
 	pub from: String,
 	pub to: String,

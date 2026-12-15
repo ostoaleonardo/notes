@@ -1,5 +1,8 @@
 use engine::engine::Engine;
-use engine::lifecycle::{PlanOutcome, PlanRequest, UpdatePlan, UpdateRequest};
+use engine::lifecycle::{
+	PlanOutcome, PlanRequest, TemplateOutcome, TemplateRequest, UpdatePlan, UpdateRequest,
+	save_template,
+};
 use engine::merge::NoteParts;
 use engine::model::SaveOutcome;
 use engine::ops::Repository as OpsRepository;
@@ -486,5 +489,112 @@ mod update_note {
 			workspace.read("Plan.md").as_deref(),
 			Some("---\ntags: [work]\n---\n\nbody changed")
 		);
+	}
+}
+
+mod template_save {
+	use super::*;
+
+	const TEMPLATE: &str = "---\ndate: {{date}}\n---\n\n\n# {{title}}  \n";
+
+	fn save(workspace: &Workspace, title: Option<&str>) -> TemplateOutcome {
+		let repository = OpsRepository {
+			ops: &workspace.files,
+			versions: &workspace.versions,
+			state: &workspace.state,
+		};
+
+		save_template(
+			&repository,
+			&workspace.sink(),
+			&TemplateRequest {
+				folder_path: FOLDER,
+				filename: "Plan.md",
+				title,
+				text: TEMPLATE,
+			},
+		)
+		.unwrap()
+	}
+
+	#[test]
+	fn writes_the_text_exactly_as_typed() {
+		let workspace = Workspace::new();
+		workspace.write("Plan.md", "old");
+
+		let outcome = save(&workspace, None);
+
+		assert!(matches!(outcome, TemplateOutcome::Saved { .. }));
+		assert_eq!(workspace.read("Plan.md").as_deref(), Some(TEMPLATE));
+	}
+
+	#[test]
+	fn renames_the_file_with_its_history_and_state_paths() {
+		let workspace = Workspace::new();
+		workspace.write("Plan.md", "old");
+		workspace
+			.versions
+			.commit(
+				"Work/Plan.md",
+				&engine::versions::NewVersion {
+					id: "old",
+					title: "Plan",
+					created_at: 1,
+					content: "older",
+					max_versions: 10,
+					max_age_ms: 0,
+				},
+			)
+			.unwrap();
+		workspace
+			.state
+			.write("pinned.json", r#"[{"path":"Work/Plan.md"}]"#)
+			.unwrap();
+
+		let outcome = save(&workspace, Some("Roadmap"));
+
+		assert!(matches!(
+			outcome,
+			TemplateOutcome::Saved { ref path, .. } if path == "Work/Roadmap.md"
+		));
+		assert_eq!(workspace.read("Plan.md"), None);
+		assert_eq!(workspace.read("Roadmap.md").as_deref(), Some(TEMPLATE));
+		assert!(workspace.versions.read("Work/Plan.md").unwrap().is_none());
+		assert!(
+			workspace
+				.versions
+				.read("Work/Roadmap.md")
+				.unwrap()
+				.is_some()
+		);
+		assert_eq!(
+			workspace.state.read("pinned.json").unwrap().as_deref(),
+			Some(r#"[{"path":"Work/Roadmap.md"}]"#)
+		);
+	}
+
+	#[test]
+	fn refuses_a_taken_or_case_only_name_without_writing() {
+		let workspace = Workspace::new();
+		workspace.write("Plan.md", "old");
+		workspace.write("Roadmap.md", "other");
+
+		assert_eq!(
+			save(&workspace, Some("Roadmap")),
+			TemplateOutcome::DuplicateTitle
+		);
+		assert_eq!(
+			save(&workspace, Some("PLAN")),
+			TemplateOutcome::DuplicateTitle
+		);
+		assert_eq!(workspace.read("Plan.md").as_deref(), Some("old"));
+	}
+
+	#[test]
+	fn does_not_recreate_a_deleted_template() {
+		let workspace = Workspace::new();
+
+		assert_eq!(save(&workspace, None), TemplateOutcome::Missing);
+		assert_eq!(workspace.read("Plan.md"), None);
 	}
 }

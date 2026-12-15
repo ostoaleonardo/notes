@@ -1,4 +1,5 @@
 mod constants;
+mod template;
 
 use crate::engine::Engine;
 use crate::error::Result;
@@ -12,6 +13,8 @@ use crate::syntax::{NoteFields, compose, decompose};
 use crate::versions::{HistoryMove, VersionLimits};
 use constants::{NOTE_EXTENSION, PATH_SEPARATOR};
 use serde_json::{Map, Value};
+
+pub use template::{TemplateOutcome, TemplateRequest, save_template};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct UpdatePlan {
@@ -75,6 +78,13 @@ fn markdown_names(repository: &dyn RepositoryOps, folder_path: &str) -> Result<V
 		.filter(|entry| !entry.is_dir && entry.name.to_lowercase().ends_with(NOTE_EXTENSION))
 		.map(|entry| entry.name)
 		.collect())
+}
+
+fn note_filename(title: &str) -> String {
+	format!(
+		"{}{NOTE_EXTENSION}",
+		sanitize_filename(title, NOTE_EXTENSION)
+	)
 }
 
 fn unique_filename(existing: &[String], title: &str, current: Option<&str>) -> String {
@@ -185,10 +195,7 @@ impl Engine {
 
 		let names = markdown_names(repository, request.folder_path)?;
 
-		let next = format!(
-			"{}{NOTE_EXTENSION}",
-			sanitize_filename(request.title, NOTE_EXTENSION)
-		);
+		let next = note_filename(request.title);
 
 		if retitled && check_rename(&names, request.previous_filename, &next) == Rename::Rejected {
 			return Ok(PlanOutcome::DuplicateTitle);
