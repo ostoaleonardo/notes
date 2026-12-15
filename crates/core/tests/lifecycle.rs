@@ -189,6 +189,27 @@ mod plan_note_update {
 	}
 
 	#[test]
+	fn refuses_a_title_that_only_changes_the_capitalization() {
+		let workspace = Workspace::new();
+		workspace.write("Plan.md", "text");
+
+		assert_eq!(
+			workspace.plan(("Plan.md", "Plan"), "PLAN"),
+			PlanOutcome::DuplicateTitle
+		);
+	}
+
+	#[test]
+	fn renames_when_a_letter_changes_along_with_the_capitalization() {
+		let workspace = Workspace::new();
+		workspace.write("plan.md", "text");
+
+		let plan = planned(workspace.plan(("plan.md", "plan"), "Plans"));
+
+		assert_eq!(plan.filename, "Plans.md");
+	}
+
+	#[test]
 	fn ignores_folders_and_other_files_when_checking_names() {
 		let workspace = Workspace::new();
 		workspace.write("Plan.md", "text");
