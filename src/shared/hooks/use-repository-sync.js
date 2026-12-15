@@ -84,14 +84,10 @@ export function useRepositorySync({
         persistActiveRepository
     ])
 
-    const reconcileFolders = useCallback(async () => {
+    const reconcileFolders = useCallback(() => {
         setScanningFolders(true)
 
-        try {
-            await applyDiskFolders()
-        } finally {
-            setScanningFolders(false)
-        }
+        return applyDiskFolders().finally(() => setScanningFolders(false))
     }, [applyDiskFolders, setScanningFolders])
 
     return { reconcileFolders }
