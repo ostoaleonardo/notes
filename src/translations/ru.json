@@ -640,6 +640,7 @@
 	},
 	"templates": {
 		"variables": "Переменные",
+		"title_duplicated": "Шаблон с таким названием уже существует",
 		"names": {
 			"journal": "Дневник",
 			"checklist": "Чек-лист",

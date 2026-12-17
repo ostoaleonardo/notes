@@ -624,6 +624,7 @@
 	},
 	"templates": {
 		"variables": "Variables",
+		"title_duplicated": "Un modèle portant ce nom existe déjà",
 		"names": {
 			"journal": "Journal",
 			"checklist": "Liste de contrôle",

@@ -624,6 +624,7 @@
 	},
 	"templates": {
 		"variables": "変数",
+		"title_duplicated": "この名前のテンプレートはすでに存在します",
 		"names": {
 			"journal": "日記",
 			"checklist": "チェックリスト",

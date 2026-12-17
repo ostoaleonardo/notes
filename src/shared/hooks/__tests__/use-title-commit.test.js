@@ -4,8 +4,6 @@ import { useTitleCommit } from '../use-title-commit'
 import { showSnackbar } from '@/ui/snackbar/snackbar-host'
 import { DUPLICATE_TITLE_ERROR } from '@/shared/constants/note-errors'
 
-const mockWarnTitleLinks = jest.fn()
-
 jest.mock('react-i18next', () => ({
     useTranslation: () => ({ t: (key) => key })
 }))
@@ -14,19 +12,15 @@ jest.mock('@/ui/snackbar/snackbar-host', () => ({
     showSnackbar: jest.fn()
 }))
 
-jest.mock('../use-title-link-warning', () => ({
-    useTitleLinkWarning: () => mockWarnTitleLinks
-}))
-
 const buildOptions = (overrides = {}) => ({
     title: ' New ',
-    note: 'body',
+    content: 'body',
     titleRef: { current: 'Old' },
     setTitle: jest.fn(),
-    setNote: jest.fn(),
-    buildPayload: jest.fn((title, note = 'body') => ({ title, note })),
+    setContent: jest.fn(),
+    buildPayload: jest.fn((title, content = 'body') => ({ title, content })),
     runExclusive: jest.fn((task) => task()),
-    saveWithLinkCheck: jest.fn(async (payload) => ({ savedNote: payload, path: 'p' })),
+    save: jest.fn(async (payload) => ({ content: payload.content, path: 'p' })),
     applySaved: jest.fn(),
     ...overrides
 })
@@ -46,28 +40,28 @@ beforeEach(() => {
 })
 
 describe('title blur', () => {
-    test('warns about the trimmed title and saves it', async () => {
+    test('saves the trimmed title', async () => {
         const options = buildOptions()
         const { result } = await renderCommitHook(options)
 
         await act(async () => result.current.onTitleBlur())
 
-        expect(mockWarnTitleLinks).toHaveBeenCalledWith('New')
-        expect(options.saveWithLinkCheck).toHaveBeenCalledWith(
-            { title: 'New', note: 'body' },
+        expect(options.save).toHaveBeenCalledWith(
+            { title: 'New', content: 'body' },
             'Old'
         )
         expect(options.titleRef.current).toBe('New')
     })
 
-    test('skips the link warning when the document cannot be linked', async () => {
-        const options = buildOptions({ checksLinks: false })
+    test('hands the trimmed title to the check that runs before saving', async () => {
+        const beforeTitleBlur = jest.fn()
+        const options = buildOptions({ beforeTitleBlur })
         const { result } = await renderCommitHook(options)
 
         await act(async () => result.current.onTitleBlur())
 
-        expect(mockWarnTitleLinks).not.toHaveBeenCalled()
-        expect(options.saveWithLinkCheck).toHaveBeenCalled()
+        expect(beforeTitleBlur).toHaveBeenCalledWith('New')
+        expect(options.save).toHaveBeenCalled()
     })
 
     test('does nothing when the title did not change', async () => {
@@ -94,8 +88,8 @@ describe('commit result', () => {
         const onSaved = jest.fn()
         const options = buildOptions({
             onSaved,
-            saveWithLinkCheck: jest.fn(async () => ({
-                savedNote: { note: 'rewritten' },
+            save: jest.fn(async () => ({
+                content: 'rewritten',
                 path: 'p'
             }))
         })
@@ -105,12 +99,12 @@ describe('commit result', () => {
 
         expect(options.applySaved).toHaveBeenCalledWith({ path: 'p' })
         expect(onSaved).toHaveBeenCalledWith('rewritten')
-        expect(options.setNote).toHaveBeenCalledWith('rewritten')
+        expect(options.setContent).toHaveBeenCalledWith('rewritten')
     })
 
     test('reverts the title and warns when it is a duplicate', async () => {
         const error = Object.assign(new Error('duplicate'), { code: DUPLICATE_TITLE_ERROR })
-        const options = buildOptions({ saveWithLinkCheck: jest.fn(async () => { throw error }) })
+        const options = buildOptions({ save: jest.fn(async () => { throw error }) })
         const { result } = await renderCommitHook(options)
 
         await act(async () => result.current.onTitleBlur())
@@ -120,14 +114,27 @@ describe('commit result', () => {
         expect(showSnackbar).toHaveBeenCalledWith('notes.title_duplicated')
     })
 
+    test('warns with the message of the document when the title is a duplicate', async () => {
+        const error = Object.assign(new Error('duplicate'), { code: DUPLICATE_TITLE_ERROR })
+        const options = buildOptions({
+            duplicateMessage: 'templates.title_duplicated',
+            save: jest.fn(async () => { throw error })
+        })
+        const { result } = await renderCommitHook(options)
+
+        await act(async () => result.current.onTitleBlur())
+
+        expect(showSnackbar).toHaveBeenCalledWith('templates.title_duplicated')
+    })
+
     test('flags the busy ref only while saving', async () => {
         const busyRef = { current: false }
         let seenDuringSave
         const options = buildOptions({
             busyRef,
-            saveWithLinkCheck: jest.fn(async (payload) => {
+            save: jest.fn(async (payload) => {
                 seenDuringSave = busyRef.current
-                return { savedNote: payload }
+                return { content: payload.content }
             })
         })
         const { result } = await renderCommitHook(options)
@@ -149,7 +156,7 @@ describe('restore version', () => {
         )
 
         expect(options.setTitle).toHaveBeenCalledWith(' Restored ')
-        expect(options.setNote).toHaveBeenCalledWith('old body')
+        expect(options.setContent).toHaveBeenCalledWith('old body')
         expect(options.buildPayload).toHaveBeenCalledWith('Restored', 'old body')
     })
 })

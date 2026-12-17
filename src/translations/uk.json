@@ -640,6 +640,7 @@
 	},
 	"templates": {
 		"variables": "Змінні",
+		"title_duplicated": "Шаблон з такою назвою вже існує",
 		"names": {
 			"journal": "Щоденник",
 			"checklist": "Чек-лист",

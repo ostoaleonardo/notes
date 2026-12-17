@@ -624,6 +624,7 @@
 	},
 	"templates": {
 		"variables": "Variabler",
+		"title_duplicated": "Det finns redan en mall med det här namnet",
 		"names": {
 			"journal": "Dagbok",
 			"checklist": "Checklista",

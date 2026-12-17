@@ -624,6 +624,7 @@
 	},
 	"templates": {
 		"variables": "변수",
+		"title_duplicated": "이 이름의 템플릿이 이미 있습니다",
 		"names": {
 			"journal": "일기",
 			"checklist": "체크리스트",

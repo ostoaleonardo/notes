@@ -656,6 +656,7 @@
 	},
 	"templates": {
 		"variables": "المتغيرات",
+		"title_duplicated": "يوجد قالب بهذا الاسم بالفعل",
 		"names": {
 			"journal": "يوميات",
 			"checklist": "قائمة مهام",

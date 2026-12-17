@@ -565,6 +565,7 @@
 	},
 	"templates": {
 		"variables": "Variables",
+		"title_duplicated": "Ya existe una plantilla con este nombre",
 		"names": {
 			"journal": "Diario",
 			"checklist": "Checklist",

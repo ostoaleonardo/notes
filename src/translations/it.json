@@ -624,6 +624,7 @@
 	},
 	"templates": {
 		"variables": "Variabili",
+		"title_duplicated": "Esiste già un modello con questo nome",
 		"names": {
 			"journal": "Diario",
 			"checklist": "Lista di controllo",

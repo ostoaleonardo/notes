@@ -36,16 +36,17 @@ export function useWikiLinkRenameConfirm() {
         const savedNote = renamedBody === note.note ? note : { ...note, note: renamedBody }
 
         const { path, filename, createdAt, updatedAt } = await updateNote(savedNote)
+        const saved = { content: renamedBody, path, filename, createdAt, updatedAt }
 
-        if (!titleChanged) return { savedNote, path, filename, createdAt, updatedAt }
+        if (!titleChanged) return saved
 
         const previous = notes.find((entry) => entry.path === note.path)
         const backlinks = previous ? await linkIndex.findBacklinks(previous, notes, activeRepository.id) : []
-        if (!backlinks.length) return { savedNote, path, filename, createdAt, updatedAt }
+        if (!backlinks.length) return saved
 
         if (alwaysUpdate) {
             propagateWikiLinkRename(note.path, note.title, notes, folderPathByNote)
-            return { savedNote, path, filename, createdAt, updatedAt }
+            return saved
         }
 
         setPending({
@@ -55,7 +56,7 @@ export function useWikiLinkRenameConfirm() {
             folderPathByNote,
             count: backlinks.length
         })
-        return { savedNote, path, filename, createdAt, updatedAt }
+        return saved
     }
 
     const propagatePending = ({ targetPath, newTitle, notesSnapshot, folderPathByNote: pathsSnapshot }) => (

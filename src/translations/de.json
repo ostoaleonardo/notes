@@ -624,6 +624,7 @@
 	},
 	"templates": {
 		"variables": "Variablen",
+		"title_duplicated": "Eine Vorlage mit diesem Namen existiert bereits",
 		"names": {
 			"journal": "Tagebuch",
 			"checklist": "Checkliste",

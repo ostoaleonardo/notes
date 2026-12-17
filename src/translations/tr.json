@@ -624,6 +624,7 @@
 	},
 	"templates": {
 		"variables": "Değişkenler",
+		"title_duplicated": "Bu adda bir şablon zaten var",
 		"names": {
 			"journal": "Günlük",
 			"checklist": "Kontrol listesi",

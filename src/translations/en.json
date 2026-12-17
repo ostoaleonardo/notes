@@ -565,6 +565,7 @@
 	},
 	"templates": {
 		"variables": "Variables",
+		"title_duplicated": "A template with this name already exists",
 		"names": {
 			"journal": "Journal",
 			"checklist": "Checklist",

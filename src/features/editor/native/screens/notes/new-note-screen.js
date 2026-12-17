@@ -9,6 +9,7 @@ import { RenameLinksDialog } from '@/features/editor/native/screens/notes/rename
 import { useAutosave } from '@/shared/hooks/use-autosave'
 import { useNoteDraft } from '@/shared/hooks/use-note-draft'
 import { useTitleCommit } from '@/shared/hooks/use-title-commit'
+import { useTitleLinkWarning } from '@/shared/hooks/use-title-link-warning'
 import { useNotes } from '@/shared/hooks/use-notes'
 import { useWikiLinkRenameConfirm } from '@/shared/hooks/use-wiki-link-rename-confirm'
 import { useRegisterCurrent } from '@/shared/hooks/use-current-note'
@@ -28,6 +29,7 @@ export const NewNoteScreen = () => {
     const { notes, loading, saveNote, updateNote } = useNotes()
     const { folderPath: targetFolderPath } = useLocalSearchParams()
     const { saveWithLinkCheck, ...renameDialogProps } = useWikiLinkRenameConfirm()
+    const warnTitleLinks = useTitleLinkWarning()
     const defaultFolderPath = useDefaultNoteFolder()
 
     const defaultFolderRef = useLatestRef(defaultFolderPath)
@@ -132,15 +134,16 @@ export const NewNoteScreen = () => {
 
     const { onTitleBlur, onRestoreVersion } = useTitleCommit({
         title,
-        note,
+        content: note,
         titleRef: savedTitleRef,
         canCommit: () => isSaved.current,
         setTitle,
-        setNote,
+        setContent: setNote,
         buildPayload,
         runExclusive,
-        saveWithLinkCheck,
-        applySaved
+        save: saveWithLinkCheck,
+        applySaved,
+        beforeTitleBlur: warnTitleLinks
     })
 
     return (

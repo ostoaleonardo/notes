@@ -98,7 +98,7 @@ test('rewrites the note\'s own self-referencing wiki-links when its title change
     const expectedNote = { path: 'a', title: 'New', note: 'See also [[New]] for context' }
 
     expect(mockUpdateNote).toHaveBeenCalledWith(expectedNote)
-    expect(outcome.savedNote).toEqual(expectedNote)
+    expect(outcome.content).toBe(expectedNote.note)
 })
 
 test('keeps the note body when the title is unchanged, even if it self-links', async () => {

@@ -624,6 +624,7 @@
 	},
 	"templates": {
 		"variables": "Variabelen",
+		"title_duplicated": "Er bestaat al een sjabloon met deze naam",
 		"names": {
 			"journal": "Dagboek",
 			"checklist": "Checklist",

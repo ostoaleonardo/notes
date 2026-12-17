@@ -1,46 +1,45 @@
 import { useTranslation } from 'react-i18next'
 
 import { showSnackbar } from '@/ui/snackbar/snackbar-host'
-import { useTitleLinkWarning } from './use-title-link-warning'
 import { attempt } from '@/shared/utils/attempt'
 
 import { DUPLICATE_TITLE_ERROR } from '@/shared/constants/note-errors'
 
 export function useTitleCommit({
     title,
-    note,
+    content,
     titleRef,
     busyRef,
     canCommit = () => true,
-    checksLinks = true,
+    duplicateMessage = 'notes.title_duplicated',
     setTitle,
-    setNote,
+    setContent,
     buildPayload,
     runExclusive,
-    saveWithLinkCheck,
+    save,
     applySaved,
+    beforeTitleBlur,
     onSaved
 }) {
     const { t } = useTranslation()
-    const warnTitleLinks = useTitleLinkWarning()
 
-    const commitTitle = (nextTitle, nextNote = note) => {
+    const commitTitle = (nextTitle, nextContent = content) => {
         const previousTitle = titleRef.current
         if (!canCommit() || !previousTitle || previousTitle === nextTitle) return
 
         titleRef.current = nextTitle
 
         runExclusive(async () => {
-            const payload = buildPayload(nextTitle, nextNote)
+            const payload = buildPayload(nextTitle, nextContent)
             if (busyRef) busyRef.current = true
 
             const { error } = await attempt(async () => {
-                const { savedNote, ...saved } = await saveWithLinkCheck(payload, previousTitle)
-                const rewritten = savedNote.note !== payload.note
+                const { content: savedContent, ...saved } = await save(payload, previousTitle)
+                const rewritten = savedContent !== nextContent
 
                 applySaved(saved)
-                onSaved?.(rewritten ? savedNote.note : nextNote)
-                if (rewritten) setNote(savedNote.note)
+                onSaved?.(savedContent)
+                if (rewritten) setContent(savedContent)
             })
 
             if (busyRef) busyRef.current = false
@@ -49,7 +48,7 @@ export function useTitleCommit({
                 if (error.code !== DUPLICATE_TITLE_ERROR) throw error
 
                 setTitle(previousTitle)
-                showSnackbar(t('notes.title_duplicated'))
+                showSnackbar(t(duplicateMessage))
                 titleRef.current = previousTitle
             }
         })
@@ -58,13 +57,13 @@ export function useTitleCommit({
     const onTitleBlur = () => {
         const trimmedTitle = title.trim()
 
-        if (checksLinks) warnTitleLinks(trimmedTitle)
+        beforeTitleBlur?.(trimmedTitle)
         commitTitle(trimmedTitle)
     }
 
     const onRestoreVersion = (version) => {
         setTitle(version.title)
-        setNote(version.content)
+        setContent(version.content)
         commitTitle(version.title.trim(), version.content)
     }
 

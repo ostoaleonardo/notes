@@ -640,6 +640,7 @@
 	},
 	"templates": {
 		"variables": "Proměnné",
+		"title_duplicated": "Šablona s tímto názvem již existuje",
 		"names": {
 			"journal": "Deník",
 			"checklist": "Kontrolní seznam",

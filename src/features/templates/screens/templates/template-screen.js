@@ -152,20 +152,17 @@ export const TemplateScreen = () => {
 
     const { onTitleBlur, onRestoreVersion } = useTitleCommit({
         title: name,
-        note: content,
+        content,
         titleRef,
         canCommit: () => !!name.trim(),
-        checksLinks: false,
+        duplicateMessage: 'templates.title_duplicated',
         setTitle: setName,
-        setNote: setContent,
-        buildPayload: (title, note) => ({ title, note }),
+        setContent,
+        buildPayload: (title, nextContent) => ({ title, content: nextContent }),
         runExclusive,
-        saveWithLinkCheck: async (payload) => ({
-            savedNote: payload,
-            path: await updateTemplate(currentFilename.current, {
-                title: payload.title,
-                content: payload.note
-            })
+        save: async (payload) => ({
+            content: payload.content,
+            path: await updateTemplate(currentFilename.current, payload)
         }),
         applySaved: ({ path }) => {
             currentFilename.current = path
