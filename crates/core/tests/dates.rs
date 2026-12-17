@@ -65,6 +65,17 @@ mod format_tokens {
 	}
 
 	#[test]
+	fn writes_nothing_for_the_zone_name_tokens() {
+		assert_eq!(format(&morning(), "z"), "");
+		assert_eq!(format(&morning(), "zz"), "");
+		assert_eq!(format(&morning(), "YYYY-MM-DD[ ]z"), "2026-03-05 ");
+		assert_eq!(
+			split_title_path(&format(&morning(), "YYYY-MM-DD[ ]z")),
+			["2026-03-05"]
+		);
+	}
+
+	#[test]
 	fn passes_through_separators_and_unknown_letters() {
 		assert_eq!(format(&morning(), "YYYY/MM/DD - j"), "2026/03/05 - j");
 	}
@@ -243,6 +254,16 @@ mod title_format {
 		assert_eq!(parse_date("202615", "YYYYMD", en()), day_key(20260105));
 		assert_eq!(parse_date("2026112", "YYYYMD", en()), day_key(20261102));
 		assert_eq!(parse_date("2026", "YYYYMD", en()), None);
+	}
+
+	#[test]
+	fn reads_a_title_without_consuming_text_for_the_zone_name_tokens() {
+		assert_eq!(parse_date("20261201", "YYYYMMDDz", en()), day_key(20261201));
+		assert_eq!(parse_date("2026-12-01", "YYYY-MM-DD zz", en()), None);
+		assert_eq!(
+			parse_date("2026-12-01 ", "YYYY-MM-DD zz", en()),
+			day_key(20261201)
+		);
 	}
 
 	#[test]

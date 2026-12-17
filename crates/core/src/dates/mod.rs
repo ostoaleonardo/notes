@@ -348,6 +348,7 @@ fn render(token: Token, moment: &Moment, locale: &Locale, in_format: bool) -> St
 		Token::UnixMillis => epoch_millis(moment).to_string(),
 		Token::Offset => offset_text(moment.offset, OFFSET_SEPARATOR),
 		Token::OffsetCompact => offset_text(moment.offset, ""),
+		Token::ZoneName => String::new(),
 		Token::Hour1To24Padded => padded(hour_1_to_24(moment.hour)),
 		Token::Hour1To24 => hour_1_to_24(moment.hour).to_string(),
 		Token::Hour24Padded => padded(moment.hour),

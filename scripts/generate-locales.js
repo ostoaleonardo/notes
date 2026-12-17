@@ -12,9 +12,10 @@ const ORACLE_PATTERNS = [
     'L', 'LL', 'LLL', 'LLLL', 'l', 'll', 'lll', 'llll', 'LT', 'LTS',
     'D MMMM YYYY', 'dddd, D MMMM YYYY', 'D MMMM YYYY h.mm A', 'D. MMMM', 'D MMM', 'Do [de] MMMM', 'hh:mm A', '[L] L'
 ]
+const ZONE_PATTERNS = ['z', 'zz']
 const ORACLE_SHARED_PATTERNS = [
     'Y', 'YYYYY', 'YYYYYY', 'YYYY', 'YY', 'MM', 'M', 'DD', 'D', 'd', 'HH', 'H', 'hh', 'h', 'mm', 'm', 'ss', 's',
-    'Q', 'DDD', 'DDDD', 'E', 'k', 'kk', 'S', 'SS', 'SSS', 'SSSS', 'SSSSSSSSS', 'X', 'x', 'Z', 'ZZ',
+    'Q', 'DDD', 'DDDD', 'E', 'k', 'kk', 'S', 'SS', 'SSS', 'SSSS', 'SSSSSSSSS', 'X', 'x', 'Z', 'ZZ', ...ZONE_PATTERNS,
     'WW', 'ww', 'GG', 'GGGG', 'GGGGG', 'gg', 'ggggg', 'NN', 'NNN', 'yy', 'yyy', 'yyyy',
     'YYYY-MM-DD[T]HH:mm:ssZZ', 'YYYY-MM-DD HH-mm-ss.SSS ZZ', 'GGGG-[W]WW-E', 'gggg-[W]ww-e', '[Q]Q-YYYY', 'DDDD/YYYY', 'L [-] LT'
 ]
@@ -338,7 +339,11 @@ const oracle = () => {
             : ORACLE_PATTERNS
 
         for (const pattern of patterns) {
-            const expected = instances.map((value) => value.clone().locale(code).format(pattern))
+            const expected = instances.map((value) => {
+                const date = ZONE_PATTERNS.includes(pattern) ? moment(value.valueOf()) : value.clone()
+
+                return date.locale(code).format(pattern)
+            })
             cases.push({ language: code, pattern, expected })
         }
     }

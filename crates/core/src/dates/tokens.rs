@@ -40,6 +40,7 @@ pub(super) enum Token {
 	UnixMillis,
 	Offset,
 	OffsetCompact,
+	ZoneName,
 	IsoWeek,
 	IsoWeekPadded,
 	IsoWeekOrdinal,
@@ -111,6 +112,7 @@ pub(super) enum Read {
 	Ordinal(Digits),
 	Name(NameList),
 	Offset(bool),
+	Nothing,
 }
 
 #[derive(Clone, Copy)]
@@ -152,7 +154,7 @@ const fn spec(text: &'static str, token: Token, date: bool, read: Option<Read>) 
 	}
 }
 
-pub(super) const TOKENS: [TokenSpec; 72] = [
+pub(super) const TOKENS: [TokenSpec; 74] = [
 	spec(
 		"YYYYYY",
 		Token::YearSigned,
@@ -373,6 +375,8 @@ pub(super) const TOKENS: [TokenSpec; 72] = [
 		true,
 		signed(Field::UnixMillis, 1, MAX_UNIX_MILLIS_DIGITS),
 	),
+	spec("zz", Token::ZoneName, false, Some(Read::Nothing)),
+	spec("z", Token::ZoneName, false, Some(Read::Nothing)),
 	spec("ZZ", Token::OffsetCompact, false, Some(Read::Offset(false))),
 	spec("Z", Token::Offset, false, Some(Read::Offset(true))),
 	spec(

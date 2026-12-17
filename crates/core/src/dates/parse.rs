@@ -206,6 +206,7 @@ fn read_segments(
 				.into_iter()
 				.find_map(|(value, rest)| read_segments(tail, rest, named(fields, value), locale)),
 			Read::Offset(colon) => read_segments(tail, read_offset(text, colon)?, fields, locale),
+			Read::Nothing => read_segments(tail, text, fields, locale),
 		},
 	}
 }
