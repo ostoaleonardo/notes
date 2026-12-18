@@ -12,6 +12,7 @@ import { useNotesLoading } from '@/shared/hooks/use-notes-loading'
 import { useSettings } from '@/shared/hooks/use-settings'
 import { useIndexingStatus } from '@/shared/hooks/use-indexing-status'
 import { useNavigationReadiness } from '@/shared/hooks/use-navigation-readiness'
+import { useGateNavigation } from '@/shared/hooks/use-gate-navigation'
 import { useStartupTarget } from '@/shared/hooks/use-startup-target'
 import { NavigationReadinessProvider } from '@/shared/context/navigation-readiness-context'
 import { useFolders } from '@/shared/hooks/use-folders'
@@ -53,6 +54,7 @@ export default function AppLayout() {
         notesLoading
     })
 
+    useGateNavigation(readiness.phase)
     useStartupTarget(readiness.isReady)
 
     const booting = readiness.phase === NAVIGATION_PHASES.BOOTING
