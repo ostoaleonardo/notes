@@ -5,7 +5,7 @@ use super::constants::{
 use super::store::{NewVersion, commit_version};
 use crate::clock::now_ms;
 use crate::error::{Error, Result};
-use crate::repository::RepositoryFiles;
+use crate::repository::{RepositoryFiles, keep_copy};
 use crate::source::percent::{decode, encode};
 use serde_json::Value;
 use std::io;
@@ -66,8 +66,11 @@ impl RepositoryVersions {
 			return Ok(Some(text));
 		}
 
-		self.repository
-			.write_text(&format!("{path}{CORRUPT_SUFFIX}"), &text)?;
+		keep_copy(
+			self.repository.as_ref(),
+			&format!("{path}{CORRUPT_SUFFIX}"),
+			&text,
+		)?;
 
 		Ok(None)
 	}

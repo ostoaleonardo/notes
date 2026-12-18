@@ -3,7 +3,7 @@ pub mod documents;
 pub mod paths;
 
 use crate::error::{Error, Result};
-use crate::repository::RepositoryFiles;
+use crate::repository::{RepositoryFiles, keep_copy};
 use crate::versions::{NOTES_FOLDER, VERSIONS_SUFFIX};
 use constants::{
 	BACKSLASH, CORRUPT_SUFFIX, ERROR_INVALID_JSON, NO_DOCUMENT, PATH_SEPARATOR, STATE_EXTENSION,
@@ -60,8 +60,11 @@ impl RepositoryState {
 			return Ok(Some(text));
 		}
 
-		self.repository
-			.write_text(&format!("{path}{CORRUPT_SUFFIX}"), &text)?;
+		keep_copy(
+			self.repository.as_ref(),
+			&format!("{path}{CORRUPT_SUFFIX}"),
+			&text,
+		)?;
 
 		Ok(None)
 	}

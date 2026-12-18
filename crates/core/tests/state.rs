@@ -1,7 +1,9 @@
-use engine::repository::FsRepository;
+use engine::error::Result;
+use engine::repository::{FsRepository, RepositoryFiles, keep_copy};
 use engine::state::RepositoryState;
 use std::fs;
-use std::sync::Arc;
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::{Arc, Mutex};
 use tempfile::TempDir;
 
 fn state(directory: &TempDir) -> RepositoryState {
@@ -61,6 +63,64 @@ fn quarantines_a_corrupt_file_and_reads_nothing() {
 	assert_eq!(
 		fs::read_to_string(directory.path().join(".notes/pinned.json.corrupt")).unwrap(),
 		"["
+	);
+}
+
+struct CountingFiles {
+	text: Mutex<Option<String>>,
+	writes: AtomicUsize,
+}
+
+impl RepositoryFiles for CountingFiles {
+	fn read_text(&self, _path: &str) -> Result<Option<String>> {
+		Ok(self.text.lock().unwrap().clone())
+	}
+
+	fn write_text(&self, _path: &str, text: &str) -> Result<()> {
+		*self.text.lock().unwrap() = Some(text.to_string());
+		self.writes.fetch_add(1, Ordering::SeqCst);
+
+		Ok(())
+	}
+
+	fn delete_file(&self, _path: &str) -> Result<()> {
+		Ok(())
+	}
+
+	fn list_files(&self, _directory: &str) -> Result<Vec<String>> {
+		Ok(Vec::new())
+	}
+}
+
+#[test]
+fn does_not_rewrite_a_copy_that_already_holds_the_same_text() {
+	let files = CountingFiles {
+		text: Mutex::new(None),
+		writes: AtomicUsize::new(0),
+	};
+
+	keep_copy(&files, "pinned.json.corrupt", "[").unwrap();
+	keep_copy(&files, "pinned.json.corrupt", "[").unwrap();
+
+	assert_eq!(files.writes.load(Ordering::SeqCst), 1);
+}
+
+#[test]
+fn replaces_the_damaged_copy_when_the_file_is_damaged_in_another_way() {
+	let directory = TempDir::new().unwrap();
+	let store = state(&directory);
+	let notes = directory.path().join(".notes");
+
+	fs::create_dir_all(&notes).unwrap();
+	fs::write(notes.join("pinned.json"), "[").unwrap();
+	store.read("pinned.json").unwrap();
+	fs::write(notes.join("pinned.json"), "{").unwrap();
+
+	store.read("pinned.json").unwrap();
+
+	assert_eq!(
+		fs::read_to_string(notes.join("pinned.json.corrupt")).unwrap(),
+		"{"
 	);
 }
 
@@ -324,6 +384,30 @@ mod update {
 		assert_eq!(
 			store.read("recents.json").unwrap().as_deref(),
 			Some(r#"{"active":"b.md","recents":["b.md","a.md"]}"#)
+		);
+	}
+
+	#[test]
+	fn pinning_over_a_corrupt_file_starts_from_empty_and_keeps_the_damaged_text() {
+		let directory = TempDir::new().unwrap();
+		let notes = directory.path().join(".notes");
+
+		fs::create_dir_all(&notes).unwrap();
+		fs::write(notes.join("pinned.json"), "{bad").unwrap();
+
+		state(&directory)
+			.update(
+				"pinned.json",
+				r#"{"type":"setPaths","paths":["a.md"],"now":1}"#,
+			)
+			.unwrap();
+
+		let pinned = fs::read_to_string(notes.join("pinned.json")).unwrap();
+
+		assert!(pinned.contains(r#""path":"a.md""#));
+		assert_eq!(
+			fs::read_to_string(notes.join("pinned.json.corrupt")).unwrap(),
+			"{bad"
 		);
 	}
 

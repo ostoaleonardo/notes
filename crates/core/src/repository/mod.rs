@@ -22,6 +22,14 @@ pub fn new_repository() -> NewRepository {
 	}
 }
 
+pub fn keep_copy(repository: &dyn RepositoryFiles, path: &str, text: &str) -> Result<()> {
+	if repository.read_text(path)?.as_deref() == Some(text) {
+		return Ok(());
+	}
+
+	repository.write_text(path, text)
+}
+
 pub trait RepositoryFiles: Send + Sync {
 	fn read_text(&self, path: &str) -> Result<Option<String>>;
 	fn write_text(&self, path: &str, text: &str) -> Result<()>;
