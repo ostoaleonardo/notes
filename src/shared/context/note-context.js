@@ -152,7 +152,11 @@ export const NoteProvider = ({ children }) => {
     })
 
     const reloadForTree = useEffectEvent(() => {
-        if (!activeRepository) return
+        if (!activeRepository) {
+            loadRunRef.current++
+            setIndexingStatus(null)
+            return
+        }
 
         const isRepositorySwitch = previousRepositoryIdRef.current !== activeRepository.id
         previousRepositoryIdRef.current = activeRepository.id

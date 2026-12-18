@@ -75,6 +75,22 @@ describe('loading notes on mount', () => {
         expect(result.current.loading).toBe(true)
     })
 
+    test('clears the indexing notice when the active repository disappears', async () => {
+        const root = { id: 'repo-1', uri: 'content://repo-1', path: '' }
+        mockActiveRepository = root
+        mockFolders = [root]
+        mockLoadRepositoryData.mockReturnValue(new Promise(() => {}))
+        setIndexingStatus(INDEXING_STARTED)
+
+        const { rerender } = await renderNoteContext()
+
+        mockActiveRepository = null
+        mockFolders = []
+        await rerender({})
+
+        expect(getIndexingStatus()).toBe(null)
+    })
+
     test('loads notes and tags for the active folder tree', async () => {
         const root = { id: 'repo-1', uri: 'content://repo-1', path: '' }
         mockActiveRepository = root

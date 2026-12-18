@@ -34,11 +34,20 @@ describe('special folders', () => {
 
         test('seeds the folder when it is missing', async () => {
             const { props, api } = await setup()
+            props.fileStorage.folderExists.mockImplementation((_id, path) => path === '')
 
             await api.ensureTemplatesFolder(repository)
 
             expect(props.seedTemplates).toHaveBeenCalledWith('root')
             expect(props.busyRef.current).toBe(false)
+        })
+        test('does not recreate the repository when its root is gone', async () => {
+            const { props, api } = await setup()
+            props.fileStorage.folderExists.mockReturnValue(false)
+
+            await api.ensureTemplatesFolder(repository)
+
+            expect(props.seedTemplates).not.toHaveBeenCalled()
         })
     })
 

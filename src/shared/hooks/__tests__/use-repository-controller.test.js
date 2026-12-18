@@ -331,7 +331,7 @@ describe('ensure templates folder', () => {
     })
 
     test('creates and seeds the templates folder when it is missing', async () => {
-        mockFileStorage.folderExists.mockReturnValue(false)
+        mockFileStorage.folderExists.mockImplementation((_id, path) => path === '')
 
         const { result } = await renderRepositoryHook()
 
