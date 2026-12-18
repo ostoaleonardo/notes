@@ -1,13 +1,37 @@
 use crate::atomic;
 use crate::error::Result;
 use crate::repository::FsRepository;
-use crate::source::constants::{HIDDEN_PREFIX, NOTE_EXTENSION, RECOVERY_FOLDER};
-use crate::versions::{RepositoryVersions, VersionLimits};
+use crate::source::constants::{
+	HIDDEN_PREFIX, NOTE_EXTENSION, RECOVERY_FOLDER, TEMP_PREFIX, TEMP_SUFFIX,
+};
+use crate::versions::{NOTES_FOLDER, RepositoryVersions, VersionLimits};
 use std::fs;
 use std::path::Path;
 use std::sync::Arc;
 
+fn is_temporary(name: &str) -> bool {
+	name.starts_with(TEMP_PREFIX) && name.ends_with(TEMP_SUFFIX)
+}
+
+fn remove_stale_temporaries(state_folder: &Path) -> Result<()> {
+	let Ok(entries) = fs::read_dir(state_folder) else {
+		return Ok(());
+	};
+
+	for entry in entries {
+		let entry = entry?;
+
+		if entry.file_type()?.is_file() && entry.file_name().to_str().is_some_and(is_temporary) {
+			fs::remove_file(entry.path())?;
+		}
+	}
+
+	Ok(())
+}
+
 pub fn recover_pending_writes(root: &Path) -> Result<()> {
+	remove_stale_temporaries(&root.join(NOTES_FOLDER))?;
+
 	let backups = root.join(RECOVERY_FOLDER);
 
 	if !backups.is_dir() {

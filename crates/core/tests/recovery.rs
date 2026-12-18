@@ -135,3 +135,29 @@ fn deleting_a_note_drops_its_pending_backup() {
 
 	assert!(!repository.note().exists());
 }
+
+#[test]
+fn removes_temporary_files_left_in_the_state_folder() {
+	let repository = Repository::new();
+	let state = repository.directory.path().join(".notes");
+	fs::create_dir_all(&state).unwrap();
+	fs::write(state.join(".pinned.json.tmp"), "[").unwrap();
+	fs::write(state.join("pinned.json"), "[]").unwrap();
+
+	repository.recover();
+
+	assert!(!state.join(".pinned.json.tmp").exists());
+	assert_eq!(fs::read_to_string(state.join("pinned.json")).unwrap(), "[]");
+}
+
+#[test]
+fn keeps_hidden_files_that_are_not_temporary() {
+	let repository = Repository::new();
+	let state = repository.directory.path().join(".notes");
+	fs::create_dir_all(&state).unwrap();
+	fs::write(state.join(".keep"), "x").unwrap();
+
+	repository.recover();
+
+	assert!(state.join(".keep").exists());
+}
