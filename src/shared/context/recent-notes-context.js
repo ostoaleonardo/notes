@@ -9,7 +9,7 @@ import { STATE_FILES } from '@/shared/constants/repository-state'
 export const RecentNotesContext = createContext()
 
 export const RecentNotesProvider = ({ children }) => {
-    const { model: state, update } = useRepositoryStateFile({
+    const { model: state, update, loaded } = useRepositoryStateFile({
         file: STATE_FILES.RECENTS,
         readError: LOG_MESSAGES.ERROR_READING_RECENTS,
         saveError: LOG_MESSAGES.ERROR_SAVING_RECENTS
@@ -33,8 +33,8 @@ export const RecentNotesProvider = ({ children }) => {
     }, [update])
 
     const value = useMemo(
-        () => ({ recent, activeId, registerCurrent, removeRecent, clearRecent }),
-        [recent, activeId, registerCurrent, removeRecent, clearRecent]
+        () => ({ recent, activeId, loaded, registerCurrent, removeRecent, clearRecent }),
+        [recent, activeId, loaded, registerCurrent, removeRecent, clearRecent]
     )
 
     return (

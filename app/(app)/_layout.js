@@ -12,6 +12,7 @@ import { useNotesLoading } from '@/shared/hooks/use-notes-loading'
 import { useSettings } from '@/shared/hooks/use-settings'
 import { useIndexingStatus } from '@/shared/hooks/use-indexing-status'
 import { useNavigationReadiness } from '@/shared/hooks/use-navigation-readiness'
+import { useStartupTarget } from '@/shared/hooks/use-startup-target'
 import { NavigationReadinessProvider } from '@/shared/context/navigation-readiness-context'
 import { useFolders } from '@/shared/hooks/use-folders'
 import { useFolderReconciliation } from '@/shared/hooks/use-folder-reconciliation'
@@ -51,6 +52,8 @@ export default function AppLayout() {
         activeRepository,
         notesLoading
     })
+
+    useStartupTarget(readiness.isReady)
 
     const booting = readiness.phase === NAVIGATION_PHASES.BOOTING
     const showDrawer = readiness.phase === NAVIGATION_PHASES.READY
