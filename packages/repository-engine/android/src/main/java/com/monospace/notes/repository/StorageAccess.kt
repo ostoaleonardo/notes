@@ -104,15 +104,31 @@ internal fun toColumns(entries: List<Map<String, Any?>>): Map<String, List<Any?>
     ColumnKeys.SIZES to entries.map { it[EntryKeys.SIZE] }
 )
 
-internal fun readStrictText(file: File, maxBytes: Long = MAX_NOTE_READ_BYTES): String? {
-    if (file.length() > maxBytes) return null
+internal enum class ReadProblem(val code: String) {
+    TOO_LARGE("too_large"),
+    NOT_UTF8("not_utf8"),
+    UNREADABLE("unreadable")
+}
 
+internal sealed interface TextRead {
+    data class Text(val value: String) : TextRead
+    data class Failed(val problem: ReadProblem) : TextRead
+}
+
+internal fun readText(file: File, maxBytes: Long = MAX_NOTE_READ_BYTES): TextRead {
+    if (file.length() > maxBytes) return TextRead.Failed(ReadProblem.TOO_LARGE)
+
+    val bytes = runCatching { file.readBytes() }.getOrElse { return TextRead.Failed(ReadProblem.UNREADABLE) }
     val decoder = Charsets.UTF_8.newDecoder()
         .onMalformedInput(CodingErrorAction.REPORT)
         .onUnmappableCharacter(CodingErrorAction.REPORT)
 
-    return runCatching { decoder.decode(ByteBuffer.wrap(file.readBytes())).toString() }.getOrNull()
+    return runCatching { TextRead.Text(decoder.decode(ByteBuffer.wrap(bytes)).toString()) }
+        .getOrElse { TextRead.Failed(ReadProblem.NOT_UTF8) }
 }
+
+internal fun readStrictText(file: File, maxBytes: Long = MAX_NOTE_READ_BYTES): String? =
+    (readText(file, maxBytes) as? TextRead.Text)?.value
 
 suspend fun <T> readAll(files: List<File>, dispatcher: CoroutineDispatcher, transform: (String) -> T): List<T?> =
     coroutineScope {

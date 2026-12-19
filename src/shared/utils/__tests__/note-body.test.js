@@ -10,13 +10,14 @@ const bodyless = (name, updatedAt = 1) => ({
 
 const ROOT_URI = 'file:///repo'
 
-const build = (files = {}, maxNotes, maxPinned) => {
+const build = (files = {}, maxNotes, maxPinned, problem = null) => {
     const readNotes = jest.fn(async (repositoryId, paths) => paths.map((path) => files[path] ?? null))
-    const loader = createNoteBodyLoader({ readNotes, maxNotes, maxPinned })
+    const readProblem = jest.fn(async () => problem)
+    const loader = createNoteBodyLoader({ readNotes, readProblem, maxNotes, maxPinned })
 
     loader.bind(ROOT_URI)
 
-    return { loader, readNotes }
+    return { loader, readNotes, readProblem }
 }
 
 describe('split a note body from its file content', () => {
@@ -141,6 +142,18 @@ describe('open a note', () => {
         const { loader } = build({})
 
         await expect(loader.open(bodyless('big'))).rejects.toBeInstanceOf(NoteUnreadableError)
+    })
+
+    test('names why a note could not be read', async () => {
+        const { loader } = build({}, undefined, undefined, 'too_large')
+
+        await expect(loader.open(bodyless('big'))).rejects.toMatchObject({ problem: 'too_large' })
+    })
+
+    test('falls back to a generic cause when the native side gives none', async () => {
+        const { loader } = build({})
+
+        await expect(loader.open(bodyless('gone'))).rejects.toMatchObject({ problem: 'unreadable' })
     })
 
     test('does not cache an unreadable note as an empty body', async () => {

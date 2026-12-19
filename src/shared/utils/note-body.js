@@ -3,7 +3,7 @@ import { repositoryEngine } from '@/shared/utils/repository-engine'
 import { splitBody } from '@/shared/utils/note-body-of'
 
 import { NOTE_READ_BATCH_SIZE } from '@/shared/constants/file-storage'
-import { NOTE_UNREADABLE_ERROR } from '@/shared/constants/note-body'
+import { NOTE_READ_PROBLEMS, NOTE_UNREADABLE_ERROR } from '@/shared/constants/note-body'
 import {
     NOTE_BODY_CACHE_MAX_NOTES,
     NOTE_BODY_KEY_SEPARATOR,
@@ -11,9 +11,10 @@ import {
 } from '@/shared/constants/note-body'
 
 export class NoteUnreadableError extends Error {
-    constructor(path) {
-        super(`${NOTE_UNREADABLE_ERROR}: ${path}`)
+    constructor(path, problem) {
+        super(`${NOTE_UNREADABLE_ERROR}: ${path} (${problem})`)
         this.name = 'NoteUnreadableError'
+        this.problem = problem
     }
 }
 
@@ -21,6 +22,7 @@ const getKey = (note) => `${note.path}${NOTE_BODY_KEY_SEPARATOR}${note.updatedAt
 
 export const createNoteBodyLoader = ({
     readNotes,
+    readProblem,
     maxNotes = NOTE_BODY_CACHE_MAX_NOTES,
     maxPinned = NOTE_BODY_PIN_MAX_NOTES
 }) => {
@@ -109,7 +111,11 @@ export const createNoteBodyLoader = ({
     const open = async (note) => {
         const { bodies, unreadable } = await fetch([note])
 
-        if (unreadable.has(note.path)) throw new NoteUnreadableError(note.path)
+        if (unreadable.has(note.path)) {
+            const problem = await readProblem(repositoryId, note.path)
+
+            throw new NoteUnreadableError(note.path, problem ?? NOTE_READ_PROBLEMS.UNREADABLE)
+        }
 
         return bodies.get(note.path)
     }
@@ -118,5 +124,6 @@ export const createNoteBodyLoader = ({
 }
 
 export const noteBodies = createNoteBodyLoader({
-    readNotes: (repositoryId, paths) => repositoryEngine.readNotes(repositoryId, paths)
+    readNotes: (repositoryId, paths) => repositoryEngine.readNotes(repositoryId, paths),
+    readProblem: (repositoryId, path) => repositoryEngine.noteReadProblem(repositoryId, path)
 })

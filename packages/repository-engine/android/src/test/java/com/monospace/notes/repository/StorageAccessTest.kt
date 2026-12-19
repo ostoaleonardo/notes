@@ -82,4 +82,15 @@ class StorageAccessTest {
 
         assertEquals(listOf("ok", null), readAll(listOf(good, bad), Dispatchers.IO) { it })
     }
+
+    @Test
+    fun `a failed read names its cause`() {
+        val big = File(folder.root, "big.md").apply { writeText("a".repeat(11)) }
+        val latin1 = File(folder.root, "latin1.md").apply { writeBytes(byteArrayOf(0xE9.toByte())) }
+        val ok = File(folder.root, "ok.md").apply { writeText("ok") }
+
+        assertEquals(TextRead.Failed(ReadProblem.TOO_LARGE), readText(big, maxBytes = 10))
+        assertEquals(TextRead.Failed(ReadProblem.NOT_UTF8), readText(latin1))
+        assertEquals(TextRead.Text("ok"), readText(ok))
+    }
 }

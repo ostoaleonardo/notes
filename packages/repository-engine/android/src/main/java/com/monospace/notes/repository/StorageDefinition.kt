@@ -84,6 +84,12 @@ internal fun ModuleDefinitionBuilder.defineStorage(runtime: RepositoryRuntime) =
         withContext(Dispatchers.IO) { folderTree(rootOf(repositoryId), reserved) }
     }
 
+    AsyncFunction("noteReadProblem") Coroutine { repositoryId: String, path: String ->
+        withContext(Dispatchers.IO) {
+            (readText(rootFile(rootOf(repositoryId), path)) as? TextRead.Failed)?.problem?.code
+        }
+    }
+
     AsyncFunction("readNotes") Coroutine { repositoryId: String, paths: List<String> ->
         readAll(paths.map { rootFile(rootOf(repositoryId), it) }, readDispatcher) { it }
     }

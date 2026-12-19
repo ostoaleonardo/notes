@@ -41,6 +41,7 @@ export const REPOSITORY_ENGINE_METHODS = [
     'mergeNote',
     'moveNote',
     'noteModified',
+    'noteReadProblem',
     'outgoingLinks',
     'openRepository',
     'parseSearchQuery',
