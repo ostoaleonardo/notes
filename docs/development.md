@@ -66,7 +66,7 @@ adb shell find /sdcard/Documents/<repository> -name '*.md'
 npm run test:maestro
 ```
 
-Check that a moved note is in its new folder, a trashed one in `<repository>/.trash/`, and with "Delete permanently" a deleted one is gone. The app asks for all-files access before it starts; to see that screen again revoke it with `adb shell appops set --uid com.monospace.notes MANAGE_EXTERNAL_STORAGE deny`. `npm run bench:boot` and `npm run bench:device` measure startup.
+Check that a moved note is in its new folder, a trashed one in `<repository>/.trash/`, and with "Delete permanently" a deleted one is gone. The app asks for all-files access before it starts; to see that screen again revoke it with `adb shell appops set --uid com.monospace.notes MANAGE_EXTERNAL_STORAGE deny`. `npm run bench:boot` and `npm run bench:device` measure startup. `npm run bench:open-note` measures how long a note of each size takes to show its first text on a connected device (`VAULT` is the device folder of the open repository, `SIZES_KB` the sizes), and `npm run test:perf` measures the editor decorations on 1 MB and 5 MB notes.
 
 <!-- nav -->
 ---

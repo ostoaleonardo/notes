@@ -33,7 +33,8 @@
     "eas-build-pre-install": "bash scripts/eas-install-rust.sh",
     "test:perf": "jest --selectProjects perf --runInBand",
     "bench:device": "bash scripts/bench-device.sh",
-    "bench:boot": "node scripts/bench-boot.js"
+    "bench:boot": "node scripts/bench-boot.js",
+    "bench:open-note": "node scripts/bench-open-note.js"
   },
   "dependencies": {
     "@codemirror/autocomplete": "^6.20.3",
