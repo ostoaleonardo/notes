@@ -1,6 +1,6 @@
 import { showSnackbar } from '@/ui/snackbar/snackbar-host'
 
-import { FileTooLargeError } from '../read-bounded-text'
+import { FileEncodingError, FileTooLargeError } from '../read-bounded-text'
 import { showImportError } from '../show-import-error'
 
 jest.mock('@/ui/snackbar/snackbar-host', () => ({ showSnackbar: jest.fn() }))
@@ -22,5 +22,11 @@ describe('import error message', () => {
         showImportError(t, new Error('boom'))
 
         expect(showSnackbar).toHaveBeenCalledWith('message.import.failed:')
+    })
+
+    test('tells the user the file is not utf-8 text', () => {
+        showImportError(t, new FileEncodingError())
+
+        expect(showSnackbar).toHaveBeenCalledWith('message.import.invalid_encoding:')
     })
 })

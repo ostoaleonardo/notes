@@ -501,7 +501,8 @@
 		},
 		"import": {
 			"too_large": "Soubor je příliš velký na import (maximum {{max}} MB)",
-			"failed": "Soubor se nepodařilo importovat"
+			"failed": "Soubor se nepodařilo importovat",
+			"invalid_encoding": "Soubor není text v UTF-8 a nelze jej importovat"
 		}
 	},
 	"placeholder": {

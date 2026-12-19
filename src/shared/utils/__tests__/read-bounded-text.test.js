@@ -1,4 +1,4 @@
-import { FileTooLargeError, readBoundedText } from '../read-bounded-text'
+import { FileEncodingError, FileTooLargeError, readBoundedText } from '../read-bounded-text'
 
 const LIMIT = 8
 
@@ -77,5 +77,17 @@ describe('read bounded text', () => {
         const file = fileOf({ size: 4 })
 
         expect(await readBoundedText(file, LIMIT)).toBe('aaaa')
+    })
+
+    test('rejects bytes that are not valid utf-8', async () => {
+        const file = fileOf({ handle: handleOf(new Uint8Array([99, 97, 102, 233])) })
+
+        await expect(readBoundedText(file, LIMIT)).rejects.toBeInstanceOf(FileEncodingError)
+    })
+
+    test('decodes multibyte utf-8 text', async () => {
+        const file = fileOf({ handle: handleOf(new TextEncoder().encode('café')) })
+
+        expect(await readBoundedText(file, LIMIT)).toBe('café')
     })
 })

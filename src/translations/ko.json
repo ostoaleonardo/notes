@@ -485,7 +485,8 @@
 		},
 		"import": {
 			"too_large": "파일이 너무 커서 가져올 수 없습니다(최대 {{max}}MB)",
-			"failed": "파일을 가져오지 못했습니다"
+			"failed": "파일을 가져오지 못했습니다",
+			"invalid_encoding": "UTF-8 텍스트가 아니어서 가져올 수 없습니다"
 		}
 	},
 	"placeholder": {

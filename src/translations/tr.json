@@ -485,7 +485,8 @@
 		},
 		"import": {
 			"too_large": "Dosya içe aktarmak için çok büyük (en fazla {{max}} MB)",
-			"failed": "Dosya içe aktarılamadı"
+			"failed": "Dosya içe aktarılamadı",
+			"invalid_encoding": "Dosya UTF-8 metni değil, içe aktarılamaz"
 		}
 	},
 	"placeholder": {

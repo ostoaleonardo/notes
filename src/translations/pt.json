@@ -485,7 +485,8 @@
 		},
 		"import": {
 			"too_large": "O arquivo é grande demais para importar (máximo {{max}} MB)",
-			"failed": "Não foi possível importar o arquivo"
+			"failed": "Não foi possível importar o arquivo",
+			"invalid_encoding": "O arquivo não é texto UTF-8 e não pode ser importado"
 		}
 	},
 	"placeholder": {

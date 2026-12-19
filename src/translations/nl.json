@@ -485,7 +485,8 @@
 		},
 		"import": {
 			"too_large": "Het bestand is te groot om te importeren (maximaal {{max}} MB)",
-			"failed": "Het bestand kon niet worden geïmporteerd"
+			"failed": "Het bestand kon niet worden geïmporteerd",
+			"invalid_encoding": "Het bestand is geen UTF-8-tekst en kan niet worden geïmporteerd"
 		}
 	},
 	"placeholder": {
