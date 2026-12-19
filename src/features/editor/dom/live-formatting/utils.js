@@ -18,6 +18,8 @@ export const collectMarks = (node) => {
 
 export const isRangeSelected = (selection, from, to) => selection.from <= to && selection.to >= from
 
+export const shiftRange = (range, offset) => range.value.range(range.from + offset, range.to + offset)
+
 export const overlapsAny = (from, to, ranges) => ranges.some((range) => from < range.to && to > range.from)
 
 export const collectCodeRanges = (state, offset = 0, from = 0, to = state.doc.length) => {

@@ -3,33 +3,32 @@ import { syntaxTree } from '@codemirror/language'
 import { Decoration, EditorView } from '@codemirror/view'
 
 import { decorateMath } from './math'
-import { collectCodeRanges, isRangeSelected } from './utils'
+import { decorationWindowField, isWindowMove } from './decoration-window'
+import { collectCodeRanges, isRangeSelected, shiftRange } from './utils'
 
 import { MATH_DELIMITER } from '@/features/editor/dom/constants/markdown-live-formatting'
 
-const hasMathDelimiter = (doc) => {
-    const cursor = doc.iter()
-
-    while (!cursor.next().done) {
-        if (cursor.value.includes(MATH_DELIMITER)) return true
-    }
-
-    return false
-}
-
 const buildMath = (state) => {
+    const { from, to } = state.field(decorationWindowField)
     const tree = syntaxTree(state)
-    if (!hasMathDelimiter(state.doc)) return { decorations: Decoration.none, matches: [], tree }
+    const text = state.doc.sliceString(from, to)
 
+    if (!text.includes(MATH_DELIMITER)) return { decorations: Decoration.none, matches: [], tree }
+
+    const selection = state.selection.main
     const ranges = []
     const matches = decorateMath({
-        text: state.doc.toString(),
-        selection: state.selection.main,
+        text,
+        selection: { from: selection.from - from, to: selection.to - from },
         ranges,
-        codeRanges: collectCodeRanges(state)
+        codeRanges: collectCodeRanges(state, -from, from, to)
     })
 
-    return { decorations: Decoration.set(ranges, true), matches, tree }
+    return {
+        decorations: Decoration.set(ranges.map((range) => shiftRange(range, from)), true),
+        matches: matches.map((match) => ({ from: match.from + from, to: match.to + from })),
+        tree
+    }
 }
 
 const selectionTouchesMath = (tr, matches) => [tr.startState.selection.main, tr.state.selection.main].some(
@@ -39,7 +38,9 @@ const selectionTouchesMath = (tr, matches) => [tr.startState.selection.main, tr.
 export const liveMath = StateField.define({
     create: buildMath,
     update: (value, tr) => {
-        if (tr.docChanged || tr.reconfigured || syntaxTree(tr.state) !== value.tree) return buildMath(tr.state)
+        if (tr.docChanged || tr.reconfigured || isWindowMove(tr) || syntaxTree(tr.state) !== value.tree) {
+            return buildMath(tr.state)
+        }
         if (tr.selection && selectionTouchesMath(tr, value.matches)) return buildMath(tr.state)
 
         return value

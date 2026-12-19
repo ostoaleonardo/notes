@@ -1,9 +1,11 @@
-import { EditorSelection, EditorState, StateField } from '@codemirror/state'
+import { EditorSelection, EditorState, Prec, StateField } from '@codemirror/state'
 import { syntaxTree } from '@codemirror/language'
 import { Decoration, EditorView } from '@codemirror/view'
 
 import { applyZones, changedZones, selectionZones } from './decoration-zones'
-import { overlapsAny } from './utils'
+import { decorationWindowController } from './decoration-window-controller'
+import { becameParsed, decorationWindowField, isWindowMove } from './decoration-window'
+import { overlapsAny, shiftRange } from './utils'
 import { inlineMarkNodeNames, decorateInlineMark, inlineMarksTheme } from './inline-marks'
 import { headingNodeNames, decorateHeading, headingsTheme } from './headings'
 import { linkNodeNames, decorateLink, linksTheme } from './links'
@@ -57,8 +59,6 @@ const NODE_HANDLERS = new Map([
     [LEZER_NODES.TABLE, decorateTable]
 ])
 
-const shiftRange = (range, offset) => range.value.range(range.from + offset, range.to + offset)
-
 const collectDecorationRanges = (state, from, to) => {
     const ranges = []
     const doc = state.doc
@@ -105,9 +105,11 @@ const collectDecorationRanges = (state, from, to) => {
     return from === 0 ? ranges : ranges.concat(textRanges.map((range) => shiftRange(range, from)))
 }
 
-const buildLiveFormattingDecorations = (state) => (
-    Decoration.set(collectDecorationRanges(state, 0, state.doc.length), true)
-)
+const buildLiveFormattingDecorations = (state) => {
+    const { from, to } = state.field(decorationWindowField)
+
+    return Decoration.set(collectDecorationRanges(state, from, to), true)
+}
 
 const guardTableBoundary = (field) => EditorState.transactionFilter.of((tr) => {
     if (!tr.docChanged || !TABLE_BOUNDARY_INPUT_EVENTS.some((event) => tr.isUserEvent(event))) return tr
@@ -160,12 +162,15 @@ export { tableLabelsFacet }
 export const liveFormatting = StateField.define({
     create: (state) => buildLiveFormattingDecorations(state),
     update: (decorations, tr) => {
-        if (tr.reconfigured || isLinkResolutionChange(tr)) {
-            return buildLiveFormattingDecorations(tr.state)
-        }
+        if (tr.reconfigured || isLinkResolutionChange(tr)) return buildLiveFormattingDecorations(tr.state)
+
+        const before = tr.startState.field(decorationWindowField)
+        const after = tr.state.field(decorationWindowField)
+
+        if (isWindowMove(tr) || becameParsed(before, after)) return buildLiveFormattingDecorations(tr.state)
 
         if (tr.docChanged) {
-            const zones = changedZones(tr)
+            const zones = changedZones(tr, before, after)
             if (!zones) return buildLiveFormattingDecorations(tr.state)
 
             return applyZones(
@@ -173,7 +178,8 @@ export const liveFormatting = StateField.define({
                 tr.state,
                 zones,
                 collectDecorationRanges,
-                buildLiveFormattingDecorations
+                buildLiveFormattingDecorations,
+                after
             )
         }
 
@@ -185,10 +191,13 @@ export const liveFormatting = StateField.define({
             tr.state,
             selectionZones(tr),
             collectDecorationRanges,
-            buildLiveFormattingDecorations
+            buildLiveFormattingDecorations,
+            after
         )
     },
     provide: (field) => [
+        Prec.highest(decorationWindowField),
+        decorationWindowController,
         liveMath,
         EditorView.decorations.from(field),
         guardTableBoundary(field),

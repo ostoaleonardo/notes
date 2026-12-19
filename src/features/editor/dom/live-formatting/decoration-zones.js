@@ -8,11 +8,11 @@ const touches = (block, range) => block.from <= range.to && block.to >= range.fr
 
 const blockKey = (name, from, to) => `${name}:${from}:${to}`
 
-const getTopBlocks = (state) => {
+const getTopBlocks = (state, from, to) => {
     const blocks = []
-    let child = syntaxTree(state).topNode.firstChild
+    let child = syntaxTree(state).topNode.childAfter(from - 1)
 
-    while (child) {
+    while (child && child.from <= to) {
         blocks.push({ name: child.name, from: child.from, to: child.to })
         child = child.nextSibling
     }
@@ -57,13 +57,15 @@ const expandZone = (decorations, doc, zone) => {
     return current
 }
 
-export const applyZones = (decorations, state, rawZones, collect, rebuildAll) => {
-    if (!rawZones.length) return decorations
+export const applyZones = (decorations, state, rawZones, collect, rebuildAll, window) => {
+    const inWindow = rawZones.filter((zone) => touches(window, zone))
 
-    const zones = mergeZones(rawZones.map((zone) => expandZone(decorations, state.doc, zone)))
+    if (!inWindow.length) return decorations
+
+    const zones = mergeZones(inWindow.map((zone) => expandZone(decorations, state.doc, zone)))
     const size = zones.reduce((total, zone) => total + zone.to - zone.from, 0)
 
-    if (size > state.doc.length * FULL_REBUILD_RATIO) return rebuildAll(state)
+    if (size > (window.to - window.from) * FULL_REBUILD_RATIO) return rebuildAll(state)
 
     return zones.reduce((current, zone) => current.update({
         filter: () => false,
@@ -79,14 +81,14 @@ export const selectionZones = (tr) => {
     const { startState, state } = tr
 
     return [startState.selection.main, state.selection.main].flatMap((selection) => (
-        getTopBlocks(state).filter((block) => touches(block, selection))
+        getTopBlocks(state, selection.from, selection.to)
     ))
 }
 
-export const changedZones = (tr) => {
+export const changedZones = (tr, before, after) => {
     const { startState, state, changes } = tr
-    const oldBlocks = getTopBlocks(startState)
-    const newBlocks = getTopBlocks(state)
+    const oldBlocks = getTopBlocks(startState, before.from, before.to)
+    const newBlocks = getTopBlocks(state, after.from, after.to)
     const changedA = []
     const changedB = []
 
