@@ -1,10 +1,10 @@
 import { WidgetType } from '@codemirror/view'
-import DOMPurify from 'dompurify'
 
 import { filePressFacet } from './file-press'
 import { renderPdfPage } from '../pdf-render'
 
 import { buildFileLinkUrl } from '@/shared/utils/file-links'
+import { sanitizeHtml } from '@/shared/utils/sanitize-html'
 
 import {
     EMBED_LIVE_MEDIA_CLASS,
@@ -29,7 +29,7 @@ export class HtmlWidget extends WidgetType {
     toDOM(view) {
         const container = document.createElement('div')
         container.className = this.className
-        container.innerHTML = DOMPurify.sanitize(this.html)
+        container.innerHTML = sanitizeHtml(this.html)
 
         container.addEventListener('mousedown', (event) => {
             event.preventDefault()

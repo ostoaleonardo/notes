@@ -15,6 +15,11 @@ const REPOSITORY_ENGINE_PATH = {
     message: 'Use repositoryEngine from @/shared/utils/repository-engine: it is the only importer of the native module.'
 }
 
+const SANITIZE_HTML_PATH = {
+    name: 'dompurify',
+    message: 'Use sanitizeHtml from @/shared/utils/sanitize-html: it is the only place that sanitizes html.'
+}
+
 const UI_APP_FOLDERS = [
     '@/shared/**',
     '@/features/**',
@@ -80,7 +85,7 @@ module.exports = [
         files: ['src/ui/**/*.js'],
         rules: {
             'no-restricted-imports': ['error', {
-                paths: [REPOSITORY_ENGINE_PATH, ...UI_FORBIDDEN_PACKAGES.map((name) => ({
+                paths: [REPOSITORY_ENGINE_PATH, SANITIZE_HTML_PATH, ...UI_FORBIDDEN_PACKAGES.map((name) => ({
                     name,
                     message: 'src/ui must not depend on the app: pass data in through props.'
                 }))],
@@ -96,7 +101,7 @@ module.exports = [
         ignores: ['**/__tests__/**', '**/__fixtures__/**', '**/__perf__/**', '**/dom-tests/**'],
         rules: {
             'no-restricted-imports': ['error', {
-                paths: [REPOSITORY_ENGINE_PATH, ...DOM_FORBIDDEN_PACKAGES.map((name) => ({
+                paths: [REPOSITORY_ENGINE_PATH, SANITIZE_HTML_PATH, ...DOM_FORBIDDEN_PACKAGES.map((name) => ({
                     name,
                     message: 'This code runs in the WebView: it cannot depend on React Native or Expo native modules.'
                 }))],
@@ -111,10 +116,10 @@ module.exports = [
             'src/features/!(editor)/**/*.js',
             'src/features/editor/native/**/*.js'
         ],
-        ignores: ['src/shared/utils/repository-engine.js', '**/__tests__/**'],
+        ignores: ['src/shared/utils/repository-engine.js', 'src/shared/utils/sanitize-html.js', '**/__tests__/**'],
         rules: {
             'no-restricted-imports': ['error', {
-                paths: [REPOSITORY_ENGINE_PATH],
+                paths: [REPOSITORY_ENGINE_PATH, SANITIZE_HTML_PATH],
                 patterns: [{
                     group: ['@/features/*/dom/**'],
                     message: 'WebView code is private to its feature: reach it through the feature native entry.'

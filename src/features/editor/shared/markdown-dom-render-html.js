@@ -1,5 +1,4 @@
 import katex from 'katex'
-import DOMPurify from 'dompurify'
 import MarkdownIt from 'markdown-it'
 import texmath from 'markdown-it-texmath'
 import footnote from 'markdown-it-footnote'
@@ -13,6 +12,7 @@ import { highlightFence } from '../dom/syntax-highlighting/preview-code-highligh
 
 import { fillTemplate } from '@/shared/utils/fill-template'
 import { findInlineTags } from '@/shared/utils/inline-tags'
+import { sanitizeHtml } from '@/shared/utils/sanitize-html'
 import { replaceLocalImageUrls } from '@/features/editor/shared/utils/local-images'
 
 import { TAG_LINK_SCHEME } from '@/shared/constants/tags'
@@ -24,7 +24,6 @@ import {
 } from '@/features/editor/dom/constants/table-widget'
 import { MARKDOWN_IT_TOKENS } from '@/features/editor/shared/constants/markdown-it-tokens'
 import {
-    ALLOWED_URI_REGEXP,
     BLOCKED_LINK_PROTOCOL_PATTERN
 } from '@/shared/constants/html-sanitize'
 
@@ -125,11 +124,11 @@ md.core.ruler.push('inline_tags', (state) => {
 export const renderMarkdownRaw = (text, env = {}) => md.render(text || '', env)
 
 export const renderMarkdownHtml = (text) => (
-    DOMPurify.sanitize(renderMarkdownRaw(text, { tags: true }), { ALLOWED_URI_REGEXP })
+    sanitizeHtml(renderMarkdownRaw(text, { tags: true }))
 )
 
 export const renderInlineHtml = (text) => (
-    DOMPurify.sanitize(md.renderInline(text || '', { tags: true }), { ALLOWED_URI_REGEXP })
+    sanitizeHtml(md.renderInline(text || '', { tags: true }))
 )
 
 const EMPTY_READ_CONTEXT = { details: new Map(), media: new Map(), local: new Map(), embeds: new Map() }
@@ -167,8 +166,6 @@ export const parseReadMarkdown = (text) => {
     return lastParsed.parsed
 }
 
-const sanitize = (html) => DOMPurify.sanitize(html, { ALLOWED_URI_REGEXP })
-
 const EMPTY_READER = { count: 0, render: () => '' }
 
 export const createReadRenderer = (parsed, context = EMPTY_READ_CONTEXT) => {
@@ -190,7 +187,7 @@ export const createReadRenderer = (parsed, context = EMPTY_READ_CONTEXT) => {
         render: (index) => {
             const { from, to } = chunks[index]
 
-            return sanitize(md.renderer.render(parsed.tokens.slice(from, to), md.options, parsed.env))
+            return sanitizeHtml(md.renderer.render(parsed.tokens.slice(from, to), md.options, parsed.env))
         }
     }
 }

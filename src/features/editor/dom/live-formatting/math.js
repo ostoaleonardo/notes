@@ -1,10 +1,10 @@
 import katex from 'katex'
-import DOMPurify from 'dompurify'
 import { Decoration } from '@codemirror/view'
 
 import { isRangeSelected, overlapsAny } from './utils'
 import { HtmlWidget } from './widgets'
 
+import { sanitizeHtml } from '@/shared/utils/sanitize-html'
 import { BLOCK_MATH_PATTERN, INLINE_MATH_PATTERN, KATEX_RENDER_CACHE_LIMIT } from '@/features/editor/dom/constants/markdown-live-formatting'
 
 const katexCache = new Map()
@@ -15,7 +15,7 @@ const renderKatex = (tex, displayMode) => {
 
     let html
     try {
-        html = DOMPurify.sanitize(katex.renderToString(tex, { throwOnError: false, displayMode }))
+        html = sanitizeHtml(katex.renderToString(tex, { throwOnError: false, displayMode }))
     } catch {
         html = null
     }

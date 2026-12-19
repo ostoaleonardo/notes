@@ -23,6 +23,7 @@ import { useLatestRef } from '@/ui/hooks/use-latest-ref'
 import { useEditorSearch } from './hooks/use-editor-search'
 import { usePdfEmbeds } from './hooks/use-pdf-embeds'
 import { usePreviewClicks } from './hooks/use-preview-clicks'
+import { lockFormSubmission } from './utils/lock-form-submission'
 import { scrollToEditorTarget, scrollToPreviewTarget } from './markdown-dom-anchor-target'
 
 import { EDITOR_MODES } from '@/shared/constants/editor-modes'
@@ -185,6 +186,7 @@ export default function MarkdownDomEditor({
     })
 
     useEffect(() => initEditor(), [])
+    useEffect(lockFormSubmission, [])
 
     const linkVersionRef = useRef(linkVersion)
 
