@@ -248,6 +248,57 @@ fn reports_how_many_candidates_each_step_scanned() {
 	assert_eq!((after.scanned, after.total, after.done), (5, 5, true));
 }
 
+const CANCEL_NOTES: usize = 20;
+const CANCEL_STEP: usize = 5;
+
+#[test]
+fn stops_reading_notes_once_cancelled_between_steps() {
+	let directory = TempDir::new().unwrap();
+	let engine = Engine::new(directory.path().join("index.db"), "en").unwrap();
+	let source = Arc::new(CountingSource {
+		text: "hello".to_string(),
+		reads: AtomicUsize::new(0),
+	});
+	let notes = (0..CANCEL_NOTES)
+		.map(|index| NoteInput {
+			filename: format!("{index}.md"),
+			modified: 1,
+			size: 5,
+			text: "hello".to_string(),
+			created: None,
+		})
+		.collect();
+
+	engine.write(ROOT_FOLDER, notes).unwrap();
+
+	let session = engine
+		.search(
+			SearchRequest {
+				query: Node::Text {
+					value: "hello".to_string(),
+					phrase: false,
+				},
+				sort: Sort::NameAsc,
+				folder_paths: vec![ROOT_FOLDER.to_string()],
+				pinned: HashSet::new(),
+				match_case: false,
+				unindexed: Vec::new(),
+			},
+			source.clone(),
+		)
+		.unwrap();
+
+	session.step(CANCEL_STEP).unwrap();
+	session.cancel();
+
+	let after = session.step(CANCEL_STEP).unwrap();
+
+	assert!(after.done);
+	assert!(after.matches.is_empty());
+	assert_eq!(after.scanned, CANCEL_STEP);
+	assert_eq!(source.reads.load(Ordering::Relaxed), CANCEL_STEP);
+}
+
 fn note_at(modified: i64) -> NoteInput {
 	NoteInput {
 		filename: "a.md".to_string(),
