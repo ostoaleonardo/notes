@@ -1,5 +1,4 @@
 import { useCallback } from 'react'
-import { File } from 'expo-file-system'
 
 import { useFileStorage } from './use-file-storage'
 import { useFolders } from './use-folders'
@@ -7,6 +6,7 @@ import { getUniqueFilename, sanitizeFilename, stripNoteExtension } from '@/share
 import { joinPath } from '@/shared/utils/note-path'
 import { joinTemplatePath, splitTemplatePath, templatesFolderOf } from '@/shared/utils/template-path'
 import { saveTemplate } from '@/shared/utils/save-template'
+import { readImportFile } from '@/shared/utils/import-source'
 import { notifyTemplatesChanged } from '@/shared/utils/templates-events'
 
 import { TEMPLATE_FILE_EXTENSION_PATTERN } from '@/shared/constants/markdown-patterns'
@@ -130,11 +130,10 @@ export function useTemplates() {
     }, [repositoryId, hasTemplatesFolder, scanMarkdownFiles, writeNoteFile])
 
     const importTemplate = useCallback(async (fileUri, name, folder = '') => {
-        const file = new File(fileUri)
-        const content = await file.text()
+        const file = await readImportFile(fileUri)
         const title = (name || file.name).replace(TEMPLATE_FILE_EXTENSION_PATTERN, '')
 
-        return addTemplate(title, content, folder)
+        return addTemplate(title, file.text, folder)
     }, [addTemplate])
 
     const addTemplateFolder = useCallback(async (name, parent = '') => {

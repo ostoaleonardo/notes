@@ -1,0 +1,7 @@
+{
+  "intentScheme": "content",
+  "markdownMimeTypes": [
+    "text/markdown",
+    "text/x-markdown"
+  ]
+}

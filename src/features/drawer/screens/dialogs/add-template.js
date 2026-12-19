@@ -1,5 +1,4 @@
 import { useTranslation } from 'react-i18next'
-import * as DocumentPicker from 'expo-document-picker'
 
 import { TextButton } from '@/ui/button/text-button'
 
@@ -12,6 +11,7 @@ import { useTemplates } from '@/shared/hooks/use-templates'
 import { FEEDBACK_TYPES } from '@/shared/constants/feedback-types'
 import { ROUTES } from '@/shared/constants/routes'
 import { pushOnce } from '@/shared/utils/navigation'
+import { pickImportFile } from '@/shared/utils/import-source'
 
 export const AddTemplate = ({
     visible,
@@ -28,14 +28,10 @@ export const AddTemplate = ({
     }
 
     const [onImport, importing] = useSingleFlight(async () => {
-        const result = await DocumentPicker.getDocumentAsync({ type: '*/*' })
-        if (result.canceled) return
+        const asset = await pickImportFile()
+        if (!asset) return
 
-        await importTemplate(
-            result.assets[0].uri,
-            result.assets[0].name,
-            folder
-        )
+        await importTemplate(asset.uri, asset.name, folder)
         onDismiss()
         vibrate(FEEDBACK_TYPES.SUCCESS)
     })
