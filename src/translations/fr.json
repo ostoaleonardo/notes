@@ -482,6 +482,10 @@
 		},
 		"unresolved": {
 			"empty": "Aucun lien cassé"
+		},
+		"import": {
+			"too_large": "Le fichier est trop volumineux pour être importé (maximum {{max}} Mo)",
+			"failed": "Impossible d'importer le fichier"
 		}
 	},
 	"placeholder": {

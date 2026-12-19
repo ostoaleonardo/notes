@@ -482,6 +482,10 @@
 		},
 		"unresolved": {
 			"empty": "リンク切れはありません"
+		},
+		"import": {
+			"too_large": "ファイルが大きすぎてインポートできません（最大 {{max}} MB）",
+			"failed": "ファイルをインポートできませんでした"
 		}
 	},
 	"placeholder": {

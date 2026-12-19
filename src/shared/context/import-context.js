@@ -11,6 +11,7 @@ import { LOG_MESSAGES } from '@/shared/constants/log-messages'
 import { logError } from '@/shared/utils/log-error'
 import { pushOnce } from '@/shared/utils/navigation'
 import { attempt } from '@/shared/utils/attempt'
+import { showImportError } from '@/shared/utils/show-import-error'
 import { isIntentImportable, readImportFile } from '@/shared/utils/import-source'
 import { takeOnce } from '@/shared/utils/startup-session'
 import { STARTUP_STEPS } from '@/shared/constants/startup-steps'
@@ -24,7 +25,7 @@ export const ImportProvider = ({ children }) => {
     const [importing, setImporting] = useState(false)
 
     const importFile = useCallback(async (url, name, folderPath) => {
-        await attempt(async () => {
+        const { error } = await attempt(async () => {
             setImporting(true)
 
             const file = await readImportFile(url)
@@ -42,6 +43,7 @@ export const ImportProvider = ({ children }) => {
             pushOnce(ROUTES.HOME)
         }, { log: LOG_MESSAGES.ERROR_IMPORTING_MARKDOWN_FILE })
 
+        if (error) showImportError(t, error)
         setImporting(false)
     }, [saveNote, t])
 

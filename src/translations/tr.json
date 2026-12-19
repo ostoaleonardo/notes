@@ -482,6 +482,10 @@
 		},
 		"unresolved": {
 			"empty": "Bozuk bağlantı yok"
+		},
+		"import": {
+			"too_large": "Dosya içe aktarmak için çok büyük (en fazla {{max}} MB)",
+			"failed": "Dosya içe aktarılamadı"
 		}
 	},
 	"placeholder": {

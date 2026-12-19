@@ -1,6 +1,8 @@
 import { useContext } from 'react'
 import { act, renderHook } from '@testing-library/react-native'
 
+import { showSnackbar } from '@/ui/snackbar/snackbar-host'
+
 import { ImportContext, ImportProvider } from '../import-context'
 
 const mockSaveNote = jest.fn(async () => ({ path: 'repo/Note.md', filename: 'Note.md' }))
@@ -23,9 +25,10 @@ jest.mock('expo-file-system', () => ({
     File: jest.fn().mockImplementation((url) => ({
         name: url.split('/').pop(),
         size: global.__mockFileSize,
-        text: async () => global.__mockFileText
+        bytes: async () => new TextEncoder().encode(global.__mockFileText)
     }))
 }))
+jest.mock('@/ui/snackbar/snackbar-host', () => ({ showSnackbar: jest.fn() }))
 jest.mock('expo-router', () => ({
     useRouter: () => ({ push: mockPush })
 }))
@@ -182,5 +185,17 @@ describe('files opened from outside the app', () => {
         })
 
         expect(mockSaveNote).not.toHaveBeenCalled()
+    })
+
+    test('tells the user the file is too large', async () => {
+        global.__mockFileSize = 6 * 1024 * 1024
+        const { result } = await renderImportContext()
+        await flush()
+
+        await act(async () => {
+            await result.current.importFile('content://picked/Big.md')
+        })
+
+        expect(showSnackbar).toHaveBeenCalledWith('message.import.too_large')
     })
 })

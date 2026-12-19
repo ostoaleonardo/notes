@@ -498,6 +498,10 @@
 		},
 		"unresolved": {
 			"empty": "Žádné nefunkční odkazy"
+		},
+		"import": {
+			"too_large": "Soubor je příliš velký na import (maximum {{max}} MB)",
+			"failed": "Soubor se nepodařilo importovat"
 		}
 	},
 	"placeholder": {

@@ -482,6 +482,10 @@
 		},
 		"unresolved": {
 			"empty": "No broken links"
+		},
+		"import": {
+			"too_large": "The file is too large to import (maximum {{max}} MB)",
+			"failed": "Couldn't import the file"
 		}
 	},
 	"placeholder": {

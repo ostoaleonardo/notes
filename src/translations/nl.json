@@ -482,6 +482,10 @@
 		},
 		"unresolved": {
 			"empty": "Geen defecte links"
+		},
+		"import": {
+			"too_large": "Het bestand is te groot om te importeren (maximaal {{max}} MB)",
+			"failed": "Het bestand kon niet worden geïmporteerd"
 		}
 	},
 	"placeholder": {
