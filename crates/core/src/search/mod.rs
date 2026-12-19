@@ -5,6 +5,7 @@ mod ecmascript_regex;
 mod evaluate;
 mod highlight;
 mod js_values;
+mod nested_quantifier;
 mod parse;
 mod patterns;
 mod prefilter;

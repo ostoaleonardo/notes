@@ -1,5 +1,8 @@
-use super::constants::{ECMASCRIPT_FLAGS_INSENSITIVE, ECMASCRIPT_FLAGS_SENSITIVE};
+use super::constants::{
+	ECMASCRIPT_FLAGS_INSENSITIVE, ECMASCRIPT_FLAGS_SENSITIVE, NESTED_QUANTIFIER_ERROR,
+};
 use super::ecmascript_regex;
+use super::nested_quantifier::has_nested_quantifier;
 use crate::error::{Error, Result};
 
 pub trait TextPattern: Send + Sync {
@@ -37,6 +40,10 @@ impl TextPattern for Backtracking {
 pub fn compile_pattern(source: &str, insensitive: bool) -> Result<Box<dyn TextPattern>> {
 	if let Ok(fast) = ecmascript_regex::compile(source, insensitive) {
 		return Ok(Box::new(fast));
+	}
+
+	if has_nested_quantifier(source) {
+		return Err(Error::InvalidQuery(NESTED_QUANTIFIER_ERROR.to_string()));
 	}
 
 	let flags = if insensitive {

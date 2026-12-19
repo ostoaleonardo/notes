@@ -130,3 +130,15 @@ pub const HIGHLIGHT_SCOPED_OPERATORS: [&str; 9] = [
 	"task-todo",
 	"task-done",
 ];
+
+pub const NESTED_QUANTIFIER_ERROR: &str = "nested repetition is not supported with this pattern";
+
+pub const NESTED_ESCAPE: char = '\\';
+pub const NESTED_CLASS_OPEN: char = '[';
+pub const NESTED_CLASS_CLOSE: char = ']';
+pub const NESTED_GROUP_OPEN: char = '(';
+pub const NESTED_GROUP_CLOSE: char = ')';
+pub const NESTED_BRACE_OPEN: char = '{';
+pub const NESTED_BRACE_CLOSE: char = '}';
+pub const NESTED_REPEAT_SYMBOLS: [char; 2] = ['+', '*'];
+pub const NESTED_COUNT_SEPARATOR: char = ',';

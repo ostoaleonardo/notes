@@ -57,3 +57,17 @@ fn rejects_a_pattern_that_neither_engine_accepts() {
 
 	assert!(matches!(result, Err(Error::InvalidQuery(_))));
 }
+
+#[test]
+fn rejects_a_nested_repetition_that_needs_backtracking() {
+	let result = Query::compile(&Node::Regex {
+		pattern: r"(a+)+\1$".to_string(),
+	});
+
+	assert!(matches!(result, Err(Error::InvalidQuery(_))));
+}
+
+#[test]
+fn keeps_a_nested_repetition_the_fast_engine_runs() {
+	assert!(matches("(a+)+$", "aaaa", false));
+}
