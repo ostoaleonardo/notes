@@ -19,6 +19,7 @@
 		},
 		"save_failed": "Diese Notiz konnte nicht gespeichert werden",
 		"load_failed": "Diese Notiz konnte nicht geöffnet werden",
+		"unreadable": "Diese Notiz ist zu groß oder kein UTF-8-Text und kann nicht sicher geöffnet werden",
 		"link_open_failed": "Dieser Link konnte nicht geöffnet werden",
 		"title_duplicated": "Eine Notiz mit diesem Namen existiert bereits",
 		"title_breaks_links": "Die Zeichen # ^ [ ] verhindern, dass Links zu dieser Notiz funktionieren",

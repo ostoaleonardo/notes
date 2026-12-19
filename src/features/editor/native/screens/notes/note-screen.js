@@ -17,7 +17,7 @@ import { useCurrentNote, useRegisterCurrent } from '@/shared/hooks/use-current-n
 import { useFolders } from '@/shared/hooks/use-folders'
 import { useRedirectWhenMissing } from '@/shared/hooks/use-redirect-when-missing'
 import { useExternalNoteSync } from '@/features/editor/native/hooks/use-external-note-sync'
-import { noteBodies } from '@/shared/utils/note-body'
+import { NoteUnreadableError, noteBodies } from '@/shared/utils/note-body'
 import { linkIndex } from '@/shared/utils/link-index'
 import { isDraftSaved, toDraft, toSavedSnapshot } from '@/shared/utils/note-draft'
 import { logError } from '@/shared/utils/log-error'
@@ -82,12 +82,12 @@ export const NoteScreen = () => {
         let body
 
         try {
-            body = await noteBodies.get(stored)
+            body = await noteBodies.open(stored)
         } catch (error) {
             if (pathRef.current !== path) return
 
             logError(LOG_MESSAGES.ERROR_LOADING_NOTE, error)
-            showSnackbar(t('notes.load_failed'))
+            showSnackbar(t(error instanceof NoteUnreadableError ? 'notes.unreadable' : 'notes.load_failed'))
             router.replace(ROUTES.HOME)
             return
         }

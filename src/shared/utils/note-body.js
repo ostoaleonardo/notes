@@ -3,11 +3,19 @@ import { repositoryEngine } from '@/shared/utils/repository-engine'
 import { splitBody } from '@/shared/utils/note-body-of'
 
 import { NOTE_READ_BATCH_SIZE } from '@/shared/constants/file-storage'
+import { NOTE_UNREADABLE_ERROR } from '@/shared/constants/note-body'
 import {
     NOTE_BODY_CACHE_MAX_NOTES,
     NOTE_BODY_KEY_SEPARATOR,
     NOTE_BODY_PIN_MAX_NOTES
 } from '@/shared/constants/note-body'
+
+export class NoteUnreadableError extends Error {
+    constructor(path) {
+        super(`${NOTE_UNREADABLE_ERROR}: ${path}`)
+        this.name = 'NoteUnreadableError'
+    }
+}
 
 const getKey = (note) => `${note.path}${NOTE_BODY_KEY_SEPARATOR}${note.updatedAt}`
 
@@ -50,13 +58,19 @@ export const createNoteBodyLoader = ({
         while (cache.size > maxNotes) cache.delete(cache.keys().next().value)
     }
 
-    const readMissing = async (missing, bodies) => {
+    const readMissing = async (missing, bodies, unreadable) => {
         for (let start = 0; start < missing.length; start += NOTE_READ_BATCH_SIZE) {
             const batch = missing.slice(start, start + NOTE_READ_BATCH_SIZE)
             const texts = await readNotes(repositoryId, batch.map((note) => note.path))
 
             batch.forEach((note, index) => {
-                const body = texts[index] == null ? '' : splitBody(texts[index])
+                if (texts[index] == null) {
+                    unreadable.add(note.path)
+                    bodies.set(note.path, '')
+                    return
+                }
+
+                const body = splitBody(texts[index])
 
                 remember(getKey(note), body)
                 bodies.set(note.path, body)
@@ -64,8 +78,9 @@ export const createNoteBodyLoader = ({
         }
     }
 
-    const load = async (notes) => {
+    const fetch = async (notes) => {
         const bodies = new Map()
+        const unreadable = new Set()
         const missing = []
 
         for (const note of notes) {
@@ -82,14 +97,24 @@ export const createNoteBodyLoader = ({
             }
         }
 
-        await readMissing(missing, bodies)
+        await readMissing(missing, bodies, unreadable)
 
-        return bodies
+        return { bodies, unreadable }
     }
+
+    const load = async (notes) => (await fetch(notes)).bodies
 
     const get = async (note) => (await load([note])).get(note.path)
 
-    return { load, get, pin, peek, bind }
+    const open = async (note) => {
+        const { bodies, unreadable } = await fetch([note])
+
+        if (unreadable.has(note.path)) throw new NoteUnreadableError(note.path)
+
+        return bodies.get(note.path)
+    }
+
+    return { load, get, open, pin, peek, bind }
 }
 
 export const noteBodies = createNoteBodyLoader({

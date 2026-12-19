@@ -19,6 +19,7 @@
 		},
 		"save_failed": "Tuto poznámku se nepodařilo uložit",
 		"load_failed": "Tuto poznámku nelze otevřít",
+		"unreadable": "Tato poznámka je příliš velká nebo není text v UTF-8 a nelze ji bezpečně otevřít",
 		"link_open_failed": "Tento odkaz nelze otevřít",
 		"title_duplicated": "Poznámka s tímto názvem již existuje",
 		"title_breaks_links": "Znaky # ^ [ ] způsobí, že odkazy na tuto poznámku přestanou fungovat",

@@ -19,6 +19,7 @@
 		},
 		"save_failed": "No se pudo guardar esta nota",
 		"load_failed": "No se pudo abrir esta nota",
+		"unreadable": "Esta nota es demasiado grande o no es texto UTF-8, no se puede abrir de forma segura",
 		"link_open_failed": "No se pudo abrir este enlace",
 		"title_duplicated": "Ya existe una nota con este nombre",
 		"title_breaks_links": "Los caracteres # ^ [ ] hacen que los enlaces a esta nota no funcionen",

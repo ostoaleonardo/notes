@@ -19,6 +19,7 @@
 		},
 		"save_failed": "Det gick inte att spara anteckningen",
 		"load_failed": "Det gick inte att öppna anteckningen",
+		"unreadable": "Den här anteckningen är för stor eller inte UTF-8-text och kan inte öppnas säkert",
 		"link_open_failed": "Det gick inte att öppna länken",
 		"title_duplicated": "Det finns redan en anteckning med det här namnet",
 		"title_breaks_links": "Tecknen # ^ [ ] gör att länkar till den här anteckningen slutar fungera",

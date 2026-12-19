@@ -3,6 +3,7 @@ package com.monospace.notes.repository
 import android.provider.MediaStore
 
 internal const val READ_PARALLELISM = 16
+internal const val MAX_NOTE_READ_BYTES = 5L * 1024 * 1024
 internal const val STORAGE_ROOT = "/storage"
 internal val NON_VOLUME_NAMES = setOf("emulated", "self")
 internal const val DATABASE_DIRECTORY = "SQLite"

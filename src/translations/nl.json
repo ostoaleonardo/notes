@@ -19,6 +19,7 @@
 		},
 		"save_failed": "Deze notitie kon niet worden opgeslagen",
 		"load_failed": "Deze notitie kon niet worden geopend",
+		"unreadable": "Deze notitie is te groot of geen UTF-8-tekst en kan niet veilig worden geopend",
 		"link_open_failed": "Deze link kon niet worden geopend",
 		"title_duplicated": "Er bestaat al een notitie met deze naam",
 		"title_breaks_links": "De tekens # ^ [ ] zorgen ervoor dat links naar deze notitie niet meer werken",

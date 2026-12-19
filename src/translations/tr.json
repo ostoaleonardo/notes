@@ -19,6 +19,7 @@
 		},
 		"save_failed": "Bu not kaydedilemedi",
 		"load_failed": "Bu not açılamadı",
+		"unreadable": "Bu not çok büyük veya UTF-8 metni değil, güvenli şekilde açılamaz",
 		"link_open_failed": "Bu bağlantı açılamadı",
 		"title_duplicated": "Bu adda bir not zaten var",
 		"title_breaks_links": "# ^ [ ] karakterleri, bu nota giden bağlantıların çalışmasını engeller",

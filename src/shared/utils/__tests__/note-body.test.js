@@ -1,4 +1,4 @@
-import { createNoteBodyLoader } from '../note-body'
+import { NoteUnreadableError, createNoteBodyLoader } from '../note-body'
 import { bodyOf, splitBody } from '../note-body-of'
 
 jest.mock('repository-engine', () => ({ __esModule: true, default: {} }))
@@ -127,6 +127,29 @@ describe('load note bodies on demand', () => {
         const { loader } = build({})
 
         expect(await loader.get(bodyless('gone'))).toBe('')
+    })
+})
+
+describe('open a note', () => {
+    test('returns the body of a readable note', async () => {
+        const { loader } = build({ 'repo/a.md': 'hello' })
+
+        expect(await loader.open(bodyless('a'))).toBe('hello')
+    })
+
+    test('refuses a note the native side could not read as text', async () => {
+        const { loader } = build({})
+
+        await expect(loader.open(bodyless('big'))).rejects.toBeInstanceOf(NoteUnreadableError)
+    })
+
+    test('does not cache an unreadable note as an empty body', async () => {
+        const { loader, readNotes } = build({})
+
+        await loader.get(bodyless('big'))
+        await loader.open(bodyless('big')).catch(() => null)
+
+        expect(readNotes).toHaveBeenCalledTimes(2)
     })
 })
 

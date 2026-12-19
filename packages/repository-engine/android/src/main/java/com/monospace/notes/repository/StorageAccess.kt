@@ -15,6 +15,8 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import uniffi.engine.validateRelativePath
 import java.io.File
+import java.nio.ByteBuffer
+import java.nio.charset.CodingErrorAction
 
 internal fun revokePermissions(context: Context) {
     val resolver = context.contentResolver
@@ -102,9 +104,19 @@ internal fun toColumns(entries: List<Map<String, Any?>>): Map<String, List<Any?>
     ColumnKeys.SIZES to entries.map { it[EntryKeys.SIZE] }
 )
 
+internal fun readStrictText(file: File, maxBytes: Long = MAX_NOTE_READ_BYTES): String? {
+    if (file.length() > maxBytes) return null
+
+    val decoder = Charsets.UTF_8.newDecoder()
+        .onMalformedInput(CodingErrorAction.REPORT)
+        .onUnmappableCharacter(CodingErrorAction.REPORT)
+
+    return runCatching { decoder.decode(ByteBuffer.wrap(file.readBytes())).toString() }.getOrNull()
+}
+
 suspend fun <T> readAll(files: List<File>, dispatcher: CoroutineDispatcher, transform: (String) -> T): List<T?> =
     coroutineScope {
         files.map { file ->
-            async(dispatcher) { runCatching { file.readText() }.getOrNull()?.let(transform) }
+            async(dispatcher) { readStrictText(file)?.let(transform) }
         }.awaitAll()
     }
