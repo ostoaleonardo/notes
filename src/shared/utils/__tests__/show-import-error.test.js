@@ -1,11 +1,9 @@
 import { showSnackbar } from '@/ui/snackbar/snackbar-host'
 
-import { ImportTooLargeError } from '../import-source'
+import { FileTooLargeError } from '../read-bounded-text'
 import { showImportError } from '../show-import-error'
 
 jest.mock('@/ui/snackbar/snackbar-host', () => ({ showSnackbar: jest.fn() }))
-jest.mock('expo-document-picker', () => ({}))
-jest.mock('expo-file-system', () => ({ File: jest.fn() }))
 
 const t = (key, options) => `${key}:${options?.max ?? ''}`
 
@@ -15,7 +13,7 @@ beforeEach(() => {
 
 describe('import error message', () => {
     test('tells the user the maximum size when the file is too large', () => {
-        showImportError(t, new ImportTooLargeError(10))
+        showImportError(t, new FileTooLargeError(5 * 1024 * 1024))
 
         expect(showSnackbar).toHaveBeenCalledWith('message.import.too_large:5')
     })

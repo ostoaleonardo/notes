@@ -2,8 +2,8 @@ import * as DocumentPicker from 'expo-document-picker'
 
 import { MAX_IMPORT_BYTES } from '@/shared/constants/import-limits'
 
+import { FileTooLargeError } from '../read-bounded-text'
 import {
-    ImportTooLargeError,
     isIntentImportable,
     pickImportFile,
     readImportFile
@@ -49,53 +49,16 @@ describe('intent import scheme', () => {
 })
 
 describe('read import file', () => {
-    test('returns the name and text of a file within the limit', async () => {
+    test('returns the name and the text of the file', async () => {
         global.__mockFile.handle = handleOf(bytesOf(4))
 
         expect(await readImportFile('file:///cache/Note.md')).toEqual({ name: 'Note.md', text: 'aaaa' })
     })
 
-    test('accepts a file of exactly the limit', async () => {
-        global.__mockFile.handle = handleOf(bytesOf(MAX_IMPORT_BYTES))
-
-        expect((await readImportFile('file:///cache/Edge.md')).text).toHaveLength(MAX_IMPORT_BYTES)
-    })
-
-    test('rejects a file one byte over the limit even when its reported size is zero', async () => {
-        global.__mockFile.size = 0
+    test('rejects a file above the import limit', async () => {
         global.__mockFile.handle = handleOf(bytesOf(MAX_IMPORT_BYTES + 1))
 
-        await expect(readImportFile('file:///cache/Big.md')).rejects.toBeInstanceOf(ImportTooLargeError)
-    })
-
-    test('reads at most one byte past the limit', async () => {
-        const handle = handleOf(bytesOf(MAX_IMPORT_BYTES + 10))
-        global.__mockFile.handle = handle
-
-        await readImportFile('file:///cache/Big.md').catch(() => null)
-
-        expect(handle.readBytes).toHaveBeenCalledWith(MAX_IMPORT_BYTES + 1)
-    })
-
-    test('closes the handle after reading', async () => {
-        const handle = handleOf(bytesOf(4))
-        global.__mockFile.handle = handle
-
-        await readImportFile('file:///cache/Note.md')
-
-        expect(handle.close).toHaveBeenCalled()
-    })
-
-    test('uses the reported size when the provider has no random access', async () => {
-        global.__mockFile.size = MAX_IMPORT_BYTES + 1
-
-        await expect(readImportFile('file:///cache/Big.md')).rejects.toBeInstanceOf(ImportTooLargeError)
-    })
-
-    test('reads the whole file when the provider has no random access and fits', async () => {
-        global.__mockFile.size = 4
-
-        expect((await readImportFile('file:///cache/Note.md')).text).toBe('aaaa')
+        await expect(readImportFile('file:///cache/Big.md')).rejects.toBeInstanceOf(FileTooLargeError)
     })
 })
 

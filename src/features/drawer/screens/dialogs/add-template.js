@@ -12,9 +12,7 @@ import { FEEDBACK_TYPES } from '@/shared/constants/feedback-types'
 import { ROUTES } from '@/shared/constants/routes'
 import { pushOnce } from '@/shared/utils/navigation'
 import { pickImportFile } from '@/shared/utils/import-source'
-import { attempt } from '@/shared/utils/attempt'
-import { showImportError } from '@/shared/utils/show-import-error'
-import { LOG_MESSAGES } from '@/shared/constants/log-messages'
+import { runImport } from '@/shared/utils/run-import'
 
 export const AddTemplate = ({
     visible,
@@ -34,15 +32,8 @@ export const AddTemplate = ({
         const asset = await pickImportFile()
         if (!asset) return
 
-        const { error } = await attempt(
-            () => importTemplate(asset.uri, asset.name, folder),
-            { log: LOG_MESSAGES.ERROR_IMPORTING_MARKDOWN_FILE }
-        )
-
-        if (error) {
-            showImportError(t, error)
-            return
-        }
+        const { error } = await runImport(() => importTemplate(asset.uri, asset.name, folder), t)
+        if (error) return
 
         onDismiss()
         vibrate(FEEDBACK_TYPES.SUCCESS)
