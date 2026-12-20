@@ -6,6 +6,7 @@ import taskLists from 'markdown-it-task-lists'
 
 import { groupChunks } from '../dom/read-chunks'
 import { markdownItExtras } from '../dom/markdown-it-extras'
+import { linearFootnotes } from '../dom/markdown-it-footnote-tail'
 import { wikiLinksPlugin } from '../dom/markdown-it-wiki-links'
 import { wrapCodeBlock } from '../dom/markdown-dom-code-copy'
 import { highlightFence } from '../dom/syntax-highlighting/preview-code-highlight'
@@ -36,6 +37,7 @@ const md = new MarkdownIt({
     .use(taskLists, { enabled: true })
     .use(texmath, { engine: katex, delimiters: 'dollars' })
     .use(footnote)
+    .use(linearFootnotes)
     .use(markdownItExtras)
     .use(wikiLinksPlugin)
 
