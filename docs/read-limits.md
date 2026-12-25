@@ -81,7 +81,7 @@ Known limits:
 - A jump to a block anchor uses the plain reader.
 - Inline footnotes (`^[text]`) are not numbered across windows.
 - A link from a footnote reference to its entry, or back, draws the window that holds the target and scrolls to it.
-- The page height has a ceiling in the phone's WebView (about 16.7 million device pixels). A note whose rendered height passes it, around 5 MB of dense text, cannot be scrolled to its last sections, so a footnote section at the end of such a note cannot be reached.
+- On the phone tested, scrolling a 4.9 MB note stops at 5,591,998 px (16.8 million device pixels at density 3) although the page is 5,988,793 px tall, so the last sections and the footnote section cannot be reached. A bare test page scrolled to 11,183,995 px on the same phone, so the stop depends on the content and its cause is not known. Notes of 1 MB are not affected.
 - A heading with formatting is found by its position in the window, not by its text.
 - The editor is created the first time the note leaves read mode.
 
