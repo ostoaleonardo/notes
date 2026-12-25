@@ -14,5 +14,7 @@ export const MARKDOWN_IT_TOKENS = {
     FOOTNOTE_BLOCK_CLOSE: 'footnote_block_close',
     FOOTNOTE_OPEN: 'footnote_open',
     FOOTNOTE_CLOSE: 'footnote_close',
-    FOOTNOTE_ANCHOR: 'footnote_anchor'
+    FOOTNOTE_ANCHOR: 'footnote_anchor',
+    SOFTBREAK: 'softbreak',
+    HARDBREAK: 'hardbreak'
 }

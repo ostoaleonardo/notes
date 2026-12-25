@@ -121,4 +121,40 @@ describe('chunked preview', () => {
 
         expect(first.render).toHaveBeenCalledTimes(1)
     })
+
+    describe('time slicing', () => {
+        let clock
+
+        beforeEach(() => {
+            clock = 0
+            jest.spyOn(performance, 'now').mockImplementation(() => clock)
+        })
+
+        afterEach(() => {
+            jest.restoreAllMocks()
+        })
+
+        test('appends several chunks in one turn while there is time left', async () => {
+            const { container } = await mount({ reader: buildReader(6), backlinksHtml: '' })
+
+            await act(async () => { jest.advanceTimersToNextTimer() })
+
+            expect(chunkIds(container())).toEqual(['0', '1', '2', '3', '4', '5'])
+        })
+
+        test('yields to the browser once the slice is spent', async () => {
+            const reader = buildReader(6)
+
+            reader.render.mockImplementation((index) => {
+                clock += 10
+                return `<p data-chunk="${index}">chunk ${index}</p>`
+            })
+
+            const { container } = await mount({ reader, backlinksHtml: '' })
+
+            await act(async () => { jest.advanceTimersToNextTimer() })
+
+            expect(chunkIds(container())).toEqual(['0', '1'])
+        })
+    })
 })

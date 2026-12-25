@@ -7,6 +7,7 @@ import taskLists from 'markdown-it-task-lists'
 import { groupChunks } from '../dom/read-chunks'
 import { markdownItExtras } from '../dom/markdown-it-extras'
 import { linearFootnotes } from '../dom/markdown-it-footnote-tail'
+import { readSegments } from '../dom/markdown-it-read-segments'
 import { wikiLinksPlugin } from '../dom/markdown-it-wiki-links'
 import { wrapCodeBlock } from '../dom/markdown-dom-code-copy'
 import { highlightFence } from '../dom/syntax-highlighting/preview-code-highlight'
@@ -40,6 +41,7 @@ const md = new MarkdownIt({
     .use(linearFootnotes)
     .use(markdownItExtras)
     .use(wikiLinksPlugin)
+    .use(readSegments)
 
 md.validateLink = (url) => !BLOCKED_LINK_PROTOCOL_PATTERN.test(url.trim())
 
@@ -137,6 +139,7 @@ const EMPTY_READ_CONTEXT = { details: new Map(), media: new Map(), local: new Ma
 
 const createReadEnv = () => ({
     tags: true,
+    segments: true,
     wikiTargets: new Set(),
     embedTargets: new Set(),
     mediaNames: new Set(),

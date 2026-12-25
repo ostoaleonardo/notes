@@ -6,6 +6,7 @@ import {
     TABLE_CELL_MAX_WIDTH,
     TABLE_CELL_MIN_WIDTH
 } from '@/features/editor/dom/constants/table-widget'
+import { SEGMENT_CLASS, SEGMENT_FIRST_CLASS, SEGMENT_LAST_CLASS } from '@/features/editor/dom/constants/read-chunks'
 import { CALLOUT_CLASS, CALLOUT_TITLE_CLASS } from '@/features/editor/dom/constants/callouts'
 import {
     EMBED_CLASS,
@@ -40,6 +41,9 @@ export const PREVIEW_CSS_TEMPLATE = `
         overflow-wrap: anywhere; padding-top: 8px; padding-right: 16px; padding-bottom: 16px; padding-left: 16px;
     }
     .markdown-preview > *:first-child { margin-top: 0; }
+    .markdown-preview .${SEGMENT_CLASS} { margin-top: 0; margin-bottom: 0; }
+    .markdown-preview .${SEGMENT_FIRST_CLASS} { margin-top: 0.4em; }
+    .markdown-preview .${SEGMENT_LAST_CLASS} { margin-bottom: 0.4em; }
     .markdown-preview h1, .markdown-preview h2, .markdown-preview h3,
     .markdown-preview h4, .markdown-preview h5, .markdown-preview h6 {
         font-family: {headingFontFamily}; color: {textColor}; margin: 0.6em 0 0.3em; font-weight: bold;

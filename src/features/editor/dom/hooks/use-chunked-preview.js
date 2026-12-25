@@ -4,7 +4,7 @@ import { useLatestRef } from '@/ui/hooks/use-latest-ref'
 import { embedPdfLinks } from './use-pdf-embeds'
 
 import { BACKLINKS_CLASS } from '@/shared/constants/backlinks'
-import { CHUNK_DELAY_MS } from '@/features/editor/dom/constants/read-chunks'
+import { CHUNK_DELAY_MS, CHUNK_SLICE_MS } from '@/features/editor/dom/constants/read-chunks'
 
 const NO_FLUSH = () => {}
 
@@ -75,7 +75,11 @@ export const useChunkedPreview = ({ previewRef, reader, backlinksHtml, onComplet
                 return
             }
 
-            appendNext()
+            const deadline = performance.now() + CHUNK_SLICE_MS
+
+            do appendNext()
+            while (progress.index < reader.count && performance.now() < deadline)
+
             cancelSchedule = scheduleNext(step)
         }
 
