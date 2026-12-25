@@ -1,3 +1,4 @@
+import { parseFootnoteLink } from './footnote-target'
 import { EMBED_CLASS } from '@/shared/constants/embeds'
 import { PREVIEW_CLICK_TYPES } from '@/features/editor/dom/constants/preview-click'
 import { TASK_CHECKBOX_SELECTOR } from '@/shared/constants/tasks'
@@ -13,7 +14,13 @@ export const resolvePreviewClick = (target, container) => {
     }
 
     const link = target.closest('a')
-    if (link) return { type: PREVIEW_CLICK_TYPES.LINK, url: link.getAttribute('href') }
+    if (link) {
+        const url = link.getAttribute('href')
+
+        return parseFootnoteLink(url)
+            ? { type: PREVIEW_CLICK_TYPES.FOOTNOTE, url }
+            : { type: PREVIEW_CLICK_TYPES.LINK, url }
+    }
 
     const image = target.closest('img')
     if (image) return { type: PREVIEW_CLICK_TYPES.IMAGE, url: image.getAttribute('src') }

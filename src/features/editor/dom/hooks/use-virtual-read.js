@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { useCallback, useEffect, useMemo, useRef } from 'react'
 
 import { useLatestRef } from '@/ui/hooks/use-latest-ref'
 import { embedPdfLinks } from './use-pdf-embeds'
@@ -8,12 +8,25 @@ import { createVirtualReader } from '../virtual-read/virtual-reader'
 import { createScrollObserver } from '../virtual-read/scroll-observer'
 import { findHeadingElement, locateHeading } from '../virtual-read/heading-target'
 import { highlight } from '../markdown-dom-anchor-target'
+import { findFootnoteElement, locateFootnote, parseFootnoteLink } from '../footnote-target'
 import { readBlocks } from '../virtual-read/footnotes'
 import { readDocumentRanges } from '../virtual-read/document-ranges'
 import { logError } from '@/shared/utils/log-error'
 
 import { LOG_MESSAGES } from '@/shared/constants/log-messages'
-import { HEADING_SETTLE_MS, MAX_RENDERED_WINDOWS } from '../constants/virtual-read'
+import { MAX_RENDERED_WINDOWS, SETTLE_TICK_MS, SETTLE_TICKS } from '../constants/virtual-read'
+
+const focusElement = (element) => {
+    highlight(element)
+
+    let ticks = 0
+    const timer = setInterval(() => {
+        ticks += 1
+
+        if (element.isConnected) element.scrollIntoView({ block: 'center' })
+        if (ticks >= SETTLE_TICKS || !element.isConnected) clearInterval(timer)
+    }, SETTLE_TICK_MS)
+}
 
 export const useVirtualRead = ({
     previewRef,
@@ -102,8 +115,22 @@ export const useVirtualRead = ({
 
             if (!heading) return
 
-            highlight(heading)
-            setTimeout(() => heading.isConnected && heading.scrollIntoView({ block: 'center' }), HEADING_SETTLE_MS)
+            focusElement(heading)
         })
     }, [readIndex, anchor, headingIndex, jumpNonce])
+
+    const revealFootnote = useCallback((hash) => {
+        const link = parseFootnoteLink(hash)
+        const location = link && readIndex && locateFootnote(link, readIndex)
+
+        if (!location || !controls.current) return false
+
+        return controls.current.reader.reveal(location.block, (element) => {
+            const found = findFootnoteElement(element, link)
+
+            if (found) focusElement(found)
+        })
+    }, [readIndex])
+
+    return { revealFootnote }
 }

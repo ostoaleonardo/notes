@@ -19,6 +19,15 @@ const createContainer = (checkboxes) => ({
 })
 
 describe('resolve preview click', () => {
+    test('returns a footnote click for the links between a reference and its entry', () => {
+        const target = createTarget({ link: { getAttribute: () => '#fn3' } })
+
+        expect(resolvePreviewClick(target, createContainer([]))).toEqual({
+            type: 'footnote',
+            url: '#fn3'
+        })
+    })
+
     test('returns the href when a link was clicked', () => {
         const target = createTarget({ link: { getAttribute: () => 'https://expo.dev' } })
 

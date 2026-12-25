@@ -25,7 +25,8 @@ import { useEditorSearch } from './hooks/use-editor-search'
 import { usePdfEmbeds } from './hooks/use-pdf-embeds'
 import { usePreviewClicks } from './hooks/use-preview-clicks'
 import { lockFormSubmission } from './utils/lock-form-submission'
-import { scrollToEditorTarget, scrollToPreviewTarget } from './markdown-dom-anchor-target'
+import { highlight, scrollToEditorTarget, scrollToPreviewTarget } from './markdown-dom-anchor-target'
+import { findFootnoteElement, parseFootnoteLink } from './footnote-target'
 
 import { EDITOR_MODES } from '@/shared/constants/editor-modes'
 import { TEST_IDS } from '@/shared/constants/test-ids'
@@ -254,8 +255,6 @@ export default function MarkdownDomEditor({
 
     useEditorSearch(viewRef, searchQuery, replaceText)
 
-    usePreviewClicks(previewRef, { onLinkPress, onImagePress, onToggleTask, onEdit })
-
     const isReading = mode === EDITOR_MODES.READ
     const languagesReady = useCodeLanguages(isReading ? readValue : '')
     const parsed = useMemo(
@@ -283,7 +282,7 @@ export default function MarkdownDomEditor({
         })
     }, [onPerfMarkRef])
 
-    useVirtualRead({
+    const { revealFootnote } = useVirtualRead({
         previewRef,
         viewRef,
         valueRef,
@@ -295,6 +294,16 @@ export default function MarkdownDomEditor({
         backlinksHtml,
         onFirstRender: onVirtualRender
     })
+
+    const onFootnotePress = useCallback((hash) => {
+        const link = parseFootnoteLink(hash)
+        const found = link && findFootnoteElement(previewRef.current, link)
+
+        if (found) highlight(found)
+        else revealFootnote(hash)
+    }, [revealFootnote])
+
+    usePreviewClicks(previewRef, { onLinkPress, onFootnotePress, onImagePress, onToggleTask, onEdit })
 
     usePdfEmbeds(previewRef, html)
 

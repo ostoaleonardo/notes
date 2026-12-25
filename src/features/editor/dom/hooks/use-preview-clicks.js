@@ -6,7 +6,7 @@ import { markCodeCopied } from '../markdown-dom-code-copy'
 
 import { PREVIEW_CLICK_TYPES } from '@/features/editor/dom/constants/preview-click'
 
-export const usePreviewClicks = (previewRef, { onLinkPress, onImagePress, onToggleTask, onEdit }) => {
+export const usePreviewClicks = (previewRef, { onLinkPress, onFootnotePress, onImagePress, onToggleTask, onEdit }) => {
     useEffect(() => {
         const container = previewRef.current
         if (!container) return
@@ -19,6 +19,10 @@ export const usePreviewClicks = (previewRef, { onLinkPress, onImagePress, onTogg
                 case PREVIEW_CLICK_TYPES.LINK:
                     event.preventDefault()
                     onLinkPress?.(click.url)
+                    break
+                case PREVIEW_CLICK_TYPES.FOOTNOTE:
+                    event.preventDefault()
+                    onFootnotePress?.(click.url)
                     break
                 case PREVIEW_CLICK_TYPES.IMAGE:
                     onImagePress?.(click.url)
@@ -44,5 +48,5 @@ export const usePreviewClicks = (previewRef, { onLinkPress, onImagePress, onTogg
             container.removeEventListener('click', onClick)
             container.removeEventListener('dblclick', onDoubleClick)
         }
-    }, [previewRef, onLinkPress, onImagePress, onToggleTask, onEdit])
+    }, [previewRef, onLinkPress, onFootnotePress, onImagePress, onToggleTask, onEdit])
 }

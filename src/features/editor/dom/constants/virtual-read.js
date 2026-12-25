@@ -17,4 +17,5 @@ export const FOOTNOTE_REFS_KEY_PREFIX = ':'
 export const FOOTER_LINES_PER_FOOTNOTE = 2
 export const FOOTER_MIN_LINES = 2
 export const REFERENCE_SEPARATOR = ' '
-export const HEADING_SETTLE_MS = 300
+export const SETTLE_TICK_MS = 100
+export const SETTLE_TICKS = 12
