@@ -87,4 +87,6 @@ pub static REFERENCE_DEFINITION: LazyLock<Regex> =
 	LazyLock::new(|| compile(r"^ {0,3}\[[^\]^][^\]]*\]:[ \t]*\S"));
 
 pub static FOOTNOTE_DEFINITION: LazyLock<Regex> =
-	LazyLock::new(|| compile(r"^ {0,3}\[\^[^\]]+\]:"));
+	LazyLock::new(|| compile(r"^ {0,3}\[\^([^\]\s]+)\]:"));
+
+pub static FOOTNOTE_REFERENCE: LazyLock<Regex> = LazyLock::new(|| compile(r"\[\^([^\]\s]+)\]"));

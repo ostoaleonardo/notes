@@ -1,0 +1,181 @@
+[
+	{
+		"name": "first reference order",
+		"text": "one[^b] two[^a]\n\n[^a]: A\n\n[^b]: B\n",
+		"footnotes": [
+			{
+				"label": "b",
+				"references": 1
+			},
+			{
+				"label": "a",
+				"references": 1
+			}
+		]
+	},
+	{
+		"name": "repeated reference",
+		"text": "x[^a] y[^a]\n\nz[^a] w[^b]\n\n[^a]: A\n\n[^b]: B\n",
+		"footnotes": [
+			{
+				"label": "a",
+				"references": 3
+			},
+			{
+				"label": "b",
+				"references": 1
+			}
+		]
+	},
+	{
+		"name": "reference before and after definition",
+		"text": "[^a]: A\n\ntext[^a]\n\nmore[^a]\n",
+		"footnotes": [
+			{
+				"label": "a",
+				"references": 2
+			}
+		]
+	},
+	{
+		"name": "undefined reference is plain text",
+		"text": "text[^a] and [^missing]\n\n[^a]: A\n",
+		"footnotes": [
+			{
+				"label": "a",
+				"references": 1
+			}
+		]
+	},
+	{
+		"name": "defined but never referenced",
+		"text": "plain\n\n[^a]: A\n",
+		"footnotes": []
+	},
+	{
+		"name": "inside inline code",
+		"text": "use `[^a]` and then[^a]\n\n[^a]: A\n",
+		"footnotes": [
+			{
+				"label": "a",
+				"references": 1
+			}
+		]
+	},
+	{
+		"name": "inside double backtick code",
+		"text": "use ``[^a] ` x`` text[^b]\n\n[^a]: A\n\n[^b]: B\n",
+		"footnotes": [
+			{
+				"label": "b",
+				"references": 1
+			}
+		]
+	},
+	{
+		"name": "escaped reference",
+		"text": "plain \\[^a] and real[^a]\n\n[^a]: A\n",
+		"footnotes": [
+			{
+				"label": "a",
+				"references": 1
+			}
+		]
+	},
+	{
+		"name": "inside a fenced block",
+		"text": "```\n[^a]\n```\n\nreal[^b]\n\n[^a]: A\n\n[^b]: B\n",
+		"footnotes": [
+			{
+				"label": "b",
+				"references": 1
+			}
+		]
+	},
+	{
+		"name": "label with a space is not a footnote",
+		"text": "x[^a b] y[^a]\n\n[^a]: A\n\n[^a b]: nope\n",
+		"footnotes": [
+			{
+				"label": "a",
+				"references": 1
+			}
+		]
+	},
+	{
+		"name": "labels are case sensitive",
+		"text": "x[^A] y[^a]\n\n[^a]: lower\n\n[^A]: upper\n",
+		"footnotes": [
+			{
+				"label": "A",
+				"references": 1
+			},
+			{
+				"label": "a",
+				"references": 1
+			}
+		]
+	},
+	{
+		"name": "reference inside a definition body",
+		"text": "start[^a]\n\n[^a]: body with[^b]\n\n[^b]: B\n",
+		"footnotes": [
+			{
+				"label": "a",
+				"references": 1
+			},
+			{
+				"label": "b",
+				"references": 1
+			}
+		]
+	},
+	{
+		"name": "numeric labels out of order",
+		"text": "x[^3] y[^1] z[^2]\n\n[^1]: one\n\n[^2]: two\n\n[^3]: three\n",
+		"footnotes": [
+			{
+				"label": "3",
+				"references": 1
+			},
+			{
+				"label": "1",
+				"references": 1
+			},
+			{
+				"label": "2",
+				"references": 1
+			}
+		]
+	},
+	{
+		"name": "reference at the start of a line",
+		"text": "[^a] begins this line\n\n[^a]: A\n",
+		"footnotes": [
+			{
+				"label": "a",
+				"references": 1
+			}
+		]
+	},
+	{
+		"name": "indented definition marker",
+		"text": "x[^a]\n\n   [^a]: A\n",
+		"footnotes": [
+			{
+				"label": "a",
+				"references": 1
+			}
+		]
+	},
+	{
+		"name": "reference with a colon after it",
+		"text": "see [^a]: and more\n\n[^a]: A\n",
+		"footnotes": [
+			{
+				"label": "a",
+				"references": 1
+			}
+		]
+	}
+]

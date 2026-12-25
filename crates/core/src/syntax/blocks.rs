@@ -3,10 +3,12 @@ use super::constants::{
 	CARRIAGE_RETURN, COMMENT_CLOSE, COMMENT_OPEN, DEFAULT_BLOCK_MAX_BYTES,
 	DEFAULT_BLOCK_TARGET_BYTES, MATH_FENCE, MIN_BLOCK_LINES, NEWLINE, SPACE, TAB,
 };
+use super::footnotes::{self, Candidate, Footnote, FootnoteUse};
 use super::frontmatter;
 use super::patterns::{
 	FOOTNOTE_DEFINITION, RAW_HTML_CLOSE, RAW_HTML_OPEN, REFERENCE_DEFINITION, ROOT_LIST_MARKER,
 };
+use std::collections::HashSet;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Block {
@@ -15,6 +17,7 @@ pub struct Block {
 	pub first_line: usize,
 	pub line_count: usize,
 	pub forced: bool,
+	pub footnotes: Vec<FootnoteUse>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -35,6 +38,7 @@ pub struct BlockIndex {
 	pub body_start: usize,
 	pub blocks: Vec<Block>,
 	pub definitions: Vec<Definition>,
+	pub footnotes: Vec<Footnote>,
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -173,6 +177,8 @@ fn definition_kind(line: &str) -> Option<DefinitionKind> {
 struct Scan {
 	blocks: Vec<Block>,
 	definitions: Vec<Definition>,
+	candidates: Vec<Candidate>,
+	defined: HashSet<String>,
 	block_start: usize,
 	block_first_line: usize,
 	open_definition: Option<(DefinitionKind, usize)>,
@@ -186,6 +192,7 @@ impl Scan {
 			first_line: self.block_first_line,
 			line_count: (next_line - self.block_first_line).max(MIN_BLOCK_LINES),
 			forced,
+			footnotes: Vec::new(),
 		});
 		self.block_start = end;
 		self.block_first_line = next_line;
@@ -204,6 +211,8 @@ pub fn scan_blocks(text: &str, options: BlockOptions) -> BlockIndex {
 	let mut scan = Scan {
 		blocks: Vec::new(),
 		definitions: Vec::new(),
+		candidates: Vec::new(),
+		defined: HashSet::new(),
 		block_start: body_start,
 		block_first_line: first_number,
 		open_definition: None,
@@ -223,6 +232,7 @@ pub fn scan_blocks(text: &str, options: BlockOptions) -> BlockIndex {
 			}
 
 			track_definition(&mut scan, &line);
+			track_references(&mut scan, &line);
 		} else if size >= options.max_bytes {
 			scan.close_block(line.start, line.number, true);
 		}
@@ -238,10 +248,30 @@ pub fn scan_blocks(text: &str, options: BlockOptions) -> BlockIndex {
 		scan.close_block(text.len(), total_lines, false);
 	}
 
+	let (footnotes, uses) = footnotes::number(scan.candidates, &scan.defined, scan.blocks.len());
+
+	for (block, block_uses) in scan.blocks.iter_mut().zip(uses) {
+		block.footnotes = block_uses;
+	}
+
 	BlockIndex {
 		body_start,
 		blocks: scan.blocks,
 		definitions: scan.definitions,
+		footnotes,
+	}
+}
+
+fn track_references(scan: &mut Scan, line: &Line) {
+	if let Some(label) = footnotes::definition_label(line.text) {
+		scan.defined.insert(label.to_string());
+	}
+
+	for label in footnotes::references_in(line.text) {
+		scan.candidates.push(Candidate {
+			block: scan.blocks.len(),
+			label: label.to_string(),
+		});
 	}
 }
 

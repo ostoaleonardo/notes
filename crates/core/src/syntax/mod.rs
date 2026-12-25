@@ -2,6 +2,7 @@ mod blocks;
 mod code;
 mod compose;
 mod constants;
+mod footnotes;
 mod frontmatter;
 mod lines;
 mod link_name;
@@ -83,3 +84,5 @@ pub fn wiki_links(text: &str) -> Vec<String> {
 		.map(|link| link.text)
 		.collect()
 }
+
+pub use footnotes::{Footnote, FootnoteUse};
