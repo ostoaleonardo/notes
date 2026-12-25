@@ -1,7 +1,5 @@
 package com.monospace.notes.repository
 
-import uniffi.engine.BlockIndexReport
-import uniffi.engine.BlockReport
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -11,6 +9,8 @@ import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import uniffi.engine.BlockIndexReport
+import uniffi.engine.BlockReport
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
@@ -54,7 +54,12 @@ class NoteBlocksTest {
         val text = "one\n\ntwo\n\nthree ü\n"
         val file = folder.newFile("a.md").apply { writeText(text) }
 
-        val scan = scanBlocks(file, targetBytes = 1, maxBytes = 4096, scanner = ::splitOnBlankLines) as BlockScan.Scanned
+        val scan = scanBlocks(
+            file,
+            targetBytes = 1,
+            maxBytes = 4096,
+            scanner = ::splitOnBlankLines
+        ) as BlockScan.Scanned
         val joined = scan.index.blocks.joinToString("") {
             readRange(file, it.start.toLong(), it.end.toLong(), scan.size)!!
         }

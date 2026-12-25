@@ -103,11 +103,12 @@ internal fun ModuleDefinitionBuilder.defineStorage(runtime: RepositoryRuntime) =
         }
     }
 
-    AsyncFunction("readNoteRange") Coroutine { repositoryId: String, path: String, start: Long, end: Long, expectedSize: Long ->
-        withContext(readDispatcher) {
-            readRange(rootFile(rootOf(repositoryId), path), start, end, expectedSize)
+    AsyncFunction("readNoteRange") Coroutine
+        { repositoryId: String, path: String, start: Long, end: Long, expectedSize: Long ->
+            withContext(readDispatcher) {
+                readRange(rootFile(rootOf(repositoryId), path), start, end, expectedSize)
+            }
         }
-    }
 
     AsyncFunction("readNotes") Coroutine { repositoryId: String, paths: List<String> ->
         readAll(paths.map { rootFile(rootOf(repositoryId), it) }, readDispatcher) { it }

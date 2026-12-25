@@ -23,7 +23,12 @@ internal fun scanBlocks(
 
     return when (val read = readText(file)) {
         is TextRead.Failed -> BlockScan.Failed(read.problem)
-        is TextRead.Text -> BlockScan.Scanned(size, modified, scanner(read.value, targetBytes.toULong(), maxBytes.toULong()))
+
+        is TextRead.Text -> BlockScan.Scanned(
+            size,
+            modified,
+            scanner(read.value, targetBytes.toULong(), maxBytes.toULong())
+        )
     }
 }
 
@@ -48,7 +53,9 @@ internal fun readRange(file: File, start: Long, end: Long, expectedSize: Long): 
 
 internal fun blockScanToMap(scan: BlockScan): Map<String, Any?> = when (scan) {
     is BlockScan.Failed -> mapOf(BlockKeys.PROBLEM to scan.problem.code)
-    is BlockScan.Scanned -> mapOf(BlockKeys.SIZE to scan.size, BlockKeys.MODIFIED to scan.modified) + blockIndexToMap(scan.index)
+
+    is BlockScan.Scanned -> mapOf(BlockKeys.SIZE to scan.size, BlockKeys.MODIFIED to scan.modified) +
+        blockIndexToMap(scan.index)
 }
 
 internal fun blockIndexToMap(index: BlockIndexReport): Map<String, Any?> = mapOf(
