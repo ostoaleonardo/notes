@@ -1,0 +1,12 @@
+export const WINDOW_CLASS = 'read-window'
+export const WINDOW_ATTRIBUTE = 'data-read-window'
+export const WINDOW_START_ATTRIBUTE = 'data-read-start'
+export const WINDOW_REACH_RATIO = 1.5
+export const WINDOW_POLL_MS = 250
+export const WINDOW_LOAD_TIMEOUT_MS = 1500
+export const MAX_RENDERED_WINDOWS = 10
+export const FOOTNOTE_LABEL_PREFIX = '^'
+export const HOISTED_SEPARATOR = '\n\n'
+export const DEFINITION_LABEL_PATTERN = /^ {0,3}\[(\^?)([^\]]+)\]:/
+export const BRACKET_LABEL_PATTERN = /\[(\^?)([^\]\n]+)\]/g
+export const WHITESPACE_RUN_PATTERN = /\s+/g

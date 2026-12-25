@@ -14,7 +14,7 @@ const scheduleNext = (callback) => {
     return () => clearTimeout(id)
 }
 
-const replaceBacklinks = (container, backlinksHtml) => {
+export const replaceBacklinks = (container, backlinksHtml) => {
     container.querySelectorAll(`:scope > .${BACKLINKS_CLASS}`).forEach((node) => node.remove())
 
     if (backlinksHtml) container.insertAdjacentHTML('beforeend', backlinksHtml)

@@ -1,4 +1,4 @@
-import { toggleTask } from '../tasks'
+import { toggleTask, toggleTaskFrom } from '../tasks'
 
 describe('toggle task', () => {
     test('checks an unchecked task', () => {
@@ -51,5 +51,17 @@ describe('toggle task', () => {
 
     test('keeps the source when the index does not exist', () => {
         expect(toggleTask('- [ ] only', 3)).toBe('- [ ] only')
+    })
+})
+
+describe('toggle task from an offset', () => {
+    test('counts tasks only after the offset', () => {
+        const source = '- [ ] a\n\n- [ ] b\n'
+
+        expect(toggleTaskFrom(source, 0, 9)).toBe('- [ ] a\n\n- [x] b\n')
+    })
+
+    test('keeps the text before the offset untouched', () => {
+        expect(toggleTaskFrom('- [ ] a\n\n- [ ] b\n', 0, 0)).toBe('- [x] a\n\n- [ ] b\n')
     })
 })

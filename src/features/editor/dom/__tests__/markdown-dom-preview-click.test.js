@@ -1,12 +1,14 @@
 import { resolvePreviewClick } from '../markdown-dom-preview-click'
 
 import { CODE_COPY_SELECTOR } from '@/features/editor/dom/constants/code-copy'
+import { WINDOW_ATTRIBUTE } from '@/features/editor/dom/constants/virtual-read'
 
-const createTarget = ({ link, image, copyButton, isCheckbox = false, embedded = false } = {}) => ({
+const createTarget = ({ link, image, copyButton, isCheckbox = false, embedded = false, window } = {}) => ({
     closest: (selector) => {
         if (selector === CODE_COPY_SELECTOR) return copyButton || null
         if (selector === 'a') return link || null
         if (selector === 'img') return image || null
+        if (selector === `[${WINDOW_ATTRIBUTE}]`) return window || null
         return embedded ? {} : null
     },
     matches: () => isCheckbox
@@ -66,6 +68,19 @@ describe('resolve preview click', () => {
             type: 'copy-code',
             button: copyButton,
             text: 'const a = 1'
+        })
+    })
+
+    test('counts a task inside its own window and reports where the window starts', () => {
+        const window = { getAttribute: () => '120' }
+        const clicked = createTarget({ isCheckbox: true, window })
+
+        window.querySelectorAll = () => [{ closest: () => null }, clicked]
+
+        expect(resolvePreviewClick(clicked, createContainer([]))).toEqual({
+            type: 'task',
+            index: 1,
+            start: 120
         })
     })
 })

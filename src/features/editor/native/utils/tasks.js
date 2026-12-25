@@ -44,3 +44,7 @@ export const toggleTask = (source, index) => {
 
     return lines.join('\n')
 }
+
+export const toggleTaskFrom = (source, index, start) => (
+    source.slice(0, start) + toggleTask(source.slice(start), index)
+)

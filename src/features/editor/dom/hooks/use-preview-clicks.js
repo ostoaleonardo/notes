@@ -27,7 +27,7 @@ export const usePreviewClicks = (previewRef, { onLinkPress, onImagePress, onTogg
                     copyText(click.text).then((copied) => copied && markCodeCopied(click.button))
                     break
                 case PREVIEW_CLICK_TYPES.TASK:
-                    onToggleTask?.(click.index)
+                    onToggleTask?.(click.index, click.start)
                     break
                 default:
                     event.preventDefault()

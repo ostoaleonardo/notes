@@ -10,6 +10,7 @@ import { TitleSection } from './markdown-dom-widgets'
 import { buildPreviewCss } from '../shared/markdown-dom-preview-css'
 import { createReadRenderer, parseReadMarkdown } from '../shared/markdown-dom-render-html'
 import { useChunkedPreview } from './hooks/use-chunked-preview'
+import { useVirtualRead } from './hooks/use-virtual-read'
 import { useReadContext } from './hooks/use-read-context'
 import { PERF_MARK_READ_COMPLETE, PERF_MARK_READ_PAINTED } from '@/features/editor/shared/constants/perf-marks'
 import { linksReset } from './link-resolution'
@@ -38,6 +39,9 @@ export default function MarkdownDomEditor({
     value,
     valueNonce,
     readValue,
+    readIndex,
+    readVirtual,
+    readVersion,
     linkVersion,
     knownTags,
     linkFormat,
@@ -95,6 +99,7 @@ export default function MarkdownDomEditor({
     const previewRef = useRef(null)
     const viewRef = useRef(null)
 
+    const valueRef = useLatestRef(value)
     const onChangeRef = useLatestRef(onChange)
     const onHistoryChangeRef = useLatestRef(onHistoryChange)
     const onFocusRef = useLatestRef(onFocus)
@@ -185,7 +190,18 @@ export default function MarkdownDomEditor({
         }
     })
 
-    useEffect(() => initEditor(), [])
+    const wantsEditor = mode !== EDITOR_MODES.READ || !readVirtual
+    const [editorNeeded, setEditorNeeded] = useState(wantsEditor)
+
+    if (wantsEditor && !editorNeeded) setEditorNeeded(true)
+
+    useEffect(() => {
+        if (editorNeeded) return initEditor()
+
+        const frame = requestAnimationFrame(() => onReadyRef.current?.())
+
+        return () => cancelAnimationFrame(frame)
+    }, [editorNeeded, onReadyRef])
     useEffect(lockFormSubmission, [])
 
     const linkVersionRef = useRef(linkVersion)
@@ -261,6 +277,23 @@ export default function MarkdownDomEditor({
     const onPerfMarkRef = useLatestRef(onPerfMark)
     const onReadComplete = useCallback(() => onPerfMarkRef.current?.(PERF_MARK_READ_COMPLETE), [onPerfMarkRef])
     const { firstHtml: html, flushAll } = useChunkedPreview({ previewRef, reader, backlinksHtml, onComplete: onReadComplete })
+    const onVirtualRender = useCallback(() => {
+        requestAnimationFrame(() => {
+            requestAnimationFrame(() => onPerfMarkRef.current?.(PERF_MARK_READ_PAINTED))
+        })
+    }, [onPerfMarkRef])
+
+    useVirtualRead({
+        previewRef,
+        viewRef,
+        valueRef,
+        readIndex: isReading ? readIndex : null,
+        services: readServices,
+        linkVersion,
+        readVersion,
+        backlinksHtml,
+        onFirstRender: onVirtualRender
+    })
 
     usePdfEmbeds(previewRef, html)
 

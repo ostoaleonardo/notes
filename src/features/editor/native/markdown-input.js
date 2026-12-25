@@ -18,13 +18,14 @@ import { useBlockIdCreator } from '@/features/editor/native/hooks/use-block-id-c
 import { useDomValue } from '@/features/editor/native/hooks/use-dom-value'
 import { useEditorLinkHandlers } from '@/features/editor/native/hooks/use-editor-link-handlers'
 import { useEditorPreview } from '@/features/editor/native/hooks/use-editor-preview'
+import { useReadIndex } from '@/features/editor/native/hooks/use-read-index'
 import { useEditorTheme } from '@/features/editor/native/hooks/use-editor-theme'
 import { useEmbedLookup } from '@/features/editor/native/hooks/use-embed-lookup'
 import { useNoteLookup } from '@/features/editor/native/hooks/use-note-lookup'
 import { useRepositorySettings } from '@/shared/hooks/use-repository-settings'
 
 import { perfMark } from '@/features/editor/native/utils/perf-mark'
-import { toggleTask } from '@/features/editor/native/utils/tasks'
+import { toggleTask, toggleTaskFrom } from '@/features/editor/native/utils/tasks'
 import { buildTableLabels } from '@/features/editor/native/utils/table-labels'
 
 import { EDITOR_MODES } from '@/shared/constants/editor-modes'
@@ -100,11 +101,15 @@ export const MarkdownInput = ({
     const { onResolveMedia, onResolveLocalUrls, onLoadEmbeds } = useEmbedLookup(id)
     const onCreateBlockId = useBlockIdCreator()
 
-    const { readValue, backlinksHtml } = useEditorPreview({ id, mode, value, showBacklinks })
+    const { virtual, readIndex, readVersion } = useReadIndex({
+        value,
+        enabled: mode === EDITOR_MODES.READ && !anchor && headingIndex == null
+    })
+    const { readValue, backlinksHtml } = useEditorPreview({ id, mode, value, showBacklinks, virtual })
     const { onLinkPress, onImagePress, missingNote } = useEditorLinkHandlers({ id, onTagPress, onJumpToAnchor })
 
-    const onToggleTask = useStableCallback((index) => {
-        onChangeText(toggleTask(value, index))
+    const onToggleTask = useStableCallback((index, start) => {
+        onChangeText(start == null ? toggleTask(value, index) : toggleTaskFrom(value, index, start))
     })
 
     const tableLabels = useMemo(() => buildTableLabels(t), [t])
@@ -141,6 +146,9 @@ export const MarkdownInput = ({
                     value={domValue}
                     valueNonce={valueNonce}
                     readValue={readValue}
+                    readIndex={readIndex}
+                    readVirtual={virtual}
+                    readVersion={readVersion}
                     linkVersion={linkVersion}
                     knownTags={stableKnownTags}
                     linkFormat={linkFormat}

@@ -1,0 +1,142 @@
+import {
+    WINDOW_ATTRIBUTE,
+    WINDOW_CLASS,
+    WINDOW_LOAD_TIMEOUT_MS,
+    WINDOW_START_ATTRIBUTE
+} from '../constants/virtual-read'
+
+const STATUS = { IDLE: 'idle', LOADING: 'loading', RENDERED: 'rendered' }
+
+const createWindow = (block, index) => {
+    const element = document.createElement('div')
+
+    element.className = WINDOW_CLASS
+    element.setAttribute(WINDOW_ATTRIBUTE, String(index))
+    element.setAttribute(WINDOW_START_ATTRIBUTE, String(block.start))
+    element.style.height = `${block.lineCount}lh`
+
+    return element
+}
+
+class LoadTimeout extends Error {}
+
+const withTimeout = (promise, ms) => new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new LoadTimeout('window load timed out')), ms)
+
+    promise.then(resolve, reject).finally(() => clearTimeout(timer))
+})
+
+export const createVirtualReader = ({
+    container,
+    blocks,
+    renderWindow,
+    createObserver,
+    maxRendered,
+    onRendered,
+    onError
+}) => {
+    const windows = blocks.map((block, index) => ({
+        block,
+        index,
+        element: createWindow(block, index),
+        status: STATUS.IDLE,
+        stale: false,
+        failed: false,
+        generation: 0
+    }))
+    const visible = new Set()
+    let destroyed = false
+
+    container.replaceChildren(...windows.map((entry) => entry.element))
+
+    const unrender = (entry) => {
+        entry.generation += 1
+        entry.stale = false
+        entry.element.style.height = `${entry.element.offsetHeight}px`
+        entry.element.replaceChildren()
+        entry.status = STATUS.IDLE
+    }
+
+    const evict = (keep) => {
+        const rendered = windows.filter((entry) => entry.status === STATUS.RENDERED && !visible.has(entry))
+        const excess = windows.filter((entry) => entry.status === STATUS.RENDERED).length - maxRendered
+
+        rendered
+            .sort((a, b) => Math.abs(b.index - keep) - Math.abs(a.index - keep))
+            .slice(0, Math.max(excess, 0))
+            .forEach(unrender)
+    }
+
+    const needsLoad = (entry) => !entry.failed && (entry.status === STATUS.IDLE || entry.stale)
+
+    const load = async (entry) => {
+        entry.status = entry.status === STATUS.RENDERED ? STATUS.RENDERED : STATUS.LOADING
+        entry.stale = false
+        const generation = entry.generation
+
+        try {
+            const html = await withTimeout(renderWindow(entry.block), WINDOW_LOAD_TIMEOUT_MS)
+
+            if (destroyed || entry.generation !== generation) return
+
+            entry.element.style.height = ''
+            entry.element.innerHTML = html
+            entry.status = STATUS.RENDERED
+            onRendered?.(entry.element, () => destroyed || entry.generation !== generation)
+            evict(entry.index)
+        } catch (error) {
+            if (entry.generation === generation && entry.status === STATUS.LOADING) entry.status = STATUS.IDLE
+            entry.failed = !(error instanceof LoadTimeout)
+            onError?.(error)
+        }
+    }
+
+    let pumping = false
+
+    const pump = async () => {
+        if (pumping) return
+
+        pumping = true
+
+        while (!destroyed) {
+            const next = [...visible].filter(needsLoad).sort((a, b) => a.index - b.index)[0]
+
+            if (!next) break
+
+            await load(next)
+        }
+
+        pumping = false
+    }
+
+    const observer = createObserver((entries) => {
+        entries.forEach((change) => {
+            const entry = windows[Number(change.target.getAttribute(WINDOW_ATTRIBUTE))]
+
+            if (change.isIntersecting) {
+                visible.add(entry)
+            } else {
+                visible.delete(entry)
+                entry.failed = false
+            }
+        })
+
+        pump()
+    })
+
+    windows.forEach((entry) => observer.observe(entry.element))
+
+    return {
+        refresh: () => {
+            windows.forEach((entry) => {
+                if (entry.status === STATUS.RENDERED) entry.stale = true
+            })
+            pump()
+        },
+        destroy: () => {
+            destroyed = true
+            observer.disconnect()
+            visible.clear()
+        }
+    }
+}

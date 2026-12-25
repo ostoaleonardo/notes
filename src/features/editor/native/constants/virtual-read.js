@@ -1,0 +1,3 @@
+export const VIRTUAL_READ_MIN_CHARS = 512 * 1024
+export const READ_BLOCK_TARGET_BYTES = 8 * 1024
+export const READ_BLOCK_MAX_BYTES = 16 * 1024

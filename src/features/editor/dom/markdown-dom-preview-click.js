@@ -1,6 +1,7 @@
 import { EMBED_CLASS } from '@/shared/constants/embeds'
 import { PREVIEW_CLICK_TYPES } from '@/features/editor/dom/constants/preview-click'
 import { TASK_CHECKBOX_SELECTOR } from '@/shared/constants/tasks'
+import { WINDOW_ATTRIBUTE, WINDOW_START_ATTRIBUTE } from '@/features/editor/dom/constants/virtual-read'
 import { CODE_COPY_SELECTOR, CODE_BLOCK_CLASS } from '@/features/editor/dom/constants/code-copy'
 
 export const resolvePreviewClick = (target, container) => {
@@ -19,11 +20,14 @@ export const resolvePreviewClick = (target, container) => {
 
     if (!target.matches(TASK_CHECKBOX_SELECTOR)) return null
 
-    const index = [...container.querySelectorAll(TASK_CHECKBOX_SELECTOR)]
+    const scope = target.closest(`[${WINDOW_ATTRIBUTE}]`) ?? container
+    const index = [...scope.querySelectorAll(TASK_CHECKBOX_SELECTOR)]
         .filter((checkbox) => !checkbox.closest(`.${EMBED_CLASS}`))
         .indexOf(target)
 
-    return index === -1
-        ? { type: PREVIEW_CLICK_TYPES.BLOCKED_TASK }
-        : { type: PREVIEW_CLICK_TYPES.TASK, index }
+    if (index === -1) return { type: PREVIEW_CLICK_TYPES.BLOCKED_TASK }
+
+    const start = scope.getAttribute?.(WINDOW_START_ATTRIBUTE)
+
+    return { type: PREVIEW_CLICK_TYPES.TASK, index, start: start == null ? undefined : Number(start) }
 }
