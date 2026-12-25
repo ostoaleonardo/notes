@@ -21,7 +21,7 @@ export const ToolbarSurface = ({ children }) => {
             style={styles.overlay}
         >
             <BlurView
-                blurTarget={blurTarget}
+                blurTarget={blurTarget ?? undefined}
                 blurMethod={BLUR.method}
                 intensity={BLUR.intensity}
                 tint={dark ? 'systemChromeMaterialDark' : 'light'}
