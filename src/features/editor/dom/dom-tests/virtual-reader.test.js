@@ -204,4 +204,66 @@ describe('virtual reader', () => {
 
         jest.useRealTimers()
     })
+
+    describe('revealing a window', () => {
+        beforeEach(() => {
+            Element.prototype.scrollIntoView = jest.fn()
+        })
+
+        test('scrolls the placeholder into view and answers once the window renders', async () => {
+            const { container, reader, show } = setup(3)
+            const onReady = jest.fn()
+
+            reader.reveal(2, onReady)
+
+            expect(container.children[2].scrollIntoView).toHaveBeenCalledWith({ block: 'start' })
+            expect(onReady).not.toHaveBeenCalled()
+
+            show(2)
+            await flush()
+
+            expect(onReady).toHaveBeenCalledWith(container.children[2])
+        })
+
+        test('answers at once when the window is already rendered', async () => {
+            const { container, reader, show } = setup(3)
+            const onReady = jest.fn()
+
+            show(1)
+            await flush()
+            reader.reveal(1, onReady)
+
+            expect(onReady).toHaveBeenCalledWith(container.children[1])
+        })
+
+        test('answers only for the window that was asked for', async () => {
+            const { reader, show } = setup(3)
+            const onReady = jest.fn()
+
+            reader.reveal(2, onReady)
+            show(0)
+            await flush()
+
+            expect(onReady).not.toHaveBeenCalled()
+        })
+
+        test('answers only once', async () => {
+            const { reader, show } = setup(3)
+            const onReady = jest.fn()
+
+            reader.reveal(0, onReady)
+            show(0)
+            await flush()
+            reader.refresh()
+            await flush()
+
+            expect(onReady).toHaveBeenCalledTimes(1)
+        })
+
+        test('refuses a window that does not exist', () => {
+            const { reader } = setup(2)
+
+            expect(reader.reveal(9, jest.fn())).toBe(false)
+        })
+    })
 })

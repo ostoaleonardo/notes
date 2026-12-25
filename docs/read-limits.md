@@ -72,5 +72,15 @@ They are translated in every file of `src/translations`.
 
 A note of 512 K characters or more, opened in read mode, uses a virtual reader. The engine splits the text into blocks at blank lines (never inside code fences, comments, raw HTML or math), the app sends only that index to the editor view, and the view renders the few windows near the screen from the editor document. Definitions of links and footnotes that a window uses are added to it before rendering.
 
-Known limits: footnote numbers restart in each window, a jump to a heading or anchor uses the plain reader, and the editor is created the first time the note leaves read mode.
+Footnotes are numbered across the whole note, in order of first reference, and drawn in one section after the last window. Each reference and each backlink uses the same number and id it would have in the whole note.
+
+A jump to a heading, from the outline or from a link with a heading name, scrolls to the window that holds it and centers the heading once the window is drawn.
+
+Known limits:
+
+- A jump to a block anchor uses the plain reader.
+- Inline footnotes (`^[text]`) are not numbered across windows.
+- A link from a footnote reference to its entry, or back, does not scroll to a window that is not drawn yet.
+- A heading with formatting is found by its position in the window, not by its text.
+- The editor is created the first time the note leaves read mode.
 

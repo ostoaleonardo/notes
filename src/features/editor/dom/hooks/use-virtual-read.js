@@ -6,18 +6,21 @@ import { replaceBacklinks } from './use-chunked-preview'
 import { createWindowRenderer } from '../virtual-read/window-renderer'
 import { createVirtualReader } from '../virtual-read/virtual-reader'
 import { createScrollObserver } from '../virtual-read/scroll-observer'
+import { findHeadingElement, locateHeading } from '../virtual-read/heading-target'
+import { highlight } from '../markdown-dom-anchor-target'
 import { readBlocks } from '../virtual-read/footnotes'
 import { readDocumentRanges } from '../virtual-read/document-ranges'
 import { logError } from '@/shared/utils/log-error'
 
 import { LOG_MESSAGES } from '@/shared/constants/log-messages'
-import { MAX_RENDERED_WINDOWS } from '../constants/virtual-read'
+import { HEADING_SETTLE_MS, MAX_RENDERED_WINDOWS } from '../constants/virtual-read'
 
 export const useVirtualRead = ({
     previewRef,
     viewRef,
     valueRef,
     readIndex,
+    target,
     services,
     linkVersion,
     readVersion,
@@ -77,4 +80,30 @@ export const useVirtualRead = ({
 
         if (container && source) replaceBacklinks(container, backlinksHtml)
     }, [previewRef, source, backlinksHtml])
+
+    const handled = useRef(null)
+    const { anchor, headingIndex, jumpNonce } = target
+
+    useEffect(() => {
+        if (!readIndex || !controls.current) return
+
+        const key = `${jumpNonce}:${anchor}:${headingIndex}`
+
+        if ((!anchor && headingIndex == null) || handled.current === key) return
+
+        const location = locateHeading(readIndex.headings, { anchor, headingIndex })
+
+        if (!location) return
+
+        handled.current = key
+
+        controls.current.reader.reveal(location.block, (element) => {
+            const heading = findHeadingElement(element, location)
+
+            if (!heading) return
+
+            highlight(heading)
+            setTimeout(() => heading.isConnected && heading.scrollIntoView({ block: 'center' }), HEADING_SETTLE_MS)
+        })
+    }, [readIndex, anchor, headingIndex, jumpNonce])
 }

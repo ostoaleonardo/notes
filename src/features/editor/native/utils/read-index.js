@@ -14,6 +14,12 @@ const sameFootnotes = (a, b) => a.length === b.length && a.every((footnote, posi
     && footnote.firstBlock === b[position].firstBlock
 ))
 
+const sameHeadings = (a, b) => a.length === b.length && a.every((heading, position) => (
+    heading.level === b[position].level
+    && heading.text === b[position].text
+    && heading.block === b[position].block
+))
+
 export const sameReadIndex = (a, b) => (
     !!a && !!b
     && a.bodyStart === b.bodyStart
@@ -21,4 +27,5 @@ export const sameReadIndex = (a, b) => (
     && sameRanges(a.definitions, b.definitions)
     && sameBlockFootnotes(a.blocks, b.blocks)
     && sameFootnotes(a.footnotes, b.footnotes)
+    && sameHeadings(a.headings, b.headings)
 )

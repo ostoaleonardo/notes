@@ -7,7 +7,8 @@ const index = (end = 10) => ({
         { start: end, end: 20, footnotes: [] }
     ],
     definitions: [{ start: 5, end: 8 }],
-    footnotes: []
+    footnotes: [],
+    headings: []
 })
 
 const withFootnotes = (label, before) => ({
@@ -35,6 +36,13 @@ describe('read index comparison', () => {
 
     test('notices a different count of earlier references in a block', () => {
         expect(sameReadIndex(withFootnotes('a', 0), withFootnotes('a', 1))).toBe(false)
+    })
+
+    test('notices a heading that moved to another block', () => {
+        const moved = { ...index(), headings: [{ level: 1, text: 'A', block: 1 }] }
+        const original = { ...index(), headings: [{ level: 1, text: 'A', block: 0 }] }
+
+        expect(sameReadIndex(moved, original)).toBe(false)
     })
 
     test('treats a missing index as different', () => {

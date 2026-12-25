@@ -288,6 +288,7 @@ export default function MarkdownDomEditor({
         viewRef,
         valueRef,
         readIndex: isReading ? readIndex : null,
+        target: { anchor, headingIndex, jumpNonce },
         services: readServices,
         linkVersion,
         readVersion,
@@ -311,6 +312,8 @@ export default function MarkdownDomEditor({
         const target = { anchor, headingIndex }
 
         if (mode === EDITOR_MODES.READ) {
+            if (readIndex) return
+
             flushAll()
             scrollToPreviewTarget(previewRef.current, target)
         }
@@ -319,7 +322,7 @@ export default function MarkdownDomEditor({
 
     useEffect(() => {
         scrollToTarget()
-    }, [anchor, headingIndex, jumpNonce, html, fontsReady])
+    }, [anchor, headingIndex, jumpNonce, html, fontsReady, readIndex])
 
     const previewCss = useMemo(() => buildPreviewCss(stableTheme), [stableTheme])
 

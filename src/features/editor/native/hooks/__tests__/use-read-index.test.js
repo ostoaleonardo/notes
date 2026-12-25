@@ -14,7 +14,8 @@ const report = (end = 5) => ({
     bodyStart: 0,
     blocks: [{ start: 0, end, firstLine: 0, lineCount: 1, forced: false, footnotes: [] }],
     definitions: [],
-    footnotes: []
+    footnotes: [],
+    headings: []
 })
 
 beforeEach(() => {

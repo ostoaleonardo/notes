@@ -13,7 +13,7 @@ import { HEADING_SELECTOR } from '@/shared/constants/headings'
 
 const isBlockAnchor = (anchor) => anchor?.startsWith(BLOCK_ANCHOR_PREFIX)
 
-const highlight = (element) => {
+export const highlight = (element) => {
     element.scrollIntoView({ block: 'center' })
     element.classList.add(BLOCK_HIGHLIGHT_CLASS)
     setTimeout(() => element.classList.remove(BLOCK_HIGHLIGHT_CLASS), BLOCK_HIGHLIGHT_DURATION)

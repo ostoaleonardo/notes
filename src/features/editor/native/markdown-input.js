@@ -28,6 +28,7 @@ import { perfMark } from '@/features/editor/native/utils/perf-mark'
 import { toggleTask, toggleTaskFrom } from '@/features/editor/native/utils/tasks'
 import { buildTableLabels } from '@/features/editor/native/utils/table-labels'
 
+import { BLOCK_ANCHOR_PREFIX } from '@/shared/constants/block-refs'
 import { EDITOR_MODES } from '@/shared/constants/editor-modes'
 import { MATH_DELIMITER } from '@/features/editor/shared/constants/markdown-math'
 import { PERF_MARKS_ENABLED, PERF_MARK_EDITOR_READY } from '@/features/editor/shared/constants/perf-marks'
@@ -103,7 +104,7 @@ export const MarkdownInput = ({
 
     const { virtual, readIndex, readVersion } = useReadIndex({
         value,
-        enabled: mode === EDITOR_MODES.READ && !anchor && headingIndex == null
+        enabled: mode === EDITOR_MODES.READ && !anchor?.startsWith(BLOCK_ANCHOR_PREFIX)
     })
     const { readValue, backlinksHtml } = useEditorPreview({ id, mode, value, showBacklinks, virtual })
     const { onLinkPress, onImagePress, missingNote } = useEditorLinkHandlers({ id, onTagPress, onJumpToAnchor })

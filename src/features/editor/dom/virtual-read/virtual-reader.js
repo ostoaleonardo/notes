@@ -83,12 +83,23 @@ export const createVirtualReader = ({
             entry.element.innerHTML = html
             entry.status = STATUS.RENDERED
             onRendered?.(entry.element, () => destroyed || entry.generation !== generation)
+            settleReveal(entry)
             evict(entry.index)
         } catch (error) {
             if (entry.generation === generation && entry.status === STATUS.LOADING) entry.status = STATUS.IDLE
             entry.failed = !(error instanceof LoadTimeout)
             onError?.(error)
         }
+    }
+
+    let reveal = null
+
+    const settleReveal = (entry) => {
+        if (reveal?.index !== entry.index) return
+
+        const { onReady } = reveal
+        reveal = null
+        onReady(entry.element)
     }
 
     let pumping = false
@@ -127,6 +138,18 @@ export const createVirtualReader = ({
     windows.forEach((entry) => observer.observe(entry.element))
 
     return {
+        reveal: (index, onReady) => {
+            const entry = windows[index]
+
+            if (!entry) return false
+
+            entry.element.scrollIntoView({ block: 'start' })
+
+            if (entry.status === STATUS.RENDERED && !entry.stale) onReady(entry.element)
+            else reveal = { index, onReady }
+
+            return true
+        },
         refresh: () => {
             windows.forEach((entry) => {
                 if (entry.status === STATUS.RENDERED) entry.stale = true
