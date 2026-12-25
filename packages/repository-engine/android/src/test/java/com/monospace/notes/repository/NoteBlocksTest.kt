@@ -11,6 +11,8 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import uniffi.engine.BlockIndexReport
 import uniffi.engine.BlockReport
+import uniffi.engine.FootnoteReport
+import uniffi.engine.FootnoteUseReport
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
@@ -69,6 +71,26 @@ class NoteBlocksTest {
     }
 
     @Test
+    fun `the index map carries the footnote numbering of each block and of the note`() {
+        val index = BlockIndexReport(
+            0u,
+            listOf(BlockReport(0u, 5u, 0u, 1u, false, listOf(FootnoteUseReport(0u, 2u)))),
+            emptyList(),
+            listOf(FootnoteReport("a", 3u, 0u))
+        )
+        val map = blockIndexToMap(index)
+        val block = (map[BlockKeys.BLOCKS] as List<*>).single() as Map<*, *>
+        val used = (block[BlockKeys.FOOTNOTES] as List<*>).single() as Map<*, *>
+        val footnote = (map[BlockKeys.FOOTNOTES] as List<*>).single() as Map<*, *>
+
+        assertEquals(0L, used[BlockKeys.INDEX])
+        assertEquals(2L, used[BlockKeys.BEFORE])
+        assertEquals("a", footnote[BlockKeys.LABEL])
+        assertEquals(3L, footnote[BlockKeys.REFERENCES])
+        assertEquals(0L, footnote[BlockKeys.FIRST_BLOCK])
+    }
+
+    @Test
     fun `scanning a file that is not utf8 reports the problem`() {
         val file = folder.newFile("a.md").apply { writeBytes(byteArrayOf(0x66, 0xE9.toByte())) }
 
@@ -81,8 +103,8 @@ private fun splitOnBlankLines(text: String, target: ULong, max: ULong): BlockInd
     val cuts = Regex("\\n\\n").findAll(text).map { text.substring(0, it.range.last + 1).toByteArray().size }.toList()
     val ends = cuts + bytes.size
     val blocks = ends.mapIndexed { i, end ->
-        BlockReport((if (i == 0) 0 else ends[i - 1]).toULong(), end.toULong(), 0u, 1u, false)
+        BlockReport((if (i == 0) 0 else ends[i - 1]).toULong(), end.toULong(), 0u, 1u, false, emptyList())
     }
 
-    return BlockIndexReport(0u, blocks, emptyList())
+    return BlockIndexReport(0u, blocks, emptyList(), emptyList())
 }

@@ -431,7 +431,7 @@ Everything is addressed by `repositoryId` plus a path inside the repository. Jav
 |---|---|---|
 | `listFolder` · async | `repositoryId`, `folderPath` | Direct children of a folder, as columns: names, directory flags, modified times and sizes. |
 | `readNotes` · async | `repositoryId`, `paths` | Text of each note, in order. |
-| `scanNoteBlocks` · async | `repositoryId`, `path`, `targetBytes`, `maxBytes` | Block index of a note: `size`, `modified`, `bodyStart`, `blocks` (`start`, `end`, `firstLine`, `lineCount`, `forced`, byte offsets) and `definitions` (`footnote`, `start`, `end`). Or `problem` when the note cannot be read. |
+| `scanNoteBlocks` · async | `repositoryId`, `path`, `targetBytes`, `maxBytes` | Block index of a note: `size`, `modified`, `bodyStart`, `blocks` (`start`, `end`, `firstLine`, `lineCount`, `forced`, byte offsets, and `footnotes`: for each footnote the block references, its `index` in the note and `before`, the references in earlier blocks), `definitions` (`footnote`, `start`, `end`) and `footnotes` (`label`, `references`, `firstBlock`, in order of first reference). Or `problem` when the note cannot be read. |
 | `scanTextBlocks` · async | `text`, `targetBytes`, `maxBytes` | Block index of text already in memory, same shape as `scanNoteBlocks` without `size` and `modified`, with offsets in UTF-16 units so they index a JavaScript string. |
 | `readNoteRange` · async | `repositoryId`, `path`, `start`, `end`, `expectedSize` | Text between two byte offsets, or `null` when the file size changed, the range is invalid or it cuts a character. |
 | `entryInfo` · sync | `repositoryId`, `path` | `{ isDirectory, lastModified, size }` of a file or folder, or `null` if it does not exist. The root path is `''`. |

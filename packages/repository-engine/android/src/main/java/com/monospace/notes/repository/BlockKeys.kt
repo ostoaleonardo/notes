@@ -13,4 +13,10 @@ internal object BlockKeys {
     const val LINE_COUNT = "lineCount"
     const val FORCED = "forced"
     const val FOOTNOTE = "footnote"
+    const val FOOTNOTES = "footnotes"
+    const val INDEX = "index"
+    const val BEFORE = "before"
+    const val LABEL = "label"
+    const val REFERENCES = "references"
+    const val FIRST_BLOCK = "firstBlock"
 }

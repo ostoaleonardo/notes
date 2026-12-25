@@ -66,7 +66,10 @@ internal fun blockIndexToMap(index: BlockIndexReport): Map<String, Any?> = mapOf
             BlockKeys.END to it.end.toLong(),
             BlockKeys.FIRST_LINE to it.firstLine.toLong(),
             BlockKeys.LINE_COUNT to it.lineCount.toLong(),
-            BlockKeys.FORCED to it.forced
+            BlockKeys.FORCED to it.forced,
+            BlockKeys.FOOTNOTES to it.footnotes.map { used ->
+                mapOf(BlockKeys.INDEX to used.index.toLong(), BlockKeys.BEFORE to used.before.toLong())
+            }
         )
     },
     BlockKeys.DEFINITIONS to index.definitions.map {
@@ -74,6 +77,13 @@ internal fun blockIndexToMap(index: BlockIndexReport): Map<String, Any?> = mapOf
             BlockKeys.FOOTNOTE to it.footnote,
             BlockKeys.START to it.start.toLong(),
             BlockKeys.END to it.end.toLong()
+        )
+    },
+    BlockKeys.FOOTNOTES to index.footnotes.map {
+        mapOf(
+            BlockKeys.LABEL to it.label,
+            BlockKeys.REFERENCES to it.references.toLong(),
+            BlockKeys.FIRST_BLOCK to it.firstBlock.toLong()
         )
     }
 )

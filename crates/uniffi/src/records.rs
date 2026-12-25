@@ -412,6 +412,20 @@ pub struct BlockReport {
 	pub first_line: u64,
 	pub line_count: u64,
 	pub forced: bool,
+	pub footnotes: Vec<FootnoteUseReport>,
+}
+
+#[derive(uniffi::Record)]
+pub struct FootnoteUseReport {
+	pub index: u64,
+	pub before: u64,
+}
+
+#[derive(uniffi::Record)]
+pub struct FootnoteReport {
+	pub label: String,
+	pub references: u64,
+	pub first_block: u64,
 }
 
 #[derive(uniffi::Record)]
@@ -426,6 +440,7 @@ pub struct BlockIndexReport {
 	pub body_start: u64,
 	pub blocks: Vec<BlockReport>,
 	pub definitions: Vec<DefinitionReport>,
+	pub footnotes: Vec<FootnoteReport>,
 }
 
 impl From<engine::syntax::BlockIndex> for BlockIndexReport {
@@ -441,6 +456,14 @@ impl From<engine::syntax::BlockIndex> for BlockIndexReport {
 					first_line: block.first_line as u64,
 					line_count: block.line_count as u64,
 					forced: block.forced,
+					footnotes: block
+						.footnotes
+						.into_iter()
+						.map(|used| FootnoteUseReport {
+							index: used.footnote as u64,
+							before: used.before as u64,
+						})
+						.collect(),
 				})
 				.collect(),
 			definitions: index
@@ -450,6 +473,15 @@ impl From<engine::syntax::BlockIndex> for BlockIndexReport {
 					footnote: definition.kind == engine::syntax::DefinitionKind::Footnote,
 					start: definition.start as u64,
 					end: definition.end as u64,
+				})
+				.collect(),
+			footnotes: index
+				.footnotes
+				.into_iter()
+				.map(|footnote| FootnoteReport {
+					label: footnote.label,
+					references: footnote.references as u64,
+					first_block: footnote.first_block as u64,
 				})
 				.collect(),
 		}
