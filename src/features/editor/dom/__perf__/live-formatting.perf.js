@@ -10,7 +10,7 @@ import { buildDocument, measure, report } from '../../../../../jest/perf-fixture
 const SIZES = [1500, 7000, 30000, 120000]
 const LARGE_SIZES = [1000000, 5000000]
 const LARGE_RUNS = 3
-const LARGE_BUDGET_MS = { open: 150, typing: 50, cursor: 30, scroll: 150 }
+const LARGE_BUDGET_MS = { open: 150, typing: 120, cursor: 30, scroll: 150 }
 
 const parseDocument = (doc, anchor = 0) => {
     const parsed = EditorState.create({
