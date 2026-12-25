@@ -79,6 +79,15 @@ export const scanFolderTree = async (repositoryId) => (
 
 export const readNotes = (repositoryId, paths) => repositoryEngine.readNotes(repositoryId, paths)
 
+export const scanNoteBlocks = (repositoryId, path, targetBytes, maxBytes) =>
+    repositoryEngine.scanNoteBlocks(repositoryId, path, targetBytes, maxBytes)
+
+export const scanTextBlocks = (text, targetBytes, maxBytes) =>
+    repositoryEngine.scanTextBlocks(text, targetBytes, maxBytes)
+
+export const readNoteRange = (repositoryId, path, start, end, expectedSize) =>
+    repositoryEngine.readNoteRange(repositoryId, path, start, end, expectedSize)
+
 export const noteReadProblem = (repositoryId, path) => repositoryEngine.noteReadProblem(repositoryId, path)
 
 export const noteModified = (repositoryId, folderPath, filename) => (

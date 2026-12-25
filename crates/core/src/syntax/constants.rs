@@ -38,3 +38,11 @@ pub const LINE_END: char = '\n';
 pub const TAGS_KEY: &str = "tags";
 pub const YAML_MAPPING_SUFFIX: char = ':';
 pub const YAML_TAB: char = '\t';
+
+pub const MATH_FENCE: &str = "$$";
+pub const COMMENT_OPEN: &str = "<!--";
+pub const COMMENT_CLOSE: &str = "-->";
+pub const CARRIAGE_RETURN: char = '\r';
+pub const DEFAULT_BLOCK_TARGET_BYTES: usize = 16 * 1024;
+pub const DEFAULT_BLOCK_MAX_BYTES: usize = 128 * 1024;
+pub const MIN_BLOCK_LINES: usize = 1;

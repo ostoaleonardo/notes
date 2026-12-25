@@ -98,7 +98,7 @@ pub fn map_outside_code(text: &str, mut transform: impl FnMut(&str) -> String) -
 }
 
 #[derive(Clone, Copy)]
-struct Fence {
+pub(crate) struct Fence {
 	marker: u8,
 	length: usize,
 }
@@ -110,7 +110,7 @@ fn indent_length(line: &str) -> usize {
 		.count()
 }
 
-fn opening_fence(line: &str) -> Option<Fence> {
+pub(crate) fn opening_fence(line: &str) -> Option<Fence> {
 	let rest = &line.as_bytes()[indent_length(line)..];
 	let marker = *rest.first().filter(|b| matches!(**b, BACKTICK | TILDE))?;
 	let length = rest.iter().take_while(|b| **b == marker).count();
@@ -118,7 +118,7 @@ fn opening_fence(line: &str) -> Option<Fence> {
 	(length >= FENCE_LENGTH).then_some(Fence { marker, length })
 }
 
-fn closes_fence(line: &str, fence: Fence) -> bool {
+pub(crate) fn closes_fence(line: &str, fence: Fence) -> bool {
 	let rest = &line.as_bytes()[indent_length(line)..];
 	let run = rest.iter().take_while(|b| **b == fence.marker).count();
 

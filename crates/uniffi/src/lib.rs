@@ -1,6 +1,7 @@
 uniffi::setup_scaffolding!("engine");
 
 mod attachments;
+mod blocks;
 mod connections;
 mod constants;
 mod index;

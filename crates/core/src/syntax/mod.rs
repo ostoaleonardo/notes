@@ -1,3 +1,4 @@
+mod blocks;
 mod code;
 mod compose;
 mod constants;
@@ -9,6 +10,9 @@ pub(crate) mod patterns;
 mod tags;
 mod yaml_emit;
 
+pub use blocks::{
+	Block, BlockIndex, BlockOptions, Definition, DefinitionKind, scan_blocks, scan_blocks_utf16,
+};
 pub(crate) use code::{code_segments, map_outside_code};
 pub use compose::{Decomposed, NoteFields, compose, decompose};
 pub(crate) use lines::{Line, split_lines};

@@ -431,6 +431,8 @@ Everything is addressed by `repositoryId` plus a path inside the repository. Jav
 |---|---|---|
 | `listFolder` · async | `repositoryId`, `folderPath` | Direct children of a folder, as columns: names, directory flags, modified times and sizes. |
 | `readNotes` · async | `repositoryId`, `paths` | Text of each note, in order. |
+| `scanNoteBlocks` · async | `repositoryId`, `path`, `targetBytes`, `maxBytes` | Block index of a note: `size`, `modified`, `bodyStart`, `blocks` (`start`, `end`, `firstLine`, `lineCount`, `forced`, byte offsets) and `definitions` (`footnote`, `start`, `end`). Or `problem` when the note cannot be read. |
+| `readNoteRange` · async | `repositoryId`, `path`, `start`, `end`, `expectedSize` | Text between two byte offsets, or `null` when the file size changed, the range is invalid or it cuts a character. |
 | `entryInfo` · sync | `repositoryId`, `path` | `{ isDirectory, lastModified, size }` of a file or folder, or `null` if it does not exist. The root path is `''`. |
 | `writeNoteFile` · sync | `repositoryId`, `folderPath`, `filename`, `text` | Writes a text file, creating or replacing it. |
 | `deleteNoteFile` · sync | `repositoryId`, `folderPath`, `filename` | Deletes a file; a missing file is not an error. |

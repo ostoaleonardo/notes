@@ -404,3 +404,54 @@ impl From<NoteMerge> for MergeReport {
 		}
 	}
 }
+
+#[derive(uniffi::Record)]
+pub struct BlockReport {
+	pub start: u64,
+	pub end: u64,
+	pub first_line: u64,
+	pub line_count: u64,
+	pub forced: bool,
+}
+
+#[derive(uniffi::Record)]
+pub struct DefinitionReport {
+	pub footnote: bool,
+	pub start: u64,
+	pub end: u64,
+}
+
+#[derive(uniffi::Record)]
+pub struct BlockIndexReport {
+	pub body_start: u64,
+	pub blocks: Vec<BlockReport>,
+	pub definitions: Vec<DefinitionReport>,
+}
+
+impl From<engine::syntax::BlockIndex> for BlockIndexReport {
+	fn from(index: engine::syntax::BlockIndex) -> Self {
+		Self {
+			body_start: index.body_start as u64,
+			blocks: index
+				.blocks
+				.into_iter()
+				.map(|block| BlockReport {
+					start: block.start as u64,
+					end: block.end as u64,
+					first_line: block.first_line as u64,
+					line_count: block.line_count as u64,
+					forced: block.forced,
+				})
+				.collect(),
+			definitions: index
+				.definitions
+				.into_iter()
+				.map(|definition| DefinitionReport {
+					footnote: definition.kind == engine::syntax::DefinitionKind::Footnote,
+					start: definition.start as u64,
+					end: definition.end as u64,
+				})
+				.collect(),
+		}
+	}
+}

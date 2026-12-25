@@ -73,3 +73,18 @@ pub static LINE_BREAK: LazyLock<Regex> = LazyLock::new(|| compile(r"\r\n?|\n"));
 
 pub static TEMPLATE_VARIABLE: LazyLock<Regex> =
 	LazyLock::new(|| compile(r"\{\{\s*(\w+)\s*(?::\s*([^}]*?))?\s*\}\}"));
+
+pub static RAW_HTML_OPEN: LazyLock<Regex> =
+	LazyLock::new(|| compile(r"(?i)^ {0,3}<(pre|script|style|textarea)(?:[\s>]|$)"));
+
+pub static RAW_HTML_CLOSE: LazyLock<Regex> =
+	LazyLock::new(|| compile(r"(?i)</(pre|script|style|textarea)>"));
+
+pub static ROOT_LIST_MARKER: LazyLock<Regex> =
+	LazyLock::new(|| compile(r"^(?:[-*+]|\d{1,9}[.)])(?:[ \t]|$)"));
+
+pub static REFERENCE_DEFINITION: LazyLock<Regex> =
+	LazyLock::new(|| compile(r"^ {0,3}\[[^\]^][^\]]*\]:[ \t]*\S"));
+
+pub static FOOTNOTE_DEFINITION: LazyLock<Regex> =
+	LazyLock::new(|| compile(r"^ {0,3}\[\^[^\]]+\]:"));
