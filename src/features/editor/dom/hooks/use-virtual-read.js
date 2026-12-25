@@ -6,6 +6,7 @@ import { replaceBacklinks } from './use-chunked-preview'
 import { createWindowRenderer } from '../virtual-read/window-renderer'
 import { createVirtualReader } from '../virtual-read/virtual-reader'
 import { createScrollObserver } from '../virtual-read/scroll-observer'
+import { readBlocks } from '../virtual-read/footnotes'
 import { readDocumentRanges } from '../virtual-read/document-ranges'
 import { logError } from '@/shared/utils/log-error'
 
@@ -29,6 +30,7 @@ export const useVirtualRead = ({
     const controls = useRef(null)
     const source = useMemo(() => (readIndex ? {
         definitions: readIndex.definitions,
+        footnotes: readIndex.footnotes,
         read: async (ranges) => readDocumentRanges(viewRef.current, valueRef.current, readIndex, ranges)
     } : null), [readIndex, viewRef, valueRef])
 
@@ -41,7 +43,7 @@ export const useVirtualRead = ({
 
         const reader = createVirtualReader({
             container,
-            blocks: readIndex.blocks,
+            blocks: readBlocks(readIndex),
             renderWindow: renderer.render,
             createObserver: createScrollObserver,
             maxRendered: MAX_RENDERED_WINDOWS,

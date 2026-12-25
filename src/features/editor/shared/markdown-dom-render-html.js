@@ -7,6 +7,8 @@ import taskLists from 'markdown-it-task-lists'
 import { groupChunks } from '../dom/read-chunks'
 import { markdownItExtras } from '../dom/markdown-it-extras'
 import { linearFootnotes } from '../dom/markdown-it-footnote-tail'
+import { seededFootnotes } from '../dom/markdown-it-footnote-seed'
+import { FOOTNOTE_SEED_ENV } from '../dom/constants/virtual-read'
 import { readSegments } from '../dom/markdown-it-read-segments'
 import { wikiLinksPlugin } from '../dom/markdown-it-wiki-links'
 import { wrapCodeBlock } from '../dom/markdown-dom-code-copy'
@@ -39,6 +41,7 @@ const md = new MarkdownIt({
     .use(texmath, { engine: katex, delimiters: 'dollars' })
     .use(footnote)
     .use(linearFootnotes)
+    .use(seededFootnotes)
     .use(markdownItExtras)
     .use(wikiLinksPlugin)
     .use(readSegments)
@@ -146,8 +149,11 @@ const createReadEnv = () => ({
     localUrls: new Set()
 })
 
-export const parseNoteMarkdown = (text) => {
+export const parseNoteMarkdown = (text, footnoteSeed = null) => {
     const env = createReadEnv()
+
+    if (footnoteSeed) env[FOOTNOTE_SEED_ENV] = footnoteSeed
+
     const tokens = md.parse(text, env)
 
     return {

@@ -12,8 +12,9 @@ jest.mock('@/shared/hooks/use-file-storage', () => ({
 const big = 'x'.repeat(VIRTUAL_READ_MIN_CHARS)
 const report = (end = 5) => ({
     bodyStart: 0,
-    blocks: [{ start: 0, end, firstLine: 0, lineCount: 1, forced: false }],
-    definitions: []
+    blocks: [{ start: 0, end, firstLine: 0, lineCount: 1, forced: false, footnotes: [] }],
+    definitions: [],
+    footnotes: []
 })
 
 beforeEach(() => {

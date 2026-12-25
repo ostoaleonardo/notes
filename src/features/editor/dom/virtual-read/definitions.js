@@ -8,7 +8,9 @@ import {
 
 const normalize = (label) => label.trim().replace(WHITESPACE_RUN_PATTERN, ' ').toLowerCase()
 
-const keyOf = (isFootnote, label) => (isFootnote ? FOOTNOTE_LABEL_PREFIX : '') + normalize(label)
+const footnoteKey = (label) => FOOTNOTE_LABEL_PREFIX + label.trim()
+
+const keyOf = (isFootnote, label) => (isFootnote ? footnoteKey(label) : normalize(label))
 
 export const indexDefinitions = (texts) => {
     const byLabel = new Map()

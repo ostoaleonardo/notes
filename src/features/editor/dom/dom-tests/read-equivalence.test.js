@@ -1,11 +1,48 @@
 import { parseReadMarkdown, renderReadHtml } from '../../shared/markdown-dom-render-html'
 import { createReadCache, resolveReadContext } from '../read-resolution'
+import { readBlocks } from '../virtual-read/footnotes'
 import { createWindowRenderer } from '../virtual-read/window-renderer'
 
 const FENCE = /^\s{0,3}(```|~~~)/
 const DEFINITION = /^\[(\^?)[^\]]+\]:/
 const MATH_FENCE = '$$'
 const INDENTED = /^(\s|$)/
+
+const FOOTNOTE_REFERENCE = /\[\^([^\]\s]+)\]/g
+
+const numberFootnotes = (text, blocks) => {
+    const defined = new Set([...text.matchAll(/^ {0,3}\[\^([^\]\s]+)\]:/gm)].map((match) => match[1]))
+    const footnotes = []
+    const ids = new Map()
+
+    blocks.forEach((block) => {
+        block.footnotes = []
+        const body = text.slice(block.start, block.end).replace(/^ {0,3}\[\^[^\]\s]+\]:/gm, '')
+
+        for (const match of body.matchAll(FOOTNOTE_REFERENCE)) {
+            const label = match[1]
+
+            if (!defined.has(label)) continue
+
+            if (!ids.has(label)) {
+                ids.set(label, footnotes.length)
+                footnotes.push({ label, references: 0, firstBlock: blocks.indexOf(block) })
+            }
+
+            const id = ids.get(label)
+            let used = block.footnotes.find((entry) => entry.index === id)
+
+            if (!used) {
+                used = { index: id, before: footnotes[id].references }
+                block.footnotes.push(used)
+            }
+
+            footnotes[id].references += 1
+        }
+    })
+
+    return footnotes
+}
 
 const scan = (text) => {
     const lines = text.split('\n')
@@ -50,7 +87,7 @@ const scan = (text) => {
 
     if (blockStart < text.length) blocks.push({ start: blockStart, end: text.length })
 
-    return { blocks, definitions }
+    return { blocks, definitions, footnotes: numberFootnotes(text, blocks) }
 }
 
 const services = () => ({
@@ -69,12 +106,12 @@ const renderWhole = async (text) => {
 }
 
 const renderWindows = async (text) => {
-    const { blocks, definitions } = scan(text)
-    const source = { definitions, read: async (ranges) => ranges.map(([from, to]) => text.slice(from, to)) }
+    const { blocks, definitions, footnotes } = scan(text)
+    const source = { definitions, footnotes, read: async (ranges) => ranges.map(([from, to]) => text.slice(from, to)) }
     const renderer = createWindowRenderer({ source, services })
     const html = []
 
-    for (const block of blocks) html.push(await renderer.render(block))
+    for (const block of readBlocks({ blocks, footnotes })) html.push(await renderer.render(block))
 
     return html.join('')
 }
@@ -113,20 +150,43 @@ describe('windowed read rendering matches rendering the whole note', () => {
     })
 })
 
-const FOOTNOTE_NOTE = 'first claim[^a]\n\nfiller\n\nsecond claim[^b]\n\n[^a]: note a\n\n[^b]: note b\n'
+const FOOTNOTES = {
+    'two footnotes in order': 'first claim[^a]\n\nfiller\n\nsecond claim[^b]\n\n[^a]: note a\n\n[^b]: note b\n',
+    'footnotes referenced out of definition order': 'x[^b]\n\nfiller\n\ny[^a]\n\n[^a]: note a\n\n[^b]: note b\n',
+    'a footnote referenced from several blocks': 'x[^a]\n\nmiddle\n\ny[^a] and z[^b]\n\nlast[^a]\n\n[^a]: note a\n\n[^b]: note b\n',
+    'a footnote used twice in one block': 'x[^a] and again[^a]\n\nother\n\n[^a]: note a\n',
+    'a footnote with formatted text and a link': 'x[^a]\n\nfiller\n\n[^a]: **bold** and [[Alpha]]\n',
+    'a footnote defined before its reference': '[^a]: note a\n\nfiller\n\nlater[^a]\n',
+    'case sensitive labels': 'x[^A] y[^a]\n\nfiller\n\n[^a]: lower\n\n[^A]: upper\n',
+    'an unreferenced definition': 'plain\n\nfiller\n\n[^a]: note a\n'
+}
+
+describe('windowed footnote rendering matches rendering the whole note', () => {
+    test.each(Object.entries(FOOTNOTES))('%s', async (_, text) => {
+        await expectEquivalent(text)
+    })
+})
 
 describe('footnotes in windowed read rendering', () => {
-    test('each footnote reference links to its definition text', async () => {
-        const html = await renderWindows(FOOTNOTE_NOTE)
+    const text = FOOTNOTES['two footnotes in order']
 
-        expect(html).toContain('note a')
-        expect(html).toContain('note b')
+    test('numbers the second footnote two even though it sits in a later window', async () => {
+        const html = await renderWindows(text)
+
+        expect(html).toContain('href="#fn2"')
+        expect(html).toContain('<li id="fn2" class="footnote-item">')
     })
 
-    test('numbers footnotes from one in every window, unlike the whole note', async () => {
-        const [whole, windows] = await Promise.all([renderWhole(FOOTNOTE_NOTE), renderWindows(FOOTNOTE_NOTE)])
+    test('renders a single footnote section at the end of the note', async () => {
+        const html = await renderWindows(text)
 
-        expect(whole).toContain('[2]')
-        expect(windows).not.toContain('[2]')
+        expect(html.match(/class="footnotes"/g)).toHaveLength(1)
+        expect(html.lastIndexOf('class="footnotes"')).toBeGreaterThan(html.indexOf('second claim'))
+    })
+
+    test('links the second reference of a footnote with a sub index', async () => {
+        const html = await renderWindows(FOOTNOTES['a footnote used twice in one block'])
+
+        expect(html).toContain('id="fnref1:1"')
     })
 })

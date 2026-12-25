@@ -2,8 +2,18 @@ import { sameReadIndex } from '../read-index'
 
 const index = (end = 10) => ({
     bodyStart: 0,
-    blocks: [{ start: 0, end }, { start: end, end: 20 }],
-    definitions: [{ start: 5, end: 8 }]
+    blocks: [
+        { start: 0, end, footnotes: [] },
+        { start: end, end: 20, footnotes: [] }
+    ],
+    definitions: [{ start: 5, end: 8 }],
+    footnotes: []
+})
+
+const withFootnotes = (label, before) => ({
+    ...index(),
+    blocks: [{ start: 0, end: 10, footnotes: [{ index: 0, before }] }, { start: 10, end: 20, footnotes: [] }],
+    footnotes: [{ label, references: 2, firstBlock: 0 }]
 })
 
 describe('read index comparison', () => {
@@ -17,6 +27,14 @@ describe('read index comparison', () => {
 
     test('notices a different number of blocks', () => {
         expect(sameReadIndex(index(), { ...index(), blocks: [] })).toBe(false)
+    })
+
+    test('notices a different footnote label with the same boundaries', () => {
+        expect(sameReadIndex(withFootnotes('a', 0), withFootnotes('b', 0))).toBe(false)
+    })
+
+    test('notices a different count of earlier references in a block', () => {
+        expect(sameReadIndex(withFootnotes('a', 0), withFootnotes('a', 1))).toBe(false)
     })
 
     test('treats a missing index as different', () => {

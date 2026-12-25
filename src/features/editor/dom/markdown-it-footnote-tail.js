@@ -1,3 +1,4 @@
+import { FOOTNOTE_SEED_ENV } from './constants/virtual-read'
 import { MARKDOWN_IT_TOKENS } from '@/features/editor/shared/constants/markdown-it-tokens'
 
 const FOOTNOTE_TAIL_RULE = 'footnote_tail'
@@ -69,6 +70,9 @@ const linearFootnoteTail = (state) => {
     if (!state.env.footnotes) return
 
     const definitions = extractDefinitions(state)
+
+    if (state.env[FOOTNOTE_SEED_ENV]) return
+
     const { list } = state.env.footnotes
     if (!list) return
 
