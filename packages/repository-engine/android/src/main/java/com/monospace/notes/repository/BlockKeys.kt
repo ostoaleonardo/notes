@@ -19,4 +19,8 @@ internal object BlockKeys {
     const val LABEL = "label"
     const val REFERENCES = "references"
     const val FIRST_BLOCK = "firstBlock"
+    const val HEADINGS = "headings"
+    const val LEVEL = "level"
+    const val TEXT = "text"
+    const val BLOCK = "block"
 }

@@ -1,7 +1,9 @@
 mod constants;
+mod locate;
 mod rename;
 mod service;
 
+pub use locate::{LocatedHeading, locate_headings};
 pub use rename::{HeadingRename, find_renames, rename_heading_links};
 pub use service::HeadingPlan;
 

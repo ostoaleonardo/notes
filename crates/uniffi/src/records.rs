@@ -441,6 +441,14 @@ pub struct BlockIndexReport {
 	pub blocks: Vec<BlockReport>,
 	pub definitions: Vec<DefinitionReport>,
 	pub footnotes: Vec<FootnoteReport>,
+	pub headings: Vec<HeadingLocationReport>,
+}
+
+#[derive(uniffi::Record)]
+pub struct HeadingLocationReport {
+	pub level: u64,
+	pub text: String,
+	pub block: u64,
 }
 
 impl From<engine::syntax::BlockIndex> for BlockIndexReport {
@@ -482,6 +490,15 @@ impl From<engine::syntax::BlockIndex> for BlockIndexReport {
 					label: footnote.label,
 					references: footnote.references as u64,
 					first_block: footnote.first_block as u64,
+				})
+				.collect(),
+			headings: index
+				.headings
+				.into_iter()
+				.map(|heading| HeadingLocationReport {
+					level: heading.level as u64,
+					text: heading.text,
+					block: heading.block as u64,
 				})
 				.collect(),
 		}

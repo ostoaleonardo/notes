@@ -13,6 +13,7 @@ import uniffi.engine.BlockIndexReport
 import uniffi.engine.BlockReport
 import uniffi.engine.FootnoteReport
 import uniffi.engine.FootnoteUseReport
+import uniffi.engine.HeadingLocationReport
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
@@ -71,12 +72,13 @@ class NoteBlocksTest {
     }
 
     @Test
-    fun `the index map carries the footnote numbering of each block and of the note`() {
+    fun `the index map carries the footnote numbering and the heading locations`() {
         val index = BlockIndexReport(
             0u,
             listOf(BlockReport(0u, 5u, 0u, 1u, false, listOf(FootnoteUseReport(0u, 2u)))),
             emptyList(),
-            listOf(FootnoteReport("a", 3u, 0u))
+            listOf(FootnoteReport("a", 3u, 0u)),
+            listOf(HeadingLocationReport(2u, "Title", 0u))
         )
         val map = blockIndexToMap(index)
         val block = (map[BlockKeys.BLOCKS] as List<*>).single() as Map<*, *>
@@ -88,6 +90,12 @@ class NoteBlocksTest {
         assertEquals("a", footnote[BlockKeys.LABEL])
         assertEquals(3L, footnote[BlockKeys.REFERENCES])
         assertEquals(0L, footnote[BlockKeys.FIRST_BLOCK])
+
+        val heading = (map[BlockKeys.HEADINGS] as List<*>).single() as Map<*, *>
+
+        assertEquals(2L, heading[BlockKeys.LEVEL])
+        assertEquals("Title", heading[BlockKeys.TEXT])
+        assertEquals(0L, heading[BlockKeys.BLOCK])
     }
 
     @Test
@@ -106,5 +114,5 @@ private fun splitOnBlankLines(text: String, target: ULong, max: ULong): BlockInd
         BlockReport((if (i == 0) 0 else ends[i - 1]).toULong(), end.toULong(), 0u, 1u, false, emptyList())
     }
 
-    return BlockIndexReport(0u, blocks, emptyList(), emptyList())
+    return BlockIndexReport(0u, blocks, emptyList(), emptyList(), emptyList())
 }

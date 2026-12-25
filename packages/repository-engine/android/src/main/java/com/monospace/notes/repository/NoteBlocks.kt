@@ -85,5 +85,12 @@ internal fun blockIndexToMap(index: BlockIndexReport): Map<String, Any?> = mapOf
             BlockKeys.REFERENCES to it.references.toLong(),
             BlockKeys.FIRST_BLOCK to it.firstBlock.toLong()
         )
+    },
+    BlockKeys.HEADINGS to index.headings.map {
+        mapOf(
+            BlockKeys.LEVEL to it.level.toLong(),
+            BlockKeys.TEXT to it.text,
+            BlockKeys.BLOCK to it.block.toLong()
+        )
     }
 )

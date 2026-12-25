@@ -8,6 +8,7 @@ use super::frontmatter;
 use super::patterns::{
 	FOOTNOTE_DEFINITION, RAW_HTML_CLOSE, RAW_HTML_OPEN, REFERENCE_DEFINITION, ROOT_LIST_MARKER,
 };
+use crate::headings::{LocatedHeading, locate_headings};
 use std::collections::HashSet;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -39,6 +40,7 @@ pub struct BlockIndex {
 	pub blocks: Vec<Block>,
 	pub definitions: Vec<Definition>,
 	pub footnotes: Vec<Footnote>,
+	pub headings: Vec<LocatedHeading>,
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -254,11 +256,14 @@ pub fn scan_blocks(text: &str, options: BlockOptions) -> BlockIndex {
 		block.footnotes = block_uses;
 	}
 
+	let headings = locate_headings(text, body_start, &scan.blocks);
+
 	BlockIndex {
 		body_start,
 		blocks: scan.blocks,
 		definitions: scan.definitions,
 		footnotes,
+		headings,
 	}
 }
 
