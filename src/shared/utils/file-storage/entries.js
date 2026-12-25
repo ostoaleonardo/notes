@@ -85,6 +85,8 @@ export const scanNoteBlocks = (repositoryId, path, targetBytes, maxBytes) =>
 export const scanTextBlocks = (text, targetBytes, maxBytes) =>
     repositoryEngine.scanTextBlocks(text, targetBytes, maxBytes)
 
+export const listHeadings = (text) => repositoryEngine.listHeadings(text)
+
 export const readNoteRange = (repositoryId, path, start, end, expectedSize) =>
     repositoryEngine.readNoteRange(repositoryId, path, start, end, expectedSize)
 

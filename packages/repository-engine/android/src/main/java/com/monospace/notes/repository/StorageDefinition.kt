@@ -10,6 +10,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import uniffi.engine.folderTree
 import uniffi.engine.listAttachments
+import uniffi.engine.listHeadings
 import uniffi.engine.newRepository
 import uniffi.engine.scanTextBlocks
 import java.io.File
@@ -101,6 +102,10 @@ internal fun ModuleDefinitionBuilder.defineStorage(runtime: RepositoryRuntime) =
         withContext(readDispatcher) {
             blockIndexToMap(scanTextBlocks(text, targetBytes.toULong(), maxBytes.toULong()))
         }
+    }
+
+    AsyncFunction("listHeadings") Coroutine { text: String ->
+        withContext(readDispatcher) { headingsToMaps(listHeadings(text)) }
     }
 
     AsyncFunction("readNoteRange") Coroutine

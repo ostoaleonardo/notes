@@ -1,10 +1,9 @@
-import { memo, useCallback, useMemo, useState } from 'react'
+import { memo, useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { CollapsibleTreeSheet } from '@/features/editor/native/screens/notes/collapsible-tree-sheet'
 import { useBottomSheet } from '@/shared/hooks/use-bottom-sheet'
-
-import { buildOutline, findHeadings } from '@/shared/utils/headings'
+import { useOutline } from '@/features/editor/native/hooks/use-outline'
 
 export const OutlineSheet = memo(({
     content,
@@ -14,9 +13,9 @@ export const OutlineSheet = memo(({
     const { t } = useTranslation()
     const sheet = useBottomSheet()
 
-    const [outline] = useState(() => buildOutline(findHeadings(content || '')))
+    const outline = useOutline(content)
 
-    const items = useMemo(() => outline.map((heading) => ({
+    const items = useMemo(() => (outline ?? []).map((heading) => ({
         key: heading.index,
         title: heading.text,
         depth: heading.depth,
@@ -27,6 +26,8 @@ export const OutlineSheet = memo(({
         sheet.onClose()
         onSelect(index)
     }, [sheet, onSelect])
+
+    if (!outline) return null
 
     return (
         <CollapsibleTreeSheet

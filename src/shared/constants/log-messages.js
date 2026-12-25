@@ -69,6 +69,7 @@ export const LOG_MESSAGES = {
     ERROR_SAVING_RECENTS: 'error saving recent notes',
     ERROR_RESOLVING_FOLDER_URI: 'error resolving folder uri',
     ERROR_SCANNING_NOTE_BLOCKS: 'error scanning note blocks for the virtual reader',
+    ERROR_LISTING_HEADINGS: 'error listing the headings of a note for the outline',
     ERROR_RESOLVING_READ_CONTEXT: 'error resolving read mode links and media',
     KEEPING_EXTERNAL_TEXT_OF: (filename) => `error keeping external text of ${filename}`,
     WRITING_RENAMED_LINKS_IN: (filename) => `error writing renamed links in ${filename}`,

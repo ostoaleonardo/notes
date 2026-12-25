@@ -14,6 +14,7 @@ import uniffi.engine.BlockReport
 import uniffi.engine.FootnoteReport
 import uniffi.engine.FootnoteUseReport
 import uniffi.engine.HeadingLocationReport
+import uniffi.engine.HeadingReport
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
@@ -103,6 +104,14 @@ class NoteBlocksTest {
         val file = folder.newFile("a.md").apply { writeBytes(byteArrayOf(0x66, 0xE9.toByte())) }
 
         assertEquals(BlockScan.Failed(ReadProblem.NOT_UTF8), scanBlocks(file, 1, 4096, ::splitOnBlankLines))
+    }
+
+    @Test
+    fun `a heading list carries the level and text of each heading in order`() {
+        val maps = headingsToMaps(listOf(HeadingReport(1u, "Title"), HeadingReport(3u, "Deep")))
+
+        assertEquals(listOf(1L, 3L), maps.map { it[BlockKeys.LEVEL] })
+        assertEquals(listOf("Title", "Deep"), maps.map { it[BlockKeys.TEXT] })
     }
 }
 

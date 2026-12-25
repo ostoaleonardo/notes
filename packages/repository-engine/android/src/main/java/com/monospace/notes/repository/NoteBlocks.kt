@@ -1,6 +1,7 @@
 package com.monospace.notes.repository
 
 import uniffi.engine.BlockIndexReport
+import uniffi.engine.HeadingReport
 import uniffi.engine.scanNoteBlocks
 import java.io.File
 import java.io.RandomAccessFile
@@ -94,3 +95,7 @@ internal fun blockIndexToMap(index: BlockIndexReport): Map<String, Any?> = mapOf
         )
     }
 )
+
+internal fun headingsToMaps(headings: List<HeadingReport>): List<Map<String, Any>> = headings.map {
+    mapOf(BlockKeys.LEVEL to it.level.toLong(), BlockKeys.TEXT to it.text)
+}
