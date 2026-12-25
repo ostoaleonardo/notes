@@ -445,6 +445,12 @@ pub struct BlockIndexReport {
 }
 
 #[derive(uniffi::Record)]
+pub struct HeadingReport {
+	pub level: u64,
+	pub text: String,
+}
+
+#[derive(uniffi::Record)]
 pub struct HeadingLocationReport {
 	pub level: u64,
 	pub text: String,

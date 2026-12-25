@@ -4,6 +4,7 @@ mod attachments;
 mod blocks;
 mod connections;
 mod constants;
+mod headings;
 mod index;
 mod lifecycle;
 mod links;

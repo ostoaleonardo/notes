@@ -488,6 +488,109 @@
       "rawFrontmatter": null
     }
   },
+  "headings-edge": {
+    "links": [],
+    "tags": [
+      {
+        "name": "hashtag",
+        "from": 102,
+        "to": 110
+      }
+    ],
+    "headings": [
+      {
+        "level": 1,
+        "text": "yaml comment",
+        "from": 14
+      },
+      {
+        "level": 1,
+        "text": "Title",
+        "from": 34
+      },
+      {
+        "level": 2,
+        "text": "Section with trailing hashes",
+        "from": 43
+      },
+      {
+        "level": 3,
+        "text": "Spaced    text",
+        "from": 79
+      },
+      {
+        "level": 1,
+        "text": "inside a comment",
+        "from": 318
+      },
+      {
+        "level": 1,
+        "text": "inside math",
+        "from": 345
+      },
+      {
+        "level": 1,
+        "text": "tab separated heading",
+        "from": 363
+      },
+      {
+        "level": 1,
+        "text": "Heading with `code` and **bold**",
+        "from": 388
+      },
+      {
+        "level": 4,
+        "text": "Level four",
+        "from": 424
+      }
+    ],
+    "blocks": {
+      "labeled": [],
+      "unlabeled": [
+        {
+          "text": "---\ntags: [a]",
+          "insertAt": 13
+        },
+        {
+          "text": "#hashtag is not a heading",
+          "insertAt": 127
+        },
+        {
+          "text": "####### seven hashes are not a heading",
+          "insertAt": 167
+        },
+        {
+          "text": "<!--",
+          "insertAt": 317
+        },
+        {
+          "text": "-->",
+          "insertAt": 340
+        },
+        {
+          "text": "$$",
+          "insertAt": 344
+        },
+        {
+          "text": "$$",
+          "insertAt": 361
+        },
+        {
+          "text": "Closing line",
+          "insertAt": 453
+        }
+      ]
+    },
+    "embedImages": [],
+    "metadata": {
+      "tags": [
+        "a"
+      ],
+      "properties": {},
+      "invalidFrontmatter": null,
+      "rawFrontmatter": "tags: [a]\n# yaml comment"
+    }
+  },
   "headings-setext": {
     "links": [],
     "tags": [],

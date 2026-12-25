@@ -36,3 +36,28 @@ fn extracts_the_same_inline_tags_as_the_reference_corpus() {
 		);
 	}
 }
+
+#[test]
+fn lists_the_same_headings_as_the_reference_corpus() {
+	let expected = expected();
+
+	for (name, text) in corpus() {
+		let reference: Vec<(u64, String)> = expected[&name]["headings"]
+			.as_array()
+			.expect("headings")
+			.iter()
+			.map(|heading| {
+				(
+					heading["level"].as_u64().expect("level"),
+					heading["text"].as_str().expect("text").to_string(),
+				)
+			})
+			.collect();
+		let listed: Vec<(u64, String)> = engine::headings::find_headings(&text)
+			.into_iter()
+			.map(|heading| (heading.level as u64, heading.text))
+			.collect();
+
+		assert_eq!(listed, reference, "headings of {name}");
+	}
+}
