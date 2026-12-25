@@ -1,13 +1,11 @@
-use super::code::{Fence, closes_fence, opening_fence};
 use super::constants::{
-	CARRIAGE_RETURN, COMMENT_CLOSE, COMMENT_OPEN, DEFAULT_BLOCK_MAX_BYTES,
-	DEFAULT_BLOCK_TARGET_BYTES, MATH_FENCE, MIN_BLOCK_LINES, NEWLINE, SPACE, TAB,
+	CARRIAGE_RETURN, DEFAULT_BLOCK_MAX_BYTES, DEFAULT_BLOCK_TARGET_BYTES, MIN_BLOCK_LINES, NEWLINE,
+	SPACE, TAB,
 };
 use super::footnotes::{self, Candidate, Footnote, FootnoteUse};
 use super::frontmatter;
-use super::patterns::{
-	FOOTNOTE_DEFINITION, RAW_HTML_CLOSE, RAW_HTML_OPEN, REFERENCE_DEFINITION, ROOT_LIST_MARKER,
-};
+use super::patterns::{FOOTNOTE_DEFINITION, REFERENCE_DEFINITION, ROOT_LIST_MARKER};
+use super::regions::{Region, advance};
 use crate::headings::{LocatedHeading, locate_headings};
 use std::collections::HashSet;
 
@@ -58,15 +56,6 @@ impl Default for BlockOptions {
 	}
 }
 
-#[derive(Clone, Copy)]
-enum Region {
-	Open,
-	Fence(Fence),
-	Comment,
-	RawHtml,
-	Math,
-}
-
 struct Line<'a> {
 	text: &'a str,
 	start: usize,
@@ -108,62 +97,6 @@ fn starts_at_root(line: &str) -> bool {
 
 fn is_safe_start(line: &str, previous_blank: bool) -> bool {
 	previous_blank && !is_blank(line) && starts_at_root(line) && !ROOT_LIST_MARKER.is_match(line)
-}
-
-fn advance(region: Region, line: &str) -> Region {
-	match region {
-		Region::Fence(fence) => {
-			if closes_fence(line, fence) {
-				Region::Open
-			} else {
-				region
-			}
-		}
-		Region::Comment => {
-			if line.contains(COMMENT_CLOSE) {
-				Region::Open
-			} else {
-				region
-			}
-		}
-		Region::RawHtml => {
-			if RAW_HTML_CLOSE.is_match(line) {
-				Region::Open
-			} else {
-				region
-			}
-		}
-		Region::Math => {
-			if line.matches(MATH_FENCE).count() % 2 == 1 {
-				Region::Open
-			} else {
-				region
-			}
-		}
-		Region::Open => open_region(line),
-	}
-}
-
-fn open_region(line: &str) -> Region {
-	if let Some(fence) = opening_fence(line) {
-		return Region::Fence(fence);
-	}
-
-	if let Some(opened) = line.find(COMMENT_OPEN)
-		&& !line[opened..].contains(COMMENT_CLOSE)
-	{
-		return Region::Comment;
-	}
-
-	if RAW_HTML_OPEN.is_match(line) && !RAW_HTML_CLOSE.is_match(line) {
-		return Region::RawHtml;
-	}
-
-	if line.matches(MATH_FENCE).count() % 2 == 1 {
-		return Region::Math;
-	}
-
-	Region::Open
 }
 
 fn definition_kind(line: &str) -> Option<DefinitionKind> {
@@ -224,7 +157,7 @@ pub fn scan_blocks(text: &str, options: BlockOptions) -> BlockIndex {
 
 	for line in lines_of(&text[body_start..], body_start, first_number) {
 		let size = line.start - scan.block_start;
-		let in_open = matches!(region, Region::Open);
+		let in_open = region.is_open();
 
 		if in_open {
 			if is_safe_start(line.text, previous_blank) && size >= options.target_bytes {
@@ -256,7 +189,7 @@ pub fn scan_blocks(text: &str, options: BlockOptions) -> BlockIndex {
 		block.footnotes = block_uses;
 	}
 
-	let headings = locate_headings(text, body_start, &scan.blocks);
+	let headings = locate_headings(text, &scan.blocks);
 
 	BlockIndex {
 		body_start,

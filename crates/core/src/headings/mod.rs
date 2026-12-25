@@ -8,10 +8,10 @@ pub use rename::{HeadingRename, find_renames, rename_heading_links};
 pub use service::HeadingPlan;
 
 use crate::syntax::normalize;
+use crate::syntax::open_lines;
 use crate::syntax::patterns::{
 	HEADING_LEVEL_GROUP, HEADING_LINE, HEADING_TEXT_GROUP, WHITESPACE_RUN,
 };
-use crate::syntax::{code_segments, split_lines};
 use constants::SPACE;
 
 pub struct Heading {
@@ -21,11 +21,8 @@ pub struct Heading {
 }
 
 pub fn find_headings(text: &str) -> Vec<Heading> {
-	let code = code_segments(text);
-
-	split_lines(text)
+	open_lines(text)
 		.into_iter()
-		.filter(|line| !code.iter().any(|range| range.contains(&line.start)))
 		.filter_map(|line| {
 			let found = HEADING_LINE.captures(line.text)?;
 

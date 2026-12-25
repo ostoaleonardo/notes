@@ -1,22 +1,18 @@
 import { HEADING_PATTERN } from '@/shared/constants/headings'
 import { WHITESPACE_RUN_PATTERN } from '@/shared/constants/markdown-patterns'
 
-import { getCodeRanges, isInsideRanges } from '@/shared/utils/outside-code'
+import { openLines } from '@/shared/utils/open-lines'
 import { getVisibleTree, markChildren } from '@/shared/utils/collapsible-tree'
-import { splitLines } from '@/shared/utils/split-lines'
 
 export const normalizeHeading = (text) => (
     text.normalize('NFC').replace(WHITESPACE_RUN_PATTERN, ' ').trim().toLowerCase()
 )
 
 export const findHeadings = (text) => {
-    const codeRanges = getCodeRanges(text)
-
     const headings = []
 
-    for (const { text: line, start: from } of splitLines(text)) {
-        const inCode = isInsideRanges(codeRanges, from)
-        const match = inCode ? null : HEADING_PATTERN.exec(line)
+    for (const { text: line, start: from } of openLines(text)) {
+        const match = HEADING_PATTERN.exec(line)
         if (match) headings.push({ level: match[1].length, text: match[2].trim(), from })
     }
 

@@ -5,7 +5,47 @@ import {
     normalizeHeading
 } from '../headings'
 
+const texts = (note) => findHeadings(note).map(({ text }) => text)
+
 describe('find headings', () => {
+    test('skips frontmatter, comments, math and fences', () => {
+        const note = [
+            '---',
+            '# yaml',
+            '---',
+            '# Real',
+            '<!--',
+            '# commented',
+            '-->',
+            '$$',
+            '# math',
+            '$$',
+            '```',
+            '# code',
+            '```',
+            '## After'
+        ].join('\n')
+
+        expect(texts(note)).toEqual(['Real', 'After'])
+    })
+
+    test('reports the offset of each heading in the whole note', () => {
+        const note = '---\na: 1\n---\n# One\n\n## Two'
+
+        expect(findHeadings(note).map(({ from }) => from)).toEqual([13, 20])
+    })
+
+    test('scans a huge note in linear time', () => {
+        const note = Array.from(
+            { length: 13000 },
+            (_, index) => `## Section ${index}\n\n\`\`\`\ncode\n\`\`\`\n`
+        ).join('\n')
+        const started = Date.now()
+
+        expect(findHeadings(note)).toHaveLength(13000)
+        expect(Date.now() - started).toBeLessThan(2000)
+    })
+
     test('returns level, text and offset of each heading', () => {
         const text = '# Title\n\nbody\n## Second ##\n'
 

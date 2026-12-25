@@ -80,3 +80,14 @@ fn finds_no_headings_in_plain_text() {
 			.is_empty()
 	);
 }
+
+#[test]
+fn lists_only_the_headings_that_are_drawn() {
+	let text = "---\n# yaml\n---\n# Real\n<!--\n# commented\n-->\n$$\n# math\n$$\n```\n# code\n```\n## After\n";
+	let found: Vec<String> = engine::headings::find_headings(text)
+		.into_iter()
+		.map(|heading| heading.text)
+		.collect();
+
+	assert_eq!(found, ["Real", "After"]);
+}

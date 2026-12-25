@@ -8,10 +8,9 @@ pub struct LocatedHeading {
 	pub block: usize,
 }
 
-pub fn locate_headings(text: &str, body_start: usize, blocks: &[Block]) -> Vec<LocatedHeading> {
+pub fn locate_headings(text: &str, blocks: &[Block]) -> Vec<LocatedHeading> {
 	find_headings(text)
 		.into_iter()
-		.filter(|heading| heading.from >= body_start)
 		.filter_map(|heading| {
 			let after = blocks.partition_point(|block| block.start <= heading.from);
 

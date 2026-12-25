@@ -8,6 +8,7 @@ mod lines;
 mod link_name;
 mod links;
 pub(crate) mod patterns;
+pub(crate) mod regions;
 mod tags;
 mod yaml_emit;
 
@@ -18,6 +19,7 @@ pub(crate) use code::{code_segments, map_outside_code};
 pub use compose::{Decomposed, NoteFields, compose, decompose};
 pub(crate) use lines::{Line, split_lines};
 pub use link_name::normalize;
+pub(crate) use regions::open_lines;
 
 use crate::model::{ParsedNote, Tag};
 

@@ -500,11 +500,6 @@
     "headings": [
       {
         "level": 1,
-        "text": "yaml comment",
-        "from": 14
-      },
-      {
-        "level": 1,
         "text": "Title",
         "from": 34
       },
@@ -517,16 +512,6 @@
         "level": 3,
         "text": "Spaced    text",
         "from": 79
-      },
-      {
-        "level": 1,
-        "text": "inside a comment",
-        "from": 318
-      },
-      {
-        "level": 1,
-        "text": "inside math",
-        "from": 345
       },
       {
         "level": 1,
