@@ -207,7 +207,7 @@ describe('virtual reader', () => {
 
     describe('revealing a window', () => {
         beforeEach(() => {
-            Element.prototype.scrollIntoView = jest.fn()
+            document.documentElement.scrollTo = jest.fn()
         })
 
         test('scrolls the placeholder into view and answers once the window renders', async () => {
@@ -216,7 +216,7 @@ describe('virtual reader', () => {
 
             reader.reveal(2, onReady)
 
-            expect(container.children[2].scrollIntoView).toHaveBeenCalledWith({ block: 'start' })
+            expect(document.documentElement.scrollTo).toHaveBeenCalled()
             expect(onReady).not.toHaveBeenCalled()
 
             show(2)

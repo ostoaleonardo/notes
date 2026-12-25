@@ -22,7 +22,7 @@ const createPreview = () => {
         <h2>Next Steps</h2>
         <p ${BLOCK_ID_ATTRIBUTE}="abc123">first</p>
     `
-    container.querySelectorAll('*').forEach((element) => { element.scrollIntoView = jest.fn() })
+    document.documentElement.scrollTo = jest.fn()
 
     return container
 }
@@ -64,7 +64,7 @@ describe('jump to a target in read mode', () => {
         const container = createPreview()
 
         expect(scrollToPreviewTarget(container, { anchor: 'next steps' })).toBe(true)
-        expect(container.querySelector('h2').scrollIntoView).toHaveBeenCalled()
+        expect(document.documentElement.scrollTo).toHaveBeenCalled()
     })
 
     test('scrolls to and highlights a block reference', () => {

@@ -12,6 +12,7 @@ import { findFootnoteElement, locateFootnote, parseFootnoteLink } from '../footn
 import { readBlocks } from '../virtual-read/footnotes'
 import { readDocumentRanges } from '../virtual-read/document-ranges'
 import { logError } from '@/shared/utils/log-error'
+import { scrollToElement } from '../utils/scroll-to-element'
 
 import { LOG_MESSAGES } from '@/shared/constants/log-messages'
 import { MAX_RENDERED_WINDOWS, SETTLE_TICK_MS, SETTLE_TICKS } from '../constants/virtual-read'
@@ -23,7 +24,7 @@ const focusElement = (element) => {
     const timer = setInterval(() => {
         ticks += 1
 
-        if (element.isConnected) element.scrollIntoView({ block: 'center' })
+        if (element.isConnected) scrollToElement(element)
         if (ticks >= SETTLE_TICKS || !element.isConnected) clearInterval(timer)
     }, SETTLE_TICK_MS)
 }

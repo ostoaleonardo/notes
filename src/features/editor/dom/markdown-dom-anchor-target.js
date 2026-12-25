@@ -1,5 +1,6 @@
 import { EditorView } from '@codemirror/view'
 
+import { scrollToElement } from './utils/scroll-to-element'
 import { findBlocks } from '@/features/editor/shared/utils/block-refs'
 import { findHeadings, normalizeHeading } from '@/shared/utils/headings'
 
@@ -14,7 +15,7 @@ import { HEADING_SELECTOR } from '@/shared/constants/headings'
 const isBlockAnchor = (anchor) => anchor?.startsWith(BLOCK_ANCHOR_PREFIX)
 
 export const highlight = (element) => {
-    element.scrollIntoView({ block: 'center' })
+    scrollToElement(element)
     element.classList.add(BLOCK_HIGHLIGHT_CLASS)
     setTimeout(() => element.classList.remove(BLOCK_HIGHLIGHT_CLASS), BLOCK_HIGHLIGHT_DURATION)
 }

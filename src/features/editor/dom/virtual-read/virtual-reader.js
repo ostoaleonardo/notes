@@ -1,3 +1,5 @@
+import { SCROLL_BLOCK, scrollToElement } from '../utils/scroll-to-element'
+
 import {
     WINDOW_ATTRIBUTE,
     WINDOW_CLASS,
@@ -143,7 +145,7 @@ export const createVirtualReader = ({
 
             if (!entry) return false
 
-            entry.element.scrollIntoView({ block: 'start' })
+            scrollToElement(entry.element, SCROLL_BLOCK.START)
 
             if (entry.status === STATUS.RENDERED && !entry.stale) onReady(entry.element)
             else reveal = { index, onReady }
