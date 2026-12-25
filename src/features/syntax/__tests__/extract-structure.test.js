@@ -49,7 +49,9 @@ describe('structure extraction parity', () => {
         expect(legacyShape(byName['html-blocks']).tags).toEqual([])
     })
 
-    test.each(corpus.map(({ name }) => name).filter((name) => name !== 'headings-code-and-quotes'))(
+    const CHANGED_HEADINGS = ['headings-code-and-quotes', 'headings-edge']
+
+    test.each(corpus.map(({ name }) => name).filter((name) => !CHANGED_HEADINGS.includes(name)))(
         '%s keeps the recorded headings',
         (name) => {
             expect(legacyShape(byName[name]).headings).toEqual(describeNote(byName[name]).headings)
@@ -119,5 +121,12 @@ describe('structure extraction of custom tasks', () => {
 
     test('ignores tasks inside code fences', () => {
         expect(extractNoteStructure('```\n- [-] a\n```').customTasks).toEqual([])
+    })
+
+    test('headings in frontmatter and html comments are no longer found', () => {
+        const texts = legacyShape(byName['headings-edge']).headings.map(({ text }) => text)
+
+        expect(texts).not.toContain('yaml comment')
+        expect(texts).not.toContain('inside a comment')
     })
 })
