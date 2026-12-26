@@ -1,12 +1,12 @@
 use super::constants::{
-	CARRIAGE_RETURN, DEFAULT_BLOCK_MAX_BYTES, DEFAULT_BLOCK_TARGET_BYTES, MIN_BLOCK_LINES, NEWLINE,
-	SPACE, TAB,
+	BRACKET_OPEN, CARRIAGE_RETURN, DEFAULT_BLOCK_MAX_BYTES, DEFAULT_BLOCK_TARGET_BYTES,
+	MIN_BLOCK_LINES, NEWLINE, SPACE, TAB,
 };
 use super::footnotes::{self, Candidate, Footnote, FootnoteUse};
 use super::frontmatter;
 use super::patterns::{FOOTNOTE_DEFINITION, REFERENCE_DEFINITION, ROOT_LIST_MARKER};
 use super::regions::{Region, advance};
-use crate::headings::{LocatedHeading, locate_headings};
+use crate::headings::{LocatedHeading, parse_heading};
 use std::collections::HashSet;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -100,6 +100,10 @@ fn is_safe_start(line: &str, previous_blank: bool) -> bool {
 }
 
 fn definition_kind(line: &str) -> Option<DefinitionKind> {
+	if !line.contains(BRACKET_OPEN) {
+		return None;
+	}
+
 	if FOOTNOTE_DEFINITION.is_match(line) {
 		Some(DefinitionKind::Footnote)
 	} else if REFERENCE_DEFINITION.is_match(line) {
@@ -114,6 +118,7 @@ struct Scan {
 	definitions: Vec<Definition>,
 	candidates: Vec<Candidate>,
 	defined: HashSet<String>,
+	headings: Vec<LocatedHeading>,
 	block_start: usize,
 	block_first_line: usize,
 	open_definition: Option<(DefinitionKind, usize)>,
@@ -148,6 +153,7 @@ pub fn scan_blocks(text: &str, options: BlockOptions) -> BlockIndex {
 		definitions: Vec::new(),
 		candidates: Vec::new(),
 		defined: HashSet::new(),
+		headings: Vec::new(),
 		block_start: body_start,
 		block_first_line: first_number,
 		open_definition: None,
@@ -168,6 +174,7 @@ pub fn scan_blocks(text: &str, options: BlockOptions) -> BlockIndex {
 
 			track_definition(&mut scan, &line);
 			track_references(&mut scan, &line);
+			track_heading(&mut scan, &line);
 		} else if size >= options.max_bytes {
 			scan.close_block(line.start, line.number, true);
 		}
@@ -189,14 +196,22 @@ pub fn scan_blocks(text: &str, options: BlockOptions) -> BlockIndex {
 		block.footnotes = block_uses;
 	}
 
-	let headings = locate_headings(text, &scan.blocks);
-
 	BlockIndex {
 		body_start,
 		blocks: scan.blocks,
 		definitions: scan.definitions,
 		footnotes,
-		headings,
+		headings: scan.headings,
+	}
+}
+
+fn track_heading(scan: &mut Scan, line: &Line) {
+	if let Some((level, text)) = parse_heading(line.text) {
+		scan.headings.push(LocatedHeading {
+			level,
+			text,
+			block: scan.blocks.len(),
+		});
 	}
 }
 

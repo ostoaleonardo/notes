@@ -1,4 +1,4 @@
-use super::constants::{BACKSLASH, BACKTICK, DEFINITION_MARKER_MAX_INDENT, SPACE};
+use super::constants::{BACKSLASH, BACKTICK, DEFINITION_MARKER_MAX_INDENT, FOOTNOTE_OPEN, SPACE};
 use super::patterns::{FOOTNOTE_DEFINITION, FOOTNOTE_REFERENCE};
 use std::collections::{HashMap, HashSet};
 
@@ -21,6 +21,10 @@ pub struct Candidate {
 }
 
 pub fn definition_label(line: &str) -> Option<&str> {
+	if !line.contains(FOOTNOTE_OPEN) {
+		return None;
+	}
+
 	FOOTNOTE_DEFINITION
 		.captures(line)
 		.and_then(|captures| captures.get(1))
@@ -98,6 +102,10 @@ fn is_definition_marker(line: &str, start: usize, end: usize) -> bool {
 }
 
 pub fn references_in(line: &str) -> Vec<&str> {
+	if !line.contains(FOOTNOTE_OPEN) {
+		return Vec::new();
+	}
+
 	let spans = code_spans(line);
 
 	FOOTNOTE_REFERENCE

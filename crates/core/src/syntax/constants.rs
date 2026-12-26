@@ -48,3 +48,6 @@ pub const DEFAULT_BLOCK_MAX_BYTES: usize = 128 * 1024;
 pub const MIN_BLOCK_LINES: usize = 1;
 pub const BACKSLASH: char = '\\';
 pub const DEFINITION_MARKER_MAX_INDENT: usize = 3;
+pub const FOOTNOTE_OPEN: &str = "[^";
+pub const BRACKET_OPEN: char = '[';
+pub const TAG_OPEN: char = '<';

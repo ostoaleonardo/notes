@@ -1,5 +1,5 @@
 use super::code::{Fence, closes_fence, opening_fence};
-use super::constants::{COMMENT_CLOSE, COMMENT_OPEN, MATH_FENCE};
+use super::constants::{COMMENT_CLOSE, COMMENT_OPEN, MATH_FENCE, TAG_OPEN};
 use super::frontmatter;
 use super::lines::{Line, split_lines};
 use super::patterns::{RAW_HTML_CLOSE, RAW_HTML_OPEN};
@@ -64,7 +64,7 @@ fn open_region(line: &str) -> Region {
 		return Region::Comment;
 	}
 
-	if RAW_HTML_OPEN.is_match(line) && !RAW_HTML_CLOSE.is_match(line) {
+	if line.contains(TAG_OPEN) && RAW_HTML_OPEN.is_match(line) && !RAW_HTML_CLOSE.is_match(line) {
 		return Region::RawHtml;
 	}
 
