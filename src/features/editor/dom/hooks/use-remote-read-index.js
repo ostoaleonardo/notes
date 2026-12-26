@@ -4,13 +4,15 @@ import { useLatestRef } from '@/ui/hooks/use-latest-ref'
 import { logError } from '@/shared/utils/log-error'
 
 import { LOG_MESSAGES } from '@/shared/constants/log-messages'
+import { NO_READ_INDEX_VERSION } from '@/features/editor/shared/constants/read-text'
 
 export const useRemoteReadIndex = ({ enabled, version, load }) => {
     const [index, setIndex] = useState(null)
     const loadRef = useLatestRef(load)
+    const ready = enabled && version > NO_READ_INDEX_VERSION
 
     useEffect(() => {
-        if (!enabled) return undefined
+        if (!ready) return undefined
 
         let cancelled = false
 
@@ -23,7 +25,7 @@ export const useRemoteReadIndex = ({ enabled, version, load }) => {
         return () => {
             cancelled = true
         }
-    }, [enabled, version, loadRef])
+    }, [ready, version, loadRef])
 
-    return enabled ? index : null
+    return ready ? index : null
 }

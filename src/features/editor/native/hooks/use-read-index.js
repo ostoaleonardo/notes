@@ -10,8 +10,9 @@ import { logError } from '@/shared/utils/log-error'
 import { LOG_MESSAGES } from '@/shared/constants/log-messages'
 import { PERF_MARK_READ_INDEX_READY } from '@/features/editor/shared/constants/perf-marks'
 import { VIRTUAL_READ_MIN_CHARS } from '../constants/virtual-read'
+import { NO_READ_INDEX_VERSION } from '@/features/editor/shared/constants/read-text'
 
-const IDLE = { index: null, version: 0, failed: false }
+const IDLE = { index: null, version: NO_READ_INDEX_VERSION, failed: false }
 
 export const useReadIndex = ({ value, enabled }) => {
     const { scanTextBlocks: scan } = useFileStorage()
@@ -44,7 +45,7 @@ export const useReadIndex = ({ value, enabled }) => {
             })
             .catch((error) => {
                 logError(LOG_MESSAGES.ERROR_SCANNING_NOTE_BLOCKS, error)
-                if (!cancelled) setState({ index: null, version: 0, failed: true })
+                if (!cancelled) setState({ index: null, version: NO_READ_INDEX_VERSION, failed: true })
             })
 
         return () => {

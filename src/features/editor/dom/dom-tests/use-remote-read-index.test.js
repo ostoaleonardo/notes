@@ -56,6 +56,25 @@ describe('loading the read index from the note owner', () => {
         expect(seen.current).toEqual({ n: 2 })
     })
 
+    test('does not ask for the index before the note owner has one', async () => {
+        const load = jest.fn().mockResolvedValue({ blocks: [] })
+
+        const { seen } = await mount({ enabled: true, version: 0, load })
+
+        expect(load).not.toHaveBeenCalled()
+        expect(seen.current).toBeNull()
+    })
+
+    test('asks once when the index becomes available after mounting', async () => {
+        const load = jest.fn().mockResolvedValue({ blocks: [] })
+        const { seen, render } = await mount({ enabled: true, version: 0, load })
+
+        await render({ enabled: true, version: 1, load })
+
+        expect(load).toHaveBeenCalledTimes(1)
+        expect(seen.current).toEqual({ blocks: [] })
+    })
+
     test('hides the index when the reader is disabled again', async () => {
         const load = jest.fn().mockResolvedValue({ blocks: [] })
         const { seen, render } = await mount({ enabled: true, version: 1, load })
