@@ -9,6 +9,10 @@ jest.mock('@/shared/hooks/use-file-storage', () => ({
     useFileStorage: () => ({ scanTextBlocks: (...args) => mockScan(...args) })
 }))
 
+jest.mock('../../utils/read-index-cache', () => ({
+    loadReadIndex: (text, scan) => scan(text, 1, 2)
+}))
+
 const big = 'x'.repeat(VIRTUAL_READ_MIN_CHARS)
 const report = (end = 5) => ({
     bodyStart: 0,

@@ -3,16 +3,13 @@ import { useEffect, useState } from 'react'
 import { useLatestRef } from '@/ui/hooks/use-latest-ref'
 import { perfMark } from '../utils/perf-mark'
 import { sameReadIndex } from '../utils/read-index'
+import { loadReadIndex } from '../utils/read-index-cache'
 import { useFileStorage } from '@/shared/hooks/use-file-storage'
 import { logError } from '@/shared/utils/log-error'
 
 import { LOG_MESSAGES } from '@/shared/constants/log-messages'
 import { PERF_MARK_READ_INDEX_READY } from '@/features/editor/shared/constants/perf-marks'
-import {
-    READ_BLOCK_MAX_BYTES,
-    READ_BLOCK_TARGET_BYTES,
-    VIRTUAL_READ_MIN_CHARS
-} from '../constants/virtual-read'
+import { VIRTUAL_READ_MIN_CHARS } from '../constants/virtual-read'
 
 const IDLE = { index: null, version: 0, failed: false }
 
@@ -33,7 +30,7 @@ export const useReadIndex = ({ value, enabled }) => {
 
         let cancelled = false
 
-        scanRef.current(value, READ_BLOCK_TARGET_BYTES, READ_BLOCK_MAX_BYTES)
+        loadReadIndex(value, scanRef.current)
             .then((index) => {
                 if (cancelled) return
 

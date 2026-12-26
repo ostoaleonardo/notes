@@ -18,6 +18,8 @@ import { useFolders } from '@/shared/hooks/use-folders'
 import { useRedirectWhenMissing } from '@/shared/hooks/use-redirect-when-missing'
 import { useExternalNoteSync } from '@/features/editor/native/hooks/use-external-note-sync'
 import { noteBodies } from '@/shared/utils/note-body'
+import { prefetchReadIndex } from '@/features/editor/native/utils/read-index-cache'
+import { useFileStorage } from '@/shared/hooks/use-file-storage'
 import { loadFailureKey } from '@/shared/utils/load-failure-key'
 import { linkIndex } from '@/shared/utils/link-index'
 import { isDraftSaved, toDraft, toSavedSnapshot } from '@/shared/utils/note-draft'
@@ -36,6 +38,7 @@ export const NoteScreen = () => {
     const { loading: repositoriesLoading, activeRepository } = useFolders()
     const { saveWithLinkCheck, ...renameDialogProps } = useWikiLinkRenameConfirm()
     const warnTitleLinks = useTitleLinkWarning()
+    const { scanTextBlocks } = useFileStorage()
 
     const {
         notes,
@@ -99,6 +102,7 @@ export const NoteScreen = () => {
 
         const loaded = toDraft(stored, t('notes.untitled'), body)
 
+        prefetchReadIndex(loaded.note, scanTextBlocks)
         update(loaded)
 
         savedTitleRef.current = loaded.title
