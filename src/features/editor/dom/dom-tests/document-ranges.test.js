@@ -5,24 +5,54 @@ import { readDocumentRanges } from '../virtual-read/document-ranges'
 const view = (text) => ({ state: EditorState.create({ doc: text }) })
 const index = (end) => ({ blocks: [{ start: 0, end }] })
 
-describe('reading ranges from the editor document', () => {
-    test('returns the text of each range in order', () => {
-        expect(readDocumentRanges(view('abcdef'), '', index(6), [[0, 2], [4, 6]])).toEqual(['ab', 'ef'])
+const read = (options) => readDocumentRanges({
+    view: null,
+    readRemote: jest.fn(),
+    ranges: [[0, 1]],
+    ...options
+})
+
+describe('reading ranges for the virtual reader', () => {
+    test('returns the text of each range in order from the editor document', async () => {
+        const result = await read({
+            view: view('abcdef'),
+            readIndex: index(6),
+            ranges: [[0, 2], [4, 6]]
+        })
+
+        expect(result).toEqual(['ab', 'ef'])
     })
 
-    test('counts characters outside the basic plane as two units like the index does', () => {
-        expect(readDocumentRanges(view('a\u{1f600}b'), '', index(4), [[3, 4]])).toEqual(['b'])
+    test('counts characters outside the basic plane as two units like the index does', async () => {
+        const result = await read({
+            view: view('a\u{1f600}b'),
+            readIndex: index(4),
+            ranges: [[3, 4]]
+        })
+
+        expect(result).toEqual(['b'])
     })
 
-    test('refuses to answer when the document no longer matches the index', () => {
-        expect(() => readDocumentRanges(view('abc'), '', index(9), [[0, 1]])).toThrow('out of sync')
+    test('asks the note owner when the editor does not exist yet', async () => {
+        const readRemote = jest.fn().mockResolvedValue(['bc'])
+
+        const result = await read({ readIndex: index(3), ranges: [[1, 3]], readRemote })
+
+        expect(result).toEqual(['bc'])
+        expect(readRemote).toHaveBeenCalledWith([[1, 3]], 3)
     })
 
-    test('reads from the note text while the editor does not exist yet', () => {
-        expect(readDocumentRanges(null, 'abc', index(3), [[1, 3]])).toEqual(['bc'])
+    test('asks the note owner when the editor document no longer matches the index', async () => {
+        const readRemote = jest.fn().mockResolvedValue(['x'])
+
+        await read({ view: view('abc'), readIndex: index(9), readRemote })
+
+        expect(readRemote).toHaveBeenCalledWith([[0, 1]], 9)
     })
 
-    test('refuses to answer when neither the editor nor a matching text exists', () => {
-        expect(() => readDocumentRanges(null, '', index(3), [[0, 1]])).toThrow('out of sync')
+    test('passes on the failure of the note owner', async () => {
+        const readRemote = jest.fn().mockRejectedValue(new Error('out of sync'))
+
+        await expect(read({ readIndex: index(3), readRemote })).rejects.toThrow('out of sync')
     })
 })

@@ -10,6 +10,7 @@ import { TitleSection } from './markdown-dom-widgets'
 import { buildPreviewCss } from '../shared/markdown-dom-preview-css'
 import { createReadRenderer, parseReadMarkdown } from '../shared/markdown-dom-render-html'
 import { useChunkedPreview } from './hooks/use-chunked-preview'
+import { useRemoteReadIndex } from './hooks/use-remote-read-index'
 import { useVirtualRead } from './hooks/use-virtual-read'
 import { useReadContext } from './hooks/use-read-context'
 import { PERF_MARK_READ_COMPLETE, PERF_MARK_READ_PAINTED } from '@/features/editor/shared/constants/perf-marks'
@@ -40,7 +41,6 @@ export default function MarkdownDomEditor({
     value,
     valueNonce,
     readValue,
-    readIndex,
     readVirtual,
     readVersion,
     linkVersion,
@@ -64,6 +64,8 @@ export default function MarkdownDomEditor({
     onTagPress,
     onCreateBlockId,
     onLoadBlocks,
+    onLoadReadIndex,
+    onReadRanges,
     onResolveLinks,
     onResolveLinkDetails,
     onResolveMedia,
@@ -100,7 +102,6 @@ export default function MarkdownDomEditor({
     const previewRef = useRef(null)
     const viewRef = useRef(null)
 
-    const valueRef = useLatestRef(value)
     const onChangeRef = useLatestRef(onChange)
     const onHistoryChangeRef = useLatestRef(onHistoryChange)
     const onFocusRef = useLatestRef(onFocus)
@@ -167,6 +168,8 @@ export default function MarkdownDomEditor({
                 })
             })
         })
+
+        lastEmittedValueRef.current = value
 
         const view = new EditorView({ state, parent: containerRef.current })
 
@@ -282,11 +285,17 @@ export default function MarkdownDomEditor({
         })
     }, [onPerfMarkRef])
 
+    const readIndex = useRemoteReadIndex({
+        enabled: isReading && !!readVirtual,
+        version: readVersion,
+        load: onLoadReadIndex
+    })
+
     const { revealFootnote } = useVirtualRead({
         previewRef,
         viewRef,
-        valueRef,
-        readIndex: isReading ? readIndex : null,
+        readIndex,
+        readRemote: onReadRanges,
         target: { anchor, headingIndex, jumpNonce },
         services: readServices,
         linkVersion,

@@ -16,6 +16,8 @@ import { useStableCallback } from '@/features/editor/native/hooks/use-stable-cal
 import { useStableValue } from '@/features/editor/shared/hooks/use-stable-value'
 import { useBlockIdCreator } from '@/features/editor/native/hooks/use-block-id-creator'
 import { useDomValue } from '@/features/editor/native/hooks/use-dom-value'
+import { useDeliveredText } from '@/features/editor/native/hooks/use-delivered-text'
+import { readTextRanges } from '@/features/editor/native/utils/read-text-ranges'
 import { useEditorLinkHandlers } from '@/features/editor/native/hooks/use-editor-link-handlers'
 import { useEditorPreview } from '@/features/editor/native/hooks/use-editor-preview'
 import { useReadIndex } from '@/features/editor/native/hooks/use-read-index'
@@ -125,6 +127,14 @@ export const MarkdownInput = ({
 
     const { theme, display } = useEditorTheme()
     const { domValue, valueNonce, onDomChange } = useDomValue(value, onChangeText)
+    const deliveredValue = useDeliveredText({
+        text: domValue,
+        needed: !virtual || mode !== EDITOR_MODES.READ,
+        scope: id
+    })
+
+    const onReadRanges = useStableCallback(async (ranges, length) => readTextRanges(value, ranges, length))
+    const onLoadReadIndex = useStableCallback(async () => readIndex)
 
     const stableKnownTags = useStableValue(knownTags)
     const titleText = titleField?.title
@@ -144,10 +154,11 @@ export const MarkdownInput = ({
                     ref={editorRef}
                     mode={mode}
                     onEdit={stableOnEdit}
-                    value={domValue}
+                    value={deliveredValue}
                     valueNonce={valueNonce}
                     readValue={readValue}
-                    readIndex={readIndex}
+                    onLoadReadIndex={onLoadReadIndex}
+                    onReadRanges={onReadRanges}
                     readVirtual={virtual}
                     readVersion={readVersion}
                     linkVersion={linkVersion}

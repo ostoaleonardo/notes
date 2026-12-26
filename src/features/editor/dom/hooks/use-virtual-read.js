@@ -32,8 +32,8 @@ const focusElement = (element) => {
 export const useVirtualRead = ({
     previewRef,
     viewRef,
-    valueRef,
     readIndex,
+    readRemote,
     target,
     services,
     linkVersion,
@@ -48,8 +48,8 @@ export const useVirtualRead = ({
     const source = useMemo(() => (readIndex ? {
         definitions: readIndex.definitions,
         footnotes: readIndex.footnotes,
-        read: async (ranges) => readDocumentRanges(viewRef.current, valueRef.current, readIndex, ranges)
-    } : null), [readIndex, viewRef, valueRef])
+        read: (ranges) => readDocumentRanges({ view: viewRef.current, readIndex, ranges, readRemote })
+    } : null), [readIndex, viewRef, readRemote])
 
     useEffect(() => {
         const container = previewRef.current

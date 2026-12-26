@@ -1,12 +1,10 @@
 const lastEnd = (readIndex) => readIndex.blocks[readIndex.blocks.length - 1].end
 
-export const readDocumentRanges = (view, fallbackText, readIndex, ranges) => {
+export const readDocumentRanges = async ({ view, readIndex, ranges, readRemote }) => {
     const doc = view?.state.doc
-    const length = doc ? doc.length : fallbackText?.length
+    const length = lastEnd(readIndex)
 
-    if (length !== lastEnd(readIndex)) {
-        throw new Error('note text and read index are out of sync')
-    }
+    if (doc && doc.length === length) return ranges.map(([from, to]) => doc.sliceString(from, to))
 
-    return ranges.map(([from, to]) => (doc ? doc.sliceString(from, to) : fallbackText.slice(from, to)))
+    return readRemote(ranges, length)
 }
