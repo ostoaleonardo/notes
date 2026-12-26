@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 
 import { useLatestRef } from '@/ui/hooks/use-latest-ref'
+import { decodeReadIndex } from '@/features/editor/shared/utils/read-index-columns'
 import { logError } from '@/shared/utils/log-error'
 
 import { LOG_MESSAGES } from '@/shared/constants/log-messages'
@@ -18,7 +19,7 @@ export const useRemoteReadIndex = ({ enabled, version, load }) => {
 
         loadRef.current()
             .then((loaded) => {
-                if (!cancelled) setIndex(loaded)
+                if (!cancelled) setIndex(decodeReadIndex(loaded))
             })
             .catch((error) => logError(LOG_MESSAGES.ERROR_RESOLVING_READ_CONTEXT, error))
 

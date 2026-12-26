@@ -1,7 +1,7 @@
-use crate::records::BlockIndexReport;
+use crate::records::{BlockColumnsReport, BlockIndexReport};
 
 #[uniffi::export]
-pub fn scan_text_blocks(text: String, target_bytes: u64, max_bytes: u64) -> BlockIndexReport {
+pub fn scan_text_blocks(text: String, target_bytes: u64, max_bytes: u64) -> BlockColumnsReport {
 	engine::syntax::scan_blocks_utf16(
 		&text,
 		engine::syntax::BlockOptions {
@@ -9,6 +9,7 @@ pub fn scan_text_blocks(text: String, target_bytes: u64, max_bytes: u64) -> Bloc
 			max_bytes: max_bytes as usize,
 		},
 	)
+	.columns()
 	.into()
 }
 

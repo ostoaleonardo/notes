@@ -51,3 +51,4 @@ pub const DEFINITION_MARKER_MAX_INDENT: usize = 3;
 pub const FOOTNOTE_OPEN: &str = "[^";
 pub const BRACKET_OPEN: char = '[';
 pub const TAG_OPEN: char = '<';
+pub const BLOCK_COLUMNS_VERSION: u64 = 1;

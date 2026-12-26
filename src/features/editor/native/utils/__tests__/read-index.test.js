@@ -1,24 +1,22 @@
 import { sameReadIndex } from '../read-index'
 
-const index = (end = 10) => ({
+const index = (length = 10) => ({
+    version: 1,
     bodyStart: 0,
-    blocks: [
-        { start: 0, end, footnotes: [] },
-        { start: end, end: 20, footnotes: [] }
-    ],
-    definitions: [{ start: 5, end: 8 }],
-    footnotes: [],
-    headings: []
+    blocks: { starts: [0, length], lengths: [length, 10], useCounts: [0, 0], uses: [] },
+    definitions: { starts: [5], lengths: [3], footnote: [] },
+    footnotes: { labels: [], references: [], firstBlocks: [] },
+    headings: { levels: [], texts: [], blocks: [] }
 })
 
-const withFootnotes = (label, before) => ({
+const withFootnote = (label, before) => ({
     ...index(),
-    blocks: [{ start: 0, end: 10, footnotes: [{ index: 0, before }] }, { start: 10, end: 20, footnotes: [] }],
-    footnotes: [{ label, references: 2, firstBlock: 0 }]
+    blocks: { ...index().blocks, useCounts: [1, 0], uses: [0, before] },
+    footnotes: { labels: [label], references: [2], firstBlocks: [0] }
 })
 
 describe('read index comparison', () => {
-    test('treats two indexes with the same boundaries as equal', () => {
+    test('treats two indexes with the same columns as equal', () => {
         expect(sameReadIndex(index(), index())).toBe(true)
     })
 
@@ -27,22 +25,26 @@ describe('read index comparison', () => {
     })
 
     test('notices a different number of blocks', () => {
-        expect(sameReadIndex(index(), { ...index(), blocks: [] })).toBe(false)
+        const fewer = { ...index(), blocks: { ...index().blocks, starts: [0], lengths: [10] } }
+
+        expect(sameReadIndex(index(), fewer)).toBe(false)
     })
 
     test('notices a different footnote label with the same boundaries', () => {
-        expect(sameReadIndex(withFootnotes('a', 0), withFootnotes('b', 0))).toBe(false)
+        expect(sameReadIndex(withFootnote('a', 0), withFootnote('b', 0))).toBe(false)
     })
 
     test('notices a different count of earlier references in a block', () => {
-        expect(sameReadIndex(withFootnotes('a', 0), withFootnotes('a', 1))).toBe(false)
+        expect(sameReadIndex(withFootnote('a', 0), withFootnote('a', 1))).toBe(false)
     })
 
     test('notices a heading that moved to another block', () => {
-        const moved = { ...index(), headings: [{ level: 1, text: 'A', block: 1 }] }
-        const original = { ...index(), headings: [{ level: 1, text: 'A', block: 0 }] }
+        const heading = (block) => ({
+            ...index(),
+            headings: { levels: [1], texts: ['A'], blocks: [block] }
+        })
 
-        expect(sameReadIndex(moved, original)).toBe(false)
+        expect(sameReadIndex(heading(1), heading(0))).toBe(false)
     })
 
     test('treats a missing index as different', () => {

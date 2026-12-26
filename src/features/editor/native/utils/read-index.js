@@ -1,31 +1,10 @@
-const sameRanges = (a, b) => a.length === b.length && a.every((item, index) => (
-    item.start === b[index].start && item.end === b[index].end
-))
+const same = (a, b) => {
+    if (a === b) return true
+    if (typeof a !== 'object' || typeof b !== 'object' || !a || !b) return false
 
-const sameUses = (a, b) => a.length === b.length && a.every((used, position) => (
-    used.index === b[position].index && used.before === b[position].before
-))
+    const keys = Object.keys(a)
 
-const sameBlockFootnotes = (a, b) => a.every((block, position) => sameUses(block.footnotes, b[position].footnotes))
+    return keys.length === Object.keys(b).length && keys.every((key) => same(a[key], b[key]))
+}
 
-const sameFootnotes = (a, b) => a.length === b.length && a.every((footnote, position) => (
-    footnote.label === b[position].label
-    && footnote.references === b[position].references
-    && footnote.firstBlock === b[position].firstBlock
-))
-
-const sameHeadings = (a, b) => a.length === b.length && a.every((heading, position) => (
-    heading.level === b[position].level
-    && heading.text === b[position].text
-    && heading.block === b[position].block
-))
-
-export const sameReadIndex = (a, b) => (
-    !!a && !!b
-    && a.bodyStart === b.bodyStart
-    && sameRanges(a.blocks, b.blocks)
-    && sameRanges(a.definitions, b.definitions)
-    && sameBlockFootnotes(a.blocks, b.blocks)
-    && sameFootnotes(a.footnotes, b.footnotes)
-    && sameHeadings(a.headings, b.headings)
-)
+export const sameReadIndex = (a, b) => !!a && !!b && same(a, b)

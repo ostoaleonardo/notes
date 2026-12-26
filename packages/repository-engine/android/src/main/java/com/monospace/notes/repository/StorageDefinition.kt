@@ -100,7 +100,7 @@ internal fun ModuleDefinitionBuilder.defineStorage(runtime: RepositoryRuntime) =
 
     AsyncFunction("scanTextBlocks") Coroutine { text: String, targetBytes: Long, maxBytes: Long ->
         withContext(readDispatcher) {
-            blockIndexToMap(scanTextBlocks(text, targetBytes.toULong(), maxBytes.toULong()))
+            blockColumnsToMap(scanTextBlocks(text, targetBytes.toULong(), maxBytes.toULong()))
         }
     }
 

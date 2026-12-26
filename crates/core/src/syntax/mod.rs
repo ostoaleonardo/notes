@@ -1,3 +1,4 @@
+mod block_columns;
 mod blocks;
 mod code;
 mod compose;
@@ -12,6 +13,9 @@ pub(crate) mod regions;
 mod tags;
 mod yaml_emit;
 
+pub use block_columns::{
+	BlockColumn, BlockColumns, DefinitionColumns, FootnoteColumns, HeadingColumns, SpanColumns,
+};
 pub use blocks::{
 	Block, BlockIndex, BlockOptions, Definition, DefinitionKind, scan_blocks, scan_blocks_utf16,
 };

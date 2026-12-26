@@ -510,3 +510,89 @@ impl From<engine::syntax::BlockIndex> for BlockIndexReport {
 		}
 	}
 }
+
+#[derive(uniffi::Record)]
+pub struct SpanColumnsReport {
+	pub starts: Vec<u64>,
+	pub lengths: Vec<u64>,
+}
+
+#[derive(uniffi::Record)]
+pub struct BlockColumnReport {
+	pub spans: SpanColumnsReport,
+	pub first_lines: Vec<u64>,
+	pub line_counts: Vec<u64>,
+	pub forced: Vec<u64>,
+	pub use_counts: Vec<u64>,
+	pub uses: Vec<u64>,
+}
+
+#[derive(uniffi::Record)]
+pub struct DefinitionColumnsReport {
+	pub spans: SpanColumnsReport,
+	pub footnote: Vec<u64>,
+}
+
+#[derive(uniffi::Record)]
+pub struct FootnoteColumnsReport {
+	pub labels: Vec<String>,
+	pub references: Vec<u64>,
+	pub first_blocks: Vec<u64>,
+}
+
+#[derive(uniffi::Record)]
+pub struct HeadingColumnsReport {
+	pub levels: Vec<u64>,
+	pub texts: Vec<String>,
+	pub blocks: Vec<u64>,
+}
+
+#[derive(uniffi::Record)]
+pub struct BlockColumnsReport {
+	pub version: u64,
+	pub body_start: u64,
+	pub blocks: BlockColumnReport,
+	pub definitions: DefinitionColumnsReport,
+	pub footnotes: FootnoteColumnsReport,
+	pub headings: HeadingColumnsReport,
+}
+
+impl From<engine::syntax::SpanColumns> for SpanColumnsReport {
+	fn from(spans: engine::syntax::SpanColumns) -> Self {
+		Self {
+			starts: spans.starts,
+			lengths: spans.lengths,
+		}
+	}
+}
+
+impl From<engine::syntax::BlockColumns> for BlockColumnsReport {
+	fn from(columns: engine::syntax::BlockColumns) -> Self {
+		Self {
+			version: columns.version,
+			body_start: columns.body_start,
+			blocks: BlockColumnReport {
+				spans: columns.blocks.spans.into(),
+				first_lines: columns.blocks.first_lines,
+				line_counts: columns.blocks.line_counts,
+				forced: columns.blocks.forced,
+				use_counts: columns.blocks.use_counts,
+				uses: columns.blocks.uses,
+			},
+			definitions: DefinitionColumnsReport {
+				spans: columns.definitions.spans.into(),
+				footnote: columns.definitions.footnote,
+			},
+			footnotes: FootnoteColumnsReport {
+				labels: columns.footnotes.labels,
+				references: columns.footnotes.references,
+				first_blocks: columns.footnotes.first_blocks,
+			},
+			headings: HeadingColumnsReport {
+				levels: columns.headings.levels,
+				texts: columns.headings.texts,
+				blocks: columns.headings.blocks,
+			},
+		}
+	}
+}

@@ -4,6 +4,31 @@ import { createRoot } from 'react-dom/client'
 
 import { useRemoteReadIndex } from '../hooks/use-remote-read-index'
 
+const columns = (bodyStart = 0) => ({
+    version: 1,
+    bodyStart,
+    blocks: {
+        starts: [],
+        lengths: [],
+        firstLines: [],
+        lineCounts: [],
+        forced: [],
+        useCounts: [],
+        uses: []
+    },
+    definitions: { starts: [], lengths: [], footnote: [] },
+    footnotes: { labels: [], references: [], firstBlocks: [] },
+    headings: { levels: [], texts: [], blocks: [] }
+})
+
+const indexWith = (bodyStart) => ({
+    bodyStart,
+    blocks: [],
+    definitions: [],
+    footnotes: [],
+    headings: []
+})
+
 const Harness = ({ options, onIndex }) => {
     const index = useRemoteReadIndex(options)
 
@@ -31,15 +56,15 @@ describe('loading the read index from the note owner', () => {
     })
 
     test('loads the index once the reader is enabled', async () => {
-        const load = jest.fn().mockResolvedValue({ blocks: [] })
+        const load = jest.fn().mockResolvedValue(columns())
 
         const { seen } = await mount({ enabled: true, version: 1, load })
 
-        expect(seen.current).toEqual({ blocks: [] })
+        expect(seen.current).toEqual(indexWith(0))
     })
 
     test('does not ask for the index while the reader is disabled', async () => {
-        const load = jest.fn().mockResolvedValue({ blocks: [] })
+        const load = jest.fn().mockResolvedValue(columns())
 
         const { seen } = await mount({ enabled: false, version: 1, load })
 
@@ -48,16 +73,16 @@ describe('loading the read index from the note owner', () => {
     })
 
     test('loads the index again when the version changes', async () => {
-        const load = jest.fn().mockResolvedValueOnce({ n: 1 }).mockResolvedValueOnce({ n: 2 })
+        const load = jest.fn().mockResolvedValueOnce(columns(1)).mockResolvedValueOnce(columns(2))
         const { seen, render } = await mount({ enabled: true, version: 1, load })
 
         await render({ enabled: true, version: 2, load })
 
-        expect(seen.current).toEqual({ n: 2 })
+        expect(seen.current).toEqual(indexWith(2))
     })
 
     test('does not ask for the index before the note owner has one', async () => {
-        const load = jest.fn().mockResolvedValue({ blocks: [] })
+        const load = jest.fn().mockResolvedValue(columns())
 
         const { seen } = await mount({ enabled: true, version: 0, load })
 
@@ -66,17 +91,17 @@ describe('loading the read index from the note owner', () => {
     })
 
     test('asks once when the index becomes available after mounting', async () => {
-        const load = jest.fn().mockResolvedValue({ blocks: [] })
+        const load = jest.fn().mockResolvedValue(columns())
         const { seen, render } = await mount({ enabled: true, version: 0, load })
 
         await render({ enabled: true, version: 1, load })
 
         expect(load).toHaveBeenCalledTimes(1)
-        expect(seen.current).toEqual({ blocks: [] })
+        expect(seen.current).toEqual(indexWith(0))
     })
 
     test('hides the index when the reader is disabled again', async () => {
-        const load = jest.fn().mockResolvedValue({ blocks: [] })
+        const load = jest.fn().mockResolvedValue(columns())
         const { seen, render } = await mount({ enabled: true, version: 1, load })
 
         await render({ enabled: false, version: 1, load })

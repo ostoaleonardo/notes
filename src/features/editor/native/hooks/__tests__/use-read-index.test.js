@@ -14,12 +14,21 @@ jest.mock('../../utils/read-index-cache', () => ({
 }))
 
 const big = 'x'.repeat(VIRTUAL_READ_MIN_CHARS)
-const report = (end = 5) => ({
+const report = (length = 5) => ({
+    version: 1,
     bodyStart: 0,
-    blocks: [{ start: 0, end, firstLine: 0, lineCount: 1, forced: false, footnotes: [] }],
-    definitions: [],
-    footnotes: [],
-    headings: []
+    blocks: {
+        starts: [0],
+        lengths: [length],
+        firstLines: [0],
+        lineCounts: [1],
+        forced: [],
+        useCounts: [0],
+        uses: []
+    },
+    definitions: { starts: [], lengths: [], footnote: [] },
+    footnotes: { labels: [], references: [], firstBlocks: [] },
+    headings: { levels: [], texts: [], blocks: [] }
 })
 
 beforeEach(() => {
@@ -35,7 +44,7 @@ describe('read index of a large note', () => {
 
         expect(mockScan).toHaveBeenCalledWith(big, expect.any(Number), expect.any(Number))
         expect(result.current.virtual).toBe(true)
-        expect(result.current.readIndex.blocks).toHaveLength(1)
+        expect(result.current.readIndex.blocks.starts).toHaveLength(1)
     })
 
     test('does not scan a small note', async () => {
