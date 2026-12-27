@@ -1,4 +1,5 @@
 export const ROUTES = {
+    ROOT: '/',
     HOME: '/home',
     REPOSITORY_GATE: '/repository-gate',
     REPOSITORIES: '/repositories',
@@ -12,3 +13,5 @@ export const ROUTES = {
     CONNECTIONS: '/connections',
     CONNECTIONS_PENDING: '/connections/pending'
 }
+
+export const STARTUP_REDIRECT_ROUTES = [ROUTES.ROOT, ROUTES.REPOSITORY_GATE]
