@@ -82,6 +82,7 @@ Known limits:
 - Inline footnotes (`^[text]`) are not numbered across windows.
 - A link from a footnote reference to its entry, or back, draws the window that holds the target and scrolls to it.
 - The browser engine of the phone computes `scrollIntoView` with single-precision numbers, so it stops near 5.59 million px; the reader scrolls by setting the scroll offset instead, which reaches the end of a 4.9 MB note.
+- The page layout of that engine is capped at 11,184,810 px: in a note taller than that (about 450,000 short lines), the headings and entries past the cap cannot be reached.
 - A heading with formatting is found by its position in the window, not by its text.
 - The editor is created the first time the note leaves read mode.
 
