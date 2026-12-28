@@ -188,6 +188,43 @@ describe('virtual reader', () => {
         expect(renderWindow).toHaveBeenCalledTimes(1)
     })
 
+    test('shows a slow window when it finishes instead of discarding it', async () => {
+        jest.useFakeTimers()
+
+        const renderWindow = jest.fn()
+            .mockReturnValueOnce(new Promise((resolve) => {
+                setTimeout(resolve, WINDOW_LOAD_TIMEOUT_MS * 2, '<p>slow</p>')
+            }))
+            .mockReturnValue(new Promise(() => {}))
+        const { container, show } = setup(1, { renderWindow, onError: jest.fn() })
+
+        show(0)
+        await jest.advanceTimersByTimeAsync(WINDOW_LOAD_TIMEOUT_MS * 2 + 10)
+
+        expect(container.children[0].innerHTML).toBe('<p>slow</p>')
+
+        jest.useRealTimers()
+    })
+
+    test('waits twice as long before each new retry', async () => {
+        jest.useFakeTimers()
+
+        const renderWindow = jest.fn(() => new Promise(() => {}))
+        const { show, reader } = setup(1, { renderWindow, onError: jest.fn() })
+
+        show(0)
+        await jest.advanceTimersByTimeAsync(WINDOW_LOAD_TIMEOUT_MS * 3 - 10)
+
+        expect(renderWindow).toHaveBeenCalledTimes(2)
+
+        await jest.advanceTimersByTimeAsync(20)
+
+        expect(renderWindow).toHaveBeenCalledTimes(3)
+
+        reader.destroy()
+        jest.useRealTimers()
+    })
+
     test('retries a window whose read never answered', async () => {
         jest.useFakeTimers()
 

@@ -44,6 +44,7 @@ export const createVirtualReader = ({
         status: STATUS.IDLE,
         stale: false,
         failed: false,
+        timeouts: 0,
         generation: 0
     }))
     const visible = new Set()
@@ -71,25 +72,34 @@ export const createVirtualReader = ({
 
     const needsLoad = (entry) => !entry.failed && (entry.status === STATUS.IDLE || entry.stale)
 
+    const show = (entry, generation, html) => {
+        if (destroyed || entry.generation !== generation) return
+
+        entry.generation += 1
+        const shown = entry.generation
+
+        entry.element.style.height = ''
+        entry.element.innerHTML = html
+        entry.status = STATUS.RENDERED
+        entry.timeouts = 0
+        onRendered?.(entry.element, () => destroyed || entry.generation !== shown)
+        settleReveal(entry)
+        evict(entry.index)
+    }
+
     const load = async (entry) => {
         entry.status = entry.status === STATUS.RENDERED ? STATUS.RENDERED : STATUS.LOADING
         entry.stale = false
         const generation = entry.generation
 
         try {
-            const html = await withTimeout(renderWindow(entry.block), WINDOW_LOAD_TIMEOUT_MS)
+            const shown = renderWindow(entry.block).then((html) => show(entry, generation, html))
 
-            if (destroyed || entry.generation !== generation) return
-
-            entry.element.style.height = ''
-            entry.element.innerHTML = html
-            entry.status = STATUS.RENDERED
-            onRendered?.(entry.element, () => destroyed || entry.generation !== generation)
-            settleReveal(entry)
-            evict(entry.index)
+            await withTimeout(shown, WINDOW_LOAD_TIMEOUT_MS * 2 ** entry.timeouts)
         } catch (error) {
             if (entry.generation === generation && entry.status === STATUS.LOADING) entry.status = STATUS.IDLE
-            entry.failed = !(error instanceof LoadTimeout)
+            if (error instanceof LoadTimeout) entry.timeouts += 1
+            else entry.failed = true
             onError?.(error)
         }
     }
@@ -131,6 +141,7 @@ export const createVirtualReader = ({
             } else {
                 visible.delete(entry)
                 entry.failed = false
+                entry.timeouts = 0
             }
         })
 
