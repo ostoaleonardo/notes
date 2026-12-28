@@ -1,5 +1,6 @@
 use super::constants::{ANCHOR_SEPARATOR, PATH_SEPARATOR};
 use crate::syntax::normalize;
+use std::borrow::Cow;
 use std::collections::{HashMap, HashSet};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -25,10 +26,38 @@ pub struct ResolvedLink {
 	pub anchor: String,
 }
 
-pub struct NoteIndex<'a> {
-	notes: &'a [LinkNote],
+#[derive(Clone)]
+pub(super) struct NameMaps {
 	by_title: HashMap<String, Vec<usize>>,
 	by_alias: HashMap<String, Vec<usize>>,
+}
+
+impl NameMaps {
+	pub(super) fn new(notes: &[LinkNote]) -> Self {
+		let mut by_title: HashMap<String, Vec<usize>> = HashMap::new();
+		let mut by_alias: HashMap<String, Vec<usize>> = HashMap::new();
+
+		for (position, note) in notes.iter().enumerate() {
+			by_title
+				.entry(normalize(&note.title))
+				.or_default()
+				.push(position);
+
+			let aliases: HashSet<String> =
+				note.aliases.iter().map(|alias| normalize(alias)).collect();
+
+			for alias in aliases {
+				by_alias.entry(alias).or_default().push(position);
+			}
+		}
+
+		Self { by_title, by_alias }
+	}
+}
+
+pub struct NoteIndex<'a> {
+	notes: &'a [LinkNote],
+	names: Cow<'a, NameMaps>,
 }
 
 pub struct LinkText<'a> {
@@ -53,27 +82,16 @@ pub fn parse_link_text(text: &str) -> LinkText<'_> {
 
 impl<'a> NoteIndex<'a> {
 	pub fn new(notes: &'a [LinkNote]) -> Self {
-		let mut by_title: HashMap<String, Vec<usize>> = HashMap::new();
-		let mut by_alias: HashMap<String, Vec<usize>> = HashMap::new();
-
-		for (position, note) in notes.iter().enumerate() {
-			by_title
-				.entry(normalize(&note.title))
-				.or_default()
-				.push(position);
-
-			let aliases: HashSet<String> =
-				note.aliases.iter().map(|alias| normalize(alias)).collect();
-
-			for alias in aliases {
-				by_alias.entry(alias).or_default().push(position);
-			}
-		}
-
 		Self {
 			notes,
-			by_title,
-			by_alias,
+			names: Cow::Owned(NameMaps::new(notes)),
+		}
+	}
+
+	pub(super) fn prepared(notes: &'a [LinkNote], names: &'a NameMaps) -> Self {
+		Self {
+			notes,
+			names: Cow::Borrowed(names),
 		}
 	}
 
@@ -85,9 +103,9 @@ impl<'a> NoteIndex<'a> {
 		let parsed = parse_link_text(link_text);
 		let name = normalize(parsed.title);
 
-		let candidates = match self.by_title.get(&name) {
+		let candidates = match self.names.by_title.get(&name) {
 			Some(found) => found,
-			None => self.by_alias.get(&name)?,
+			None => self.names.by_alias.get(&name)?,
 		};
 
 		if candidates.len() < 2 || parsed.path.is_empty() {

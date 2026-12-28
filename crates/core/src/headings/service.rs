@@ -1,7 +1,7 @@
 use super::rename::{HeadingRename, find_renames, rename_heading_links};
-use crate::engine::{Engine, linked_notes};
+use crate::engine::Engine;
 use crate::error::Result;
-use crate::links::{LinkNote, NoteIndex};
+use crate::links::LinkNote;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct HeadingPlan {
@@ -26,10 +26,10 @@ impl Engine {
 			});
 		}
 
-		let index = self.open()?;
-		let (notes, folders) = linked_notes(&index, overlay)?;
-		let resolver = NoteIndex::new(&notes);
-		let rewritten = rename_heading_links(next, path, &renames, &resolver, &folders, path);
+		let catalog = self.link_catalog(overlay)?;
+		let resolver = catalog.index();
+		let rewritten =
+			rename_heading_links(next, path, &renames, &resolver, catalog.folders(), path);
 
 		Ok(HeadingPlan {
 			renames,
@@ -45,15 +45,21 @@ impl Engine {
 		paths: &[String],
 		overlay: &[LinkNote],
 	) -> Result<Vec<String>> {
-		let index = self.open()?;
-		let (notes, folders) = linked_notes(&index, overlay)?;
-		let resolver = NoteIndex::new(&notes);
+		let catalog = self.link_catalog(overlay)?;
+		let resolver = catalog.index();
 
 		Ok(bodies
 			.iter()
 			.zip(paths)
 			.map(|(body, path)| {
-				rename_heading_links(body, target_path, renames, &resolver, &folders, path)
+				rename_heading_links(
+					body,
+					target_path,
+					renames,
+					&resolver,
+					catalog.folders(),
+					path,
+				)
 			})
 			.collect())
 	}

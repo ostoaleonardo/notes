@@ -1,3 +1,4 @@
+use crate::change_cache::ChangeCache;
 use crate::collation::SortKeys;
 use crate::connections::ConnectionState;
 use crate::constants::{FACET_CHUNK, NOTE_PATH_SEPARATOR};
@@ -5,8 +6,8 @@ use crate::convert::{count_u32, millis_u64};
 use crate::error::Result;
 use crate::index::{Candidate, Facets, Index};
 use crate::links::{
-	Candidate as LinkCandidate, FolderPathByNote, LinkNote, NoteIndex, OutgoingLink, ResolvedLink,
-	apply_overlay, find_backlinks, find_mentions, link_names, mention_names, outgoing_links,
+	Candidate as LinkCandidate, LinkCatalog, LinkNote, OutgoingLink, ResolvedLink, find_backlinks,
+	find_mentions, link_names, mention_names, outgoing_links,
 };
 use crate::model::{
 	BatchStats, IndexedNote, IndexedNotes, NoteFile, NoteInput, NoteRef, QueryResult,
@@ -27,6 +28,7 @@ pub struct Engine {
 	pub(crate) pool: Pool,
 	pub(crate) sort_keys: SortKeys,
 	bodies: Arc<BodyCache>,
+	links: ChangeCache<LinkCatalog>,
 	pub(crate) connections: Mutex<ConnectionState>,
 }
 
@@ -36,6 +38,7 @@ impl Engine {
 			pool: Pool::new(database_path.into(), locale_tag.to_string()),
 			sort_keys: SortKeys::new(locale_tag)?,
 			bodies: Arc::default(),
+			links: ChangeCache::default(),
 			connections: Mutex::default(),
 		})
 	}
@@ -138,9 +141,10 @@ impl Engine {
 		overlay: &[LinkNote],
 		reader: &dyn NoteReader,
 	) -> Result<Vec<String>> {
+		let catalog = self.link_catalog(overlay)?;
 		let index = self.open()?;
-		let (notes, folders) = linked_notes(&index, overlay)?;
-		let names = notes
+		let names = catalog
+			.notes()
 			.iter()
 			.find(|note| note.path == target_path)
 			.map(link_names)
@@ -150,12 +154,15 @@ impl Engine {
 		let texts = read_bodies(reader, &paths)?;
 		let candidates = candidates_of(&paths, &texts);
 
-		Ok(
-			find_backlinks(target_path, &NoteIndex::new(&notes), &folders, &candidates)
-				.into_iter()
-				.map(str::to_string)
-				.collect(),
+		Ok(find_backlinks(
+			target_path,
+			&catalog.index(),
+			catalog.folders(),
+			&candidates,
 		)
+		.into_iter()
+		.map(str::to_string)
+		.collect())
 	}
 
 	pub fn resolve_links(
@@ -164,17 +171,18 @@ impl Engine {
 		self_path: Option<&str>,
 		texts: &[String],
 	) -> Result<Vec<ResolvedLink>> {
-		let index = self.open()?;
-		let (notes, folders) = linked_notes(&index, overlay)?;
-		let resolver = NoteIndex::new(&notes);
+		let catalog = self.link_catalog(overlay)?;
+		let resolver = catalog.index();
 
 		Ok(texts
 			.iter()
 			.map(|text| {
-				let found = resolver.resolve(text, &folders, self_path);
+				let found = resolver.resolve(text, catalog.folders(), self_path);
 
 				ResolvedLink {
-					path: found.note.map(|position| notes[position].path.clone()),
+					path: found
+						.note
+						.map(|position| catalog.notes()[position].path.clone()),
 					target: found.target,
 					anchor: found.anchor,
 				}
@@ -188,11 +196,14 @@ impl Engine {
 		self_path: &str,
 		overlay: &[LinkNote],
 	) -> Result<Vec<OutgoingLink>> {
-		let index = self.open()?;
-		let (notes, folders) = linked_notes(&index, overlay)?;
-		let resolver = NoteIndex::new(&notes);
+		let catalog = self.link_catalog(overlay)?;
 
-		Ok(outgoing_links(content, self_path, &resolver, &folders))
+		Ok(outgoing_links(
+			content,
+			self_path,
+			&catalog.index(),
+			catalog.folders(),
+		))
 	}
 
 	pub fn mentions(
@@ -201,9 +212,10 @@ impl Engine {
 		overlay: &[LinkNote],
 		reader: &dyn NoteReader,
 	) -> Result<Vec<String>> {
+		let catalog = self.link_catalog(overlay)?;
 		let index = self.open()?;
-		let (notes, folders) = linked_notes(&index, overlay)?;
-		let names = notes
+		let names = catalog
+			.notes()
 			.iter()
 			.find(|note| note.path == target_path)
 			.map(mention_names)
@@ -215,15 +227,23 @@ impl Engine {
 
 		let refs = match index.mention_candidates(&names)? {
 			Some(found) => found,
-			None => notes.iter().map(|note| note_ref(&note.path)).collect(),
+			None => catalog
+				.notes()
+				.iter()
+				.map(|note| note_ref(&note.path))
+				.collect(),
 		};
 		let paths = candidate_paths(refs, overlay, target_path);
 		let texts = read_bodies(reader, &paths)?;
 		let candidates = candidates_of(&paths, &texts);
-		let linking: HashSet<&str> =
-			find_backlinks(target_path, &NoteIndex::new(&notes), &folders, &candidates)
-				.into_iter()
-				.collect();
+		let linking: HashSet<&str> = find_backlinks(
+			target_path,
+			&catalog.index(),
+			catalog.folders(),
+			&candidates,
+		)
+		.into_iter()
+		.collect();
 
 		Ok(find_mentions(target_path, &names, &linking, &candidates)
 			.into_iter()
@@ -245,6 +265,20 @@ impl Engine {
 
 	pub fn rename_folder_index(&self, folder_path: &str, new_name: &str) -> Result<()> {
 		self.open()?.rename_folder(folder_path, new_name)
+	}
+
+	pub(crate) fn link_catalog(&self, overlay: &[LinkNote]) -> Result<Arc<LinkCatalog>> {
+		let stored = self.links.get(self.pool.changes(), || {
+			let loaded = self.open()?.link_notes()?;
+
+			Ok(LinkCatalog::new(loaded.notes, loaded.folders))
+		})?;
+
+		if overlay.is_empty() {
+			return Ok(stored);
+		}
+
+		Ok(Arc::new(stored.with_overlay(overlay)))
 	}
 
 	pub(crate) fn open(&self) -> Result<Lease<'_>> {
@@ -282,18 +316,6 @@ fn note_file(path: &str) -> NoteFile {
 		modified: 0,
 		size: 0,
 	}
-}
-
-pub(crate) fn linked_notes(
-	index: &Index,
-	overlay: &[LinkNote],
-) -> Result<(Vec<LinkNote>, FolderPathByNote)> {
-	let loaded = index.link_notes()?;
-	let (mut notes, mut folders) = (loaded.notes, loaded.folders);
-
-	apply_overlay(&mut notes, &mut folders, overlay);
-
-	Ok((notes, folders))
 }
 
 fn candidate_paths(refs: Vec<NoteRef>, overlay: &[LinkNote], target_path: &str) -> Vec<String> {

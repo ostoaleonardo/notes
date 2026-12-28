@@ -193,3 +193,30 @@ fn resolves_against_the_overlay_before_the_index_catches_up() {
 		[Some("Old.md".into()), None]
 	);
 }
+
+#[test]
+fn resolves_links_against_notes_changed_after_a_previous_resolution() {
+	let vault = vault(&[("", "Target.md", "x"), ("sub", "Old.md", "y")]);
+	let unresolved = (None, "Fresh".to_string(), String::new());
+
+	assert_eq!(
+		resolve(&vault, None, &[], &["Fresh"]),
+		std::slice::from_ref(&unresolved)
+	);
+
+	let overlay = [LinkNote {
+		path: "Fresh.md".to_string(),
+		title: "Fresh".to_string(),
+		aliases: Vec::new(),
+	}];
+
+	assert_eq!(
+		resolve(&vault, None, &overlay, &["Fresh"])[0].0,
+		Some("Fresh.md".to_string())
+	);
+	assert_eq!(resolve(&vault, None, &[], &["Fresh"]), [unresolved]);
+
+	vault.engine.delete_folder("sub").unwrap();
+
+	assert_eq!(resolve(&vault, None, &[], &["Old"])[0].0, None);
+}

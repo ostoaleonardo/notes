@@ -1,9 +1,9 @@
 use super::constants::MAX_DEPTH;
 use super::extract_source;
 use crate::attachments::is_file_link_target;
-use crate::engine::{Engine, linked_notes, read_bodies};
+use crate::engine::{Engine, read_bodies};
 use crate::error::Result;
-use crate::links::{LinkNote, NoteIndex};
+use crate::links::LinkNote;
 use crate::source::NoteReader;
 use crate::syntax::code_segments;
 use crate::syntax::patterns::{EMBED, EMBED_TARGET_GROUP};
@@ -77,9 +77,9 @@ impl Engine {
 		reader: &dyn NoteReader,
 		depth: usize,
 	) -> Result<Vec<EmbedSource>> {
-		let index = self.open()?;
-		let (notes, folders) = linked_notes(&index, overlay)?;
-		let resolver = NoteIndex::new(&notes);
+		let catalog = self.link_catalog(overlay)?;
+		let notes = catalog.notes();
+		let resolver = catalog.index();
 		let mut bodies: HashMap<String, String> = HashMap::new();
 		let mut sources: Vec<EmbedSource> = Vec::new();
 		let mut known: HashSet<String> = HashSet::new();
@@ -93,7 +93,7 @@ impl Engine {
 					continue;
 				}
 
-				let found = resolver.resolve(&target, &folders, self_path);
+				let found = resolver.resolve(&target, catalog.folders(), self_path);
 
 				if let Some(position) = found
 					.note

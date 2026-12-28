@@ -6,6 +6,19 @@ import { getAliases } from '@/shared/utils/wiki-links'
 
 import { BOOT_MARKS } from '@/shared/constants/boot-marks'
 
+const pathIndexes = new WeakMap()
+
+const pathIndexOf = (notes) => {
+    let byPath = pathIndexes.get(notes)
+
+    if (!byPath) {
+        byPath = new Map(notes.map((note) => [note.path, note]))
+        pathIndexes.set(notes, byPath)
+    }
+
+    return byPath
+}
+
 export const createLinkIndex = ({
     coverage,
     findBacklinkPaths,
@@ -36,7 +49,7 @@ export const createLinkIndex = ({
         if (!unique.length) return new Map()
 
         const overlay = uncovered(notes)
-        const byPath = new Map(notes.map((note) => [note.path, note]))
+        const byPath = pathIndexOf(notes)
         const resolved = await resolveLinkTexts(repositoryId, overlay, selfPath, unique)
 
         return new Map(unique.map((text, index) => {

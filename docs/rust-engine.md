@@ -149,6 +149,8 @@ Paths of the notes that link to `target_path`. Loads every indexed note (path, t
 
 Resolves wiki link texts with `NoteIndex::resolve` over the indexed notes plus `overlay`: for each text, the path of the note it points at (or `None`), the link target and the anchor. `self_path` is the note a bare `#Heading` refers to.
 
+The indexed notes and their name maps are kept in memory (`LinkCatalog`) and reused by every link operation until a write to the index changes its change counter. A non-empty `overlay` builds a temporary catalog on a copy.
+
 ### `mentions(target_path, overlay, reader)`
 
 Paths of the notes that mention the title or an alias of `target_path` in plain text. Same inputs and candidate selection as `backlinks` (the trigram `mention_candidates`, or every note when a name is too short), then keeps the notes that do not already link to the target and whose body, outside links, code and tags, contains a name on word boundaries. `link_mentions(text, note)` rewrites those mentions as wiki links.
