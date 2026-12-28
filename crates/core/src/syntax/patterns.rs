@@ -57,6 +57,9 @@ pub const BLOCK_STANDALONE_ID_GROUP: usize = 1;
 
 pub static EMBED: LazyLock<Regex> = LazyLock::new(|| compile(r"!\[\[([^\]|]+)(?:\|([^\]]+))?\]\]"));
 
+pub static TABLE_DELIMITER: LazyLock<Regex> =
+	LazyLock::new(|| compile(r"^[ \t>]*\|?[ \t]*:?-+:?[ \t]*(?:\|[ \t]*:?-+:?[ \t]*)*\|?[ \t]*$"));
+
 pub static HEADING_LINE: LazyLock<Regex> =
 	LazyLock::new(|| compile(r"^(#{1,6})[ \t]+(.+?)(?:[ \t]+#+)?\s*$"));
 

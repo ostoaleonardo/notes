@@ -161,6 +161,57 @@ fn forces_a_cut_in_a_paragraph_without_blank_lines() {
 }
 
 #[test]
+fn keeps_a_long_table_whole() {
+	let rows = "| cell | cell |\n".repeat(200);
+	let table = format!("| a | b |\n| :- | -: |\n{rows}");
+	let text = format!("intro\n\n{table}\nafter\n");
+	let index = scan_blocks(
+		&text,
+		BlockOptions {
+			target_bytes: 4,
+			max_bytes: 64,
+		},
+	);
+
+	assert!(
+		texts(&text, &index)
+			.iter()
+			.any(|block| block.starts_with(&table))
+	);
+	assert_tiles(&text, &index);
+}
+
+#[test]
+fn never_cuts_between_a_table_header_and_its_delimiter() {
+	let header = "| a long header cell | another long header cell |\n";
+	let text = format!("{header}| - | - |\n| 1 | 2 |\n");
+	let index = scan_blocks(
+		&text,
+		BlockOptions {
+			target_bytes: 8,
+			max_bytes: 16,
+		},
+	);
+
+	assert_eq!(index.blocks.len(), 1);
+}
+
+#[test]
+fn forces_a_cut_in_lines_with_pipes_that_are_not_a_table() {
+	let text = "a [[note|alias]] line\n".repeat(100);
+	let index = scan_blocks(
+		&text,
+		BlockOptions {
+			target_bytes: 64,
+			max_bytes: 128,
+		},
+	);
+
+	assert!(index.blocks.len() > 1);
+	assert_tiles(&text, &index);
+}
+
+#[test]
 fn reports_reference_and_footnote_definitions() {
 	let text = "text[^1] and [link][a]\n\n[a]: https://example.com\n[^1]: footnote\n    second line\n\nend\n";
 	let index = scan_blocks(text, SMALL);

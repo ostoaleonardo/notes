@@ -1,10 +1,12 @@
 use super::constants::{
 	BRACKET_OPEN, CARRIAGE_RETURN, DEFAULT_BLOCK_MAX_BYTES, DEFAULT_BLOCK_TARGET_BYTES,
-	MIN_BLOCK_LINES, NEWLINE, SPACE, TAB,
+	MIN_BLOCK_LINES, NEWLINE, SPACE, TAB, TABLE_CELL_SEPARATOR,
 };
 use super::footnotes::{self, Candidate, Footnote, FootnoteUse};
 use super::frontmatter;
-use super::patterns::{FOOTNOTE_DEFINITION, REFERENCE_DEFINITION, ROOT_LIST_MARKER};
+use super::patterns::{
+	FOOTNOTE_DEFINITION, REFERENCE_DEFINITION, ROOT_LIST_MARKER, TABLE_DELIMITER,
+};
 use super::regions::{Region, advance};
 use crate::headings::{LocatedHeading, parse_heading};
 use std::collections::HashSet;
@@ -99,6 +101,10 @@ fn is_safe_start(line: &str, previous_blank: bool) -> bool {
 	previous_blank && !is_blank(line) && starts_at_root(line) && !ROOT_LIST_MARKER.is_match(line)
 }
 
+fn starts_table(line: &str, previous_has_cells: bool) -> bool {
+	previous_has_cells && line.contains(TABLE_CELL_SEPARATOR) && TABLE_DELIMITER.is_match(line)
+}
+
 fn definition_kind(line: &str) -> Option<DefinitionKind> {
 	if !line.contains(BRACKET_OPEN) {
 		return None;
@@ -160,15 +166,21 @@ pub fn scan_blocks(text: &str, options: BlockOptions) -> BlockIndex {
 	};
 	let mut region = Region::Open;
 	let mut previous_blank = true;
+	let mut previous_has_cells = false;
+	let mut in_table = false;
 
 	for line in lines_of(&text[body_start..], body_start, first_number) {
 		let size = line.start - scan.block_start;
 		let in_open = region.is_open();
 
+		in_table = in_open
+			&& !is_blank(line.text)
+			&& (in_table || starts_table(line.text, previous_has_cells));
+
 		if in_open {
 			if is_safe_start(line.text, previous_blank) && size >= options.target_bytes {
 				scan.close_block(line.start, line.number, false);
-			} else if size >= options.max_bytes {
+			} else if size >= options.max_bytes && !in_table {
 				scan.close_block(line.start, line.number, true);
 			}
 
@@ -181,6 +193,7 @@ pub fn scan_blocks(text: &str, options: BlockOptions) -> BlockIndex {
 
 		region = advance(region, line.text);
 		previous_blank = is_blank(line.text);
+		previous_has_cells = line.text.contains(TABLE_CELL_SEPARATOR);
 	}
 
 	scan.close_definition(text.len());

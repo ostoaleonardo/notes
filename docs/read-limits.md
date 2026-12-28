@@ -70,7 +70,7 @@ They are translated in every file of `src/translations`.
 
 ## Large notes in read mode
 
-A note of 512 K characters or more, opened in read mode, uses a virtual reader. The engine splits the text into blocks at blank lines (never inside code fences, comments, raw HTML or math), the app sends only that index to the editor view, and the view renders the few windows near the screen from the editor document. Definitions of links and footnotes that a window uses are added to it before rendering.
+A note of 512 K characters or more, opened in read mode, uses a virtual reader. The engine splits the text into blocks at blank lines (never inside code fences, comments, raw HTML or math; a block that grows past the size limit is cut at the next line, except inside a table, which stays whole), the app sends only that index to the editor view, and the view renders the few windows near the screen from the editor document. Definitions of links and footnotes that a window uses are added to it before rendering.
 
 Footnotes are numbered across the whole note, in order of first reference, and drawn in one section after the last window. Each reference and each backlink uses the same number and id it would have in the whole note.
 

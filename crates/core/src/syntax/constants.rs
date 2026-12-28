@@ -45,6 +45,7 @@ pub const COMMENT_CLOSE: &str = "-->";
 pub const CARRIAGE_RETURN: char = '\r';
 pub const DEFAULT_BLOCK_TARGET_BYTES: usize = 16 * 1024;
 pub const DEFAULT_BLOCK_MAX_BYTES: usize = 128 * 1024;
+pub const TABLE_CELL_SEPARATOR: char = '|';
 pub const MIN_BLOCK_LINES: usize = 1;
 pub const BACKSLASH: char = '\\';
 pub const DEFINITION_MARKER_MAX_INDENT: usize = 3;
