@@ -82,8 +82,11 @@ export const readNotes = (repositoryId, paths) => repositoryEngine.readNotes(rep
 export const scanNoteBlocks = (repositoryId, path, targetBytes, maxBytes) =>
     repositoryEngine.scanNoteBlocks(repositoryId, path, targetBytes, maxBytes)
 
-export const scanTextBlocks = (text, targetBytes, maxBytes) =>
-    repositoryEngine.scanTextBlocks(text, targetBytes, maxBytes)
+export const openReadDocument = async (text, targetBytes, maxBytes) => {
+    const document = await repositoryEngine.openReadDocument(text, targetBytes, maxBytes)
+
+    return { document, columns: await document.columns() }
+}
 
 export const listHeadings = (text) => repositoryEngine.listHeadings(text)
 

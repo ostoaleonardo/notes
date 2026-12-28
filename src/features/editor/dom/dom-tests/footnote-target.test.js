@@ -1,11 +1,8 @@
-import { findFootnoteElement, locateFootnote, parseFootnoteLink } from '../footnote-target'
+import { findFootnoteElement, hasFootnote, locateFootnote, parseFootnoteLink } from '../footnote-target'
 
 const INDEX = {
     blocks: [{ lineCount: 4 }, { lineCount: 4 }, { lineCount: 4 }],
-    footnotes: [
-        { label: 'a', references: 2, firstBlock: 1 },
-        { label: 'b', references: 1, firstBlock: 2 }
-    ]
+    footnoteCount: 2
 }
 
 const root = (html) => {
@@ -29,20 +26,25 @@ describe('footnote link', () => {
 })
 
 describe('locate footnote', () => {
-    test('sends a reference to the footer window at the end', () => {
-        const link = parseFootnoteLink('#fn1')
+    test('sends a reference to the footer window at the end', async () => {
+        const footnoteBlock = jest.fn()
+        const location = await locateFootnote(parseFootnoteLink('#fn1'), INDEX, footnoteBlock)
 
-        expect(locateFootnote(link, INDEX)).toEqual({ block: 3 })
+        expect(location).toEqual({ block: 3 })
+        expect(footnoteBlock).not.toHaveBeenCalled()
     })
 
-    test('sends an entry back to the block of its first reference', () => {
-        const link = parseFootnoteLink('#fnref2')
+    test('asks the note owner for the block of the first reference', async () => {
+        const footnoteBlock = jest.fn().mockResolvedValue(2)
+        const location = await locateFootnote(parseFootnoteLink('#fnref2'), INDEX, footnoteBlock)
 
-        expect(locateFootnote(link, INDEX)).toEqual({ block: 2 })
+        expect(location).toEqual({ block: 2 })
+        expect(footnoteBlock).toHaveBeenCalledWith(2)
     })
 
-    test('finds nothing for a footnote the note does not have', () => {
-        expect(locateFootnote(parseFootnoteLink('#fn9'), INDEX)).toBeNull()
+    test('knows a footnote the note does not have', () => {
+        expect(hasFootnote(parseFootnoteLink('#fn2'), INDEX)).toBe(true)
+        expect(hasFootnote(parseFootnoteLink('#fn9'), INDEX)).toBe(false)
     })
 })
 

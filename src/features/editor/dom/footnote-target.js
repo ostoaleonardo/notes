@@ -7,15 +7,13 @@ export const parseFootnoteLink = (hash) => {
     return found ? { id: hash.slice(1), kind: found[1], number: Number(found[2]) } : null
 }
 
-export const locateFootnote = (link, readIndex) => {
-    const footnote = readIndex.footnotes[link.number - 1]
+export const hasFootnote = (link, readIndex) => link.number >= 1 && link.number <= readIndex.footnoteCount
 
-    if (!footnote) return null
-
-    return link.kind === FOOTNOTE_LINK_KIND.ENTRY
+export const locateFootnote = async (link, readIndex, footnoteBlock) => (
+    link.kind === FOOTNOTE_LINK_KIND.ENTRY
         ? { block: readBlocks(readIndex).length - 1 }
-        : { block: footnote.firstBlock }
-}
+        : { block: await footnoteBlock(link.number) }
+)
 
 export const findFootnoteElement = (root, link) => (
     root.querySelector(`[id="${link.id}"]`)

@@ -6,11 +6,10 @@ import { replaceBacklinks } from './use-chunked-preview'
 import { createWindowRenderer } from '../virtual-read/window-renderer'
 import { createVirtualReader } from '../virtual-read/virtual-reader'
 import { createScrollObserver } from '../virtual-read/scroll-observer'
-import { findHeadingElement, locateHeading } from '../virtual-read/heading-target'
+import { findHeadingElement } from '../virtual-read/heading-target'
 import { highlight } from '../markdown-dom-anchor-target'
-import { findFootnoteElement, locateFootnote, parseFootnoteLink } from '../footnote-target'
+import { findFootnoteElement, hasFootnote, locateFootnote, parseFootnoteLink } from '../footnote-target'
 import { readBlocks } from '../virtual-read/footnotes'
-import { readDocumentRanges } from '../virtual-read/document-ranges'
 import { logError } from '@/shared/utils/log-error'
 import { scrollToElement } from '../utils/scroll-to-element'
 
@@ -31,9 +30,10 @@ const focusElement = (element) => {
 
 export const useVirtualRead = ({
     previewRef,
-    viewRef,
     readIndex,
-    readRemote,
+    readWindow,
+    readHeading,
+    readFootnoteBlock,
     target,
     services,
     linkVersion,
@@ -45,11 +45,9 @@ export const useVirtualRead = ({
     const onFirstRenderRef = useLatestRef(onFirstRender)
     const backlinksRef = useLatestRef(backlinksHtml)
     const controls = useRef(null)
-    const source = useMemo(() => (readIndex ? {
-        definitions: readIndex.definitions,
-        footnotes: readIndex.footnotes,
-        read: (ranges) => readDocumentRanges({ view: viewRef.current, readIndex, ranges, readRemote })
-    } : null), [readIndex, viewRef, readRemote])
+    const readHeadingRef = useLatestRef(readHeading)
+    const readFootnoteBlockRef = useLatestRef(readFootnoteBlock)
+    const source = useMemo(() => (readIndex ? { read: readWindow } : null), [readIndex, readWindow])
 
     useEffect(() => {
         const container = previewRef.current
@@ -99,39 +97,53 @@ export const useVirtualRead = ({
     const { anchor, headingIndex, jumpNonce } = target
 
     useEffect(() => {
-        if (!readIndex || !controls.current) return
+        if (!readIndex || !controls.current) return undefined
 
         const key = `${jumpNonce}:${anchor}:${headingIndex}`
 
-        if ((!anchor && headingIndex == null) || handled.current === key) return
+        if ((!anchor && headingIndex == null) || handled.current === key) return undefined
 
-        const location = locateHeading(readIndex.headings, { anchor, headingIndex })
+        let cancelled = false
 
-        if (!location) return
+        readHeadingRef.current(anchor ?? null, headingIndex ?? null)
+            .then((location) => {
+                if (cancelled || !location || !controls.current) return
 
-        handled.current = key
+                handled.current = key
 
-        controls.current.reader.reveal(location.block, (element) => {
-            const heading = findHeadingElement(element, location)
+                controls.current.reader.reveal(location.block, (element) => {
+                    const heading = findHeadingElement(element, location)
 
-            if (!heading) return
+                    if (heading) focusElement(heading)
+                })
+            })
+            .catch((error) => logError(LOG_MESSAGES.ERROR_RESOLVING_READ_CONTEXT, error))
 
-            focusElement(heading)
-        })
-    }, [readIndex, anchor, headingIndex, jumpNonce])
+        return () => {
+            cancelled = true
+        }
+    }, [readIndex, anchor, headingIndex, jumpNonce, readHeadingRef])
 
     const revealFootnote = useCallback((hash) => {
         const link = parseFootnoteLink(hash)
-        const location = link && readIndex && locateFootnote(link, readIndex)
+        const current = controls.current
 
-        if (!location || !controls.current) return false
+        if (!link || !readIndex || !current || !hasFootnote(link, readIndex)) return false
 
-        return controls.current.reader.reveal(location.block, (element) => {
-            const found = findFootnoteElement(element, link)
+        locateFootnote(link, readIndex, readFootnoteBlockRef.current)
+            .then(({ block }) => {
+                if (controls.current !== current) return
 
-            if (found) focusElement(found)
-        })
-    }, [readIndex])
+                current.reader.reveal(block, (element) => {
+                    const found = findFootnoteElement(element, link)
+
+                    if (found) focusElement(found)
+                })
+            })
+            .catch((error) => logError(LOG_MESSAGES.ERROR_RESOLVING_READ_CONTEXT, error))
+
+        return true
+    }, [readIndex, readFootnoteBlockRef])
 
     return { revealFootnote }
 }

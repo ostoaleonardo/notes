@@ -38,7 +38,7 @@ export const NoteScreen = () => {
     const { loading: repositoriesLoading, activeRepository } = useFolders()
     const { saveWithLinkCheck, ...renameDialogProps } = useWikiLinkRenameConfirm()
     const warnTitleLinks = useTitleLinkWarning()
-    const { scanTextBlocks } = useFileStorage()
+    const { openReadDocument } = useFileStorage()
 
     const {
         notes,
@@ -102,7 +102,7 @@ export const NoteScreen = () => {
 
         const loaded = toDraft(stored, t('notes.untitled'), body)
 
-        prefetchReadIndex(loaded.note, scanTextBlocks)
+        prefetchReadIndex(loaded.note, openReadDocument)
         update(loaded)
 
         savedTitleRef.current = loaded.title

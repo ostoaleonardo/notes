@@ -5,28 +5,22 @@ import { createRoot } from 'react-dom/client'
 import { useRemoteReadIndex } from '../hooks/use-remote-read-index'
 
 const columns = (bodyStart = 0) => ({
-    version: 1,
+    version: 3,
     bodyStart,
     blocks: {
         starts: [],
         lengths: [],
         firstLines: [],
         lineCounts: [],
-        forced: [],
-        useCounts: [],
-        uses: []
+        forced: []
     },
-    definitions: { starts: [], lengths: [], footnote: [] },
-    footnotes: { labels: [], references: [], firstBlocks: [] },
-    headings: { levels: [], texts: [], blocks: [] }
+    footnotes: 0
 })
 
 const indexWith = (bodyStart) => ({
     bodyStart,
     blocks: [],
-    definitions: [],
-    footnotes: [],
-    headings: []
+    footnoteCount: 0
 })
 
 const Harness = ({ options, onIndex }) => {

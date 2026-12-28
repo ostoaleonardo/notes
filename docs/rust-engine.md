@@ -448,6 +448,10 @@ The evaluator keeps the semantics of the old JS one on purpose: numbers parse li
 
 The adapter that exposes all of this to Kotlin is described in the [Kotlin layer](kotlin-layer.md#uniffi-adapter).
 
+## Read document
+
+`syntax::ReadDocument` keeps the text of a note being read and its block index. `columns()` gives only what a reader needs to lay the note out: the blocks, with UTF-16 offsets, and the number of footnotes. `window(position)` gives one block followed by only the reference and footnote definitions it refers to, plus the footnotes it uses and how often each was referenced before it (the position after the last block is the footnote footer). `footnote_block` and `heading` answer where a jump lands, so footnote labels and heading texts never leave the core.
+
 <!-- nav -->
 ---
 

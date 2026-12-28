@@ -523,28 +523,6 @@ pub struct BlockColumnReport {
 	pub first_lines: Vec<u64>,
 	pub line_counts: Vec<u64>,
 	pub forced: Vec<u64>,
-	pub use_counts: Vec<u64>,
-	pub uses: Vec<u64>,
-}
-
-#[derive(uniffi::Record)]
-pub struct DefinitionColumnsReport {
-	pub spans: SpanColumnsReport,
-	pub footnote: Vec<u64>,
-}
-
-#[derive(uniffi::Record)]
-pub struct FootnoteColumnsReport {
-	pub labels: Vec<String>,
-	pub references: Vec<u64>,
-	pub first_blocks: Vec<u64>,
-}
-
-#[derive(uniffi::Record)]
-pub struct HeadingColumnsReport {
-	pub levels: Vec<u64>,
-	pub texts: Vec<String>,
-	pub blocks: Vec<u64>,
 }
 
 #[derive(uniffi::Record)]
@@ -552,9 +530,56 @@ pub struct BlockColumnsReport {
 	pub version: u64,
 	pub body_start: u64,
 	pub blocks: BlockColumnReport,
-	pub definitions: DefinitionColumnsReport,
-	pub footnotes: FootnoteColumnsReport,
-	pub headings: HeadingColumnsReport,
+	pub footnotes: u64,
+}
+
+#[derive(uniffi::Record)]
+pub struct WindowFootnoteReport {
+	pub index: u64,
+	pub label: String,
+	pub before: u64,
+}
+
+#[derive(uniffi::Record)]
+pub struct ReadWindowReport {
+	pub text: String,
+	pub footnotes: Vec<WindowFootnoteReport>,
+}
+
+#[derive(uniffi::Record)]
+pub struct ReadHeadingReport {
+	pub block: u64,
+	pub text: String,
+	pub index_in_block: u64,
+	pub occurrence: u64,
+}
+
+impl From<engine::syntax::ReadWindow> for ReadWindowReport {
+	fn from(window: engine::syntax::ReadWindow) -> Self {
+		Self {
+			text: window.text,
+			footnotes: window
+				.footnotes
+				.into_iter()
+				.map(|footnote| WindowFootnoteReport {
+					index: footnote.index as u64,
+					label: footnote.label,
+					before: footnote.before as u64,
+				})
+				.collect(),
+		}
+	}
+}
+
+impl From<engine::syntax::HeadingLocation> for ReadHeadingReport {
+	fn from(location: engine::syntax::HeadingLocation) -> Self {
+		Self {
+			block: location.block as u64,
+			text: location.text,
+			index_in_block: location.index_in_block as u64,
+			occurrence: location.occurrence as u64,
+		}
+	}
 }
 
 impl From<engine::syntax::SpanColumns> for SpanColumnsReport {
@@ -576,23 +601,8 @@ impl From<engine::syntax::BlockColumns> for BlockColumnsReport {
 				first_lines: columns.blocks.first_lines,
 				line_counts: columns.blocks.line_counts,
 				forced: columns.blocks.forced,
-				use_counts: columns.blocks.use_counts,
-				uses: columns.blocks.uses,
 			},
-			definitions: DefinitionColumnsReport {
-				spans: columns.definitions.spans.into(),
-				footnote: columns.definitions.footnote,
-			},
-			footnotes: FootnoteColumnsReport {
-				labels: columns.footnotes.labels,
-				references: columns.footnotes.references,
-				first_blocks: columns.footnotes.first_blocks,
-			},
-			headings: HeadingColumnsReport {
-				levels: columns.headings.levels,
-				texts: columns.headings.texts,
-				blocks: columns.headings.blocks,
-			},
+			footnotes: columns.footnotes,
 		}
 	}
 }

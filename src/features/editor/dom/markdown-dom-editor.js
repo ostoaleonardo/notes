@@ -65,7 +65,9 @@ export default function MarkdownDomEditor({
     onCreateBlockId,
     onLoadBlocks,
     onLoadReadIndex,
-    onReadRanges,
+    onReadWindow,
+    onReadHeading,
+    onReadFootnoteBlock,
     onResolveLinks,
     onResolveLinkDetails,
     onResolveMedia,
@@ -293,9 +295,10 @@ export default function MarkdownDomEditor({
 
     const { revealFootnote } = useVirtualRead({
         previewRef,
-        viewRef,
         readIndex,
-        readRemote: onReadRanges,
+        readWindow: onReadWindow,
+        readHeading: onReadHeading,
+        readFootnoteBlock: onReadFootnoteBlock,
         target: { anchor, headingIndex, jumpNonce },
         services: readServices,
         linkVersion,

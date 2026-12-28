@@ -2,12 +2,12 @@ import { READ_BLOCK_MAX_BYTES, READ_BLOCK_TARGET_BYTES, VIRTUAL_READ_MIN_CHARS }
 
 let entry = null
 
-export const loadReadIndex = (text, scan) => {
+export const loadReadIndex = (text, open) => {
     if (entry?.text === text) return entry.promise
 
     const current = {
         text,
-        promise: scan(text, READ_BLOCK_TARGET_BYTES, READ_BLOCK_MAX_BYTES)
+        promise: open(text, READ_BLOCK_TARGET_BYTES, READ_BLOCK_MAX_BYTES)
     }
 
     current.promise.catch(() => {
@@ -19,6 +19,6 @@ export const loadReadIndex = (text, scan) => {
     return current.promise
 }
 
-export const prefetchReadIndex = (text, scan) => {
-    if (text && text.length >= VIRTUAL_READ_MIN_CHARS) loadReadIndex(text, scan).catch(() => {})
+export const prefetchReadIndex = (text, open) => {
+    if (text && text.length >= VIRTUAL_READ_MIN_CHARS) loadReadIndex(text, open).catch(() => {})
 }

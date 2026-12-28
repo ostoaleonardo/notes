@@ -12,7 +12,6 @@ import uniffi.engine.folderTree
 import uniffi.engine.listAttachments
 import uniffi.engine.listHeadings
 import uniffi.engine.newRepository
-import uniffi.engine.scanTextBlocks
 import java.io.File
 
 internal fun ModuleDefinitionBuilder.defineStorage(runtime: RepositoryRuntime) = with(runtime) {
@@ -95,12 +94,6 @@ internal fun ModuleDefinitionBuilder.defineStorage(runtime: RepositoryRuntime) =
     AsyncFunction("scanNoteBlocks") Coroutine { repositoryId: String, path: String, targetBytes: Long, maxBytes: Long ->
         withContext(readDispatcher) {
             blockScanToMap(scanBlocks(rootFile(rootOf(repositoryId), path), targetBytes, maxBytes))
-        }
-    }
-
-    AsyncFunction("scanTextBlocks") Coroutine { text: String, targetBytes: Long, maxBytes: Long ->
-        withContext(readDispatcher) {
-            blockColumnsToMap(scanTextBlocks(text, targetBytes.toULong(), maxBytes.toULong()))
         }
     }
 

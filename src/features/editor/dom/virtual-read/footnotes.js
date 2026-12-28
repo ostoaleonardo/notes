@@ -1,19 +1,8 @@
 import { MARKDOWN_IT_TOKENS } from '@/features/editor/shared/constants/markdown-it-tokens'
 import {
     FOOTER_LINES_PER_FOOTNOTE,
-    FOOTER_MIN_LINES,
-    REFERENCE_SEPARATOR
+    FOOTER_MIN_LINES
 } from '../constants/virtual-read'
-
-export const footnoteSeed = (block, footnotes) => (block.footnotes || []).map(({ index, before }) => ({
-    label: footnotes[index].label,
-    id: index,
-    before
-}))
-
-export const footerReferences = (footnotes) => footnotes
-    .flatMap(({ label, references }) => Array(references).fill(`[^${label}]`))
-    .join(REFERENCE_SEPARATOR)
 
 export const footnoteTail = (parsed) => {
     const start = parsed.tokens.findIndex((token) => token.type === MARKDOWN_IT_TOKENS.FOOTNOTE_BLOCK_OPEN)
@@ -22,15 +11,15 @@ export const footnoteTail = (parsed) => {
 }
 
 export const readBlocks = (readIndex) => {
-    if (!readIndex.footnotes.length) return readIndex.blocks
+    if (!readIndex.footnoteCount) return readIndex.blocks
 
     const end = readIndex.blocks[readIndex.blocks.length - 1].end
     const footer = {
+        position: readIndex.blocks.length,
         start: end,
         end,
-        lineCount: Math.max(FOOTER_MIN_LINES, readIndex.footnotes.length * FOOTER_LINES_PER_FOOTNOTE),
-        footer: true,
-        footnotes: []
+        lineCount: Math.max(FOOTER_MIN_LINES, readIndex.footnoteCount * FOOTER_LINES_PER_FOOTNOTE),
+        footer: true
     }
 
     return [...readIndex.blocks, footer]

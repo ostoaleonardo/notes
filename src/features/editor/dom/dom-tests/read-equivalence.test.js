@@ -87,7 +87,9 @@ const scan = (text) => {
 
     if (blockStart < text.length) blocks.push({ start: blockStart, end: text.length })
 
-    return { blocks, definitions, footnotes: numberFootnotes(text, blocks) }
+    const footnotes = numberFootnotes(text, blocks)
+
+    return { blocks, definitions, footnotes, footnoteCount: footnotes.length }
 }
 
 const services = () => ({
@@ -105,13 +107,35 @@ const renderWhole = async (text) => {
     return renderReadHtml(parsed, context)
 }
 
+const openSource = ({ blocks, definitions, footnotes }, text) => {
+    const hoisted = definitions.map(({ start, end }) => text.slice(start, end).trimEnd())
+    const references = footnotes
+        .flatMap(({ label, references: count }) => Array(count).fill(`[^${label}]`))
+        .join(' ')
+
+    return {
+        read: async (position) => {
+            const block = blocks[position]
+            const body = block ? text.slice(block.start, block.end).trimEnd() : references
+            const seed = (block?.footnotes ?? []).map(({ index, before }) => ({
+                label: footnotes[index].label,
+                id: index,
+                before
+            }))
+
+            return { text: [body, ...hoisted].join('\n\n'), footnotes: seed }
+        }
+    }
+}
+
 const renderWindows = async (text) => {
-    const { blocks, definitions, footnotes } = scan(text)
-    const source = { definitions, footnotes, read: async (ranges) => ranges.map(([from, to]) => text.slice(from, to)) }
-    const renderer = createWindowRenderer({ source, services })
+    const index = scan(text)
+    const renderer = createWindowRenderer({ source: openSource(index, text), services })
     const html = []
 
-    for (const block of readBlocks({ blocks, footnotes })) html.push(await renderer.render(block))
+    for (const [position, block] of readBlocks(index).entries()) {
+        html.push(await renderer.render({ ...block, position }))
+    }
 
     return html.join('')
 }

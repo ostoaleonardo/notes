@@ -12,14 +12,14 @@ import { PERF_MARK_READ_INDEX_READY } from '@/features/editor/shared/constants/p
 import { VIRTUAL_READ_MIN_CHARS } from '../constants/virtual-read'
 import { NO_READ_INDEX_VERSION } from '@/features/editor/shared/constants/read-text'
 
-const IDLE = { index: null, version: NO_READ_INDEX_VERSION, failed: false }
+const IDLE = { index: null, document: null, version: NO_READ_INDEX_VERSION, failed: false }
 
 export const useReadIndex = ({ value, enabled }) => {
-    const { scanTextBlocks: scan } = useFileStorage()
+    const { openReadDocument: open } = useFileStorage()
     const eligible = enabled && !!value && value.length >= VIRTUAL_READ_MIN_CHARS
     const [state, setState] = useState(IDLE)
     const [wasEligible, setWasEligible] = useState(eligible)
-    const scanRef = useLatestRef(scan)
+    const openRef = useLatestRef(open)
 
     if (wasEligible !== eligible) {
         setWasEligible(eligible)
@@ -31,31 +31,32 @@ export const useReadIndex = ({ value, enabled }) => {
 
         let cancelled = false
 
-        loadReadIndex(value, scanRef.current)
-            .then((index) => {
+        loadReadIndex(value, openRef.current)
+            .then(({ document, columns }) => {
                 if (cancelled) return
 
                 perfMark(PERF_MARK_READ_INDEX_READY)
 
                 setState((current) => (
-                    sameReadIndex(current.index, index)
-                        ? { ...current, version: current.version + 1 }
-                        : { index, version: current.version + 1, failed: false }
+                    sameReadIndex(current.index, columns)
+                        ? { ...current, document, version: current.version + 1 }
+                        : { index: columns, document, version: current.version + 1, failed: false }
                 ))
             })
             .catch((error) => {
                 logError(LOG_MESSAGES.ERROR_SCANNING_NOTE_BLOCKS, error)
-                if (!cancelled) setState({ index: null, version: NO_READ_INDEX_VERSION, failed: true })
+                if (!cancelled) setState({ index: null, document: null, version: NO_READ_INDEX_VERSION, failed: true })
             })
 
         return () => {
             cancelled = true
         }
-    }, [eligible, value, scanRef])
+    }, [eligible, value, openRef])
 
     return {
         virtual: eligible && !state.failed,
         readIndex: eligible ? state.index : null,
+        readDocument: eligible ? state.document : null,
         readVersion: state.version
     }
 }

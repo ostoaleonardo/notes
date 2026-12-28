@@ -17,7 +17,6 @@ import { useStableValue } from '@/features/editor/shared/hooks/use-stable-value'
 import { useBlockIdCreator } from '@/features/editor/native/hooks/use-block-id-creator'
 import { useDomValue } from '@/features/editor/native/hooks/use-dom-value'
 import { useDeliveredText } from '@/features/editor/native/hooks/use-delivered-text'
-import { readTextRanges } from '@/features/editor/native/utils/read-text-ranges'
 import { useEditorLinkHandlers } from '@/features/editor/native/hooks/use-editor-link-handlers'
 import { useEditorPreview } from '@/features/editor/native/hooks/use-editor-preview'
 import { useReadIndex } from '@/features/editor/native/hooks/use-read-index'
@@ -104,7 +103,7 @@ export const MarkdownInput = ({
     const { onResolveMedia, onResolveLocalUrls, onLoadEmbeds } = useEmbedLookup(id)
     const onCreateBlockId = useBlockIdCreator()
 
-    const { virtual, readIndex, readVersion } = useReadIndex({
+    const { virtual, readIndex, readDocument, readVersion } = useReadIndex({
         value,
         enabled: mode === EDITOR_MODES.READ && !anchor?.startsWith(BLOCK_ANCHOR_PREFIX)
     })
@@ -133,7 +132,9 @@ export const MarkdownInput = ({
         scope: id
     })
 
-    const onReadRanges = useStableCallback(async (ranges, length) => readTextRanges(value, ranges, length))
+    const onReadWindow = useStableCallback(async (position) => readDocument.window(position))
+    const onReadHeading = useStableCallback(async (name, position) => readDocument.heading(name, position))
+    const onReadFootnoteBlock = useStableCallback(async (number) => readDocument.footnoteBlock(number))
     const onLoadReadIndex = useStableCallback(async () => readIndex)
 
     const stableKnownTags = useStableValue(knownTags)
@@ -158,7 +159,9 @@ export const MarkdownInput = ({
                     valueNonce={valueNonce}
                     readValue={readValue}
                     onLoadReadIndex={onLoadReadIndex}
-                    onReadRanges={onReadRanges}
+                    onReadWindow={onReadWindow}
+                    onReadHeading={onReadHeading}
+                    onReadFootnoteBlock={onReadFootnoteBlock}
                     readVirtual={virtual}
                     readVersion={readVersion}
                     linkVersion={linkVersion}

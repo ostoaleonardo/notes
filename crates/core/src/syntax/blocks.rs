@@ -245,6 +245,12 @@ fn track_definition(scan: &mut Scan, line: &Line) {
 
 pub fn scan_blocks_utf16(text: &str, options: BlockOptions) -> BlockIndex {
 	let mut index = scan_blocks(text, options);
+	to_utf16(text, &mut index);
+
+	index
+}
+
+pub(super) fn to_utf16(text: &str, index: &mut BlockIndex) {
 	let mut offsets: Vec<usize> = std::iter::once(index.body_start)
 		.chain(
 			index
@@ -277,8 +283,6 @@ pub fn scan_blocks_utf16(text: &str, options: BlockOptions) -> BlockIndex {
 		definition.start = convert(definition.start);
 		definition.end = convert(definition.end);
 	}
-
-	index
 }
 
 fn utf16_units(text: &str, sorted_offsets: &[usize]) -> Vec<usize> {

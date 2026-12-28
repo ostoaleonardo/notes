@@ -9,13 +9,13 @@ mod lines;
 mod link_name;
 mod links;
 pub(crate) mod patterns;
+mod read_document;
+mod read_headings;
 pub(crate) mod regions;
 mod tags;
 mod yaml_emit;
 
-pub use block_columns::{
-	BlockColumn, BlockColumns, DefinitionColumns, FootnoteColumns, HeadingColumns, SpanColumns,
-};
+pub use block_columns::{BlockColumn, BlockColumns, SpanColumns};
 pub use blocks::{
 	Block, BlockIndex, BlockOptions, Definition, DefinitionKind, scan_blocks, scan_blocks_utf16,
 };
@@ -23,6 +23,8 @@ pub(crate) use code::{code_segments, map_outside_code};
 pub use compose::{Decomposed, NoteFields, compose, decompose};
 pub(crate) use lines::{Line, split_lines};
 pub use link_name::normalize;
+pub use read_document::{ReadDocument, ReadWindow, WindowFootnote};
+pub use read_headings::HeadingLocation;
 pub(crate) use regions::open_lines;
 
 use crate::model::{ParsedNote, Tag};
