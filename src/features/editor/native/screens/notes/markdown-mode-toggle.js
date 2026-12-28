@@ -44,6 +44,7 @@ export const MarkdownModeToggle = ({
     const detailsSheet = useBottomSheet()
 
     const noteActionsGroups = useNoteActionsMenu({
+        menuOpen: visible,
         onTrigger: trigger,
         onSetMode,
         onOpenVersionHistory,

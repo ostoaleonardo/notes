@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocalSearchParams } from 'expo-router'
 
@@ -7,15 +7,14 @@ import { ActionMenuItem } from '@/ui/menu/action-menu-item'
 
 import { useCurrentNote } from '@/shared/hooks/use-current-note'
 import { useNotes } from '@/shared/hooks/use-notes'
-import { useDailyNoteSettings } from '@/shared/hooks/use-daily-note-settings'
-import { useLanguage } from '@/shared/hooks/use-language'
+import { useAdjacentDailyNotes } from '@/features/editor/native/hooks/use-adjacent-daily-notes'
 import { useUtils } from '@/shared/hooks/use-utils'
 import { useSingleFlight } from '@/shared/hooks/use-single-flight'
 import { toggleInSet } from '@/shared/utils/toggle-in-set'
 import { getDate } from '@/shared/utils/date'
 import { getEditorPath } from '@/shared/utils/editor-path'
 import { buildDuplicateNote } from '@/features/editor/native/utils/duplicate-note'
-import { findAdjacentDailyNote, pickRandomNote } from '@/shared/utils/daily-note'
+import { pickRandomNote } from '@/shared/utils/daily-note'
 import { pushOnce } from '@/shared/utils/navigation'
 
 import { ArrowBack } from '@/icons/arrow-back'
@@ -29,9 +28,8 @@ import { Share as ShareIcon } from '@/icons/share'
 import { Shuffle } from '@/icons/shuffle'
 import { getMenuItemTestId } from '@/ui/utils/test-ids'
 
-import { DAILY_DIRECTIONS } from '@/shared/constants/daily-note'
-
 export const useNoteActionsMenu = ({
+    menuOpen,
     onTrigger,
     onSetMode,
     onOpenVersionHistory,
@@ -76,17 +74,7 @@ export const useNoteActionsMenu = ({
     })
 
     const current = getNote(currentId)
-    const { settings: dailySettings } = useDailyNoteSettings()
-    const dailyFormat = dailySettings.format
-    const { currentLanguage } = useLanguage()
-    const previousDaily = useMemo(
-        () => findAdjacentDailyNote(notes, current, DAILY_DIRECTIONS.PREVIOUS, dailyFormat, currentLanguage),
-        [notes, current, dailyFormat, currentLanguage]
-    )
-    const nextDaily = useMemo(
-        () => findAdjacentDailyNote(notes, current, DAILY_DIRECTIONS.NEXT, dailyFormat, currentLanguage),
-        [notes, current, dailyFormat, currentLanguage]
-    )
+    const { previousDaily, nextDaily } = useAdjacentDailyNotes({ requested: menuOpen, notes, current })
 
     const openNote = useCallback((note) => note && pushOnce(getEditorPath(note.path)), [])
     const onOpenPreviousDaily = useCallback(() => openNote(previousDaily), [openNote, previousDaily])
