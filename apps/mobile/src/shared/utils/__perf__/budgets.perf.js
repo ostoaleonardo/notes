@@ -9,7 +9,7 @@ import { PERF_BUDGETS_MS, PERF_NOTE_COUNT, PERF_SAMPLES } from '../../../../jest
 import { STORAGE_KEYS } from '@/shared/constants/storage-keys'
 
 jest.mock('expo-crypto', () => ({ randomUUID: () => 'id' }))
-jest.mock('repository-engine', () => ({ __esModule: true, default: {} }))
+jest.mock('@notes/repository-engine', () => ({ __esModule: true, default: {} }))
 
 const REPOSITORY = { path: '', uri: 'file:///repo', parentPath: null }
 

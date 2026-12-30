@@ -26,10 +26,10 @@ npm install
 ## Run
 
 ```bash
-npx expo run:android
+npm run android
 ```
 
-Gradle runs `scripts/build-engine.sh` first (shared libraries and Kotlin bindings go to `packages/repository-engine/android/build/engine`; never commit them). Afterwards `npx expo start` is enough while only JS changes. `dev-data/` has sample notes.
+Gradle runs `scripts/build-engine.sh` first (shared libraries and Kotlin bindings go to `packages/repository-engine/android/build/engine`; never commit them). Afterwards `npm start` is enough while only JS changes. `apps/mobile/dev-data/` has sample notes.
 
 ## Checks
 
@@ -42,7 +42,7 @@ npm run audit:dead
 cargo fmt --all --check
 cargo clippy --all-targets -- -D warnings
 cargo test
-./gradlew :repository-engine:testDebugUnitTest -x lint -PreactNativeArchitectures=arm64-v8a
+./gradlew :notes-repository-engine:testDebugUnitTest -x lint -PreactNativeArchitectures=arm64-v8a
 ```
 
 Rust rules: no literals in logic. SQL lives in `index/sql.rs`, regexes in `syntax/patterns.rs`, other markers in the `constants.rs` of their module. Jest does not apply the React Compiler, so a test must check what a hook passes to its callback, not only its result.

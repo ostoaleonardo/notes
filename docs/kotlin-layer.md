@@ -55,7 +55,7 @@ The only Android location left is `pathFromTreeUri`, which turns the tree uri of
 ## Tests
 
 ```bash
-./gradlew :repository-engine:testDebugUnitTest -x lint -PreactNativeArchitectures=arm64-v8a
+./gradlew :notes-repository-engine:testDebugUnitTest -x lint -PreactNativeArchitectures=arm64-v8a
 ```
 
 Robolectric tests over temporary directories.

@@ -1,4 +1,4 @@
-import RepositoryEngine from 'repository-engine'
+import RepositoryEngine from '@notes/repository-engine'
 
 import {
     getDailyNoteTitle,

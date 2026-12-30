@@ -10,5 +10,5 @@ ktlint_standard_trailing-comma-on-declaration-site = disabled
 ktlint_function_naming_ignore_when_annotated_with = Composable
 ktlint_standard_function-literal = disabled
 
-[plugins/native-widgets/kotlin/*.kt]
+[apps/mobile/plugins/native-widgets/kotlin/*.kt]
 ktlint_standard_package-name = disabled

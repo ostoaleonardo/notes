@@ -3,9 +3,10 @@ const path = require('path')
 const moment = require('moment')
 
 const ROOT = path.join(__dirname, '..')
+const CORE = path.join(ROOT, '../../crates/core')
 const TRANSLATIONS_DIR = path.join(ROOT, 'src/translations')
-const OUTPUT = path.join(ROOT, 'crates/core/src/dates/locales.rs')
-const ORACLE_OUTPUT = path.join(ROOT, 'crates/core/tests/fixtures/moment-oracle.json')
+const OUTPUT = path.join(CORE, 'src/dates/locales.rs')
+const ORACLE_OUTPUT = path.join(CORE, 'tests/fixtures/moment-oracle.json')
 const ORACLE_PATTERNS = [
     'MMMM', 'MMM', 'dddd', 'ddd', 'dd', 'A', 'a', 'Do', 'Mo', 'Qo', 'do', 'DDDo', 'Wo', 'wo',
     'w', 'W', 'gggg', 'e', 'N', 'NNNN', 'NNNNN', 'y', 'yo',

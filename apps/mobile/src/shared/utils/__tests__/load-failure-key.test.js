@@ -1,7 +1,7 @@
 import { NoteUnreadableError } from '../note-body'
 import { loadFailureKey } from '../load-failure-key'
 
-jest.mock('repository-engine', () => ({ __esModule: true, default: {} }))
+jest.mock('@notes/repository-engine', () => ({ __esModule: true, default: {} }))
 
 describe('message for a note that could not be opened', () => {
     test('says the note is too large', () => {

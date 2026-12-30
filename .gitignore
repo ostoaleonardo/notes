@@ -34,8 +34,8 @@ google-services.json
 
 # typescript
 *.tsbuildinfo
-/android
-/coverage
+apps/*/android/
+apps/*/coverage/
 
 packages/*/android/build/
 

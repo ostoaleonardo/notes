@@ -2,6 +2,10 @@
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "workspaces": {
     ".": {
+      "entry": [],
+      "project": []
+    },
+    "apps/mobile": {
       "entry": [
         "app/**/*.js",
         "plugins/*.js",

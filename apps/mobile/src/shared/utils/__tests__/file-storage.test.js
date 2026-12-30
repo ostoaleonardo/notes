@@ -1,4 +1,4 @@
-import RepositoryEngine from 'repository-engine'
+import RepositoryEngine from '@notes/repository-engine'
 import { fileStorage } from '../file-storage'
 import {
     IMAGES_FOLDER_NAME,
@@ -208,7 +208,7 @@ describe('renaming, moving and deleting notes', () => {
     })
 
     test('moves a note natively and maps the result', async () => {
-        const native = jest.requireMock('repository-engine').default
+        const native = jest.requireMock('@notes/repository-engine').default
 
         native.moveNote.mockResolvedValueOnce({ status: 'moved', uri: 'content://x/a.md', modified: 7 })
 
@@ -224,7 +224,7 @@ describe('renaming, moving and deleting notes', () => {
     })
 
     test('trashes a note natively into the repository trash folder', async () => {
-        const native = jest.requireMock('repository-engine').default
+        const native = jest.requireMock('@notes/repository-engine').default
 
         native.trashNote.mockResolvedValueOnce('a (2).md')
 
@@ -241,7 +241,7 @@ describe('renaming, moving and deleting notes', () => {
 
 describe('clearing a repository', () => {
     test('deletes every note and its versions but keeps other files', async () => {
-        const native = jest.requireMock('repository-engine').default
+        const native = jest.requireMock('@notes/repository-engine').default
 
         seedDir(NOTES)
         seedFile(`${FOLDER}/a.md`)
@@ -258,7 +258,7 @@ describe('clearing a repository', () => {
 })
 
 describe('repository state files', () => {
-    const native = jest.requireMock('repository-engine').default
+    const native = jest.requireMock('@notes/repository-engine').default
 
     test('returns the fallback when the state file does not exist', async () => {
         native.stateRead.mockResolvedValueOnce(null)
@@ -287,7 +287,7 @@ describe('repository state files', () => {
 })
 
 describe('note versions', () => {
-    const native = jest.requireMock('repository-engine').default
+    const native = jest.requireMock('@notes/repository-engine').default
 
     test('returns an empty list when a note has no versions', async () => {
         native.versionsRead.mockResolvedValueOnce(null)
@@ -367,7 +367,7 @@ describe('directories', () => {
     })
 
     test('renames a folder through the native repository and returns its new uri', async () => {
-        const native = jest.requireMock('repository-engine').default
+        const native = jest.requireMock('@notes/repository-engine').default
 
         native.renameFolder.mockResolvedValueOnce({ path: 'renamed', uri: `${ROOT}/renamed/` })
 
@@ -382,7 +382,7 @@ describe('directories', () => {
     })
 
     test('propagates a failed folder rename', async () => {
-        const native = jest.requireMock('repository-engine').default
+        const native = jest.requireMock('@notes/repository-engine').default
 
         native.renameFolder.mockRejectedValueOnce(new Error('cannot rename'))
 
@@ -396,7 +396,7 @@ describe('directories', () => {
     })
 
     test('removes a folder natively', async () => {
-        const native = jest.requireMock('repository-engine').default
+        const native = jest.requireMock('@notes/repository-engine').default
 
         await fileStorage.removeFolder({
             repositoryId: 'repo',

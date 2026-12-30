@@ -1,8 +1,8 @@
 <div align="center">
 <a target="_blank" href="https://play.google.com/store/apps/details?id=com.monospace.notes" title="Notes on Google Play">
 <picture>
-<source media="(prefers-color-scheme: dark)" srcset="assets/icon-dark.png" />
-<img width="128" alt="Notes icon" src="assets/icon-light.png" />
+<source media="(prefers-color-scheme: dark)" srcset="apps/mobile/assets/icon-dark.png" />
+<img width="128" alt="Notes icon" src="apps/mobile/assets/icon-light.png" />
 </picture>
 </a>
 
@@ -295,7 +295,7 @@ Notes is free. Pro unlocks more.
 1. Fork the repository and clone it.
 2. Install with `npm install`.
 3. Connect your Android phone with a USB cable.
-4. Run `npx expo start`.
+4. Run `npm start`.
 5. Make your changes. Run `npm run lint` and `npm test`.
 6. Open a pull request.
 

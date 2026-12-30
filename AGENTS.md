@@ -1,6 +1,8 @@
+The Android app lives in `apps/mobile`: `app/`, `src/`, `jest/`, `scripts/` and `dev-data/` paths below are relative to it. `crates/`, `packages/` and `docs/` are at the root, where the npm scripts also run.
+
 # Testing (React Native Testing Library)
 
-- Before writing or changing RNTL tests, read `node_modules/@testing-library/react-native/docs/`, starting with `guides/llm-guidelines.md`. Trust those docs over memory and follow deprecation notices.
+- Before writing or changing RNTL tests, read `node_modules/@testing-library/react-native/docs/` (at the root), starting with `guides/llm-guidelines.md`. Trust those docs over memory and follow deprecation notices.
 - Import `render`, `renderHook` and `act` only from `@testing-library/react-native`. The project uses the `test-renderer` peer dependency, never `react-test-renderer`.
 
 ## Test conventions

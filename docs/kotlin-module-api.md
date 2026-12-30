@@ -60,7 +60,7 @@
 The functions the JavaScript app calls. They are defined in Kotlin (`packages/repository-engine`, see [Kotlin layer](kotlin-layer.md)) and exposed as one Expo module:
 
 ```js
-import RepositoryEngine from 'repository-engine'
+import RepositoryEngine from '@notes/repository-engine'
 
 const stats = await RepositoryEngine.indexRepository(repositoryId, '')
 ```

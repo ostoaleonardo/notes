@@ -1,4 +1,4 @@
-jest.mock('repository-engine', () => {
+jest.mock('@notes/repository-engine', () => {
     const listEntries = (uri) => {
         const { Directory } = require('expo-file-system')
 

@@ -5,7 +5,7 @@ jest.mock('../log-error', () => ({
     logError: jest.fn()
 }))
 
-jest.mock('repository-engine', () => ({
+jest.mock('@notes/repository-engine', () => ({
     __esModule: true,
     default: {}
 }))

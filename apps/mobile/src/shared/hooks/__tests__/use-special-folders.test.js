@@ -2,7 +2,7 @@ import { renderHook } from '@testing-library/react-native'
 
 import { useSpecialFolders } from '../use-special-folders'
 import { makeProps, repository } from '../__fixtures__/repository-props'
-import RepositoryEngine from 'repository-engine'
+import RepositoryEngine from '@notes/repository-engine'
 import { ATTACHMENT_LOCATIONS } from '@/shared/constants/attachments'
 
 const setup = async (overrides) => {

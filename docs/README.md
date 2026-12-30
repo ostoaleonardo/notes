@@ -12,7 +12,7 @@ flowchart LR
 
 | Part | Language | Where | Details |
 |---|---|---|---|
-| App: screens, editor, state | JavaScript | `app/`, `src/` | [JavaScript app](javascript-app.md): providers, features and how the screens get their data |
+| App: screens, editor, state | JavaScript | `apps/mobile/app/`, `apps/mobile/src/` | [JavaScript app](javascript-app.md): providers, features and how the screens get their data |
 | Native module: Android files, bridge | Kotlin | `packages/repository-engine` | [Kotlin layer](kotlin-layer.md): how files are read and the engine is hosted<br>[Functions](kotlin-module-api.md): what the app can call, with parameters and examples |
 | Engine: parsing, index, saves, search | Rust | `crates/` | [Rust engine](rust-engine.md): modules and functions that parse, index, save and search |
 | Data: notes, state, index | files, SQLite | the repository, app storage | [Names and storage](identity.md): how notes and folders are named and what `.notes/` holds<br>[How files are written](file-writes.md): how each kind of file is saved and what happens if the app dies mid-write<br>[Search index](index-schema.md): tables, columns and relations of the database<br>[Read limits](read-limits.md): size and encoding limits when opening, searching and importing text |
@@ -28,10 +28,10 @@ brew install rustup
 rustup default stable
 cargo install cargo-ndk
 npm install
-npx expo run:android
+npm run android
 ```
 
-The first build compiles the engine and takes a while; afterwards `npx expo start` is enough while only JavaScript changes. `dev-data/` has sample notes.
+The first build compiles the engine and takes a while; afterwards `npm start` is enough while only JavaScript changes. `apps/mobile/dev-data/` has sample notes.
 
 Before a pull request:
 

@@ -6,7 +6,8 @@ use std::fs;
 use std::path::PathBuf;
 
 fn fixtures() -> PathBuf {
-	PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../src/features/syntax/__fixtures__")
+	PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+		.join("../../apps/mobile/src/features/syntax/__fixtures__")
 }
 
 pub fn expected() -> Value {

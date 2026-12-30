@@ -1,6 +1,6 @@
 import { createLinkIndex } from '../link-index'
 
-jest.mock('repository-engine', () => ({ __esModule: true, default: {} }))
+jest.mock('@notes/repository-engine', () => ({ __esModule: true, default: {} }))
 
 const buildNote = (name, body = '', updatedAt = 1) => ({
     path: `${name}.md`,

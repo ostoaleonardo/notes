@@ -26,7 +26,7 @@ flowchart TB
 
 | Part | Where | What it does |
 |---|---|---|
-| App screens | `src/`, `app/` | Everything you see: lists, editor, search box, settings. Written in JavaScript (React Native). |
+| App screens | `apps/mobile/src/`, `apps/mobile/app/` | Everything you see: lists, editor, search box, settings. Written in JavaScript (React Native). |
 | Android layer | `packages/repository-engine` | Talks to Android: opens your folder, reads and writes files, passes data to the engine. Written in Kotlin. |
 | Rust engine | `crates/core` | The "brain": understands note text, keeps the index, saves safely, finds links and search results. It knows nothing about Android. |
 | Search index | one file per repository | A database that remembers each note's title, tags and links so lists and search are instant. It can be deleted at any time; the app rebuilds it from your files. |

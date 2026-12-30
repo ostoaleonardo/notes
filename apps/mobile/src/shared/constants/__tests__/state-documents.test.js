@@ -1,5 +1,5 @@
-import actions from '../../../../crates/core/tests/fixtures/state-actions.json'
-import cases from '../../../../crates/core/tests/fixtures/state-documents.json'
+import actions from '../../../../../../crates/core/tests/fixtures/state-actions.json'
+import cases from '../../../../../../crates/core/tests/fixtures/state-documents.json'
 
 import { stateApply, stateNormalize } from '../../../../jest/core-state'
 

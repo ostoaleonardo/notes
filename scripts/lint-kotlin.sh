@@ -18,4 +18,4 @@ else
 fi
 
 cd "$ROOT"
-"$KTLINT" "$@" "packages/repository-engine/android/src/**/*.kt" "plugins/native-widgets/kotlin/*.kt"
+"$KTLINT" "$@" "packages/repository-engine/android/src/**/*.kt" "apps/mobile/plugins/native-widgets/kotlin/*.kt"

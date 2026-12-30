@@ -5,7 +5,7 @@ import {
     resolveAttachmentTarget,
     sanitizeFolderName
 } from '../attachments'
-import RepositoryEngine from 'repository-engine'
+import RepositoryEngine from '@notes/repository-engine'
 
 import { ATTACHMENT_LOCATIONS } from '@/shared/constants/attachments'
 
