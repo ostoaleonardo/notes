@@ -1,4 +1,4 @@
-The Android app lives in `apps/mobile`: `app/`, `src/`, `jest/`, `scripts/` and `dev-data/` paths below are relative to it. `crates/`, `packages/` and `docs/` are at the root, where the npm scripts also run.
+The Android app lives in `apps/mobile`: `app/`, `src/`, `jest/` and `scripts/` paths below are relative to it. `crates/`, `packages/` and `docs/` are at the root, where the npm scripts also run.
 
 # Testing (React Native Testing Library)
 
@@ -21,7 +21,7 @@ The Android app lives in `apps/mobile`: `app/`, `src/`, `jest/`, `scripts/` and 
 - The app requires all-files access, so a repository is a real directory: every file operation takes `(repositoryId, relative path)`; the native registry (`openRepository`) maps the id to the absolute `rootPath`. The only URI JS handles is a file picked from the system picker (images, imports) or a `file://` location returned for attachments.
 - No comments. Only a short one-liner for a non-obvious constraint or workaround; never describe what the code already says.
 - No magic numbers or strings. Put constants in `src/shared/constants/` (several features) or `src/features/<feature>/constants/` (one feature), one file per concern.
-- Layout: `src/features/<feature>/` holds what only that feature uses (hooks, utils, constants, components, tests); anything used by two or more features goes in `src/shared/`. The editor splits by runtime: `dom/` (WebView only, no React Native or Expo native imports), `native/` (app side), `shared/` (both). `scripts/feature-tool.js` moves files and rewrites imports.
+- Layout: `src/features/<feature>/` holds what only that feature uses (hooks, utils, constants, components, tests); anything used by two or more features goes in `src/shared/`. The editor splits by runtime: `packages/editor/dom/` (WebView only, no React Native or Expo native imports), `src/features/editor/native/` (app side), `packages/editor/shared/` (both). Code the editor shares with the app lives in `packages/shared` (`@notes/shared`: syntax, utils, constants, tokens); packages never import app code. `scripts/feature-tool.js` moves files and rewrites imports.
 - Icons: components in `src/icons/` built on `IconSvg` (`src/ui/icons/icon-svg.js`), 24 by default. Use them directly (`<Check />`) and set size or color with `width` / `height` / `color`; no wrapper component or hook. An icon rendered by Jetpack Compose needs a `.source` XML (see `ComposeIcon`).
 - Follow React performance best practices on every change: memoize context `value` with `useMemo`, don't pass new inline functions or objects to memoized children, and use `FlatList` for lists that can grow, never `.map()` in a `ScrollView`.
 - Explore code with the codebase-memory MCP graph tools (`search_graph`, `trace_path`, ...) before raw grep.

@@ -4,6 +4,7 @@
 [Documentation](README.md) · **Contents**
 
 - [The parts](#the-parts)
+- [Repository layout](#repository-layout)
 - [What happens when you...](#what-happens-when-you)
   - [Open a repository](#open-a-repository)
   - [Save a note](#save-a-note)
@@ -36,6 +37,26 @@ Each part has its own page: [JavaScript app](javascript-app.md), [Kotlin layer](
 `crates/uniffi` is a thin translator between Kotlin and Rust. `crates/bindgen` generates it.
 
 The app code is grouped by feature: `src/features/<feature>/` holds what only one feature uses, `src/shared/` what several share.
+
+## Repository layout
+
+One repository with npm workspaces (`apps/mobile`, `packages/*`) and a Cargo workspace. Run npm commands at the root.
+
+| Folder | Package | What is there |
+|---|---|---|
+| `apps/mobile` | `@notes/mobile` | The Android app: screens, state, native editor side, config plugins, widgets |
+| `packages/editor` | `@notes/editor` | The editor that runs in a WebView (`dom/`) and the code it shares with the app (`shared/`) |
+| `packages/shared` | `@notes/shared` | Markdown syntax, utils, constants and theme tokens used by the editor and the app |
+| `packages/repository-engine` | `@notes/repository-engine` | The Expo native module (Kotlin) |
+| `packages/dev-data` | `@notes/dev-data` | Sample notes, attachments and templates for development |
+| `crates/` | | The Rust engine and its bindings |
+
+Who may import what, checked by ESLint:
+
+- The app imports packages; packages never import the app.
+- `@notes/editor` may import `@notes/shared`, not the other way round.
+- Neither package imports React Native or Expo native modules.
+- The app reaches the WebView editor through `src/features/editor/native/`.
 
 ## What happens when you...
 

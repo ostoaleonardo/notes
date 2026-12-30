@@ -14,7 +14,7 @@
 - [Tests](#tests)
 <!-- /toc -->
 
-Everything the user sees and touches. React Native with Expo Router, in `apps/mobile`: `app/` (screens and routes) and `src/` (the code behind them); the paths on this page are relative to it. It never touches files directly and holds no Android document locations: it calls the [Kotlin module API](kotlin-module-api.md) with the repository root and a path.
+Everything the user sees and touches. React Native with Expo Router, in `apps/mobile`: `app/` (screens and routes) and `src/` (the code behind them); the paths on this page are relative to it unless they start with `packages/`, which hold the editor and the code it needs ([Repository layout](architecture.md#repository-layout)). It never touches files directly and holds no Android document locations: it calls the [Kotlin module API](kotlin-module-api.md) with the repository root and a path.
 
 ```mermaid
 flowchart LR
@@ -29,7 +29,7 @@ flowchart LR
 | Folder | What is there |
 |---|---|
 | `app/` | Routes (Expo Router): `_layout.js`, `providers.js`, and `(app)/` with the drawer, repositories, settings, connections, image viewer and version history screens. |
-| `src/features/<feature>/` | Code used by one feature: `connections`, `drawer`, `editor`, `home`, `repositories`, `search`, `settings`, `share`, `syntax`, `templates`. Each has its own `screens`, `hooks`, `utils` and `constants` as needed. |
+| `src/features/<feature>/` | Code used by one feature: `connections`, `drawer`, `editor`, `home`, `repositories`, `search`, `settings`, `share`, `templates`. Each has its own `screens`, `hooks`, `utils` and `constants` as needed. |
 | `src/shared/` | Code used by two or more features: `components`, `constants`, `context`, `hooks`, `utils`. |
 | `src/ui/` | Generic interface pieces with no app logic (buttons, dialogs, lists, menus, theme). An eslint rule keeps `ui` from importing app code. |
 | `src/icons/`, `src/i18n/`, `src/translations/` | SVG icons, translation setup and translated texts. |
@@ -51,19 +51,18 @@ Each feature owns its screens and logic.
 | `templates` | Note templates |
 | `settings` | Preferences |
 | `share` | Sharing and importing notes |
-| `syntax` | Markdown extensions (wiki links, callouts, tasks, tags, frontmatter) |
 
-Shared code (`src/shared`) holds hooks, contexts, utils and constants used by several features; `src/ui` holds generic interface pieces with no app logic.
+Shared code (`src/shared`) holds hooks, contexts, utils and constants used by several features; `src/ui` holds generic interface pieces with no app logic. The editor and the code it needs live in packages: `@notes/editor` (the editor) and `@notes/shared` (markdown syntax, utils, constants and theme tokens). Packages never import app code, and `@notes/shared` never imports the editor.
 
 ### The editor
 
-`src/features/editor` is split by where the code runs:
+The editor is split by where the code runs:
 
 | Folder | Runs in |
 |---|---|
-| `dom/` | The editor WebView only. No React Native or Expo native imports. |
-| `native/` | The app (screens, sheets). |
-| `shared/` | Both. |
+| `packages/editor/dom/` | The editor WebView only. No React Native or Expo native imports. |
+| `apps/mobile/src/features/editor/native/` | The app (screens, sheets). |
+| `packages/editor/shared/` | Both. |
 
 The WebView cannot call the native module, so the editor receives what it needs (for example resolved links) from the app side.
 

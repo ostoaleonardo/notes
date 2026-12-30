@@ -29,16 +29,18 @@ npm install
 npm run android
 ```
 
-Gradle runs `scripts/build-engine.sh` first (shared libraries and Kotlin bindings go to `packages/repository-engine/android/build/engine`; never commit them). Afterwards `npm start` is enough while only JS changes. `apps/mobile/dev-data/` has sample notes.
+Gradle runs `scripts/build-engine.sh` first (shared libraries and Kotlin bindings go to `packages/repository-engine/android/build/engine`; never commit them). Afterwards `npm start` is enough while only JS changes. `packages/dev-data/` has sample notes.
 
 ## Checks
 
-CI runs all of these.
+CI runs all of these. The npm scripts run at the root and cover the app and the packages; Jest runs from `apps/mobile`, which also picks up the tests inside `packages/`.
 
 ```bash
 npm run lint
 npm test
 npm run audit:dead
+npm run audit:dupes
+npm run audit:compiler
 cargo fmt --all --check
 cargo clippy --all-targets -- -D warnings
 cargo test
