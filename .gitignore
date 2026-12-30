@@ -40,3 +40,4 @@ apps/*/coverage/
 packages/*/android/build/
 
 /target
+apps/desktop/gen/

@@ -1,0 +1,16 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Notes",
+  "version": "0.0.0",
+  "identifier": "com.monospace.notes",
+  "build": {
+    "frontendDist": "web"
+  },
+  "app": {
+    "windows": [{ "title": "Notes", "width": 960, "height": 640 }],
+    "security": { "csp": "default-src 'self'" }
+  },
+  "bundle": {
+    "icon": ["icons/icon.png"]
+  }
+}

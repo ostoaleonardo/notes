@@ -1,6 +1,7 @@
 [workspace]
 resolver = "3"
-members = ["crates/core", "crates/uniffi", "crates/bindgen"]
+members = ["crates/core", "crates/uniffi", "crates/bindgen", "apps/desktop"]
+default-members = ["crates/core", "crates/uniffi", "crates/bindgen"]
 
 [workspace.package]
 version = "0.1.0"
