@@ -16,9 +16,9 @@ import { KeyboardArrowUp } from '@/ui/icons/keyboard-arrow-up'
 import { BUTTON } from '@/shared/constants/components'
 import { MENU_ALIGN } from '@/ui/tokens/components'
 import { DRAWER_VIEWS, DRAWER_VIEW_LABELS } from '@/shared/constants/drawer-views'
-import { TRANSPARENT } from '@/shared/constants/themes'
-import { RADIUS, SPACING, ICON_SIZE, OPACITY } from '@/shared/constants/theme'
-import { TEST_IDS } from '@/shared/constants/test-ids'
+import { TRANSPARENT } from '@notes/shared/constants/themes'
+import { RADIUS, SPACING, ICON_SIZE, OPACITY } from '@notes/shared/constants/theme'
+import { TEST_IDS } from '@notes/shared/constants/test-ids'
 import { getMenuItemTestId } from '@/ui/utils/test-ids'
 
 const VIEW_OPTIONS = Object.values(DRAWER_VIEWS)

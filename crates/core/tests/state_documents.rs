@@ -6,7 +6,7 @@ use serde_json::Value;
 use std::path::Path;
 
 const CASES: &str = include_str!("fixtures/state-documents.json");
-const SCHEMA_PATH: &str = "../../apps/mobile/src/shared/constants/state-schema.json";
+const SCHEMA_PATH: &str = "../../packages/shared/constants/state-schema.json";
 const UPDATE_SCHEMA: &str = "UPDATE_SCHEMA";
 const ACTIONS: &str = include_str!("fixtures/state-actions.json");
 

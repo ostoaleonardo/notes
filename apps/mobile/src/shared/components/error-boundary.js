@@ -5,11 +5,11 @@ import { useColorScheme } from 'react-native'
 import { MessageScreen } from '../../ui/message-screen'
 import { ThemeContext } from '@/ui/context/theme-context'
 import { FilledButton } from '@/ui/button/filled-button'
-import { logError } from '@/shared/utils/log-error'
+import { logError } from '@notes/shared/utils/log-error'
 
-import { COLORS, THEMES } from '@/shared/constants/themes'
+import { COLORS, THEMES } from '@notes/shared/constants/themes'
 import { THEME_MODES } from '@/shared/constants/theme-options'
-import { LOG_MESSAGES } from '@/shared/constants/log-messages'
+import { LOG_MESSAGES } from '@notes/shared/constants/log-messages'
 
 export const ErrorBoundary = ({ error, retry }) => {
     const { t } = useTranslation()

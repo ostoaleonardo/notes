@@ -2,7 +2,7 @@ import fs from 'fs'
 import path from 'path'
 
 import { loadRepositoryData as loadWithIndex } from '../load-repository-data'
-import { parseFrontmatter } from '../frontmatter'
+import { parseFrontmatter } from '@notes/shared/utils/frontmatter'
 
 import { getNoteKey } from '../note-key'
 

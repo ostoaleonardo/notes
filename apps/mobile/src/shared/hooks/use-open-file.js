@@ -5,12 +5,12 @@ import { useTranslation } from 'react-i18next'
 
 import { showSnackbar } from '@/ui/snackbar/snackbar-host'
 
-import { logError } from '@/shared/utils/log-error'
+import { logError } from '@notes/shared/utils/log-error'
 import { pushOnce } from '@/shared/utils/navigation'
 
-import { FILE_KINDS } from '@/shared/constants/file-types'
+import { FILE_KINDS } from '@notes/shared/constants/file-types'
 import { ROUTES } from '@/shared/constants/routes'
-import { LOG_MESSAGES } from '@/shared/constants/log-messages'
+import { LOG_MESSAGES } from '@notes/shared/constants/log-messages'
 
 export const useOpenFile = () => {
     const { t } = useTranslation()

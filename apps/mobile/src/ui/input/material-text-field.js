@@ -10,7 +10,7 @@ import { useTextFieldStyle } from '@/ui/hooks/use-text-field-style'
 import { getTextFieldColors } from '@/ui/utils/compose-colors'
 
 import { FILLED_INPUT } from '@/ui/tokens/components'
-import { FONTS } from '@/ui/tokens/theme'
+import { FONTS } from '@notes/shared/tokens/theme'
 
 const FILL_WIDTH = [fillMaxWidth()]
 

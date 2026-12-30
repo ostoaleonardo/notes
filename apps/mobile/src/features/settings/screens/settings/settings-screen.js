@@ -23,7 +23,7 @@ import { Section } from '@/ui/section'
 import { OpenInNew } from '@/icons/open-in-new'
 
 import { LINKS } from '@/shared/constants/links'
-import { SPACING } from '@/shared/constants/theme'
+import { SPACING } from '@notes/shared/constants/theme'
 import { EDITOR_SELECT_OPTIONS, HISTORY_SELECT_OPTIONS, NOTES_SELECT_OPTIONS } from '@/shared/constants/settings-select-options'
 
 export const SettingsScreen = () => {

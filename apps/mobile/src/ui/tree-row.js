@@ -8,8 +8,8 @@ import { KeyboardArrowDown } from '@/ui/icons/keyboard-arrow-down'
 import { treeRowStyles } from '@/ui/tree-row-styles'
 import { Touchable } from '@/ui/touchable'
 
-import { ICON_SIZE, OPACITY, RADIUS, SPACING } from '@/ui/tokens/theme'
-import { TINT } from '@/ui/tokens/transparent'
+import { ICON_SIZE, OPACITY, RADIUS, SPACING } from '@notes/shared/tokens/theme'
+import { TINT } from '@notes/shared/tokens/transparent'
 
 export const TreeRow = ({
     label,

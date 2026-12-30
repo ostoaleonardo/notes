@@ -1,13 +1,13 @@
-import { findHeadings, normalizeHeading } from '@/shared/utils/headings'
-import { findBlocks } from '@/features/editor/shared/utils/block-refs'
-import { mapOutsideCode } from '@/shared/utils/outside-code'
-import { isFileLinkTarget } from '@/shared/utils/file-links'
-import { bodyOf } from '@/shared/utils/note-body-of'
-import { resolveWikiLink } from '@/shared/utils/wiki-links'
+import { findHeadings, normalizeHeading } from '@notes/shared/utils/headings'
+import { findBlocks } from '@notes/editor/shared/utils/block-refs'
+import { mapOutsideCode } from '@notes/shared/utils/outside-code'
+import { isFileLinkTarget } from '@notes/shared/utils/file-links'
+import { bodyOf } from '@notes/shared/utils/note-body-of'
+import { resolveWikiLink } from '@notes/shared/utils/wiki-links'
 
-import { BLOCK_ANCHOR_PREFIX } from '@/shared/constants/block-refs'
-import { LINE_BREAK_PATTERN } from '@/shared/constants/markdown-patterns'
-import { EMBED_MAX_DEPTH, EMBED_PATTERN } from '@/shared/constants/embeds'
+import { BLOCK_ANCHOR_PREFIX } from '@notes/shared/constants/block-refs'
+import { LINE_BREAK_PATTERN } from '@notes/shared/constants/markdown-patterns'
+import { EMBED_MAX_DEPTH, EMBED_PATTERN } from '@notes/shared/constants/embeds'
 
 const extractSection = (text, headingText) => {
     const headings = findHeadings(text)

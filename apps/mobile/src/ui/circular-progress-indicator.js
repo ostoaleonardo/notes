@@ -6,7 +6,7 @@ import { size as sizeModifier } from '@expo/ui/jetpack-compose/modifiers'
 import { ComposeHost } from '@/ui/compose-context'
 import { useTheme } from '@/ui/hooks/use-theme'
 
-import { TINT, TRANSPARENT } from '@/ui/tokens/transparent'
+import { TINT, TRANSPARENT } from '@notes/shared/tokens/transparent'
 
 export const CircularProgressIndicator = ({
     size,

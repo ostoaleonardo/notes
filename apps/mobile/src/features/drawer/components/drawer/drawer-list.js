@@ -3,7 +3,7 @@ import { FlatList, StyleSheet } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { DRAWER_LIST_WINDOW } from '@/shared/constants/drawer-views'
-import { SPACING } from '@/shared/constants/theme'
+import { SPACING } from '@notes/shared/constants/theme'
 
 const getRowId = (row) => row.id
 

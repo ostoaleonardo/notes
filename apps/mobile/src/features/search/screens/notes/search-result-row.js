@@ -11,8 +11,8 @@ import { getSearchText } from '@/features/search/utils/search-text'
 import { makeEntity } from '@/shared/utils/connection-entity'
 
 import { CONNECTION_TYPES } from '@/shared/constants/connections'
-import { SPACING } from '@/shared/constants/theme'
-import { TINT } from '@/ui/tokens/transparent'
+import { SPACING } from '@notes/shared/constants/theme'
+import { TINT } from '@notes/shared/tokens/transparent'
 
 export const SearchResultRow = memo(({
     note,

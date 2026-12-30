@@ -1,14 +1,14 @@
 import { render } from '@testing-library/react-native'
 
 import { ErrorBoundary } from '../error-boundary'
-import { THEMES } from '@/shared/constants/themes'
+import { THEMES } from '@notes/shared/constants/themes'
 
 let mockTheme = null
 
 jest.mock('react-i18next', () => ({
     useTranslation: () => ({ t: (key) => key })
 }))
-jest.mock('@/shared/utils/log-error', () => ({
+jest.mock('@notes/shared/utils/log-error', () => ({
     logError: jest.fn()
 }))
 jest.mock('@/ui/message-screen', () => ({

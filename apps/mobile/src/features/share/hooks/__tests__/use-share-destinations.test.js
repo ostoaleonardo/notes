@@ -1,7 +1,7 @@
 import { act, renderHook } from '@testing-library/react-native'
 
 import { useShareDestinations } from '../use-share-destinations'
-import { logError } from '@/shared/utils/log-error'
+import { logError } from '@notes/shared/utils/log-error'
 import { pushOnce } from '@/shared/utils/navigation'
 import { getEditorPath } from '@/shared/utils/editor-path'
 
@@ -24,7 +24,7 @@ jest.mock('@/shared/utils/note-body', () => ({
 jest.mock('@/shared/utils/navigation', () => ({
     pushOnce: jest.fn()
 }))
-jest.mock('@/shared/utils/log-error', () => ({
+jest.mock('@notes/shared/utils/log-error', () => ({
     logError: jest.fn()
 }))
 

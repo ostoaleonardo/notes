@@ -1,16 +1,16 @@
 import { useEffect, useState } from 'react'
 
-import { useLatestRef } from '@/ui/hooks/use-latest-ref'
+import { useLatestRef } from '@notes/shared/hooks/use-latest-ref'
 import { perfMark } from '../utils/perf-mark'
 import { sameReadIndex } from '../utils/read-index'
 import { loadReadIndex } from '../utils/read-index-cache'
 import { useFileStorage } from '@/shared/hooks/use-file-storage'
-import { logError } from '@/shared/utils/log-error'
+import { logError } from '@notes/shared/utils/log-error'
 
-import { LOG_MESSAGES } from '@/shared/constants/log-messages'
-import { PERF_MARK_READ_INDEX_READY } from '@/features/editor/shared/constants/perf-marks'
+import { LOG_MESSAGES } from '@notes/shared/constants/log-messages'
+import { PERF_MARK_READ_INDEX_READY } from '@notes/editor/shared/constants/perf-marks'
 import { VIRTUAL_READ_MIN_CHARS } from '../constants/virtual-read'
-import { NO_READ_INDEX_VERSION } from '@/features/editor/shared/constants/read-text'
+import { NO_READ_INDEX_VERSION } from '@notes/editor/shared/constants/read-text'
 
 const IDLE = { index: null, document: null, version: NO_READ_INDEX_VERSION, failed: false }
 

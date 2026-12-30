@@ -1,17 +1,17 @@
-import { fontFacesCss } from '@/features/editor/shared/markdown-dom-fonts'
-import { buildPreviewCss } from '@/features/editor/shared/markdown-dom-preview-css'
-import { renderMarkdownRaw } from '@/features/editor/shared/markdown-dom-render-html'
+import { fontFacesCss } from '@notes/editor/shared/markdown-dom-fonts'
+import { buildPreviewCss } from '@notes/editor/shared/markdown-dom-preview-css'
+import { renderMarkdownRaw } from '@notes/editor/shared/markdown-dom-render-html'
 import { resolveEmbeds } from '@/features/editor/native/utils/embeds'
-import { replaceLocalImageUrls } from '@/features/editor/shared/utils/local-images'
+import { replaceLocalImageUrls } from '@notes/editor/shared/utils/local-images'
 import { sanitizeHtml } from '@/features/editor/native/utils/sanitize-html'
-import { escapeHtml, unwrapWikiLinks } from '@/shared/utils/wiki-links'
-import { bodyOf } from '@/shared/utils/note-body-of'
+import { escapeHtml, unwrapWikiLinks } from '@notes/shared/utils/wiki-links'
+import { bodyOf } from '@notes/shared/utils/note-body-of'
 
-import { COLORS, THEMES } from '@/shared/constants/themes'
-import { FONTS } from '@/shared/constants/theme'
+import { COLORS, THEMES } from '@notes/shared/constants/themes'
+import { FONTS } from '@notes/shared/constants/theme'
 import { DEFAULT_HEADING_FONT } from '@/shared/constants/heading-fonts'
 import { getHeadingFontFamily, toCssHeadingFamily } from '@/shared/utils/heading-font'
-import { fillTemplate } from '@/shared/utils/fill-template'
+import { fillTemplate } from '@notes/shared/utils/fill-template'
 import {
     EXPORT_CONTENT_SECURITY_POLICY,
     EXPORT_DOCUMENT_TEMPLATE,

@@ -10,7 +10,7 @@ import { useMenuAction } from '@/shared/hooks/use-menu-action'
 import { SortByAlpha } from '@/icons/sort-by-alpha'
 
 import { NOTE_SORT_LABELS } from '@/shared/constants/note-sort'
-import { TEST_IDS } from '@/shared/constants/test-ids'
+import { TEST_IDS } from '@notes/shared/constants/test-ids'
 import { getMenuItemTestId } from '@/ui/utils/test-ids'
 
 const SORT_OPTIONS = Object.keys(NOTE_SORT_LABELS)

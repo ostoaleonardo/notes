@@ -14,7 +14,7 @@ import { Delete } from '@/icons/delete'
 import { Edit } from '@/icons/edit'
 import { MoreVert } from '@/icons/more-vert'
 import { getMenuItemTestId } from '@/ui/utils/test-ids'
-import { TEST_IDS } from '@/shared/constants/test-ids'
+import { TEST_IDS } from '@notes/shared/constants/test-ids'
 
 export const RepositoryMenu = memo(({
     onRename,

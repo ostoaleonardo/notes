@@ -1,6 +1,6 @@
 import { useContext, useMemo, useState } from 'react'
 
-import { useLatestRef } from '@/ui/hooks/use-latest-ref'
+import { useLatestRef } from '@notes/shared/hooks/use-latest-ref'
 import { useFileStorage } from './use-file-storage'
 import { useFolders } from './use-folders'
 import { useSetting } from './use-setting'

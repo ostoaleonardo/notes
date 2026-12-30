@@ -1,7 +1,7 @@
 import { renderHook } from '@testing-library/react-native'
 
 import { useWelcomeNote } from '../use-welcome-note'
-import { parseFrontmatter } from '@/shared/utils/frontmatter'
+import { parseFrontmatter } from '@notes/shared/utils/frontmatter'
 import { STORAGE_KEYS } from '@/shared/constants/storage-keys'
 import { STORAGE_BOOLEAN } from '@/shared/constants/storage-values'
 

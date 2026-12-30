@@ -1,5 +1,5 @@
 import { buildTableLabels } from '../table-labels'
-import { TABLE_ACTIONS, TABLE_AXES, TABLE_MENU_GROUPS } from '@/features/editor/shared/constants/table'
+import { TABLE_ACTIONS, TABLE_AXES, TABLE_MENU_GROUPS } from '@notes/editor/shared/constants/table'
 
 describe('build table labels', () => {
     const t = (key) => `label:${key}`

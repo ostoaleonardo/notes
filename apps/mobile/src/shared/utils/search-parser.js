@@ -1,6 +1,6 @@
 import { repositoryEngine } from '@/shared/utils/repository-engine'
 
-import { LEADING_HASH_PATTERN } from '@/shared/constants/markdown-patterns'
+import { LEADING_HASH_PATTERN } from '@notes/shared/constants/markdown-patterns'
 
 export const parseSearchQuery = (query) => JSON.parse(repositoryEngine.parseSearchQuery(query))
 

@@ -10,12 +10,12 @@ import { findFileByTarget } from '@/shared/utils/attachments'
 import { getEditorPath } from '@/shared/utils/editor-path'
 import { resolveLinkPress } from '@/features/editor/native/utils/link-press'
 import { pushOnce } from '@/shared/utils/navigation'
-import { logError } from '@/shared/utils/log-error'
+import { logError } from '@notes/shared/utils/log-error'
 import { showSnackbar } from '@/ui/snackbar/snackbar-host'
 
 import { LINK_TYPES } from '@/features/editor/native/constants/link-types'
 import { ROUTES } from '@/shared/constants/routes'
-import { LOG_MESSAGES } from '@/shared/constants/log-messages'
+import { LOG_MESSAGES } from '@notes/shared/constants/log-messages'
 
 export function useEditorLinkHandlers({ id, onTagPress, onJumpToAnchor }) {
     const { t } = useTranslation()

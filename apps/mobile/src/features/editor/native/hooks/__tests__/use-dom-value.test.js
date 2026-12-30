@@ -2,7 +2,7 @@ import { act, renderHook } from '@testing-library/react-native'
 
 import { useDomValue } from '../use-dom-value'
 
-import { DOM_EMITTED_VALUES_LIMIT } from '@/features/editor/dom/constants/editor-sync'
+import { DOM_EMITTED_VALUES_LIMIT } from '@notes/editor/dom/constants/editor-sync'
 
 const setup = async (initial = 'start') => {
     const onChangeText = jest.fn()

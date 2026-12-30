@@ -6,7 +6,7 @@ import { Typography } from '@/ui/typography'
 import { useAnimatedBorderRadius } from '@/features/settings/hooks/use-animated-border-radius'
 
 import { COLOR_OPTION } from '@/shared/constants/components'
-import { OPACITY, RADIUS, SPACING } from '@/shared/constants/theme'
+import { OPACITY, RADIUS, SPACING } from '@notes/shared/constants/theme'
 
 export const SwatchOption = ({
     active,

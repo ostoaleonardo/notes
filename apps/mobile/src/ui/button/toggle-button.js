@@ -12,7 +12,7 @@ import { getControlBackground } from '@/ui/utils/control-background'
 
 import { CONTROL_SIZE, HIT_SLOP, ICON_TOGGLE } from '@/ui/tokens/components'
 import { GROUP_AXES } from '@/ui/tokens/group-position'
-import { OPACITY } from '@/ui/tokens/theme'
+import { OPACITY } from '@notes/shared/tokens/theme'
 import { Touchable } from '@/ui/touchable'
 
 export const ToggleButton = ({

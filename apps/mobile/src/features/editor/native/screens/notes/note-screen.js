@@ -23,11 +23,11 @@ import { useFileStorage } from '@/shared/hooks/use-file-storage'
 import { loadFailureKey } from '@/shared/utils/load-failure-key'
 import { linkIndex } from '@/shared/utils/link-index'
 import { isDraftSaved, toDraft, toSavedSnapshot } from '@/shared/utils/note-draft'
-import { logError } from '@/shared/utils/log-error'
+import { logError } from '@notes/shared/utils/log-error'
 
-import { ANCHOR_PARAM } from '@/shared/constants/block-refs'
+import { ANCHOR_PARAM } from '@notes/shared/constants/block-refs'
 import { ROUTES } from '@/shared/constants/routes'
-import { LOG_MESSAGES } from '@/shared/constants/log-messages'
+import { LOG_MESSAGES } from '@notes/shared/constants/log-messages'
 
 export const NoteScreen = () => {
     const { t } = useTranslation()

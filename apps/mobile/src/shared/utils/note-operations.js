@@ -1,14 +1,14 @@
-import { logError } from '@/shared/utils/log-error'
+import { logError } from '@notes/shared/utils/log-error'
 import { joinPath } from '@/shared/utils/note-path'
 import { composeNoteFile } from '@/shared/utils/note-file-content'
 import { toNoteParts, fromNoteParts } from '@/shared/utils/note-parts'
 import { renameLinksInBodies } from '@/shared/utils/link-rewrite'
 import { noteBodies } from '@/shared/utils/note-body'
-import { bodyOf } from '@/shared/utils/note-body-of'
+import { bodyOf } from '@notes/shared/utils/note-body-of'
 import { getVersionLocation } from '@/shared/utils/note-version-location'
 
 import { DUPLICATE_TITLE_ERROR, MOVE_STATUS, PLAN_STATUS } from '@/shared/constants/note-errors'
-import { LOG_MESSAGES } from '@/shared/constants/log-messages'
+import { LOG_MESSAGES } from '@notes/shared/constants/log-messages'
 
 
 export const buildFileContent = (note, body = note.note) => composeNoteFile(note, body)

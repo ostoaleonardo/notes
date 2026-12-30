@@ -5,7 +5,7 @@ import {
     getTextFieldColors
 } from '../compose-colors'
 
-import { TINT, TRANSPARENT } from '@/ui/tokens/transparent'
+import { TINT, TRANSPARENT } from '@notes/shared/tokens/transparent'
 
 const colors = {
     tertiary: '#f0f2f1',

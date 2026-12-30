@@ -3,7 +3,7 @@ import { act, renderHook } from '@testing-library/react-native'
 
 import { useEditorLinkHandlers } from '../use-editor-link-handlers'
 import { pushOnce } from '@/shared/utils/navigation'
-import { logError } from '@/shared/utils/log-error'
+import { logError } from '@notes/shared/utils/log-error'
 import { showSnackbar } from '@/ui/snackbar/snackbar-host'
 import { LINK_TYPES } from '@/features/editor/native/constants/link-types'
 import { ROUTES } from '@/shared/constants/routes'
@@ -33,7 +33,7 @@ jest.mock('@/features/editor/native/utils/link-press', () => ({
 jest.mock('@/shared/utils/navigation', () => ({
     pushOnce: jest.fn()
 }))
-jest.mock('@/shared/utils/log-error', () => ({ logError: jest.fn() }))
+jest.mock('@notes/shared/utils/log-error', () => ({ logError: jest.fn() }))
 jest.mock('@/ui/snackbar/snackbar-host', () => ({
     showSnackbar: jest.fn()
 }))

@@ -6,7 +6,7 @@ import { getCornerRadii } from '@/ui/utils/group-position'
 
 import { GRID_ITEM } from '@/ui/tokens/components'
 import { GROUP_AXES } from '@/ui/tokens/group-position'
-import { TINT } from '@/ui/tokens/transparent'
+import { TINT } from '@notes/shared/tokens/transparent'
 
 export const useGridItemStyle = (active) => {
     const { colors } = useTheme()

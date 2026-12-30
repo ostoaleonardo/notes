@@ -7,7 +7,7 @@ import { ComposeContext, ComposeHost } from '@/ui/compose-context'
 import { MenuGroupContext } from '@/ui/context/menu-group-context'
 
 import { MENU_ALIGN } from '@/ui/tokens/components'
-import { SPACING } from '@/ui/tokens/theme'
+import { SPACING } from '@notes/shared/tokens/theme'
 
 const gapModifiers = [height(SPACING.xxxs)]
 

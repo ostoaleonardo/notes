@@ -6,7 +6,7 @@ import {
     getStackedCorners
 } from '../group-position'
 import { GROUP_AXES } from '@/ui/tokens/group-position'
-import { RADIUS } from '@/ui/tokens/theme'
+import { RADIUS } from '@notes/shared/tokens/theme'
 
 describe('position of an item in a group', () => {
     test('is only when the group has a single item', () => {

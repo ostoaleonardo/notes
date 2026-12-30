@@ -11,7 +11,7 @@ import { useLanguage } from '@/shared/hooks/use-language'
 import { getFormattedDate } from '@/shared/utils/formatted-date'
 import { clearVersionHistorySession, getVersionHistorySession } from '@/shared/utils/version-history-session'
 
-import { SPACING } from '@/shared/constants/theme'
+import { SPACING } from '@notes/shared/constants/theme'
 
 export const VersionHistoryScreen = () => {
     const { t } = useTranslation()

@@ -16,9 +16,9 @@ import { EditNote } from '@/icons/edit-note'
 import { Notes } from '@/icons/notes'
 import { Search } from '@/icons/search'
 
-import { EDITOR_MODES } from '@/shared/constants/editor-modes'
+import { EDITOR_MODES } from '@notes/shared/constants/editor-modes'
 import { TEMPLATE_SCOPE } from '@/shared/constants/toolbar'
-import { TEST_IDS } from '@/shared/constants/test-ids'
+import { TEST_IDS } from '@notes/shared/constants/test-ids'
 import { getMenuItemTestId } from '@/ui/utils/test-ids'
 
 export const MarkdownModeToggle = ({

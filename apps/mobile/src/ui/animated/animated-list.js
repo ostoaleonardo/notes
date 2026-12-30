@@ -3,7 +3,7 @@ import Animated, { LinearTransition } from 'react-native-reanimated'
 
 import { ListEmptyLabel } from '@/ui/list-empty-label'
 
-import { SPACING } from '@/ui/tokens/theme'
+import { SPACING } from '@notes/shared/tokens/theme'
 
 export const AnimatedList = ({
     emptyLabel,

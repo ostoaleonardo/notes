@@ -5,7 +5,7 @@ import { getGridFillers } from './grid-rows'
 
 import { GroupPositionContext } from '@/ui/context/group-position-context'
 
-import { SPACING } from '@/ui/tokens/theme'
+import { SPACING } from '@notes/shared/tokens/theme'
 
 export const GroupedGridRow = ({ row, position, columns }) => (
     <GroupPositionContext.Provider value={position}>

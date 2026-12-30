@@ -1,5 +1,5 @@
 import { BADGE } from './components'
-import { ICON_SIZE, SPACING } from './theme'
+import { ICON_SIZE, SPACING } from '@notes/shared/constants/theme'
 
 export const CONNECTION_TYPES = {
     ROOT: 'root',

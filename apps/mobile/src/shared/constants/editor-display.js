@@ -1,6 +1,6 @@
 import { SETTING_KEYS } from '@/shared/constants/setting-keys'
-import { STATE_FILES } from '@/shared/constants/repository-state'
-import { defaultOf } from '@/shared/constants/state-schema-values'
+import { STATE_FILES } from '@notes/shared/constants/repository-state'
+import { defaultOf } from '@notes/shared/constants/state-schema-values'
 
 export const EDITOR_FONT_SIZES = {
     small: 12,

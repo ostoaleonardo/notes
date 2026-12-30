@@ -2,7 +2,7 @@ import { StyleSheet, View } from 'react-native'
 
 import { PositionGroup } from './position-group'
 import { Typography } from './typography'
-import { SPACING, OPACITY } from '@/ui/tokens/theme'
+import { SPACING, OPACITY } from '@notes/shared/tokens/theme'
 
 export const Section = ({
     title,

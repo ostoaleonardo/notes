@@ -9,8 +9,8 @@ import { useTheme } from '@/ui/hooks/use-theme'
 
 import { DIALOG } from '@/ui/tokens/components'
 import { UI_TEST_IDS } from '@/ui/tokens/test-ids'
-import { FONTS, TYPOGRAPHY_SIZE_VARIANTS, SPACING } from '@/ui/tokens/theme'
-import { TINT } from '@/ui/tokens/transparent'
+import { FONTS, TYPOGRAPHY_SIZE_VARIANTS, SPACING } from '@notes/shared/tokens/theme'
+import { TINT } from '@notes/shared/tokens/transparent'
 
 const noop = () => {}
 

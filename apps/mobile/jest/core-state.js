@@ -1,4 +1,4 @@
-const schema = require('../src/shared/constants/state-schema.json')
+const schema = require('@notes/shared/constants/state-schema.json')
 
 const { recentNotes: RECENT_NOTES_LIMIT, recentSearches: RECENT_SEARCHES_LIMIT } = schema.limits
 const DRAWER = schema['drawer.json']

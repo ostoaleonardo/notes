@@ -3,7 +3,7 @@
   "workspaces": {
     ".": {
       "entry": [],
-      "project": []
+      "project": ["*.js"]
     },
     "apps/mobile": {
       "entry": [
@@ -30,6 +30,16 @@
         "expo-updates"
       ]
     },
-    "packages/*": {}
+    "packages/repository-engine": {},
+    "packages/editor": {
+      "entry": ["**/__tests__/**/*.test.js", "**/dom-tests/**/*.test.js", "**/__perf__/*.perf.js"],
+      "project": ["**/*.js"],
+      "ignoreDependencies": ["@testing-library/react-native"]
+    },
+    "packages/shared": {
+      "entry": ["**/__tests__/**/*.test.js"],
+      "project": ["**/*.js"],
+      "ignoreDependencies": ["@testing-library/react-native"]
+    }
   }
 }

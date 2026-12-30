@@ -1,9 +1,9 @@
 import { useEffect, useEffectEvent } from 'react'
 
 import { useStorage } from './use-storage'
-import { logError } from '@/shared/utils/log-error'
+import { logError } from '@notes/shared/utils/log-error'
 
-import { LOG_MESSAGES } from '@/shared/constants/log-messages'
+import { LOG_MESSAGES } from '@notes/shared/constants/log-messages'
 
 export function useStorageEffect(key, onValue) {
     const { getItem } = useStorage()

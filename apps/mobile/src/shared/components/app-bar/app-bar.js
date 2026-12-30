@@ -12,7 +12,7 @@ import { Menu } from '@/icons/menu'
 
 import { ROUTES } from '@/shared/constants/routes'
 import { NAVIGATION_PHASES } from '@/shared/constants/navigation-phase'
-import { TEST_IDS } from '@/shared/constants/test-ids'
+import { TEST_IDS } from '@notes/shared/constants/test-ids'
 import { DRAWER_ACTIONS } from '@/shared/constants/drawer-views'
 import { APP_BAR_MODES } from '@/shared/constants/app-bar'
 

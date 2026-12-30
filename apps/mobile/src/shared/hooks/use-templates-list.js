@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react'
 
-import { useMemoByDeps } from './use-memo-by-deps'
+import { useMemoByDeps } from '@notes/shared/hooks/use-memo-by-deps'
 import { useTemplates } from './use-templates'
 import { subscribeTemplatesChanged } from '@/shared/utils/templates-events'
-import { logError } from '@/shared/utils/log-error'
-import { LOG_MESSAGES } from '@/shared/constants/log-messages'
+import { logError } from '@notes/shared/utils/log-error'
+import { LOG_MESSAGES } from '@notes/shared/constants/log-messages'
 
 export function useTemplatesList(deps = [], { immediate = true } = {}) {
     const { listTemplates, listTemplateFolders } = useTemplates()

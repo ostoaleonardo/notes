@@ -1,6 +1,6 @@
 import { useCallback } from 'react'
 
-import { useLatestRef } from '@/ui/hooks/use-latest-ref'
+import { useLatestRef } from '@notes/shared/hooks/use-latest-ref'
 
 export const useStableCallback = (callback) => {
     const ref = useLatestRef(callback)

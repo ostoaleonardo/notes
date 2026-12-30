@@ -7,7 +7,7 @@ import { FilledButton } from '@/ui/button/filled-button'
 import { OutlinedButton } from '@/ui/button/outlined-button'
 import { TextButton } from '@/ui/button/text-button'
 
-import { SPACING } from '@/shared/constants/theme'
+import { SPACING } from '@notes/shared/constants/theme'
 
 export const RenameLinksDialog = ({
     visible,

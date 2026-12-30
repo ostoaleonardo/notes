@@ -3,10 +3,10 @@ import { useCallback, useEffect, useReducer, useState } from 'react'
 import { connectionQueries } from '@/shared/utils/connection-engine'
 import { ROOT_ENTITY, resolveTrail } from '@/shared/utils/connection-entity'
 import { INITIAL_FOCUS_STATE, focusReducer } from '@/shared/utils/focus-state'
-import { logError } from '@/shared/utils/log-error'
+import { logError } from '@notes/shared/utils/log-error'
 
 import { FOCUS, FOCUS_ACTIONS } from '@/shared/constants/connections'
-import { LOG_MESSAGES } from '@/shared/constants/log-messages'
+import { LOG_MESSAGES } from '@notes/shared/constants/log-messages'
 
 const INITIAL_VIEW = { trail: [ROOT_ENTITY], items: [], total: 0, page: 0, ready: false }
 

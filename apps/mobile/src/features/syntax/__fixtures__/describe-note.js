@@ -1,9 +1,9 @@
 import { extractWikiLinkTexts } from '@/shared/utils/note-links'
-import { findInlineTags } from '@/shared/utils/inline-tags'
-import { findHeadings } from '@/shared/utils/headings'
-import { findAllBlocks } from '@/features/editor/shared/utils/block-refs'
+import { findInlineTags } from '@notes/shared/utils/inline-tags'
+import { findHeadings } from '@notes/shared/utils/headings'
+import { findAllBlocks } from '@notes/editor/shared/utils/block-refs'
 import { extractEmbedImageNames } from '@/features/editor/native/utils/embeds'
-import { extractProperties, parseFrontmatter, readFrontmatterTags } from '@/shared/utils/frontmatter'
+import { extractProperties, parseFrontmatter, readFrontmatterTags } from '@notes/shared/utils/frontmatter'
 
 const describeMetadata = (text) => {
     const { frontmatter, error, rawFrontmatter } = parseFrontmatter(text)

@@ -5,8 +5,8 @@ import { fillMaxHeight } from '@expo/ui/jetpack-compose/modifiers'
 import { ComposeHost } from '@/ui/compose-context'
 import { useTheme } from '@/ui/hooks/use-theme'
 
-import { BORDER_WIDTH } from '@/ui/tokens/theme'
-import { TINT } from '@/ui/tokens/transparent'
+import { BORDER_WIDTH } from '@notes/shared/tokens/theme'
+import { TINT } from '@notes/shared/tokens/transparent'
 
 export const VerticalDivider = ({ length, style }) => {
     const { colors } = useTheme()

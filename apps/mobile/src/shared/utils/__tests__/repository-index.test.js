@@ -1,7 +1,7 @@
 import { createRepositoryIndexSync } from '../repository-index'
-import { logError } from '../log-error'
+import { logError } from '@notes/shared/utils/log-error'
 
-jest.mock('../log-error', () => ({
+jest.mock('@notes/shared/utils/log-error', () => ({
     logError: jest.fn()
 }))
 

@@ -9,7 +9,7 @@ import { saveTemplate } from '@/shared/utils/save-template'
 import { readImportFile } from '@/shared/utils/import-source'
 import { notifyTemplatesChanged } from '@/shared/utils/templates-events'
 
-import { TEMPLATE_FILE_EXTENSION_PATTERN } from '@/shared/constants/markdown-patterns'
+import { TEMPLATE_FILE_EXTENSION_PATTERN } from '@notes/shared/constants/markdown-patterns'
 
 const collectTemplateTree = async (repositoryId, dir, withContent, deps) => {
     const folderPath = templatesFolderOf(dir)

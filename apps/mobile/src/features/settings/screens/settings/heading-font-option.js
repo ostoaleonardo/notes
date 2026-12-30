@@ -11,8 +11,8 @@ import {
     HEADING_FONT_PREVIEW,
     HEADING_FONT_TRANSLATION_KEY
 } from '@/shared/constants/heading-fonts'
-import { SPACING } from '@/shared/constants/theme'
-import { TEST_IDS } from '@/shared/constants/test-ids'
+import { SPACING } from '@notes/shared/constants/theme'
+import { TEST_IDS } from '@notes/shared/constants/test-ids'
 
 export const HeadingFontOption = () => {
     const { t } = useTranslation()

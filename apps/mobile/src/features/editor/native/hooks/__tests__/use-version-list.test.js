@@ -15,7 +15,7 @@ jest.mock('@/shared/hooks/use-note-versions', () => ({
     useNoteVersions: () => ({ getVersions: mockGetVersions })
 }))
 
-jest.mock('@/shared/utils/log-error', () => ({ logError: jest.fn() }))
+jest.mock('@notes/shared/utils/log-error', () => ({ logError: jest.fn() }))
 
 const LOCATION = {
     repositoryId: 'uri',

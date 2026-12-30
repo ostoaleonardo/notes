@@ -18,13 +18,13 @@ import { useTemplates } from '@/shared/hooks/use-templates'
 import { useUtils } from '@/shared/hooks/use-utils'
 import { getRecentIds } from '@/shared/utils/recent-ids'
 import { pushOnce } from '@/shared/utils/navigation'
-import { logError } from '@/shared/utils/log-error'
+import { logError } from '@notes/shared/utils/log-error'
 import { takeOnce } from '@/shared/utils/startup-session'
 
 import { ROUTES } from '@/shared/constants/routes'
 import { APP_BAR_MODES } from '@/shared/constants/app-bar'
 import { APP_NAME, APP_NAME_PRO_SUFFIX } from '@/shared/constants/app-name'
-import { LOG_MESSAGES } from '@/shared/constants/log-messages'
+import { LOG_MESSAGES } from '@notes/shared/constants/log-messages'
 import { STARTUP_STEPS } from '@/shared/constants/startup-steps'
 
 export const HomeScreen = () => {

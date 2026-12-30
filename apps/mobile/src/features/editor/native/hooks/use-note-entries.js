@@ -2,7 +2,7 @@ import { useDeferredValue, useMemo } from 'react'
 
 import { useNotes } from '@/shared/hooks/use-notes'
 import { useStableBy } from '@/shared/hooks/use-stable-by'
-import { areNoteEntriesEqual, buildNoteEntries } from '@/features/editor/shared/utils/note-entries'
+import { areNoteEntriesEqual, buildNoteEntries } from '@notes/editor/shared/utils/note-entries'
 
 export function useNoteEntries() {
     const { notes, folderPathByNote } = useNotes()

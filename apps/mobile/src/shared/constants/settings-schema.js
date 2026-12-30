@@ -1,6 +1,6 @@
 import { EDITOR_DISPLAY_OPTIONS } from '@/shared/constants/editor-display'
 import { SETTING_KEYS } from '@/shared/constants/setting-keys'
-import { STATE_FILES } from '@/shared/constants/repository-state'
+import { STATE_FILES } from '@notes/shared/constants/repository-state'
 
 const define = (file, field) => ({ file, field })
 

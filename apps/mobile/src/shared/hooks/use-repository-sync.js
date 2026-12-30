@@ -1,7 +1,7 @@
 import { useCallback } from 'react'
 import { ROOT_FOLDER_PATH } from '@/shared/utils/folder-paths'
 
-import { useLatestRef } from '@/ui/hooks/use-latest-ref'
+import { useLatestRef } from '@notes/shared/hooks/use-latest-ref'
 
 const scanRepository = async (repository, { folderExists, scanFolderEntries }) => {
     if (!folderExists(repository.id, ROOT_FOLDER_PATH)) return null

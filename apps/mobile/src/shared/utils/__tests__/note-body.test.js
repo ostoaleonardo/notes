@@ -1,5 +1,5 @@
 import { NoteUnreadableError, createNoteBodyLoader } from '../note-body'
-import { bodyOf, splitBody } from '../note-body-of'
+import { bodyOf, splitBody } from '@notes/shared/utils/note-body-of'
 
 jest.mock('@notes/repository-engine', () => ({ __esModule: true, default: {} }))
 

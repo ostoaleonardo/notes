@@ -1,5 +1,5 @@
-import { defaultOf } from '@/shared/constants/state-schema-values'
-import { STATE_FILES } from '@/shared/constants/repository-state'
+import { defaultOf } from '@notes/shared/constants/state-schema-values'
+import { STATE_FILES } from '@notes/shared/constants/repository-state'
 
 const fromDailyNotes = (field) => defaultOf(STATE_FILES.DAILY_NOTES, field)
 

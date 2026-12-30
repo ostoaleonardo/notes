@@ -4,7 +4,7 @@ import * as Sharing from 'expo-sharing'
 
 import { useOpenFile } from '../use-open-file'
 import { showSnackbar } from '@/ui/snackbar/snackbar-host'
-import { FILE_KINDS } from '@/shared/constants/file-types'
+import { FILE_KINDS } from '@notes/shared/constants/file-types'
 import { ROUTES } from '@/shared/constants/routes'
 
 const mockCopy = jest.fn()

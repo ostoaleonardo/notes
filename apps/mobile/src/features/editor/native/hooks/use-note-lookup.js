@@ -5,7 +5,7 @@ import { useFolders } from '@/shared/hooks/use-folders'
 import { useNotes } from '@/shared/hooks/use-notes'
 import { useNoteEntries } from './use-note-entries'
 import { useStableCallback } from './use-stable-callback'
-import { searchNoteEntries } from '@/features/editor/shared/utils/note-entries'
+import { searchNoteEntries } from '@notes/editor/shared/utils/note-entries'
 import { resolveLinkDetails, resolveLinkTargets } from '@/features/editor/native/utils/note-link-lookup'
 
 export function useNoteLookup(selfId) {

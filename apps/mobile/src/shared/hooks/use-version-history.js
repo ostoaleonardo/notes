@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useEffectEvent } from 'react'
 
-import { useLatestRef } from '@/ui/hooks/use-latest-ref'
+import { useLatestRef } from '@notes/shared/hooks/use-latest-ref'
 import { useNoteVersions } from './use-note-versions'
 import { useSettings } from './use-settings'
 import { historySettingsFrom } from '@/shared/utils/history-settings'
 import { openVersionHistory } from '@/shared/utils/version-history-session'
 import { attempt } from '@/shared/utils/attempt'
 import { VERSION_UNMOUNT_COMMIT_DELAY } from '@/shared/constants/default-values'
-import { LOG_MESSAGES } from '@/shared/constants/log-messages'
+import { LOG_MESSAGES } from '@notes/shared/constants/log-messages'
 
 export function useVersionHistory({ location, latestContent, onRestore }) {
     const { commitVersion } = useNoteVersions()

@@ -6,7 +6,7 @@ import { toGridRows } from './grid-rows'
 
 import { getGroupPosition } from '@/ui/utils/group-position'
 
-import { SPACING } from '@/ui/tokens/theme'
+import { SPACING } from '@notes/shared/tokens/theme'
 
 export const GroupedGrid = ({ items, columns, style }) => {
     const rows = useMemo(() => toGridRows(items, columns), [items, columns])

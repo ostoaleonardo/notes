@@ -2,7 +2,7 @@ import { useContext } from 'react'
 import { act, renderHook, waitFor } from '@testing-library/react-native'
 
 import { ThemeContext, ThemeProvider } from '../theme-context'
-import { ACCENT_COLORS } from '@/shared/constants/themes'
+import { ACCENT_COLORS } from '@notes/shared/constants/themes'
 import { FREE_ACCENT, THEME_MODES } from '@/shared/constants/theme-options'
 import { SETTING_KEYS } from '@/shared/constants/setting-keys'
 

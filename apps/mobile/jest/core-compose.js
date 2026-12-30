@@ -3,8 +3,8 @@ const {
     extractProperties,
     parseFrontmatter,
     readFrontmatterTags
-} = require('@/shared/utils/frontmatter')
-const { FRONTMATTER_REGEX } = require('@/shared/constants/markdown-patterns')
+} = require('@notes/shared/utils/frontmatter')
+const { FRONTMATTER_REGEX } = require('@notes/shared/constants/markdown-patterns')
 
 const isEmptyFrontmatter = ({ tags, properties, invalidFrontmatter }) => (
     invalidFrontmatter == null &&

@@ -3,7 +3,7 @@ import { showSnackbar } from '@/ui/snackbar/snackbar-host'
 import { runImport } from '../run-import'
 
 jest.mock('@/ui/snackbar/snackbar-host', () => ({ showSnackbar: jest.fn() }))
-jest.mock('@/shared/utils/log-error', () => ({ logError: jest.fn() }))
+jest.mock('@notes/shared/utils/log-error', () => ({ logError: jest.fn() }))
 
 const t = (key) => key
 

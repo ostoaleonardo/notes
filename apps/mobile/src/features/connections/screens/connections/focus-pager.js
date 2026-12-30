@@ -10,7 +10,7 @@ import { ArrowBack } from '@/icons/arrow-back'
 import { ArrowForward } from '@/icons/arrow-forward'
 
 import { FOCUS } from '@/shared/constants/connections'
-import { SPACING } from '@/shared/constants/theme'
+import { SPACING } from '@notes/shared/constants/theme'
 
 export const FocusPager = memo(({
     page,

@@ -1,14 +1,14 @@
 import MarkdownIt from 'markdown-it'
 
-import { COMMENT_MARKER, COMMENT_OR_CODE_PATTERN } from '@/features/editor/shared/constants/extra-marks'
-import { MARKDOWN_IT_TOKENS } from '@/features/editor/shared/constants/markdown-it-tokens'
+import { COMMENT_MARKER, COMMENT_OR_CODE_PATTERN } from '@notes/editor/shared/constants/extra-marks'
+import { MARKDOWN_IT_TOKENS } from '@notes/editor/shared/constants/markdown-it-tokens'
 import {
     NON_NEWLINE_PATTERN,
     TASK_CHECKED_MARK,
     TASK_CONTENT_PATTERN,
     TASK_LINE_PATTERN,
     TASK_UNCHECKED_MARK
-} from '@/shared/constants/tasks'
+} from '@notes/shared/constants/tasks'
 
 const md = new MarkdownIt({ html: true })
 

@@ -2,8 +2,8 @@ import { useMemo } from 'react'
 
 import { useTheme } from '@/ui/hooks/use-theme'
 
-import { FONTS } from '@/ui/tokens/theme'
-import { TRANSPARENT } from '@/ui/tokens/transparent'
+import { FONTS } from '@notes/shared/tokens/theme'
+import { TRANSPARENT } from '@notes/shared/tokens/transparent'
 
 const BORDER = { width: 0, color: TRANSPARENT.color }
 

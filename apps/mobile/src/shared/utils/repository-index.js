@@ -3,8 +3,8 @@ import { repositoryEngine } from '@/shared/utils/repository-engine'
 import { bootMark } from '@/shared/utils/boot-mark'
 
 import { BOOT_MARKS } from '@/shared/constants/boot-marks'
-import { LOG_MESSAGES } from '@/shared/constants/log-messages'
-import { logError } from '@/shared/utils/log-error'
+import { LOG_MESSAGES } from '@notes/shared/constants/log-messages'
+import { logError } from '@notes/shared/utils/log-error'
 
 const COUNTED_CHANGES = ['added', 'updated', 'removed']
 

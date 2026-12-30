@@ -20,7 +20,7 @@ import { Add } from '@/icons/add'
 import { OpenInNew } from '@/icons/open-in-new'
 
 import { CONNECTION_TYPES } from '@/shared/constants/connections'
-import { SPACING } from '@/shared/constants/theme'
+import { SPACING } from '@notes/shared/constants/theme'
 
 const { NOTE, FILE, MISSING } = CONNECTION_TYPES
 

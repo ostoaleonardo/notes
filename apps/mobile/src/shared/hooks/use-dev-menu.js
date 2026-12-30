@@ -32,8 +32,8 @@ import {
     PATH_SEPARATOR,
     TEMPLATES_FOLDER_NAME
 } from '@/shared/constants/file-storage'
-import { LOG_MESSAGES } from '@/shared/constants/log-messages'
-import { PINNED_TYPES, STATE_FILES } from '@/shared/constants/repository-state'
+import { LOG_MESSAGES } from '@notes/shared/constants/log-messages'
+import { PINNED_TYPES, STATE_FILES } from '@notes/shared/constants/repository-state'
 import {
     DEV_DATA_KINDS,
     DEV_TEST_PINNED_TITLES,
@@ -47,7 +47,7 @@ import { ROOT_FOLDER_PATH } from '@/shared/utils/folder-paths'
 import { templatesFolderOf } from '@/shared/utils/template-path'
 import { TEMPLATE_PATH_SEPARATOR } from '@/shared/constants/template-paths'
 
-const devData = require.context('../../dev-data', true, /\.(md|png|txt|pdf|wav|mp4)$/)
+const devData = require.context('../../../../../packages/dev-data', true, /\.(md|png|txt|pdf|wav|mp4)$/)
 
 const loadDevData = () => Promise.all(devData.keys().map(async (key) => {
     const entry = parseDevDataKey(key)

@@ -13,7 +13,7 @@ import { LinkOff } from '@/icons/link-off'
 import { Search } from '@/icons/search'
 
 import { BADGE } from '@/shared/constants/components'
-import { TEST_IDS } from '@/shared/constants/test-ids'
+import { TEST_IDS } from '@notes/shared/constants/test-ids'
 
 export const ConnectionsAppBar = memo(({
     pendingCount,

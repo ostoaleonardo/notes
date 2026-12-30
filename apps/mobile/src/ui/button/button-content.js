@@ -2,8 +2,8 @@ import { useMemo } from 'react'
 import { Box, LoadingIndicator, Text } from '@expo/ui/jetpack-compose'
 import { size } from '@expo/ui/jetpack-compose/modifiers'
 
-import { FONTS, FONT_SIZE, ICON_SIZE } from '@/ui/tokens/theme'
-import { TRANSPARENT } from '@/ui/tokens/transparent'
+import { FONTS, FONT_SIZE, ICON_SIZE } from '@notes/shared/tokens/theme'
+import { TRANSPARENT } from '@notes/shared/tokens/transparent'
 import { useTheme } from '@/ui/hooks/use-theme'
 
 export const ButtonContent = ({ children, loading }) => {

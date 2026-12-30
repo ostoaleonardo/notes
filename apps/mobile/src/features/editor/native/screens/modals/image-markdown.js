@@ -20,12 +20,12 @@ import { getCameraPermission, openImagePicker, requestCameraPermission } from '@
 import { Camera } from '@/icons/camera'
 import { Picture } from '@/icons/picture'
 
-import { RADIUS, SPACING } from '@/shared/constants/theme'
+import { RADIUS, SPACING } from '@notes/shared/constants/theme'
 import { IMAGE_SOURCES } from '@/shared/constants/image'
 import { PICKER_ERROR_CODES } from '@/shared/constants/picker-errors'
-import { LOG_MESSAGES } from '@/shared/constants/log-messages'
+import { LOG_MESSAGES } from '@notes/shared/constants/log-messages'
 import { INPUT_EXAMPLES } from '@/features/editor/native/constants/input-examples'
-import { logError } from '@/shared/utils/log-error'
+import { logError } from '@notes/shared/utils/log-error'
 import { attempt } from '@/shared/utils/attempt'
 
 const isPermissionRejected = (error) => error.code === PICKER_ERROR_CODES.PERMISSION_REJECTED

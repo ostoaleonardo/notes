@@ -6,10 +6,10 @@ import { useNoteVersions } from '@/shared/hooks/use-note-versions'
 import { planExternalSync, toSyncShape } from '@/shared/utils/external-note-sync'
 import { getVersionLocation } from '@/shared/utils/note-version-location'
 import { fromSavedSnapshot, toSavedSnapshot } from '@/shared/utils/note-draft'
-import { logError } from '@/shared/utils/log-error'
+import { logError } from '@notes/shared/utils/log-error'
 import { noteBodies } from '@/shared/utils/note-body'
 
-import { LOG_MESSAGES } from '@/shared/constants/log-messages'
+import { LOG_MESSAGES } from '@notes/shared/constants/log-messages'
 
 export const useExternalNoteSync = ({
     enabled,

@@ -13,7 +13,7 @@ import {
     MOCK_UNSAVED_NOTE
 } from '../__fixtures__/notes'
 import { NoteContext } from '@/shared/context/note-context'
-import { parseFrontmatter } from '@/shared/utils/frontmatter'
+import { parseFrontmatter } from '@notes/shared/utils/frontmatter'
 
 const { sanitizeFilename, uniqueFilename } = require('../../../../jest/core-names')
 const { buildNoteFileContent } = require('../../../../jest/core-compose')

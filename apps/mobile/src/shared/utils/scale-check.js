@@ -2,7 +2,7 @@ import { repositoryEngine } from '@/shared/utils/repository-engine'
 
 import { queryIndex } from '@/shared/utils/index-query'
 import { buildTagTree } from '@/shared/utils/drawer-tags'
-import { extractProperties, parseFrontmatter, readFrontmatterTags } from '@/shared/utils/frontmatter'
+import { extractProperties, parseFrontmatter, readFrontmatterTags } from '@notes/shared/utils/frontmatter'
 import { collectTags } from '@/shared/utils/note-tags'
 
 import { NOTE_FILE_EXTENSION } from '@/shared/constants/file-storage'

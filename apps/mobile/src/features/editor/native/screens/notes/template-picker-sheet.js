@@ -7,7 +7,7 @@ import { TonalButton } from '@/ui/button/tonal-button'
 import { ModalBottomSheet } from '@/ui/modal/modal-bottom-sheet'
 import { SheetActions } from '@/ui/modal/sheet-actions'
 import { SheetTitle } from '@/ui/modal/sheet-title'
-import { TEST_IDS } from '@/shared/constants/test-ids'
+import { TEST_IDS } from '@notes/shared/constants/test-ids'
 
 export const TemplatePickerSheet = memo(({
     sheet,

@@ -2,7 +2,7 @@ import { StyleSheet, View } from 'react-native'
 
 import { Typography } from '@/ui/typography'
 
-import { OPACITY } from '@/ui/tokens/theme'
+import { OPACITY } from '@notes/shared/tokens/theme'
 
 export const ListEmptyLabel = ({ label }) => (
     <View style={styles.empty}>

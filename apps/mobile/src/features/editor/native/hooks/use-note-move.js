@@ -6,7 +6,7 @@ import { showSnackbar } from '@/ui/snackbar/snackbar-host'
 import { attempt } from '@/shared/utils/attempt'
 
 import { DUPLICATE_TITLE_ERROR } from '@/shared/constants/note-errors'
-import { LOG_MESSAGES } from '@/shared/constants/log-messages'
+import { LOG_MESSAGES } from '@notes/shared/constants/log-messages'
 import { useSingleFlight } from '@/shared/hooks/use-single-flight'
 
 const isDuplicateTitle = (error) => error.code === DUPLICATE_TITLE_ERROR

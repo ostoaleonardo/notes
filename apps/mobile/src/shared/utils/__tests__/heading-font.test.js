@@ -5,7 +5,7 @@ import {
     toCssHeadingFamily
 } from '../heading-font'
 import { DEFAULT_HEADING_FONT, HEADING_FONT_KEYS } from '@/shared/constants/heading-fonts'
-import { FONTS } from '@/shared/constants/theme'
+import { FONTS } from '@notes/shared/constants/theme'
 
 describe('validate a heading font key', () => {
     test('accepts the available fonts', () => {

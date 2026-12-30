@@ -1,3 +1,3 @@
-import { TINT } from '@/ui/tokens/transparent'
+import { TINT } from '@notes/shared/tokens/transparent'
 
 export const getRippleColor = (colors) => colors.onBackground + TINT.ripple

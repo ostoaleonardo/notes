@@ -2,7 +2,7 @@ import { StyleSheet } from 'react-native'
 
 import { Typography } from '@/ui/typography'
 
-import { SPACING } from '@/ui/tokens/theme'
+import { SPACING } from '@notes/shared/tokens/theme'
 
 export const SheetTitle = ({ children }) => {
     return (

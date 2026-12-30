@@ -1,0 +1,13 @@
+{
+  "name": "@notes/shared",
+  "version": "0.0.0",
+  "private": true,
+  "dependencies": {
+    "@lezer/markdown": "^1.8.2",
+    "dompurify": "^3.5.0",
+    "js-yaml": "^5.5.1"
+  },
+  "peerDependencies": {
+    "react": "*"
+  }
+}

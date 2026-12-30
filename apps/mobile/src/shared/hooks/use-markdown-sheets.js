@@ -2,7 +2,7 @@ import { useCallback } from 'react'
 
 import { useBottomSheet } from './use-bottom-sheet'
 
-import { MARKDOWN_ACTIONS } from '@/shared/constants/markdown-actions'
+import { MARKDOWN_ACTIONS } from '@notes/shared/constants/markdown-actions'
 
 export function useMarkdownSheets(action) {
     const linkSheet = useBottomSheet()

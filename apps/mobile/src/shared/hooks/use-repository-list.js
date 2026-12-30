@@ -8,7 +8,7 @@ import { sanitizeFilename } from '@/shared/utils/note-filename'
 import { ROOT_FOLDER_PATH, isFolderWithin } from '@/shared/utils/folder-paths'
 import { REPOSITORY_RESULTS } from '@/shared/constants/repository-results'
 import { PICKER_ERROR_CODES } from '@/shared/constants/picker-errors'
-import { LOG_MESSAGES } from '@/shared/constants/log-messages'
+import { LOG_MESSAGES } from '@notes/shared/constants/log-messages'
 
 const isPickerCancelled = (error) => error.code === PICKER_ERROR_CODES.CANCELLED
 const isUnsupportedLocation = (error) => error.code === PICKER_ERROR_CODES.UNSUPPORTED_LOCATION

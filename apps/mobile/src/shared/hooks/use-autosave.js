@@ -1,15 +1,15 @@
 import { useCallback, useEffect, useEffectEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { useLatestRef } from '@/ui/hooks/use-latest-ref'
+import { useLatestRef } from '@notes/shared/hooks/use-latest-ref'
 import { showSnackbar } from '@/ui/snackbar/snackbar-host'
 import { useExclusiveQueue } from './use-exclusive-queue'
-import { useMemoByDeps } from './use-memo-by-deps'
+import { useMemoByDeps } from '@notes/shared/hooks/use-memo-by-deps'
 import { useTimer } from './use-timer'
 
 import { AUTOSAVE_DELAY } from '@/shared/constants/debounce'
-import { LOG_MESSAGES } from '@/shared/constants/log-messages'
-import { logError } from '@/shared/utils/log-error'
+import { LOG_MESSAGES } from '@notes/shared/constants/log-messages'
+import { logError } from '@notes/shared/utils/log-error'
 
 export function useAutosave(
     onSave, deps, { delay = AUTOSAVE_DELAY, skip = false } = {}

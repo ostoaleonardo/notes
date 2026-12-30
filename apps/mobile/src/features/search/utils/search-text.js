@@ -1,4 +1,4 @@
-import { bodyOf } from '@/shared/utils/note-body-of'
+import { bodyOf } from '@notes/shared/utils/note-body-of'
 
 export const getSearchText = (note, bodies) => {
     const frontmatter = note.rawFrontmatter || note.invalidFrontmatter || ''

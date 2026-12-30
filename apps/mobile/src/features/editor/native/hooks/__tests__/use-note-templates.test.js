@@ -13,7 +13,7 @@ jest.mock('react-i18next', () => ({
 jest.mock('@/ui/snackbar/snackbar-host', () => ({
     showSnackbar: jest.fn()
 }))
-jest.mock('@/shared/utils/log-error', () => ({
+jest.mock('@notes/shared/utils/log-error', () => ({
     logError: jest.fn()
 }))
 jest.mock('@/shared/hooks/use-templates', () => ({

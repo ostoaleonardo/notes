@@ -1,6 +1,6 @@
-import { mapOutsideCode } from '@/shared/utils/outside-code'
+import { mapOutsideCode } from '@notes/shared/utils/outside-code'
 
-import { WIKI_LINK_PATTERN } from '@/shared/constants/wiki-links'
+import { WIKI_LINK_PATTERN } from '@notes/shared/constants/wiki-links'
 
 const cache = new WeakMap()
 

@@ -1,5 +1,5 @@
-import { defaultOf, valuesOf } from '@/shared/constants/state-schema-values'
-import { STATE_FILES } from '@/shared/constants/repository-state'
+import { defaultOf, valuesOf } from '@notes/shared/constants/state-schema-values'
+import { STATE_FILES } from '@notes/shared/constants/repository-state'
 
 const fromRecovery = (read, field) => read(STATE_FILES.FILE_RECOVERY, field)
 

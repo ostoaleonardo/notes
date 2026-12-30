@@ -19,8 +19,8 @@ import { ComposeIcon } from '@/ui/compose-icon'
 import { getButtonColors } from '@/ui/utils/compose-colors'
 import { useTheme } from '@/ui/hooks/use-theme'
 
-import { FONTS, ICON_SIZE, SIZE } from '@/ui/tokens/theme'
-import { TINT } from '@/ui/tokens/transparent'
+import { FONTS, ICON_SIZE, SIZE } from '@notes/shared/tokens/theme'
+import { TINT } from '@notes/shared/tokens/transparent'
 
 const COMPONENTS = {
     text: IconButton,

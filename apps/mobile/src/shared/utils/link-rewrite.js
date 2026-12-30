@@ -1,5 +1,5 @@
 import { repositoryEngine } from '@/shared/utils/repository-engine'
-import { getAliases } from '@/shared/utils/wiki-links'
+import { getAliases } from '@notes/shared/utils/wiki-links'
 
 export const renameLinksInBodies = ({
     notes,

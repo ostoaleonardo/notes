@@ -7,10 +7,10 @@ import { useFolders } from '@/shared/hooks/use-folders'
 import { useNotes } from '@/shared/hooks/use-notes'
 import { useUtils } from '@/shared/hooks/use-utils'
 import { buildLevelRows, buildFolderTree, resolveLevel } from '@/features/drawer/utils/drawer-tree'
-import { pushToMap } from '@/shared/utils/push-to-map'
+import { pushToMap } from '@notes/shared/utils/push-to-map'
 
 import { DRAWER_ITEM_TYPES, LEVEL_DIRECTIONS } from '@/shared/constants/drawer-views'
-import { ANIMATION_DURATION } from '@/shared/constants/theme'
+import { ANIMATION_DURATION } from '@notes/shared/constants/theme'
 
 const ENTERINGS = {
     [LEVEL_DIRECTIONS.FORWARD]: SlideInRight.duration(ANIMATION_DURATION),

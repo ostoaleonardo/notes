@@ -7,7 +7,7 @@ import { useTheme } from '@/ui/hooks/use-theme'
 import { useSplitCorners } from '@/ui/hooks/use-split-corners'
 
 import { BUTTON } from '@/ui/tokens/components'
-import { SPACING } from '@/ui/tokens/theme'
+import { SPACING } from '@notes/shared/tokens/theme'
 import { Touchable } from '@/ui/touchable'
 
 export const SplitButtonPrimary = ({

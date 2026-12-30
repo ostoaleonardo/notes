@@ -3,7 +3,7 @@ import { act, renderHook } from '@testing-library/react-native'
 
 import { useNotesController } from '../use-notes-controller'
 import { NoteContext } from '@/shared/context/note-context'
-import { parseFrontmatter } from '@/shared/utils/frontmatter'
+import { parseFrontmatter } from '@notes/shared/utils/frontmatter'
 
 jest.mock('@/shared/utils/link-index', () => require('../../../../jest/fake-link-index'))
 

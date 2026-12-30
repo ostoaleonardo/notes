@@ -4,7 +4,7 @@ import { bootMark } from '@/shared/utils/boot-mark'
 import { joinPath } from '@/shared/utils/note-path'
 import { seedNoteLinkTexts } from '@/shared/utils/note-links'
 import { seedNoteTags } from '@/shared/utils/note-tags'
-import { dedupeTags } from '@/shared/utils/tag-names'
+import { dedupeTags } from '@notes/shared/utils/tag-names'
 
 import { BOOT_MARKS } from '@/shared/constants/boot-marks'
 

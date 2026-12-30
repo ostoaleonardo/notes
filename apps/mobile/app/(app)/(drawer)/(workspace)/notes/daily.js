@@ -5,9 +5,9 @@ import { useDailyNote } from '@/shared/hooks/use-daily-note'
 import { useNotesLoading } from '@/shared/hooks/use-notes-loading'
 import { useFolders } from '@/shared/hooks/use-folders'
 import { getEditorPath } from '@/shared/utils/editor-path'
-import { logError } from '@/shared/utils/log-error'
+import { logError } from '@notes/shared/utils/log-error'
 import { ROUTES } from '@/shared/constants/routes'
-import { LOG_MESSAGES } from '@/shared/constants/log-messages'
+import { LOG_MESSAGES } from '@notes/shared/constants/log-messages'
 
 export default function DailyNote() {
     const loading = useNotesLoading()

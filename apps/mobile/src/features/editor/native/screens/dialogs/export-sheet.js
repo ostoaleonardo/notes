@@ -16,7 +16,7 @@ import { Folder } from '@/icons/folder'
 import { Share } from '@/icons/share'
 
 import { EXPORT_FORMATS, PRO_EXPORT_FORMATS } from '@/features/editor/native/constants/export'
-import { BOTTOM_GAP, ICON_SIZE, SPACING } from '@/shared/constants/theme'
+import { BOTTOM_GAP, ICON_SIZE, SPACING } from '@notes/shared/constants/theme'
 
 export const ExportSheet = memo(({
     sheet,

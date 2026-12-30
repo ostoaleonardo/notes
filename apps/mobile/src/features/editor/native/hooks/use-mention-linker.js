@@ -1,6 +1,6 @@
 import { useCallback } from 'react'
 
-import { useLatestRef } from '@/ui/hooks/use-latest-ref'
+import { useLatestRef } from '@notes/shared/hooks/use-latest-ref'
 import { useNoteActions } from '@/shared/hooks/use-note-actions'
 import { linkIndex } from '@/shared/utils/link-index'
 import { noteBodies } from '@/shared/utils/note-body'

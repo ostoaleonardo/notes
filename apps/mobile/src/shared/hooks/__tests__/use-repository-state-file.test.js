@@ -14,7 +14,7 @@ jest.mock('../use-file-storage', () => ({
 jest.mock('../use-folders', () => ({
     useFolders: () => ({ activeRepository: { id: 'repo' } })
 }))
-jest.mock('@/shared/utils/log-error', () => ({
+jest.mock('@notes/shared/utils/log-error', () => ({
     logError: jest.fn()
 }))
 

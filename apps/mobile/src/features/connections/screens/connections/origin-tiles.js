@@ -10,8 +10,8 @@ import { useTheme } from '@/ui/hooks/use-theme'
 
 import { ORIGIN_TILE } from '@/shared/constants/connections'
 import { CONNECTION_TYPES, CONNECTION_TYPE_LABELS } from '@/shared/constants/connections'
-import { ICON_SIZE, OPACITY, RADIUS, SPACING } from '@/shared/constants/theme'
-import { TEST_IDS } from '@/shared/constants/test-ids'
+import { ICON_SIZE, OPACITY, RADIUS, SPACING } from '@notes/shared/constants/theme'
+import { TEST_IDS } from '@notes/shared/constants/test-ids'
 
 const TILE_COLUMNS = ORIGIN_TILE.columns
 

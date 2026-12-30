@@ -12,7 +12,7 @@
     "ios": "npm run ios -w @notes/mobile",
     "test": "npm test -w @notes/mobile",
     "test:coverage": "npm run test:coverage -w @notes/mobile",
-    "lint": "npm run lint -w @notes/mobile",
+    "lint": "npm run lint -w @notes/mobile && eslint packages/editor packages/shared",
     "test:maestro": "npm run test:maestro -w @notes/mobile",
     "audit:dupes": "npm run audit:dupes -w @notes/mobile",
     "audit:compiler": "npm run audit:compiler -w @notes/mobile",
@@ -28,6 +28,10 @@
     "prepare": "git config core.hooksPath .githooks"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.14.0",
     "knip": "^6.49.0",
     "patch-package": "^8.0.1"
   }

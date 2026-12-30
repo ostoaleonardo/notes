@@ -2,7 +2,7 @@ import { repositoryEngine } from '@/shared/utils/repository-engine'
 
 import { bootMark } from '@/shared/utils/boot-mark'
 import { indexCoverage } from '@/shared/utils/index-coverage'
-import { getAliases } from '@/shared/utils/wiki-links'
+import { getAliases } from '@notes/shared/utils/wiki-links'
 
 import { BOOT_MARKS } from '@/shared/constants/boot-marks'
 

@@ -13,7 +13,7 @@ import { useLanguage } from '@/shared/hooks/use-language'
 import { checkTitleFormat, formatDate } from '@/shared/utils/format-date'
 
 import { CODE_INPUT_KEYBOARD } from '@/ui/tokens/components'
-import { SPACING } from '@/shared/constants/theme'
+import { SPACING } from '@notes/shared/constants/theme'
 
 const COLUMN_MODIFIERS = [fillMaxWidth()]
 const COLUMN_ARRANGEMENT = { spacedBy: SPACING.sm }

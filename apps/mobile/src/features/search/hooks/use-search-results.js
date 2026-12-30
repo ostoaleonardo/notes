@@ -5,7 +5,7 @@ import { nativeSearch } from '@/shared/utils/native-search'
 import { attempt } from '@/shared/utils/attempt'
 
 import { BOOT_MARKS } from '@/shared/constants/boot-marks'
-import { LOG_MESSAGES } from '@/shared/constants/log-messages'
+import { LOG_MESSAGES } from '@notes/shared/constants/log-messages'
 import { SEARCH_COUNT_INTERVAL_MS, SEARCH_PAGE_SIZE } from '@/shared/constants/search-index'
 
 const NO_MATCHES = []

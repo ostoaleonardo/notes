@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { useLatestRef } from '@/ui/hooks/use-latest-ref'
+import { useLatestRef } from '@notes/shared/hooks/use-latest-ref'
 import { OutgoingLinksSheet } from './outgoing-links-sheet'
 import { MoveNoteSheet } from './move-note-sheet'
 import { OutlineSheet } from './outline-sheet'
@@ -26,7 +26,7 @@ import { useTagSearchSeed } from '@/features/editor/native/hooks/use-tag-search-
 import { useVersionHistory } from '@/shared/hooks/use-version-history'
 import { getVersionLocation } from '@/shared/utils/note-version-location'
 
-import { EDITOR_MODES } from '@/shared/constants/editor-modes'
+import { EDITOR_MODES } from '@notes/shared/constants/editor-modes'
 
 export const NoteEditorScreen = ({
     id,

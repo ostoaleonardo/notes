@@ -9,7 +9,7 @@ import { useMenuAction } from '@/shared/hooks/use-menu-action'
 
 import { ArrowForward } from '@/icons/arrow-forward'
 
-import { SIZE } from '@/shared/constants/theme'
+import { SIZE } from '@notes/shared/constants/theme'
 import { getMenuItemTestId } from '@/ui/utils/test-ids'
 
 export const SelectOption = ({

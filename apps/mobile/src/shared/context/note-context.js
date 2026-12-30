@@ -8,7 +8,7 @@ import {
     useState
 } from 'react'
 
-import { useLatestRef } from '@/ui/hooks/use-latest-ref'
+import { useLatestRef } from '@notes/shared/hooks/use-latest-ref'
 import { useRepositoryData } from '@/shared/hooks/use-repository-data'
 import { useFolders } from '@/shared/hooks/use-folders'
 import { useStableMap } from '@/shared/hooks/use-stable-map'
@@ -31,8 +31,8 @@ import { indexCoverage } from '@/shared/utils/index-coverage'
 
 import { BOOT_MARKS } from '@/shared/constants/boot-marks'
 import { INDEXING_COMPLETE, INDEXING_NOTICE_MIN_FILES, INDEXING_STARTED } from '@/shared/constants/indexing'
-import { LOG_MESSAGES } from '@/shared/constants/log-messages'
-import { logError } from '@/shared/utils/log-error'
+import { LOG_MESSAGES } from '@notes/shared/constants/log-messages'
+import { logError } from '@notes/shared/utils/log-error'
 import { bootMark } from '@/shared/utils/boot-mark'
 import { attempt } from '@/shared/utils/attempt'
 

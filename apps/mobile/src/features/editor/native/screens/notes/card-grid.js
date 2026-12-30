@@ -7,7 +7,7 @@ import { AnimatedView } from '@/ui/animated/animated-view'
 import { Typography } from '@/ui/typography'
 import { CARD_GRID } from '@/shared/constants/components'
 
-import { OPACITY } from '@/shared/constants/theme'
+import { OPACITY } from '@notes/shared/constants/theme'
 
 export const CardGrid = ({
     cards,

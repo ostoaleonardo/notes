@@ -1,6 +1,6 @@
 import { SEGMENT_RADIUS } from '@/ui/tokens/components'
 import { GROUP_AXES, GROUP_POSITIONS } from '@/ui/tokens/group-position'
-import { RADIUS } from '@/ui/tokens/theme'
+import { RADIUS } from '@notes/shared/tokens/theme'
 
 export const getGroupPosition = (index, total) => {
     if (total <= 1) return GROUP_POSITIONS.ONLY

@@ -6,7 +6,7 @@ import { ResumableZoom, fitContainer, useImageResolution } from 'react-native-zo
 
 import { Close } from '@/icons/close'
 
-import { SPACING, Z_INDEX } from '@/shared/constants/theme'
+import { SPACING, Z_INDEX } from '@notes/shared/constants/theme'
 import { IMAGE_VIEWER_MAX_SCALE } from '@/shared/constants/image'
 import { TonalIconButton } from '@/ui/button/tonal-icon-button'
 import { LoadingOverlay } from '@/ui/layout'

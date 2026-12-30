@@ -4,11 +4,13 @@ import path from 'path'
 import { buildDevTestPlan, groupDevData, listDevFolders, parseDevDataKey } from '../dev-test-data'
 import { NOTES_PER_FOLDER, TREE_BRANCHING } from '@/shared/constants/dev-menu'
 
-const DEV_DATA_DIR = path.join(process.cwd(), 'dev-data')
+const DEV_DATA_DIR = path.join(process.cwd(), '../../packages/dev-data')
 
 const readDevData = () => (
     fs.readdirSync(DEV_DATA_DIR, { recursive: true })
-        .filter((relative) => fs.statSync(path.join(DEV_DATA_DIR, relative)).isFile())
+        .filter((relative) => (
+            relative !== 'package.json' && fs.statSync(path.join(DEV_DATA_DIR, relative)).isFile()
+        ))
         .map((relative) => {
             const entry = parseDevDataKey(`./${relative.split(path.sep).join('/')}`)
             const content = fs.readFileSync(path.join(DEV_DATA_DIR, relative), 'utf8')

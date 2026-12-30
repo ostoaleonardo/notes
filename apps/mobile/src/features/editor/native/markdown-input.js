@@ -4,8 +4,8 @@ import { useTranslation } from 'react-i18next'
 
 import { LoadingOverlay } from '@/ui/layout'
 
-import RawMarkdownDomEditor from '../dom/markdown-dom-editor'
-import { useLatestRef } from '@/ui/hooks/use-latest-ref'
+import RawMarkdownDomEditor from '@notes/editor/dom/markdown-dom-editor'
+import { useLatestRef } from '@notes/shared/hooks/use-latest-ref'
 
 import { MissingNoteDialog } from '@/shared/components/missing-note-dialog'
 
@@ -13,7 +13,7 @@ import { loadDomFonts } from '@/features/editor/native/hooks/use-dom-fonts'
 import { loadKatexFonts } from '@/features/editor/native/hooks/use-katex-fonts'
 import { useTags } from '@/features/editor/native/hooks/use-tags'
 import { useStableCallback } from '@/features/editor/native/hooks/use-stable-callback'
-import { useStableValue } from '@/features/editor/shared/hooks/use-stable-value'
+import { useStableValue } from '@notes/editor/shared/hooks/use-stable-value'
 import { useBlockIdCreator } from '@/features/editor/native/hooks/use-block-id-creator'
 import { useDomValue } from '@/features/editor/native/hooks/use-dom-value'
 import { useDeliveredText } from '@/features/editor/native/hooks/use-delivered-text'
@@ -29,11 +29,11 @@ import { perfMark } from '@/features/editor/native/utils/perf-mark'
 import { toggleTask, toggleTaskFrom } from '@/features/editor/native/utils/tasks'
 import { buildTableLabels } from '@/features/editor/native/utils/table-labels'
 
-import { BLOCK_ANCHOR_PREFIX } from '@/shared/constants/block-refs'
-import { EDITOR_MODES } from '@/shared/constants/editor-modes'
-import { MATH_DELIMITER } from '@/features/editor/shared/constants/markdown-math'
-import { PERF_MARKS_ENABLED, PERF_MARK_EDITOR_READY } from '@/features/editor/shared/constants/perf-marks'
-import { WIKI_LINK_FORMATS } from '@/shared/constants/wiki-links'
+import { BLOCK_ANCHOR_PREFIX } from '@notes/shared/constants/block-refs'
+import { EDITOR_MODES } from '@notes/shared/constants/editor-modes'
+import { MATH_DELIMITER } from '@notes/editor/shared/constants/markdown-math'
+import { PERF_MARKS_ENABLED, PERF_MARK_EDITOR_READY } from '@notes/editor/shared/constants/perf-marks'
+import { WIKI_LINK_FORMATS } from '@notes/shared/constants/wiki-links'
 
 const MarkdownDomEditor = memo(RawMarkdownDomEditor)
 

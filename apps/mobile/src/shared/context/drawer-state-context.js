@@ -3,9 +3,9 @@ import { createContext, useCallback, useMemo } from 'react'
 import { useRepositoryStateFile } from '@/shared/hooks/use-repository-state-file'
 import { collapsedKeysFromPaths, collapsedPathsFromKeys } from '@/shared/utils/drawer-state'
 
-import { LOG_MESSAGES } from '@/shared/constants/log-messages'
+import { LOG_MESSAGES } from '@notes/shared/constants/log-messages'
 import { STATE_ACTIONS } from '@/shared/constants/state-actions'
-import { STATE_FILES } from '@/shared/constants/repository-state'
+import { STATE_FILES } from '@notes/shared/constants/repository-state'
 
 export const DrawerStateContext = createContext()
 

@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState } from 'react'
 
-import { useLatestRef } from '@/ui/hooks/use-latest-ref'
+import { useLatestRef } from '@notes/shared/hooks/use-latest-ref'
 
 export function useSingleFlight(action) {
     const [pending, setPending] = useState(false)

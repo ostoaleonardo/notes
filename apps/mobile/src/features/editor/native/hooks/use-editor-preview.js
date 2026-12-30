@@ -1,6 +1,6 @@
 import { useBacklinksHtml } from './use-backlinks-html'
 
-import { EDITOR_MODES } from '@/shared/constants/editor-modes'
+import { EDITOR_MODES } from '@notes/shared/constants/editor-modes'
 
 export function useEditorPreview({ id, mode, value, showBacklinks, virtual }) {
     const reading = mode === EDITOR_MODES.READ

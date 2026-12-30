@@ -23,9 +23,9 @@ import {
     DRAWER_HISTORY_TYPE,
     DRAWER_VIEWS
 } from '@/shared/constants/drawer-views'
-import { SPACING } from '@/shared/constants/theme'
+import { SPACING } from '@notes/shared/constants/theme'
 import { ROUTES } from '@/shared/constants/routes'
-import { TEST_IDS } from '@/shared/constants/test-ids'
+import { TEST_IDS } from '@notes/shared/constants/test-ids'
 import { pushOnce } from '@/shared/utils/navigation'
 
 const VIEW_COMPONENTS = {

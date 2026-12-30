@@ -8,7 +8,7 @@ import { SheetTitle } from './sheet-title'
 
 
 import { SHEET } from '@/ui/tokens/components'
-import { BOTTOM_GAP, SPACING } from '@/ui/tokens/theme'
+import { BOTTOM_GAP, SPACING } from '@notes/shared/tokens/theme'
 
 export const ListSheet = ({
     sheet,

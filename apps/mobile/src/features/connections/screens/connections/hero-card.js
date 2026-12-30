@@ -6,7 +6,7 @@ import { Typography } from '@/ui/typography'
 import { useTheme } from '@/ui/hooks/use-theme'
 
 import { SUMMARY_CARD } from '@/shared/constants/connections'
-import { RADIUS, SPACING } from '@/shared/constants/theme'
+import { RADIUS, SPACING } from '@notes/shared/constants/theme'
 
 export const HeroCard = memo(({
     progress,

@@ -1,4 +1,4 @@
-import { bodyOf } from '@/shared/utils/note-body-of'
+import { bodyOf } from '@notes/shared/utils/note-body-of'
 
 import { WIDGET_EXTRACT_LIMIT, WIDGET_NOTE_LINK_PREFIX } from '@/shared/constants/widgets'
 

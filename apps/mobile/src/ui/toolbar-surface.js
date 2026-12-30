@@ -5,8 +5,8 @@ import { useBlurTarget } from '@/ui/blur/blur-target'
 import { useBottomSpacing } from '@/ui/hooks/use-bottom-spacing'
 import { useTheme } from '@/ui/hooks/use-theme'
 
-import { TINT } from '@/ui/tokens/transparent'
-import { BLUR, BORDER_WIDTH, RADIUS, SPACING } from '@/ui/tokens/theme'
+import { TINT } from '@notes/shared/tokens/transparent'
+import { BLUR, BORDER_WIDTH, RADIUS, SPACING } from '@notes/shared/tokens/theme'
 
 export const ToolbarSurface = ({ children }) => {
     const { colors, dark } = useTheme()

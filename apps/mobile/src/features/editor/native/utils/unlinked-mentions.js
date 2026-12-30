@@ -1,14 +1,14 @@
-import { buildBacklinkLink, escapeHtml } from '@/shared/utils/wiki-links'
-import { fillTemplate } from '@/shared/utils/fill-template'
+import { buildBacklinkLink, escapeHtml } from '@notes/shared/utils/wiki-links'
+import { fillTemplate } from '@notes/shared/utils/fill-template'
 
-import { BACKLINKS_TEMPLATE, MENTION_ITEM_TEMPLATE } from '@/shared/constants/backlinks-html'
+import { BACKLINKS_TEMPLATE, MENTION_ITEM_TEMPLATE } from '@notes/shared/constants/backlinks-html'
 import {
     BACKLINKS_CLASS,
     BACKLINKS_TITLE_CLASS,
     MENTIONS_CLASS,
     MENTION_ROW_CLASS,
     MENTION_ACTION_CLASS
-} from '@/shared/constants/backlinks'
+} from '@notes/shared/constants/backlinks'
 import { LINK_MENTION_SCHEME } from '@/features/editor/native/constants/unlinked-mentions'
 
 export const buildUnlinkedMentionsHtml = (

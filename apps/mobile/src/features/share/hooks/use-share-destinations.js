@@ -4,12 +4,12 @@ import { useDailyNote } from '@/shared/hooks/use-daily-note'
 import { useNoteActions } from '@/shared/hooks/use-note-actions'
 import { getDailyNoteTitle } from '@/shared/utils/daily-note'
 import { getEditorPath } from '@/shared/utils/editor-path'
-import { logError } from '@/shared/utils/log-error'
+import { logError } from '@notes/shared/utils/log-error'
 import { pushOnce } from '@/shared/utils/navigation'
 import { noteBodies } from '@/shared/utils/note-body'
 import { appendSharedContent } from '@/shared/utils/shared-note'
 
-import { LOG_MESSAGES } from '@/shared/constants/log-messages'
+import { LOG_MESSAGES } from '@notes/shared/constants/log-messages'
 
 const reportError = (error) => logError(LOG_MESSAGES.ERROR_SHARING_TEXT, error)
 

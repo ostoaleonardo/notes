@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef } from 'react'
 import { useNativeState } from '@expo/ui/jetpack-compose'
 
-import { useLatestRef } from '@/ui/hooks/use-latest-ref'
+import { useLatestRef } from '@notes/shared/hooks/use-latest-ref'
 
 export function useTextState(value, syncWhileFocused = false) {
     const text = useNativeState(value)

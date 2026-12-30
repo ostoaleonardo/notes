@@ -15,7 +15,7 @@ jest.mock('@/ui/snackbar/snackbar-host', () => ({
 jest.mock('react-i18next', () => ({
     useTranslation: () => ({ t: (key) => key })
 }))
-jest.mock('@/shared/utils/log-error', () => ({
+jest.mock('@notes/shared/utils/log-error', () => ({
     logError: jest.fn()
 }))
 

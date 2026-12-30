@@ -1,6 +1,6 @@
-import { FONTS } from './theme'
-import { STATE_FILES } from '@/shared/constants/repository-state'
-import { defaultOf } from '@/shared/constants/state-schema-values'
+import { FONTS } from '@notes/shared/constants/theme'
+import { STATE_FILES } from '@notes/shared/constants/repository-state'
+import { defaultOf } from '@notes/shared/constants/state-schema-values'
 
 export const HEADING_FONT_KEYS = {
     NTYPE82: 'ntype82',

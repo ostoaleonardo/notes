@@ -1,6 +1,6 @@
 import { loadCorpus } from '../__fixtures__/corpus'
 import { describeNote } from '../__fixtures__/describe-note'
-import { extractNoteStructure } from '../extract-structure'
+import { extractNoteStructure } from '@notes/shared/syntax/extract-structure'
 
 const corpus = loadCorpus()
 const byName = Object.fromEntries(corpus.map(({ name, text }) => [name, text]))

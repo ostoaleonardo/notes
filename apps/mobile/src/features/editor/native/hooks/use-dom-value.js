@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react'
 
-import { withEmittedValue } from '@/features/editor/shared/utils/emitted-values'
+import { withEmittedValue } from '@notes/editor/shared/utils/emitted-values'
 
 export function useDomValue(value, onChangeText) {
     const [emitted, setEmitted] = useState(() => new Set([value]))

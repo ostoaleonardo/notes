@@ -1,4 +1,4 @@
-const { WHITESPACE_PATTERN } = require('@/shared/constants/markdown-patterns')
+const { WHITESPACE_PATTERN } = require('@notes/shared/constants/markdown-patterns')
 const {
     NEGATION_PREFIX,
     SEARCH_HAS_VALUES,

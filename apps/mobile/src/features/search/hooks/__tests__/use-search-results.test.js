@@ -1,7 +1,7 @@
 import { act, renderHook } from '@testing-library/react-native'
 
 import { useSearchResults } from '../use-search-results'
-import { logError } from '@/shared/utils/log-error'
+import { logError } from '@notes/shared/utils/log-error'
 import { nativeSearch } from '@/shared/utils/native-search'
 import { parseSearchQuery } from '@/shared/utils/search-parser'
 import { MOCK_SEARCH_NOTES } from '@/shared/utils/__fixtures__/search-query'
@@ -9,7 +9,7 @@ import { MOCK_SEARCH_NOTES } from '@/shared/utils/__fixtures__/search-query'
 import { NOTE_SORTS } from '@/shared/constants/note-sort'
 import { SEARCH_PAGE_SIZE } from '@/shared/constants/search-index'
 
-jest.mock('@/shared/utils/log-error', () => ({ logError: jest.fn() }))
+jest.mock('@notes/shared/utils/log-error', () => ({ logError: jest.fn() }))
 jest.mock('@/shared/utils/native-search', () => ({
     nativeSearch: { open: jest.fn() }
 }))

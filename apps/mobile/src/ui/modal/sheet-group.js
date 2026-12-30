@@ -2,7 +2,7 @@ import { StyleSheet, View } from 'react-native'
 
 import { PositionGroup } from '@/ui/position-group'
 
-import { BOTTOM_GAP, SPACING } from '@/ui/tokens/theme'
+import { BOTTOM_GAP, SPACING } from '@notes/shared/tokens/theme'
 
 export const SheetGroup = ({ children }) => (
     <View style={styles.list}>

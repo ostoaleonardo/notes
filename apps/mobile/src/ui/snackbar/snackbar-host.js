@@ -11,7 +11,7 @@ import { useBottomSpacing } from '@/ui/hooks/use-bottom-spacing'
 import { useTheme } from '@/ui/hooks/use-theme'
 
 import { SNACKBAR } from '@/ui/tokens/components'
-import { FONTS } from '@/ui/tokens/theme'
+import { FONTS } from '@notes/shared/tokens/theme'
 
 let showMessage = null
 let currentMessage = null

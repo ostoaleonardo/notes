@@ -2,10 +2,10 @@ import { useEffect, useEffectEvent, useMemo, useState } from 'react'
 
 import { useNoteVersions } from '@/shared/hooks/use-note-versions'
 import { usePro } from '@/shared/hooks/use-pro'
-import { logError } from '@/shared/utils/log-error'
+import { logError } from '@notes/shared/utils/log-error'
 
 import { FREE_VERSION_HISTORY_LIMIT } from '@/shared/constants/default-values'
-import { LOG_MESSAGES } from '@/shared/constants/log-messages'
+import { LOG_MESSAGES } from '@notes/shared/constants/log-messages'
 
 const NO_VERSIONS = []
 

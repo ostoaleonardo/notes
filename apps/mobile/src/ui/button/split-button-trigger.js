@@ -8,7 +8,7 @@ import { useTheme } from '@/ui/hooks/use-theme'
 import { useSplitCorners } from '@/ui/hooks/use-split-corners'
 
 import { BUTTON, SPLIT_TRIGGER_RADIUS } from '@/ui/tokens/components'
-import { OPACITY, PROGRESS_RANGE } from '@/ui/tokens/theme'
+import { OPACITY, PROGRESS_RANGE } from '@notes/shared/tokens/theme'
 import { Touchable } from '@/ui/touchable'
 
 export const SplitButtonTrigger = ({

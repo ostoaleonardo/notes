@@ -1,6 +1,6 @@
 import { Svg } from 'react-native-svg'
 
-import { ICON_FILL, ICON_SIZE, ICON_VIEW_BOX } from '@/ui/tokens/theme'
+import { ICON_FILL, ICON_SIZE, ICON_VIEW_BOX } from '@notes/shared/tokens/theme'
 
 export const IconSvg = (props) => (
     <Svg

@@ -1,6 +1,6 @@
 import { getNoteKey } from '../note-key'
 import { buildNotePayload } from '../note-payload'
-import { buildFileLinkUrl, isFileLinkTarget } from '../file-links'
+import { buildFileLinkUrl, isFileLinkTarget } from '@notes/shared/utils/file-links'
 
 describe('note key', () => {
     test('prefixes the id', () => {

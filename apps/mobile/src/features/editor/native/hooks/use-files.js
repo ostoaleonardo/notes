@@ -13,7 +13,7 @@ import { showSnackbar } from '@/ui/snackbar/snackbar-host'
 import { buildFileContent } from '@/shared/utils/note-operations'
 import { getExportMarkdown, getNoteAsHtml } from '@/features/editor/native/utils/export-html'
 import { extractEmbedImageNames } from '@/features/editor/native/utils/embeds'
-import { extractLocalUrls } from '@/features/editor/shared/utils/local-images'
+import { extractLocalUrls } from '@notes/editor/shared/utils/local-images'
 import { resolveUrl } from '@/features/editor/native/utils/resolve-url'
 import { pickExportFonts } from '@/features/editor/native/utils/export-fonts'
 import { getUniqueFilename } from '@/shared/utils/note-filename'
@@ -24,11 +24,11 @@ import {
     EXPORT_EXTENSIONS,
     EXPORT_LOCAL_IMAGE_URL_PATTERN
 } from '@/features/editor/native/constants/export'
-import { logError } from '@/shared/utils/log-error'
+import { logError } from '@notes/shared/utils/log-error'
 import { noteBodies } from '@/shared/utils/note-body'
 
 import { PICKER_ERROR_CODES } from '@/shared/constants/picker-errors'
-import { LOG_MESSAGES } from '@/shared/constants/log-messages'
+import { LOG_MESSAGES } from '@notes/shared/constants/log-messages'
 
 export function useFiles() {
     const { t } = useTranslation()

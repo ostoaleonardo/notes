@@ -1,10 +1,10 @@
-import { mapOutsideCode } from '@/shared/utils/outside-code'
-import { isFileLinkTarget } from '@/shared/utils/file-links'
-import { buildEmbedBlockHtml, buildMediaHtml } from '../../shared/utils/embed-html'
-import { parseEmbedMedia } from '../../shared/utils/embed-media'
+import { mapOutsideCode } from '@notes/shared/utils/outside-code'
+import { isFileLinkTarget } from '@notes/shared/utils/file-links'
+import { buildEmbedBlockHtml, buildMediaHtml } from '@notes/editor/shared/utils/embed-html'
+import { parseEmbedMedia } from '@notes/editor/shared/utils/embed-media'
 
-import { FILE_KINDS } from '@/shared/constants/file-types'
-import { EMBED_PATTERN, EMBED_MAX_DEPTH, EMBED_OPENING } from '@/shared/constants/embeds'
+import { FILE_KINDS } from '@notes/shared/constants/file-types'
+import { EMBED_PATTERN, EMBED_MAX_DEPTH, EMBED_OPENING } from '@notes/shared/constants/embeds'
 
 const replaceEmbeds = (value, context, depth, visited) => mapOutsideCode(
     value,

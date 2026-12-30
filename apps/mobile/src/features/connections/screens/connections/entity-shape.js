@@ -3,7 +3,7 @@ import { Path, Svg } from 'react-native-svg'
 
 import { GRAPH_NODE } from '@/shared/constants/connections'
 import { CONNECTION_NODE_KINDS } from '@/shared/constants/connections'
-import { RADIUS } from '@/shared/constants/theme'
+import { RADIUS } from '@notes/shared/constants/theme'
 
 const buildFilePath = (width, height) => {
     const { fileCorner: corner } = GRAPH_NODE

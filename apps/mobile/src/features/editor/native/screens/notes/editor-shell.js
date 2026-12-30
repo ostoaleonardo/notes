@@ -6,7 +6,7 @@ import { NoteToolbarSheets } from './note-toolbar-sheets'
 import { AppBar } from '@/shared/components/app-bar/app-bar'
 
 import { APP_BAR_MODES } from '@/shared/constants/app-bar'
-import { EDITOR_MODES } from '@/shared/constants/editor-modes'
+import { EDITOR_MODES } from '@notes/shared/constants/editor-modes'
 
 export const EditorShell = ({
     mode,

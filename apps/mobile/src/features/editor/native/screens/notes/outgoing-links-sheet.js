@@ -10,12 +10,12 @@ import { useFolders } from '@/shared/hooks/use-folders'
 import { useNotes } from '@/shared/hooks/use-notes'
 import { getEditorPath } from '@/shared/utils/editor-path'
 import { linkIndex } from '@/shared/utils/link-index'
-import { logError } from '@/shared/utils/log-error'
+import { logError } from '@notes/shared/utils/log-error'
 import { pushOnce } from '@/shared/utils/navigation'
 
 import { ArrowForward } from '@/icons/arrow-forward'
 
-import { LOG_MESSAGES } from '@/shared/constants/log-messages'
+import { LOG_MESSAGES } from '@notes/shared/constants/log-messages'
 
 const OutgoingLinkItem = memo(({ item, onPress }) => {
     const { colors } = useTheme()

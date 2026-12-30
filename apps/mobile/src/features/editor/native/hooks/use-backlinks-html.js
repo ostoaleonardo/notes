@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 
 import { useNotes } from '@/shared/hooks/use-notes'
 import { useFolders } from '@/shared/hooks/use-folders'
-import { buildBacklinksHtml } from '@/shared/utils/wiki-links'
+import { buildBacklinksHtml } from '@notes/shared/utils/wiki-links'
 import { linkIndex } from '@/shared/utils/link-index'
 import { buildUnlinkedMentionsHtml } from '@/features/editor/native/utils/unlinked-mentions'
 

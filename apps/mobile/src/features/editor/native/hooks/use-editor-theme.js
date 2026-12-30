@@ -7,7 +7,7 @@ import { useTheme } from '@/ui/hooks/use-theme'
 import { toCssHeadingFamily } from '@/shared/utils/heading-font'
 
 import { BUTTON } from '@/shared/constants/components'
-import { BODY_FONT_FAMILY, SPACING } from '@/shared/constants/theme'
+import { BODY_FONT_FAMILY, SPACING } from '@notes/shared/constants/theme'
 
 export function useEditorTheme() {
     const { colors, dark } = useTheme()

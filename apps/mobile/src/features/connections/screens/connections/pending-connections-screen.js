@@ -30,8 +30,8 @@ import { LinkOff } from '@/icons/link-off'
 
 import { ICON_TOGGLE } from '@/shared/constants/components'
 import { CONNECTION_TYPES, PENDING_TABS, PENDING_TAB_PARAM } from '@/shared/constants/connections'
-import { OPACITY, SPACING } from '@/shared/constants/theme'
-import { TEST_IDS } from '@/shared/constants/test-ids'
+import { OPACITY, SPACING } from '@notes/shared/constants/theme'
+import { TEST_IDS } from '@notes/shared/constants/test-ids'
 
 const { NOTE } = CONNECTION_TYPES
 

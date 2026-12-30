@@ -1,4 +1,4 @@
-import { renderMarkdownRaw } from '../../shared/markdown-dom-render-html'
+import { renderMarkdownRaw } from '@notes/editor/shared/markdown-dom-render-html'
 import { sanitizeHtml } from '@/features/editor/native/utils/sanitize-html'
 
 describe('render with sanitized html', () => {

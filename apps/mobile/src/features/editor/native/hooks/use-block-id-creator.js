@@ -1,8 +1,8 @@
 import { useCallback } from 'react'
 
-import { useLatestRef } from '@/ui/hooks/use-latest-ref'
+import { useLatestRef } from '@notes/shared/hooks/use-latest-ref'
 import { useNoteActions } from '@/shared/hooks/use-note-actions'
-import { addBlockId } from '@/features/editor/shared/utils/block-refs'
+import { addBlockId } from '@notes/editor/shared/utils/block-refs'
 import { noteBodies } from '@/shared/utils/note-body'
 
 export function useBlockIdCreator() {

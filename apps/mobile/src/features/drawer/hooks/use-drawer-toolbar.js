@@ -12,7 +12,7 @@ import { Add } from '@/icons/add'
 import { CalendarToday } from '@/icons/calendar-today'
 import { UploadFile } from '@/icons/upload-file'
 
-import { TEST_IDS } from '@/shared/constants/test-ids'
+import { TEST_IDS } from '@notes/shared/constants/test-ids'
 import { DRAWER_TOOLBAR_KEYS } from '@/shared/constants/drawer-views'
 
 export const useDrawerToolbar = ({ folderPath, isRoot, dialogs, onCreateNote, closeDrawer }) => {

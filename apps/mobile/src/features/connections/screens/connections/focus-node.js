@@ -15,7 +15,7 @@ import {
     CONNECTION_TYPES,
     FOCUS
 } from '@/shared/constants/connections'
-import { TEST_IDS } from '@/shared/constants/test-ids'
+import { TEST_IDS } from '@notes/shared/constants/test-ids'
 
 const BADGE_ORIGIN = { x: 0, y: 0 }
 

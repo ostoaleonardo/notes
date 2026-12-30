@@ -12,7 +12,7 @@ import Animated, {
 import { useTheme } from '@/ui/hooks/use-theme'
 
 import { PROGRESS_BAR } from '@/ui/tokens/components'
-import { RADIUS, SPACING } from '@/ui/tokens/theme'
+import { RADIUS, SPACING } from '@notes/shared/tokens/theme'
 
 const SEGMENT = PROGRESS_BAR.indeterminateWidth
 

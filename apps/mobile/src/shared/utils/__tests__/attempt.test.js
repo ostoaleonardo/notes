@@ -1,7 +1,7 @@
 import { attempt } from '../attempt'
-import { logError } from '../log-error'
+import { logError } from '@notes/shared/utils/log-error'
 
-jest.mock('../log-error', () => ({ logError: jest.fn() }))
+jest.mock('@notes/shared/utils/log-error', () => ({ logError: jest.fn() }))
 
 const failure = new Error('failed')
 const fail = async () => { throw failure }

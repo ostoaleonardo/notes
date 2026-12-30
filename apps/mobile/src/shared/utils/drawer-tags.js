@@ -1,6 +1,6 @@
 import { getNoteTags } from './note-tags'
 
-import { DEFAULT_TAG_SORT, TAG_PATH_SEPARATOR, TAG_SORTS } from '@/shared/constants/tags'
+import { DEFAULT_TAG_SORT, TAG_PATH_SEPARATOR, TAG_SORTS } from '@notes/shared/constants/tags'
 import { compareText } from '@/shared/utils/compare-text'
 
 const compareTagsByName = (a, b) => compareText(a.name, b.name)

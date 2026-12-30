@@ -2,7 +2,7 @@ import {
     DEFAULT_HEADING_FONT,
     HEADING_FONT_FAMILIES
 } from '@/shared/constants/heading-fonts'
-import { HEADING_FONT_FALLBACK } from '@/shared/constants/theme'
+import { HEADING_FONT_FALLBACK } from '@notes/shared/constants/theme'
 
 export const isHeadingFontKey = (key) => key in HEADING_FONT_FAMILIES
 

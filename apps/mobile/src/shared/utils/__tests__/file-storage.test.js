@@ -12,7 +12,7 @@ import { MIME_TYPES } from '@/shared/constants/mime-types'
 const mockFs = new Map()
 const mockState = { corruptWrites: 0, failBytes: false }
 
-jest.mock('../log-error', () => ({
+jest.mock('@notes/shared/utils/log-error', () => ({
     logError: jest.fn()
 }))
 

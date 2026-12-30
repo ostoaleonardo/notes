@@ -23,7 +23,7 @@ import { Picture } from '@/icons/picture'
 import { Table } from '@/icons/table'
 import { Title } from '@/icons/title'
 
-import { MARKDOWN_ACTIONS } from '@/shared/constants/markdown-actions'
+import { MARKDOWN_ACTIONS } from '@notes/shared/constants/markdown-actions'
 
 const MARKDOWN_GROUP_KEYS = {
     HEADING: 'heading',

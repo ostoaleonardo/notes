@@ -5,8 +5,8 @@ import { StyleSheet, View } from 'react-native'
 import { SearchResultRow } from './search-result-row'
 import { GroupedList, GroupSeparator } from '@/ui/grouped-list'
 import { ListEmptyLabel } from '@/ui/list-empty-label'
-import { BOTTOM_GAP, SPACING } from '@/shared/constants/theme'
-import { TEST_IDS } from '@/shared/constants/test-ids'
+import { BOTTOM_GAP, SPACING } from '@notes/shared/constants/theme'
+import { TEST_IDS } from '@notes/shared/constants/test-ids'
 
 const getNotePath = (note) => note.path
 

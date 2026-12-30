@@ -1,4 +1,4 @@
-import { ANCHOR_PARAM } from '@/shared/constants/block-refs'
+import { ANCHOR_PARAM } from '@notes/shared/constants/block-refs'
 import { ROUTES } from '@/shared/constants/routes'
 import { isTemplatePath, templateFilenameOf } from '@/shared/utils/template-path'
 

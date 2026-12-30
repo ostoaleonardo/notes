@@ -10,7 +10,7 @@ import { useDailyNoteSettings } from '@/shared/hooks/use-daily-note-settings'
 import { useFolders } from '@/shared/hooks/use-folders'
 import { useTemplates } from '@/shared/hooks/use-templates'
 import { useFolderOptions } from '@/features/settings/hooks/use-folder-options'
-import { logError } from '@/shared/utils/log-error'
+import { logError } from '@notes/shared/utils/log-error'
 import { getDailyNoteTitle } from '@/shared/utils/daily-note'
 import { formatDate } from '@/shared/utils/format-date'
 import { useLanguage } from '@/shared/hooks/use-language'
@@ -18,8 +18,8 @@ import { useLanguage } from '@/shared/hooks/use-language'
 import { CalendarClock } from '@/icons/calendar-clock'
 
 import { DEFAULT_DAILY_NOTE_SETTINGS } from '@/shared/constants/daily-note-settings'
-import { LOG_MESSAGES } from '@/shared/constants/log-messages'
-import { TEST_IDS } from '@/shared/constants/test-ids'
+import { LOG_MESSAGES } from '@notes/shared/constants/log-messages'
+import { TEST_IDS } from '@notes/shared/constants/test-ids'
 import {
     CUSTOM_FORMAT,
     DAILY_NOTE_FORMAT_PRESETS

@@ -8,8 +8,8 @@ import { IconButton } from '@/ui/button/icon-button'
 import { Add } from '@/icons/add'
 import { CalendarToday } from '@/icons/calendar-today'
 import { Search } from '@/icons/search'
-import { SPACING } from '@/shared/constants/theme'
-import { TEST_IDS } from '@/shared/constants/test-ids'
+import { SPACING } from '@notes/shared/constants/theme'
+import { TEST_IDS } from '@notes/shared/constants/test-ids'
 
 export const HomeToolbar = ({
     onCreateNote,

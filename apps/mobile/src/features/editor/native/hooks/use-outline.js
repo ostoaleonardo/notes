@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
 
 import { useFileStorage } from '@/shared/hooks/use-file-storage'
-import { logError } from '@/shared/utils/log-error'
+import { logError } from '@notes/shared/utils/log-error'
 import { loadOutline } from '../utils/load-outline'
 
-import { LOG_MESSAGES } from '@/shared/constants/log-messages'
+import { LOG_MESSAGES } from '@notes/shared/constants/log-messages'
 
 export const useOutline = (content) => {
     const { listHeadings } = useFileStorage()

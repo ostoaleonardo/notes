@@ -4,7 +4,7 @@ import { MenuItem } from './menu-item'
 import { Check } from '@/ui/icons/check'
 import { useTheme } from '@/ui/hooks/use-theme'
 
-import { TINT } from '@/ui/tokens/transparent'
+import { TINT } from '@notes/shared/tokens/transparent'
 
 export const SelectMenuItem = ({ selected, ...props }) => {
     const { colors } = useTheme()

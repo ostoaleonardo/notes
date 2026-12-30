@@ -1,6 +1,6 @@
 import { getTagValue, parseSearchQuery } from './search-parser'
 
-import { LEADING_HASH_PATTERN, WHITESPACE_PATTERN } from '@/shared/constants/markdown-patterns'
+import { LEADING_HASH_PATTERN, WHITESPACE_PATTERN } from '@notes/shared/constants/markdown-patterns'
 import {
     NEGATION_PREFIX,
     SEARCH_HAS_VALUES,

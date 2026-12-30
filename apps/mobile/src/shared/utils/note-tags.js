@@ -1,7 +1,7 @@
-import { extractInlineTags } from './inline-tags'
-import { dedupeTags } from './tag-names'
+import { extractInlineTags } from '@notes/shared/utils/inline-tags'
+import { dedupeTags } from '@notes/shared/utils/tag-names'
 
-import { TAG_PATH_SEPARATOR } from '@/shared/constants/tags'
+import { TAG_PATH_SEPARATOR } from '@notes/shared/constants/tags'
 import { compareText } from '@/shared/utils/compare-text'
 
 const cache = new WeakMap()

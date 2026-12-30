@@ -3,7 +3,7 @@ import { createContext, useEffect, useMemo, useRef, useState } from 'react'
 import { useStorage } from '@/shared/hooks/use-storage'
 
 import { STORAGE_KEYS } from '@/shared/constants/storage-keys'
-import { LOG_MESSAGES } from '@/shared/constants/log-messages'
+import { LOG_MESSAGES } from '@notes/shared/constants/log-messages'
 import { attempt } from '@/shared/utils/attempt'
 import { repositoryEngine } from '@/shared/utils/repository-engine'
 import {

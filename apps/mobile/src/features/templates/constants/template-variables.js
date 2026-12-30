@@ -1,4 +1,4 @@
-import { MARKDOWN_ACTIONS } from '@/shared/constants/markdown-actions'
+import { MARKDOWN_ACTIONS } from '@notes/shared/constants/markdown-actions'
 
 export const TEMPLATE_VARIABLES = [
     { key: 'date', token: '{{date}}', action: MARKDOWN_ACTIONS.INSERT_DATE },

@@ -12,7 +12,7 @@ import { entityKey } from '@/shared/utils/connection-entity'
 import { layoutFocusRing } from '@/shared/utils/focus-navigation'
 
 import { FOCUS } from '@/shared/constants/connections'
-import { OPACITY, SPACING } from '@/shared/constants/theme'
+import { OPACITY, SPACING } from '@notes/shared/constants/theme'
 
 export const FocusStage = memo(({
     focus,

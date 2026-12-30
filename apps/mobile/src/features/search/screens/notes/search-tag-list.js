@@ -13,8 +13,8 @@ import { getActiveTags, toggleTagQualifier } from '@/shared/utils/search-query'
 
 import { ArrowBack } from '@/icons/arrow-back'
 
-import { BOTTOM_GAP, SPACING } from '@/shared/constants/theme'
-import { TEST_IDS } from '@/shared/constants/test-ids'
+import { BOTTOM_GAP, SPACING } from '@notes/shared/constants/theme'
+import { TEST_IDS } from '@notes/shared/constants/test-ids'
 
 const getRowKey = (row) => row.id
 

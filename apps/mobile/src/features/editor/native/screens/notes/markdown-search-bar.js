@@ -12,9 +12,9 @@ import { FindReplace } from '@/icons/find-replace'
 import { KeyboardArrowDown } from '@/ui/icons/keyboard-arrow-down'
 import { KeyboardArrowUp } from '@/ui/icons/keyboard-arrow-up'
 
-import { RADIUS, SPACING } from '@/shared/constants/theme'
-import { TINT } from '@/ui/tokens/transparent'
-import { MARKDOWN_ACTIONS } from '@/shared/constants/markdown-actions'
+import { RADIUS, SPACING } from '@notes/shared/constants/theme'
+import { TINT } from '@notes/shared/tokens/transparent'
+import { MARKDOWN_ACTIONS } from '@notes/shared/constants/markdown-actions'
 
 export const MarkdownSearchBar = ({
     search,

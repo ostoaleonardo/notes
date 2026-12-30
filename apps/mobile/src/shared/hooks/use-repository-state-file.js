@@ -2,8 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 
 import { useFileStorage } from './use-file-storage'
 import { useFolders } from './use-folders'
-import { useLatestRef } from '@/ui/hooks/use-latest-ref'
-import { logError } from '@/shared/utils/log-error'
+import { useLatestRef } from '@notes/shared/hooks/use-latest-ref'
+import { logError } from '@notes/shared/utils/log-error'
 import { applyStateAction, normalizeState } from '@/shared/utils/state-document'
 import {
     getStateRevision,

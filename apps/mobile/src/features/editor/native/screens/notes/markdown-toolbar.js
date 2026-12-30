@@ -22,11 +22,11 @@ import { Shapes } from '@/icons/shapes'
 import { Undo } from '@/icons/undo'
 
 import { MARKDOWN_CONTROLS, MARKDOWN_GROUPS } from '@/features/editor/native/constants/markdown-controls'
-import { EDITOR_MODES } from '@/shared/constants/editor-modes'
+import { EDITOR_MODES } from '@notes/shared/constants/editor-modes'
 import { TEMPLATE_SCOPE, TOOLBAR_BUTTON_KEYS } from '@/shared/constants/toolbar'
-import { DIVIDER, SPACING } from '@/shared/constants/theme'
-import { TEST_IDS } from '@/shared/constants/test-ids'
-import { MARKDOWN_ACTIONS } from '@/shared/constants/markdown-actions'
+import { DIVIDER, SPACING } from '@notes/shared/constants/theme'
+import { TEST_IDS } from '@notes/shared/constants/test-ids'
+import { MARKDOWN_ACTIONS } from '@notes/shared/constants/markdown-actions'
 
 export const MarkdownToolbar = memo(({
     mode,

@@ -8,8 +8,8 @@ import { useTheme } from '@/ui/hooks/use-theme'
 import { ChevronRight } from '@/ui/icons/chevron-right'
 
 import { FOCUS } from '@/shared/constants/connections'
-import { ICON_SIZE, SPACING } from '@/shared/constants/theme'
-import { TRANSPARENT } from '@/shared/constants/themes'
+import { ICON_SIZE, SPACING } from '@notes/shared/constants/theme'
+import { TRANSPARENT } from '@notes/shared/constants/themes'
 
 const Crumb = memo(({
     entity,

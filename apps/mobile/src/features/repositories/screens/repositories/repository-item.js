@@ -15,7 +15,7 @@ import { IconButton } from '@/ui/button/icon-button'
 import { getFolderPath } from '@/features/repositories/utils/repository-path'
 
 import { OpenInNew } from '@/icons/open-in-new'
-import { SPACING, OPACITY, RADIUS } from '@/shared/constants/theme'
+import { SPACING, OPACITY, RADIUS } from '@notes/shared/constants/theme'
 
 export const RepositoryItem = memo(({
     repository,

@@ -1,6 +1,6 @@
 import { buildTagTree, collectTagKeys, flattenTagTree } from '../drawer-tags'
 
-import { TAG_SORTS } from '@/shared/constants/tags'
+import { TAG_SORTS } from '@notes/shared/constants/tags'
 
 const notes = [
     { path: 'a', title: 'A', tags: ['Work', 'home'] },

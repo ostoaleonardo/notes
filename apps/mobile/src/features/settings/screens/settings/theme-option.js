@@ -10,9 +10,9 @@ import { useToggleMode } from '@/features/settings/hooks/use-toggle-mode'
 import { usePro } from '@/shared/hooks/use-pro'
 import { isAccentAllowed, toggleAccentSelection } from '@/shared/utils/accent'
 
-import { ACCENT_COLORS, THEME_COLORS } from '@/shared/constants/themes'
+import { ACCENT_COLORS, THEME_COLORS } from '@notes/shared/constants/themes'
 import { ACCENT_OPTIONS, THEME_OPTIONS } from '@/shared/constants/theme-options'
-import { SPACING } from '@/shared/constants/theme'
+import { SPACING } from '@notes/shared/constants/theme'
 
 export const ThemeOption = () => {
     const { t } = useTranslation()

@@ -12,9 +12,9 @@ import { usePurchasedPro } from '@/shared/hooks/use-purchased-pro'
 import { ProProvider } from '@/shared/context/pro-context'
 import Providers from './providers'
 
-import { LOG_MESSAGES } from '@/shared/constants/log-messages'
+import { LOG_MESSAGES } from '@notes/shared/constants/log-messages'
 import { loadBundledContent } from '@/shared/utils/bundled-content'
-import { logError } from '@/shared/utils/log-error'
+import { logError } from '@notes/shared/utils/log-error'
 
 SplashScreen.preventAutoHideAsync()
 

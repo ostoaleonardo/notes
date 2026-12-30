@@ -7,7 +7,7 @@ import { Shapes, clip, testID as testIdModifier } from '@expo/ui/jetpack-compose
 import { ComposeHost } from '@/ui/compose-context'
 import { useTheme } from '@/ui/hooks/use-theme'
 
-import { RADIUS, SPACING } from '@/ui/tokens/theme'
+import { RADIUS, SPACING } from '@notes/shared/tokens/theme'
 
 export const FloatingActionButton = ({
     icon,

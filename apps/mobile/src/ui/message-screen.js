@@ -2,7 +2,7 @@ import { StyleSheet, View } from 'react-native'
 
 import { Typography } from '@/ui/typography'
 
-import { SPACING, OPACITY, TYPOGRAPHY_SIZE_VARIANTS } from '@/ui/tokens/theme'
+import { SPACING, OPACITY, TYPOGRAPHY_SIZE_VARIANTS } from '@notes/shared/tokens/theme'
 
 export const MessageScreen = ({
     title,

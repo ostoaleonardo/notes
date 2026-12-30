@@ -59,7 +59,7 @@ jest.mock('expo-file-system', () => {
 jest.mock('@/ui/snackbar/snackbar-host', () => ({
     showSnackbar: jest.fn()
 }))
-jest.mock('@/shared/utils/log-error', () => ({
+jest.mock('@notes/shared/utils/log-error', () => ({
     logError: jest.fn()
 }))
 jest.mock('@/features/editor/native/utils/export-html', () => ({

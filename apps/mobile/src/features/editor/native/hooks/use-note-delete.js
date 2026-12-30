@@ -8,8 +8,8 @@ import { useSetting } from '@/shared/hooks/use-setting'
 import { showSnackbar } from '@/ui/snackbar/snackbar-host'
 
 import { SETTING_KEYS } from '@/shared/constants/setting-keys'
-import { LOG_MESSAGES } from '@/shared/constants/log-messages'
-import { logError } from '@/shared/utils/log-error'
+import { LOG_MESSAGES } from '@notes/shared/constants/log-messages'
+import { logError } from '@notes/shared/utils/log-error'
 
 export function useNoteDelete(id, busyRef) {
     const { t } = useTranslation()

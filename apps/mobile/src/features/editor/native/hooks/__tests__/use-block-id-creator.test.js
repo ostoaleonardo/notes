@@ -10,7 +10,7 @@ jest.mock('@/shared/hooks/use-note-actions', () => ({
     useNoteActions: () => ({ getNote: mockGetNote, updateNote: mockUpdateNote })
 }))
 
-jest.mock('@/features/editor/shared/utils/block-refs', () => ({
+jest.mock('@notes/editor/shared/utils/block-refs', () => ({
     addBlockId: (...args) => mockAddBlockId(...args)
 }))
 

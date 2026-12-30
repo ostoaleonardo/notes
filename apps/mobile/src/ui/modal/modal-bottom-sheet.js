@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { StyleSheet, View } from 'react-native'
 import { BottomSheetModal, BottomSheetView } from '@expo/ui/community/bottom-sheet'
 
-import { SPACING } from '@/ui/tokens/theme'
+import { SPACING } from '@notes/shared/tokens/theme'
 import { useTheme } from '@/ui/hooks/use-theme'
 
 import { UI_TEST_IDS } from '@/ui/tokens/test-ids'

@@ -12,8 +12,8 @@ import {
 import { MenuGroupContext } from '@/ui/context/menu-group-context'
 import { useTheme } from '@/ui/hooks/use-theme'
 
-import { BORDER_WIDTH, RADIUS, SPACING } from '@/ui/tokens/theme'
-import { TINT } from '@/ui/tokens/transparent'
+import { BORDER_WIDTH, RADIUS, SPACING } from '@notes/shared/tokens/theme'
+import { TINT } from '@notes/shared/tokens/transparent'
 
 const INSET = SPACING.xxs - BORDER_WIDTH.thin
 const spacing = padding(INSET, 0, INSET, 0)

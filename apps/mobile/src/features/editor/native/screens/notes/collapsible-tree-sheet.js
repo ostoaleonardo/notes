@@ -10,7 +10,7 @@ import { ChevronRight } from '@/ui/icons/chevron-right'
 import { KeyboardArrowDown } from '@/ui/icons/keyboard-arrow-down'
 
 import { toggleInSet } from '@/shared/utils/toggle-in-set'
-import { getVisibleTree } from '@/shared/utils/collapsible-tree'
+import { getVisibleTree } from '@notes/shared/utils/collapsible-tree'
 
 import { TREE_CHEVRON_SIZE, TREE_INDENT } from '@/shared/constants/tree-sheet'
 

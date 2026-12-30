@@ -1,8 +1,8 @@
 const { createLinkIndex } = jest.requireActual('@/shared/utils/link-index')
 const { findBacklinkPaths } = require('./core-links')
 const { findUnlinkedMentions, linkMentions } = require('./core-mentions')
-const { getAliases, resolveWikiLink } = require('@/shared/utils/wiki-links')
-const { bodyOf } = require('@/shared/utils/note-body-of')
+const { getAliases, resolveWikiLink } = require('@notes/shared/utils/wiki-links')
+const { bodyOf } = require('@notes/shared/utils/note-body-of')
 const { collectSources, loadSources } = require('./core-embeds')
 
 const folderOf = (path) => path.split('/').slice(0, -1).join('/')

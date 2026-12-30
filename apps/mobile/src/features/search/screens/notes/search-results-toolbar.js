@@ -13,8 +13,8 @@ import { Notes } from '@/icons/notes'
 import { SortByAlpha } from '@/icons/sort-by-alpha'
 
 import { CONTROL_TOUCH_INSET } from '@/ui/tokens/components'
-import { SPACING } from '@/shared/constants/theme'
-import { TEST_IDS } from '@/shared/constants/test-ids'
+import { SPACING } from '@notes/shared/constants/theme'
+import { TEST_IDS } from '@notes/shared/constants/test-ids'
 
 export const SearchResultsToolbar = ({
     count,

@@ -1,10 +1,10 @@
 import { repositoryEngine } from '@/shared/utils/repository-engine'
 
 import { queryIndex } from '@/shared/utils/index-query'
-import { extractProperties, parseFrontmatter, readFrontmatterTags } from '@/shared/utils/frontmatter'
-import { extractInlineTags } from '@/shared/utils/inline-tags'
+import { extractProperties, parseFrontmatter, readFrontmatterTags } from '@notes/shared/utils/frontmatter'
+import { extractInlineTags } from '@notes/shared/utils/inline-tags'
 import { extractWikiLinkTexts } from '@/shared/utils/note-links'
-import { dedupeTags } from '@/shared/utils/tag-names'
+import { dedupeTags } from '@notes/shared/utils/tag-names'
 import { ROOT_FOLDER_PATH } from '@/shared/utils/folder-paths'
 
 import {

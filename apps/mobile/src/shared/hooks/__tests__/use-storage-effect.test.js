@@ -1,7 +1,7 @@
 import { act, renderHook } from '@testing-library/react-native'
 
 import { useStorageEffect } from '../use-storage-effect'
-import { logError } from '@/shared/utils/log-error'
+import { logError } from '@notes/shared/utils/log-error'
 
 let resolveGetItem
 let rejectGetItem
@@ -14,7 +14,7 @@ jest.mock('../use-storage', () => ({
     useStorage: () => ({ getItem: mockGetItem })
 }))
 
-jest.mock('@/shared/utils/log-error', () => ({ logError: jest.fn() }))
+jest.mock('@notes/shared/utils/log-error', () => ({ logError: jest.fn() }))
 
 beforeEach(() => {
     jest.clearAllMocks()

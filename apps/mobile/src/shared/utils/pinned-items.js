@@ -1,4 +1,4 @@
-import { PINNED_TYPES } from '@/shared/constants/repository-state'
+import { PINNED_TYPES } from '@notes/shared/constants/repository-state'
 
 const isNoteItem = (item) => (
     item?.type === PINNED_TYPES.FILE && typeof item.path === 'string' && !item.subpath

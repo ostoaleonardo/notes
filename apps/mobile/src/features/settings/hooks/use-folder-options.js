@@ -3,7 +3,7 @@ import { useMemo } from 'react'
 import { useFolders } from '@/shared/hooks/use-folders'
 import { ROOT_FOLDER_PATH, getDescendantFolders } from '@/shared/utils/folder-paths'
 
-import { SPACING } from '@/shared/constants/theme'
+import { SPACING } from '@notes/shared/constants/theme'
 
 export function useFolderOptions(folderPath, rootLabel) {
     const { folders } = useFolders()

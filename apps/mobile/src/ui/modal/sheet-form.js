@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native'
 import { FilledTextField } from '@/ui/input/filled-text-field'
 import { SheetTitle } from './sheet-title'
 
-import { SPACING } from '@/ui/tokens/theme'
+import { SPACING } from '@notes/shared/tokens/theme'
 
 export const SheetForm = ({
     title,

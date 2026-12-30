@@ -17,10 +17,10 @@ import { CollapseAll } from '@/icons/collapse-all'
 import { ExpandAll } from '@/icons/expand-all'
 import { SortByAlpha } from '@/icons/sort-by-alpha'
 
-import { TAG_SORT_LABELS, TAG_SORTS } from '@/shared/constants/tags'
-import { OPACITY } from '@/shared/constants/theme'
+import { TAG_SORT_LABELS, TAG_SORTS } from '@notes/shared/constants/tags'
+import { OPACITY } from '@notes/shared/constants/theme'
 import { DRAWER_TOOLBAR_KEYS } from '@/shared/constants/drawer-views'
-import { TEST_IDS } from '@/shared/constants/test-ids'
+import { TEST_IDS } from '@notes/shared/constants/test-ids'
 
 const TagRow = memo(({
     tagKey,

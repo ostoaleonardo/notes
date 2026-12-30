@@ -14,7 +14,7 @@ import { connectionQueries } from '@/shared/utils/connection-engine'
 
 import { SHEET } from '@/shared/constants/components'
 import { CONNECTION_TYPES, ORIGIN_TYPES } from '@/shared/constants/connections'
-import { SPACING } from '@/shared/constants/theme'
+import { SPACING } from '@notes/shared/constants/theme'
 
 const NO_OPTIONS = {}
 

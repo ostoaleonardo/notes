@@ -1,6 +1,6 @@
 export * from '@/ui/tokens/components'
 
-import { BORDER_WIDTH, FONT_SIZE, ICON_SIZE, SIZE, SPACING } from '@/ui/tokens/theme'
+import { BORDER_WIDTH, FONT_SIZE, ICON_SIZE, SIZE, SPACING } from '@notes/shared/tokens/theme'
 
 export const BADGE = {
     size: ICON_SIZE.md,

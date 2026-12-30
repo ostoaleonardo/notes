@@ -5,7 +5,7 @@ import { useGroupPosition } from './use-group-position'
 
 import { getCornerRadii } from '@/ui/utils/group-position'
 
-import { ANIMATION_DURATION, RADIUS, PROGRESS_RANGE } from '@/ui/tokens/theme'
+import { ANIMATION_DURATION, RADIUS, PROGRESS_RANGE } from '@notes/shared/tokens/theme'
 
 export function useGroupCornerStyle(axis, active, releaseDuration = ANIMATION_DURATION) {
     const position = useGroupPosition()

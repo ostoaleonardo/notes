@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
 import { router, useLocalSearchParams } from 'expo-router'
 
-import { useLatestRef } from '@/ui/hooks/use-latest-ref'
+import { useLatestRef } from '@notes/shared/hooks/use-latest-ref'
 import { EditorShell } from '@/features/editor/native/screens/notes/editor-shell'
 import { TemplateEditorForm } from '@/features/templates/screens/templates/template-editor-form'
 import { TemplateVariablesSheet } from '@/features/templates/screens/templates/template-variables-sheet'
@@ -28,11 +28,11 @@ import { toggleInSet } from '@/shared/utils/toggle-in-set'
 import { useTitleCommit } from '@/shared/hooks/use-title-commit'
 import { useVersionHistory } from '@/shared/hooks/use-version-history'
 
-import { EDITOR_MODES } from '@/shared/constants/editor-modes'
+import { EDITOR_MODES } from '@notes/shared/constants/editor-modes'
 import { ROUTES } from '@/shared/constants/routes'
 import { TEMPLATE_SCOPE } from '@/shared/constants/toolbar'
-import { LOG_MESSAGES } from '@/shared/constants/log-messages'
-import { logError } from '@/shared/utils/log-error'
+import { LOG_MESSAGES } from '@notes/shared/constants/log-messages'
+import { logError } from '@notes/shared/utils/log-error'
 
 export const TemplateScreen = () => {
     const { t } = useTranslation()

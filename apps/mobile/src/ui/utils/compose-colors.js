@@ -1,4 +1,4 @@
-import { TINT, TRANSPARENT } from '@/ui/tokens/transparent'
+import { TINT, TRANSPARENT } from '@notes/shared/tokens/transparent'
 
 export const getSwitchColors = (colors) => ({
     checkedTrackColor: colors.tertiary,

@@ -1,7 +1,7 @@
 import { StyleSheet } from 'react-native'
 
 import { TREE_ROW } from '@/ui/tokens/components'
-import { SPACING } from '@/ui/tokens/theme'
+import { SPACING } from '@notes/shared/tokens/theme'
 
 export const treeRowStyles = StyleSheet.create({
     touch: {

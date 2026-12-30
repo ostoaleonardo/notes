@@ -2,8 +2,8 @@ import { useMemo } from 'react'
 
 import { useTheme } from '@/ui/hooks/use-theme'
 
-import { FONTS } from '@/ui/tokens/theme'
-import { TINT } from '@/ui/tokens/transparent'
+import { FONTS } from '@notes/shared/tokens/theme'
+import { TINT } from '@notes/shared/tokens/transparent'
 
 export function useTextFieldStyle() {
     const { colors } = useTheme()

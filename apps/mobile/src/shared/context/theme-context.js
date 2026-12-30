@@ -10,7 +10,7 @@ import { ThemeContext as UiThemeContext } from '@/ui/context/theme-context'
 import { revertAccentOnProRevoke } from '@/shared/utils/accent'
 import { getReadableAccent } from '@/shared/utils/accent-contrast'
 
-import { THEMES, ACCENT_COLORS } from '@/shared/constants/themes'
+import { THEMES, ACCENT_COLORS } from '@notes/shared/constants/themes'
 import { FREE_ACCENT, THEME_MODES } from '@/shared/constants/theme-options'
 import { SETTING_KEYS } from '@/shared/constants/setting-keys'
 

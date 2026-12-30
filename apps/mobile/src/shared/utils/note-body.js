@@ -1,6 +1,6 @@
 import { repositoryEngine } from '@/shared/utils/repository-engine'
 
-import { splitBody } from '@/shared/utils/note-body-of'
+import { splitBody } from '@notes/shared/utils/note-body-of'
 
 import { NOTE_READ_BATCH_SIZE } from '@/shared/constants/file-storage'
 import { NOTE_READ_PROBLEMS, NOTE_UNREADABLE_ERROR } from '@/shared/constants/note-body'

@@ -7,8 +7,8 @@ import { findProPurchase } from '@/shared/utils/iap'
 import { acknowledgePurchase } from '@/shared/utils/acknowledge-purchase'
 import { clearProPurchase, readProPurchase, writeProPurchase } from '@/shared/utils/pro-purchase'
 
-import { LOG_MESSAGES } from '@/shared/constants/log-messages'
-import { logError } from '@/shared/utils/log-error'
+import { LOG_MESSAGES } from '@notes/shared/constants/log-messages'
+import { logError } from '@notes/shared/utils/log-error'
 
 export function usePurchasedPro() {
     const [isPro, setIsPro] = useState(false)

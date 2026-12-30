@@ -16,9 +16,9 @@ import { ArrowForward } from '@/icons/arrow-forward'
 import { Check } from '@/ui/icons/check'
 
 import { EXPECTED_PURCHASE_ERRORS, PRODUCT_ID } from '@/shared/constants/iap'
-import { SPACING } from '@/shared/constants/theme'
-import { LOG_MESSAGES } from '@/shared/constants/log-messages'
-import { logError } from '@/shared/utils/log-error'
+import { SPACING } from '@notes/shared/constants/theme'
+import { LOG_MESSAGES } from '@notes/shared/constants/log-messages'
+import { logError } from '@notes/shared/utils/log-error'
 import { attempt } from '@/shared/utils/attempt'
 
 const isExpectedPurchaseError = (error) => EXPECTED_PURCHASE_ERRORS.has(error.code)

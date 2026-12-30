@@ -5,7 +5,7 @@ import { useHeadingFont } from '@/shared/hooks/use-heading-font'
 import { useHeadingFamily } from '@/ui/hooks/use-heading-family'
 import { HEADING_FONT_KEYS } from '@/shared/constants/heading-fonts'
 import { SETTING_KEYS } from '@/shared/constants/setting-keys'
-import { FONTS } from '@/shared/constants/theme'
+import { FONTS } from '@notes/shared/constants/theme'
 
 let mockSettings = {}
 

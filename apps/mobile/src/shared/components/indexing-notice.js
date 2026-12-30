@@ -11,7 +11,7 @@ import { useIndexingStatus } from '@/shared/hooks/use-indexing-status'
 import { setIndexingStatus } from '@/shared/utils/indexing-status'
 
 import { INDEXING_COMPLETE_NOTICE_MS } from '@/shared/constants/indexing'
-import { RADIUS, SPACING } from '@/ui/tokens/theme'
+import { RADIUS, SPACING } from '@notes/shared/tokens/theme'
 
 export const IndexingNotice = () => {
     const { t } = useTranslation()

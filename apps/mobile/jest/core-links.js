@@ -2,8 +2,8 @@ import {
     WIKI_LINK_ANCHOR_LABEL_SEPARATOR,
     WIKI_LINK_ANCHOR_SEPARATOR,
     WIKI_LINK_PATTERN
-} from '@/shared/constants/wiki-links'
-import { resolveWikiLink, resolveWikiLinkTarget } from '@/shared/utils/wiki-links'
+} from '@notes/shared/constants/wiki-links'
+import { resolveWikiLink, resolveWikiLinkTarget } from '@notes/shared/utils/wiki-links'
 
 const normalizeName = (text) => text.normalize('NFC').trim().toLowerCase()
 

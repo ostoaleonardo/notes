@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useFocusEffect, useLocalSearchParams } from 'expo-router'
 
-import { useLatestRef } from '@/ui/hooks/use-latest-ref'
+import { useLatestRef } from '@notes/shared/hooks/use-latest-ref'
 import { NoteEditorScreen } from '@/features/editor/native/screens/notes/note-editor-screen'
 import { RenameLinksDialog } from '@/features/editor/native/screens/notes/rename-links-dialog'
 
@@ -22,7 +22,7 @@ import {
     toSavedSnapshot
 } from '@/shared/utils/note-draft'
 
-import { EDITOR_MODES } from '@/shared/constants/editor-modes'
+import { EDITOR_MODES } from '@notes/shared/constants/editor-modes'
 
 export const NewNoteScreen = () => {
     const { t } = useTranslation()

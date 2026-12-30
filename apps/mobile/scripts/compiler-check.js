@@ -5,7 +5,7 @@ const babel = require('@babel/core')
 const compiler = require('babel-plugin-react-compiler')
 
 const ROOT = path.join(__dirname, '..')
-const SOURCE_DIRS = ['src', 'app']
+const SOURCE_DIRS = ['src', 'app', '../../packages/editor', '../../packages/shared']
 const SKIPPED_DIRS = ['__tests__', 'dom-tests', '__perf__', '__fixtures__', 'node_modules']
 const COMPILER_OPTIONS = { target: '19', panicThreshold: 'none' }
 const FAILED_EVENTS = ['CompileError', 'PipelineError']

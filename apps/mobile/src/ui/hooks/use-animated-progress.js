@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { useSharedValue, withTiming } from 'react-native-reanimated'
 
-import { ANIMATION_DURATION } from '@/ui/tokens/theme'
+import { ANIMATION_DURATION } from '@notes/shared/tokens/theme'
 
 export function useAnimatedProgress(
     active,

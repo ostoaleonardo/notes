@@ -3,7 +3,7 @@ import { renderHook } from '@testing-library/react-native'
 import { useEditorTheme } from '../use-editor-theme'
 
 import { BUTTON } from '@/shared/constants/components'
-import { SPACING } from '@/shared/constants/theme'
+import { SPACING } from '@notes/shared/constants/theme'
 
 const mockColors = { background: '#000' }
 const mockTheme = { colors: mockColors }

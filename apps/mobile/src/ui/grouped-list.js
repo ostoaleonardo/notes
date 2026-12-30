@@ -6,7 +6,7 @@ import { usePagedRows } from '@/ui/hooks/use-paged-rows'
 import { getGroupPosition } from '@/ui/utils/group-position'
 
 import { LIST_WINDOW } from '@/ui/tokens/components'
-import { SPACING } from '@/ui/tokens/theme'
+import { SPACING } from '@notes/shared/tokens/theme'
 
 export const GroupSeparator = () => <View style={styles.separator} />
 

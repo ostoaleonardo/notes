@@ -6,7 +6,7 @@ import { useNoteModifiedAt } from './use-note-modified-at'
 import { buildNoteMetaLines } from '@/features/editor/native/utils/note-meta-label'
 import { countWords } from '@/features/editor/native/utils/word-count'
 
-import { EDITOR_MODES } from '@/shared/constants/editor-modes'
+import { EDITOR_MODES } from '@notes/shared/constants/editor-modes'
 import { NO_WORD_COUNT } from '../constants/word-count'
 
 export function useTitleField({ id, title, note, mode }) {

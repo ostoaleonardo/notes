@@ -7,7 +7,7 @@ import { useTemplatesList } from '@/shared/hooks/use-templates-list'
 import { showSnackbar } from '@/ui/snackbar/snackbar-host'
 
 import { TEMPLATE_INSERT_SEPARATOR } from '@/shared/constants/template-placeholders'
-import { LOG_MESSAGES } from '@/shared/constants/log-messages'
+import { LOG_MESSAGES } from '@notes/shared/constants/log-messages'
 import { attempt } from '@/shared/utils/attempt'
 
 export function useNoteTemplates({ latestContent, setNote }) {

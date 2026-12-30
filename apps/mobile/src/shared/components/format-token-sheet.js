@@ -14,7 +14,7 @@ import { TokenRow } from '@/shared/components/token-row'
 import { formatDate } from '@/shared/utils/format-date'
 
 import { FORMAT_TOKEN_GROUPS } from '@/shared/constants/format-tokens'
-import { BOTTOM_GAP, SPACING } from '@/shared/constants/theme'
+import { BOTTOM_GAP, SPACING } from '@notes/shared/constants/theme'
 import { SHEET } from '@/ui/tokens/components'
 
 const getGroupKey = (group) => group.key

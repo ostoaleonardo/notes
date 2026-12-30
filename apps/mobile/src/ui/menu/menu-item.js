@@ -5,7 +5,7 @@ import { Shapes, background, clip, height, offset, padding, testID as testIdModi
 import { ComposeIcon } from '@/ui/compose-icon'
 import { useTheme } from '@/ui/hooks/use-theme'
 
-import { FONTS, FONT_SIZE, ICON_SIZE, SIZE, SPACING } from '@/ui/tokens/theme'
+import { FONTS, FONT_SIZE, ICON_SIZE, SIZE, SPACING } from '@notes/shared/tokens/theme'
 
 const ROW_ARRANGEMENT = { spacedBy: SPACING.sm }
 const TRAILING_MODIFIERS = [offset(SPACING.sm, 0)]

@@ -1,6 +1,6 @@
-const { getAliases } = require('@/shared/utils/wiki-links')
-const { mapOutsideCode } = require('@/shared/utils/outside-code')
-const { bodyOf } = require('@/shared/utils/note-body-of')
+const { getAliases } = require('@notes/shared/utils/wiki-links')
+const { mapOutsideCode } = require('@notes/shared/utils/outside-code')
+const { bodyOf } = require('@notes/shared/utils/note-body-of')
 
 const MENTION_WORD_CHARS = 'A-Za-z0-9_\\u00C0-\\u024F'
 const MENTION_EXCLUDED_PREFIX = '#'

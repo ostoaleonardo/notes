@@ -28,7 +28,7 @@ import { ExpandAll } from '@/icons/expand-all'
 import { REPOSITORY_ACTIONS } from '@/features/drawer/constants/repository-actions'
 import { TEMPLATE_FOLDER_KEY_PREFIX } from '@/shared/constants/template-paths'
 import { DRAWER_ITEM_TYPES, DRAWER_TOOLBAR_KEYS } from '@/shared/constants/drawer-views'
-import { TEST_IDS } from '@/shared/constants/test-ids'
+import { TEST_IDS } from '@notes/shared/constants/test-ids'
 
 export const DrawerTemplatesView = ({ closeDrawer }) => {
     const { t } = useTranslation()

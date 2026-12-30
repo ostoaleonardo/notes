@@ -4,9 +4,9 @@ import { useAttachmentFiles } from './use-attachment-files'
 import { useNotes } from './use-notes'
 import { useFolders } from './use-folders'
 import { connectionQueries } from '@/shared/utils/connection-engine'
-import { logError } from '@/shared/utils/log-error'
+import { logError } from '@notes/shared/utils/log-error'
 
-import { LOG_MESSAGES } from '@/shared/constants/log-messages'
+import { LOG_MESSAGES } from '@notes/shared/constants/log-messages'
 
 const NO_FILES = []
 

@@ -26,8 +26,8 @@ import { pushOnce } from '@/shared/utils/navigation'
 
 import { SEARCH_DEBOUNCE_MS, SEARCH_PROGRESS_DELAY_MS, SEARCH_PROGRESS_MIN_MS } from '@/shared/constants/debounce'
 import { SNIPPET_EXTENDED_LIMIT, SNIPPET_LIMIT } from '@/shared/constants/search-query'
-import { SPACING } from '@/shared/constants/theme'
-import { TEST_IDS } from '@/shared/constants/test-ids'
+import { SPACING } from '@notes/shared/constants/theme'
+import { TEST_IDS } from '@notes/shared/constants/test-ids'
 
 const isBlankQuery = (value) => value.trim() === ''
 const NO_RESULTS = []

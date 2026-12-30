@@ -3,7 +3,7 @@ import { StyleSheet, Text } from 'react-native'
 import { useHeadingFamily } from '@/ui/hooks/use-heading-family'
 import { useTheme } from '@/ui/hooks/use-theme'
 
-import { FONTS, TYPOGRAPHY_SIZE_VARIANTS } from '@/ui/tokens/theme'
+import { FONTS, TYPOGRAPHY_SIZE_VARIANTS } from '@notes/shared/tokens/theme'
 
 export const Typography = ({
     children,

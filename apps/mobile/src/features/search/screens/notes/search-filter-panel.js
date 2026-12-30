@@ -14,8 +14,8 @@ import {
     SEARCH_FILTER_KINDS,
     SEARCH_FILTER_OPTIONS
 } from '@/features/search/constants/search-filters'
-import { SPACING } from '@/shared/constants/theme'
-import { TEST_IDS } from '@/shared/constants/test-ids'
+import { SPACING } from '@notes/shared/constants/theme'
+import { TEST_IDS } from '@notes/shared/constants/test-ids'
 
 const toQualifier = (option, value) => {
     if (option.kind === SEARCH_FILTER_KINDS.PROPERTY) return `[${value}]`

@@ -4,7 +4,7 @@ import { View } from 'react-native'
 import { ComposeIconButton, DEFAULT_APPEARANCE } from '@/ui/button/compose-icon-button'
 import { ComposeHost } from '@/ui/compose-context'
 
-import { SIZE } from '@/ui/tokens/theme'
+import { SIZE } from '@notes/shared/tokens/theme'
 
 export const IconButtonBase = ({
     appearance,

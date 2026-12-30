@@ -8,7 +8,7 @@ import { useSearchClear } from '@/shared/hooks/use-search-clear'
 
 import { Search } from '@/icons/search'
 
-import { ICON_SIZE, SIZE } from '@/shared/constants/theme'
+import { ICON_SIZE, SIZE } from '@notes/shared/constants/theme'
 
 export const SearchBar = ({
     label,

@@ -5,10 +5,10 @@ import { joinPath } from '@/shared/utils/note-path'
 import { sanitizeFilename } from '@/shared/utils/note-filename'
 import { createMissingFolders } from '@/shared/utils/create-missing-folders'
 import { withBusy } from '@/shared/utils/with-busy'
-import { logError } from '@/shared/utils/log-error'
+import { logError } from '@notes/shared/utils/log-error'
 import { FREE_SUBFOLDERS_PER_REPOSITORY } from '@/shared/constants/default-values'
 import { REPOSITORY_RESULTS } from '@/shared/constants/repository-results'
-import { LOG_MESSAGES } from '@/shared/constants/log-messages'
+import { LOG_MESSAGES } from '@notes/shared/constants/log-messages'
 
 export function useSubfolders({
     folders,

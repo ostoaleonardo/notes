@@ -7,10 +7,10 @@ import {
     applyPropertyChange,
     buildPropertyRows,
     buildPropertySuggestions
-} from '@/features/editor/shared/utils/properties'
-import { hasTag, isValidTagName, sanitizeTagName } from '@/shared/utils/tag-names'
+} from '@notes/editor/shared/utils/properties'
+import { hasTag, isValidTagName, sanitizeTagName } from '@notes/shared/utils/tag-names'
 
-import { EDITABLE_PROPERTY_TYPES } from '@/features/editor/shared/constants/properties'
+import { EDITABLE_PROPERTY_TYPES } from '@notes/editor/shared/constants/properties'
 
 export function usePropertiesPanel({ tags, properties, setTags, setProperties, invalid }) {
     const { t } = useTranslation()

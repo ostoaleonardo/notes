@@ -6,7 +6,7 @@ import { ComposeHost } from '@/ui/compose-context'
 import { ComposeIcon } from '@/ui/compose-icon'
 import { useChipStyle } from '@/ui/hooks/use-chip-style'
 
-import { ICON_SIZE, SIZE } from '@/ui/tokens/theme'
+import { ICON_SIZE, SIZE } from '@notes/shared/tokens/theme'
 
 export const InputChip = ({
     children,

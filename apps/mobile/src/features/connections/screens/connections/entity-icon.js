@@ -1,6 +1,6 @@
 import { createElement } from 'react'
 
-import { getFileKind } from '@/shared/utils/file-kind'
+import { getFileKind } from '@notes/shared/utils/file-kind'
 
 import { ArrowBack } from '@/icons/arrow-back'
 import { ArrowForward } from '@/icons/arrow-forward'
@@ -14,7 +14,7 @@ import { Sell } from '@/icons/sell'
 import { Tag } from '@/icons/tag'
 
 import { CONNECTION_SECTIONS, CONNECTION_TYPES } from '@/shared/constants/connections'
-import { FILE_KINDS } from '@/shared/constants/file-types'
+import { FILE_KINDS } from '@notes/shared/constants/file-types'
 
 const TYPE_ICONS = {
     [CONNECTION_TYPES.ROOT]: FolderCode,

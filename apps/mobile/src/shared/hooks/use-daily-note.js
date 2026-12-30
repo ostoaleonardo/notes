@@ -1,6 +1,6 @@
 import { useCallback, useRef } from 'react'
 
-import { useLatestRef } from '@/ui/hooks/use-latest-ref'
+import { useLatestRef } from '@notes/shared/hooks/use-latest-ref'
 import { useNotes } from './use-notes'
 import { useFolders } from './use-folders'
 import { useTemplates } from './use-templates'

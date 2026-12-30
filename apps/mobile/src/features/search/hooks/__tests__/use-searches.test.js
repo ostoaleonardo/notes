@@ -20,7 +20,7 @@ jest.mock('@/shared/hooks/use-folders', () => ({
     useFolders: () => mockFolders
 }))
 
-jest.mock('@/shared/utils/log-error', () => ({
+jest.mock('@notes/shared/utils/log-error', () => ({
     logError: jest.fn()
 }))
 

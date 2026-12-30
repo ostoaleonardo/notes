@@ -1,7 +1,7 @@
-import { COLORS } from '@/shared/constants/themes'
+import { COLORS } from '@notes/shared/constants/themes'
 import { WIDGET_TEXT_COLORS } from '@/shared/constants/widgets'
 
-import { TRANSPARENT } from '@/ui/tokens/transparent'
+import { TRANSPARENT } from '@notes/shared/tokens/transparent'
 
 const buildPalette = ({ background, foreground }, text) => ({
     background,

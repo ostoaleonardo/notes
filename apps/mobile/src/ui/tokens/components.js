@@ -1,4 +1,4 @@
-import { ICON_SIZE, RADIUS, SIZE, SPACING } from './theme'
+import { ICON_SIZE, RADIUS, SIZE, SPACING } from '@notes/shared/tokens/theme'
 
 export const TREE_ROW = {
     minHeight: SIZE.sm,

@@ -1,4 +1,4 @@
-import { logError } from '@/shared/utils/log-error'
+import { logError } from '@notes/shared/utils/log-error'
 
 const NOTHING_EXPECTED = () => false
 

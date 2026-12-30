@@ -5,9 +5,9 @@ import { CollapsibleTreeSheet } from '@/features/editor/native/screens/notes/col
 
 import { useFolders } from '@/shared/hooks/use-folders'
 
-import { markChildren } from '@/shared/utils/collapsible-tree'
+import { markChildren } from '@notes/shared/utils/collapsible-tree'
 
-import { TEST_IDS } from '@/shared/constants/test-ids'
+import { TEST_IDS } from '@notes/shared/constants/test-ids'
 
 export const MoveNoteSheet = memo(({
     sheet,

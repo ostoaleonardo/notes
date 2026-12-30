@@ -22,15 +22,15 @@ import { useSingleFlight } from '@/shared/hooks/use-single-flight'
 import { getFolderNoteCounts } from '@/shared/utils/folder-note-counts'
 
 import { Folder } from '@/icons/folder'
-import { logError } from '@/shared/utils/log-error'
+import { logError } from '@notes/shared/utils/log-error'
 
 import { ROUTES } from '@/shared/constants/routes'
 import { NAVIGATION_PHASES } from '@/shared/constants/navigation-phase'
 import { FREE_REPOSITORIES_LIMIT } from '@/shared/constants/default-values'
-import { SPACING } from '@/shared/constants/theme'
+import { SPACING } from '@notes/shared/constants/theme'
 import { REPOSITORY_RESULTS } from '@/shared/constants/repository-results'
-import { TEST_IDS } from '@/shared/constants/test-ids'
-import { LOG_MESSAGES } from '@/shared/constants/log-messages'
+import { TEST_IDS } from '@notes/shared/constants/test-ids'
+import { LOG_MESSAGES } from '@notes/shared/constants/log-messages'
 
 export const RepositoriesScreen = () => {
     const { t } = useTranslation()

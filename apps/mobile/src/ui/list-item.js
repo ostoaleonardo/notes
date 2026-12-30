@@ -19,8 +19,8 @@ import { getCornerRadii } from '@/ui/utils/group-position'
 
 import { COMPOSE_LIST_ITEM } from '@/ui/tokens/components'
 import { GROUP_AXES } from '@/ui/tokens/group-position'
-import { FONTS, ICON_SIZE, SPACING, TYPOGRAPHY_SIZE_VARIANTS } from '@/ui/tokens/theme'
-import { TINT, TRANSPARENT } from '@/ui/tokens/transparent'
+import { FONTS, ICON_SIZE, SPACING, TYPOGRAPHY_SIZE_VARIANTS } from '@notes/shared/tokens/theme'
+import { TINT, TRANSPARENT } from '@notes/shared/tokens/transparent'
 import { UI_TEST_IDS } from '@/ui/tokens/test-ids'
 
 export const ListItem = ({

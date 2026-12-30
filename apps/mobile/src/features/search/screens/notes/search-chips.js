@@ -7,8 +7,8 @@ import { useTheme } from '@/ui/hooks/use-theme'
 
 import { groupChips } from '@/shared/utils/search-query'
 
-import { RADIUS, SPACING } from '@/shared/constants/theme'
-import { TEST_IDS } from '@/shared/constants/test-ids'
+import { RADIUS, SPACING } from '@notes/shared/constants/theme'
+import { TEST_IDS } from '@notes/shared/constants/test-ids'
 
 export const SearchChips = ({ chips, query, setQuery }) => {
     const { colors } = useTheme()

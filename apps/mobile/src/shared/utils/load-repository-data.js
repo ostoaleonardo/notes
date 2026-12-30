@@ -8,8 +8,8 @@ import { LEGACY_ALL_TAG_ID } from '@/shared/constants/default-values'
 import { STORAGE_KEYS } from '@/shared/constants/storage-keys'
 import { IMAGES_FOLDER_NAME, TEMPLATES_FOLDER_NAME } from '@/shared/constants/file-storage'
 import { NOTE_KEY_PREFIX } from '@/shared/constants/note-key'
-import { LOG_MESSAGES } from '@/shared/constants/log-messages'
-import { logError } from '@/shared/utils/log-error'
+import { LOG_MESSAGES } from '@notes/shared/constants/log-messages'
+import { logError } from '@notes/shared/utils/log-error'
 
 const migrateLegacyBlobNotes = async (storage) => {
     const legacy = await storage.getItem(STORAGE_KEYS.NOTES)

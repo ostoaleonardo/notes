@@ -8,7 +8,7 @@ import { useRepositorySettings } from '@/shared/hooks/use-repository-settings'
 import { useFolderOptions } from '@/features/settings/hooks/use-folder-options'
 import { defaultNoteFolderSettings } from '@/shared/utils/default-note-folder'
 
-import { TEST_IDS } from '@/shared/constants/test-ids'
+import { TEST_IDS } from '@notes/shared/constants/test-ids'
 
 export const DefaultNoteFolderOption = () => {
     const { t } = useTranslation()

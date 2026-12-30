@@ -4,7 +4,7 @@ import { ListItem } from '@/ui/list-item'
 
 import { getEntityIcon } from './entity-icon'
 
-import { ICON_SIZE } from '@/shared/constants/theme'
+import { ICON_SIZE } from '@notes/shared/constants/theme'
 
 export const EntityRow = memo(({
     entity,

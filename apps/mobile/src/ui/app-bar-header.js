@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Typography } from '@/ui/typography'
 import { useTheme } from '@/ui/hooks/use-theme'
 
-import { SIZE, SPACING } from '@/ui/tokens/theme'
+import { SIZE, SPACING } from '@notes/shared/tokens/theme'
 
 export const AppBarHeader = ({
     leading,

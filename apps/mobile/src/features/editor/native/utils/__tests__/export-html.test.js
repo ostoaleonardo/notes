@@ -1,11 +1,11 @@
 import { getExportMarkdown, getNoteAsHtml } from '../export-html'
 import { collectSources } from '../../../../../../jest/core-embeds'
 
-jest.mock('@/features/editor/shared/markdown-dom-preview-css', () => ({
+jest.mock('@notes/editor/shared/markdown-dom-preview-css', () => ({
     buildPreviewCss: () => ''
 }))
 
-jest.mock('@/features/editor/shared/markdown-dom-render-html', () => ({
+jest.mock('@notes/editor/shared/markdown-dom-render-html', () => ({
     renderMarkdownRaw: (text) => text
 }))
 

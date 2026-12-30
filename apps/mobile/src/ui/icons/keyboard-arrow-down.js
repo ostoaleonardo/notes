@@ -1,6 +1,6 @@
 import { Path } from 'react-native-svg'
 
-import { KEYBOARD_ARROW_DOWN_ICON_PATH } from '@/ui/tokens/icon-paths'
+import { KEYBOARD_ARROW_DOWN_ICON_PATH } from '@notes/shared/tokens/icon-paths'
 
 import { IconSvg } from '@/ui/icons/icon-svg'
 

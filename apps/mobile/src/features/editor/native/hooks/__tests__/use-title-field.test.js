@@ -2,7 +2,7 @@ import { renderHook } from '@testing-library/react-native'
 
 import { useTitleField } from '../use-title-field'
 import { countWords } from '../../utils/word-count'
-import { EDITOR_MODES } from '@/shared/constants/editor-modes'
+import { EDITOR_MODES } from '@notes/shared/constants/editor-modes'
 
 jest.mock('react-i18next', () => ({
     useTranslation: () => ({ t: (key, options) => (options ? `${key}:${options.count}` : key) })

@@ -4,8 +4,8 @@ import { Touchable } from '@/ui/touchable'
 import { Typography } from '@/ui/typography'
 import { useTheme } from '@/ui/hooks/use-theme'
 
-import { TRANSPARENT } from '@/ui/tokens/transparent'
-import { ICON_SIZE, OPACITY, RADIUS, SPACING } from '@/ui/tokens/theme'
+import { TRANSPARENT } from '@notes/shared/tokens/transparent'
+import { ICON_SIZE, OPACITY, RADIUS, SPACING } from '@notes/shared/tokens/theme'
 
 export const PermissionCard = ({
     title,

@@ -9,8 +9,8 @@ import { removeChip, toggleChipNegation } from '@/shared/utils/search-query'
 
 import { Close } from '@/icons/close'
 
-import { SPACING } from '@/shared/constants/theme'
-import { TEST_IDS } from '@/shared/constants/test-ids'
+import { SPACING } from '@notes/shared/constants/theme'
+import { TEST_IDS } from '@notes/shared/constants/test-ids'
 
 export const SearchChip = memo(({ chip, query, setQuery }) => {
     const { t } = useTranslation()
