@@ -20,7 +20,8 @@ const readLink = (cx, from) => {
 
     if (cx.char(position) !== CHAR.CLOSE_BRACKET || cx.char(position + 1) !== CHAR.CLOSE_BRACKET) return null
 
-    const targetTo = aliasFrom === -1 ? position : aliasFrom - 1
+    const escaped = aliasFrom !== -1 && cx.char(aliasFrom - 2) === CHAR.BACKSLASH
+    const targetTo = aliasFrom === -1 ? position : aliasFrom - (escaped ? 2 : 1)
     if (targetTo === targetFrom || (aliasFrom !== -1 && aliasFrom === position)) return null
 
     return { targetFrom, targetTo, aliasFrom, closeFrom: position }

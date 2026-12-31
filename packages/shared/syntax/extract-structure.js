@@ -3,7 +3,6 @@ import { noteParser } from './note-parser'
 import {
     ATX_HEADING_PATTERN,
     CUSTOM_TASK_STATUS_OFFSET,
-    ESCAPED_PIPE_SUFFIX,
     HEADER_MARK_NODE,
     LINK_NODE,
     NOTE_NODES,
@@ -11,12 +10,6 @@ import {
 } from '@notes/shared/constants/note-syntax'
 import { CUSTOM_TASK_MARKER_LENGTH } from '@notes/shared/constants/tasks'
 import { WIKI_LINK_SCHEME } from '@notes/shared/constants/wiki-links'
-
-const readTarget = (text, node) => {
-    const target = text.slice(node.from, node.to)
-
-    return target.endsWith(ESCAPED_PIPE_SUFFIX) ? target.slice(0, -ESCAPED_PIPE_SUFFIX.length) : target
-}
 
 const readHeading = (text, node, level) => {
     let contentFrom = node.from
@@ -60,7 +53,7 @@ export const extractNoteStructure = (text, tree = noteParser.parse(text)) => {
                 const target = node.node.getChild(NOTE_NODES.WIKI_LINK_TARGET)
 
                 structure.links.push({
-                    target: readTarget(text, target),
+                    target: text.slice(target.from, target.to),
                     from: node.from,
                     to: node.to,
                     isEmbed: name === NOTE_NODES.WIKI_EMBED

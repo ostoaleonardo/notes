@@ -32,7 +32,8 @@ export const CHAR = {
     CLOSE_BRACKET: 93,
     DOLLAR: 36,
     CARET: 94,
-    PIPE: 124
+    PIPE: 124,
+    BACKSLASH: 92
 }
 
 export const WIKI_LINK_MARK_LENGTH = 2
@@ -56,7 +57,6 @@ export const ATX_HEADING_PATTERN = /^ATXHeading(\d)$/
 export const HEADER_MARK_NODE = 'HeaderMark'
 export const LINK_NODE = 'Link'
 export const URL_NODE = 'URL'
-export const ESCAPED_PIPE_SUFFIX = '\\'
 export const CUSTOM_TASK_STATUS_OFFSET = 1
 export const WIKI_LINK_TOKEN = 'wiki_link'
 export const WIKI_LINK_RULE_ANCHOR = 'link'
