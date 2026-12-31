@@ -33,6 +33,9 @@ jest.mock('@/shared/utils/index-progress', () => ({
 jest.mock('@/shared/utils/file-storage/entries', () => ({
     entryInfo: (...args) => mockEntryInfo(...args)
 }))
+jest.mock('@/shared/utils/repository-index', () => ({
+    syncRepositoryIndex: jest.fn().mockResolvedValue(false)
+}))
 jest.mock('@/shared/utils/index-notes', () => ({
     loadNotesFromIndex: (...args) => mockLoadNotesFromIndex(...args)
 }))
@@ -497,5 +500,67 @@ describe('tags across saves', () => {
         })
 
         expect(result.current.tags).toEqual(['home', 'work'])
+    })
+})
+
+describe('a load that replaces an unfinished one', () => {
+    const root = { id: 'repo-1', uri: 'content://repo-1', path: '' }
+    const sub = { id: 'repo-1', uri: 'content://repo-1', path: 'sub' }
+    const stored = [{ path: 'note-1.md', title: 'Hello', tags: [], updatedAt: 1 }]
+
+    const loadLikeTheApp = async (tree, repository, previous, indexed) => {
+        if ((await indexed.sync(tree)) === false) return { notes: previous, changed: false }
+
+        const notes = await indexed.list(repository, tree.map((folder) => folder.path))
+
+        return { notes, changed: notes.length !== previous.length }
+    }
+
+    const replaceTheFirstLoad = async () => {
+        mockActiveRepository = root
+        mockFolders = [root]
+        const hook = await renderNoteContext()
+
+        mockFolders = [root, sub]
+        await hook.rerender({})
+
+        return hook
+    }
+
+    beforeEach(() => mockLoadRepositoryData.mockImplementation(loadLikeTheApp))
+
+    test('lists the notes when the first snapshot never arrived', async () => {
+        mockLoadNotesFromIndex
+            .mockReturnValueOnce(new Promise(() => {}))
+            .mockResolvedValue(stored)
+
+        const { result } = await replaceTheFirstLoad()
+
+        await waitFor(() => expect(result.current.notes).toHaveLength(1))
+    })
+
+    test('lists the notes when the first sync was still running', async () => {
+        mockLoadNotesFromIndex
+            .mockResolvedValueOnce([])
+            .mockResolvedValue(stored)
+        mockLoadRepositoryData
+            .mockReturnValueOnce(new Promise(() => {}))
+            .mockImplementation(loadLikeTheApp)
+
+        const { result } = await replaceTheFirstLoad()
+
+        await waitFor(() => expect(result.current.notes).toHaveLength(1))
+    })
+
+    test('keeps the snapshot without listing again when nothing changed', async () => {
+        mockActiveRepository = root
+        mockFolders = [root]
+        mockLoadNotesFromIndex.mockResolvedValue(stored)
+
+        const { result } = await renderNoteContext()
+
+        await waitFor(() => expect(result.current.loading).toBe(false))
+        expect(result.current.notes).toHaveLength(1)
+        expect(mockLoadNotesFromIndex).toHaveBeenCalledTimes(1)
     })
 })

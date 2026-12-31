@@ -80,6 +80,14 @@ export const NoteProvider = ({ children }) => {
         sync: syncRepositoryIndex,
         list: loadNotesFromIndex
     }), [])
+    const relistedSource = useMemo(() => ({
+        ...indexedSource,
+        sync: async (tree) => {
+            await indexedSource.sync(tree)
+            return true
+        }
+    }), [indexedSource])
+    const isListInStepRef = useRef(false)
 
     const readStartSnapshot = async (repository) => {
         try {
@@ -111,10 +119,12 @@ export const NoteProvider = ({ children }) => {
 
             if (isRepositorySwitch) {
                 setLoadedRepositoryId(null)
+                isListInStepRef.current = false
                 snapshot = await readStartSnapshot(activeRepository)
                 if (!isCurrent()) return
 
                 setNotes(snapshot)
+                isListInStepRef.current = snapshot.length > 0
                 bootMark(BOOT_MARKS.SNAPSHOT_SET, { notes: snapshot.length })
                 if (snapshot.length) setLoadedRepositoryId(activeRepository.id)
                 else setIndexingStatus(INDEXING_STARTED)
@@ -123,14 +133,18 @@ export const NoteProvider = ({ children }) => {
             awaitingFolders = scanningFolders
             if (awaitingFolders) return
 
+            const source = isListInStepRef.current ? indexedSource : relistedSource
+            isListInStepRef.current = false
+
             const stopTracking = trackIndexProgress(activeRepository.id, reportProgress)
             const { notes: loaded, changed } = await loadRepositoryData(
                 folders,
                 activeRepository,
                 snapshot,
-                indexedSource
+                source
             ).finally(stopTracking)
             if (!isCurrent()) return
+            isListInStepRef.current = true
             bootMark(BOOT_MARKS.SCAN_DONE, { changed, notes: loaded.length })
 
             pruneStaleFavoritesRef.current(loaded)
