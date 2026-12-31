@@ -2,7 +2,7 @@ name: ci
 
 on:
   push:
-    branches: [main, pro]
+    branches: [main, monorepo]
   pull_request:
 
 jobs:
