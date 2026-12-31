@@ -176,6 +176,14 @@ Image 120 px wide:
 
 ![[syntax-sample.png|120]]
 
+Width and height, caption with width, and a markdown image with a relative path:
+
+![[syntax-sample.png|120x40]]
+
+![[syntax-sample.png|caption|80]]
+
+![syntax sample|80](syntax-sample.png)
+
 Attachments (PDF, audio, video and text; the file must exist in your attachments):
 
 - Link to a PDF: [[sample.pdf]]

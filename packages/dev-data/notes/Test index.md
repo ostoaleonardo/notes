@@ -15,6 +15,8 @@ Entry point of the generated test data. Every feature of the app has something t
 - Resolved links: [[Linked A]], [[Linked B]], [[Disambiguation]]
 - Unresolved links: [[Unresolved links]]
 - Attachments: [[Attachments]]
+- Image sizes: [[Image sizes]]
+- Markdown images: [[Markdown images]]
 - Tags: [[Tags playground]]
 - Search: [[Search operators]]
 - Tasks: [[Tasks]]
