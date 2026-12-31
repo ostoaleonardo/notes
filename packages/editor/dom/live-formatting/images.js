@@ -1,13 +1,38 @@
 import { Decoration } from '@codemirror/view'
 
 import { collectMarks, isRangeSelected } from './utils'
-import { ImageWidget } from './widgets'
+import { ImageWidget, MissingFileWidget } from './widgets'
+
+import { parseImageAlias } from '@notes/editor/shared/utils/image-size'
+import { getRelativeImagePath } from '@notes/editor/shared/utils/relative-image'
 
 import { IMAGE_NODE_NAMES } from '@notes/editor/dom/constants/markdown-live-formatting'
 import { LEZER_NODES } from '@notes/editor/dom/constants/lezer-nodes'
-import { EMBED_LIVE_MEDIA_CLASS, EMBED_LIVE_PDF_CLASS } from '@notes/shared/constants/embeds'
+import { ANGLE_URL_PATTERN, EMBED_LIVE_MEDIA_CLASS, EMBED_LIVE_PDF_CLASS } from '@notes/shared/constants/embeds'
 
 export const imageNodeNames = IMAGE_NODE_NAMES
+
+const getImageUrl = (node, doc) => {
+    const urlNode = node.getChild(LEZER_NODES.URL)
+
+    return urlNode ? doc.sliceString(urlNode.from, urlNode.to).replace(ANGLE_URL_PATTERN, '$1') : ''
+}
+
+export const findRelativeImagePaths = (tree, doc) => {
+    const names = []
+
+    tree.iterate({
+        enter: (node) => {
+            if (!IMAGE_NODE_NAMES.includes(node.name)) return
+
+            const path = getRelativeImagePath(getImageUrl(node.node, doc))
+
+            if (path) names.push(path)
+        }
+    })
+
+    return names
+}
 
 export const decorateImage = (node, { doc, selection, ranges, mediaMap }) => {
     if (isRangeSelected(selection, node.from, node.to)) return true
@@ -15,18 +40,21 @@ export const decorateImage = (node, { doc, selection, ranges, mediaMap }) => {
     const marks = collectMarks(node.node)
     if (marks.length < 4) return true
 
-    const urlNode = node.node.getChild(LEZER_NODES.URL)
-    const rawUrl = urlNode ? doc.sliceString(urlNode.from, urlNode.to) : ''
-    const url = mediaMap?.get(rawUrl) || rawUrl
-    const alt = doc.sliceString(marks[0].to, marks[1].from)
+    const rawUrl = getImageUrl(node.node, doc)
+    const path = getRelativeImagePath(rawUrl)
+    const resolved = mediaMap?.get(path ?? rawUrl)
+    const { label, size } = parseImageAlias(doc.sliceString(marks[0].to, marks[1].from))
+    const widget = path && resolved === null
+        ? new MissingFileWidget(path)
+        : new ImageWidget(resolved || rawUrl, label, size)
 
-    ranges.push(Decoration.replace({ widget: new ImageWidget(url, alt) }).range(node.from, node.to))
+    ranges.push(Decoration.replace({ widget }).range(node.from, node.to))
 
     return true
 }
 
 export const imagesTheme = () => ({
-    '.cm-live-image': { maxWidth: '100%', borderRadius: '8px', display: 'block', margin: '0.4em 0' },
+    '.cm-live-image': { maxWidth: '100%', borderRadius: '8px', verticalAlign: 'bottom', margin: '0.4em 0' },
     [`.${EMBED_LIVE_MEDIA_CLASS}`]: { maxWidth: '100%', borderRadius: '8px', display: 'block', margin: '0.4em 0' },
     [`.${EMBED_LIVE_PDF_CLASS}`]: {
         maxWidth: '100%',

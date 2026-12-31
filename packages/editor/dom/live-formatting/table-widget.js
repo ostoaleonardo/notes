@@ -3,7 +3,7 @@ import { WidgetType } from '@codemirror/view'
 import { bindTableDrag } from './table-drag'
 import { buildElement, buildSvg, placeCaretAtEnd } from './table-dom'
 import { closeTableMenu, openTableMenu } from './table-menu'
-import { renderInlineHtml } from '@notes/editor/shared/markdown-dom-render-html'
+import { NO_CELL_REFERENCES, renderTableCell } from './table-cell'
 
 import { keepFocus } from '@notes/editor/dom/utils/keep-focus'
 import {
@@ -27,14 +27,18 @@ import {
 const getShape = (table) => `${table.rows.length}x${table.aligns.length}:${table.aligns.join(',')}`
 
 export class TableWidget extends WidgetType {
-    constructor(source, labels) {
+    constructor(source, labels, references = NO_CELL_REFERENCES) {
         super()
         this.source = source
         this.labels = labels
+        this.references = references
     }
 
     eq(other) {
-        return other.source === this.source && other.labels === this.labels
+        return other.source === this.source
+            && other.labels === this.labels
+            && other.references.mediaMap === this.references.mediaMap
+            && other.references.resolvedLinks === this.references.resolvedLinks
     }
 
     ignoreEvent() {
@@ -44,6 +48,7 @@ export class TableWidget extends WidgetType {
     toDOM(view) {
         const wrap = buildElement('div', TABLE_CLASSES.WRAP)
         wrap.labels = this.labels
+        wrap.references = this.references
         this.build(view, wrap, parseTable(this.source))
         return wrap
     }
@@ -54,9 +59,10 @@ export class TableWidget extends WidgetType {
 
         wrap.source = this.source
         wrap.labels = this.labels
+        wrap.references = this.references
         wrap.cells.forEach((cell) => {
             if (document.activeElement === cell) return
-            this.fillCell(cell, table.rows[cell.row][cell.col])
+            this.fillCell(wrap, cell, table.rows[cell.row][cell.col])
         })
         wrap.table = table
         this.applyAligns(wrap)
@@ -64,9 +70,9 @@ export class TableWidget extends WidgetType {
         return true
     }
 
-    fillCell(cell, raw) {
+    fillCell(wrap, cell, raw) {
         cell.raw = raw
-        cell.innerHTML = renderInlineHtml(raw)
+        cell.innerHTML = renderTableCell(raw, wrap.references)
     }
 
     applyAligns(wrap) {
@@ -105,7 +111,7 @@ export class TableWidget extends WidgetType {
                 cell.col = col
                 cell.contentEditable = 'plaintext-only'
                 cell.enterKeyHint = 'next'
-                this.fillCell(cell, raw)
+                this.fillCell(wrap, cell, raw)
                 this.bindCell(view, wrap, cell, { rowGrip, colGrip })
                 wrap.cells.push(cell)
             })
@@ -125,7 +131,7 @@ export class TableWidget extends WidgetType {
         cell.addEventListener('blur', () => {
             const next = cell.textContent.replace(NEWLINE_PATTERN, ' ')
             const changed = next !== cell.raw
-            this.fillCell(cell, next)
+            this.fillCell(wrap, cell, next)
             if (changed) this.commit(view, wrap, setCell(wrap.table, cell.row, cell.col, next))
         })
 

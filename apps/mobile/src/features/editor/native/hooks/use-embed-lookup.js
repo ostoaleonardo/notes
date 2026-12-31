@@ -1,6 +1,6 @@
 import { useRef } from 'react'
 
-import { useMediaUris } from './use-media-uris'
+import { useMediaFinder } from './use-media-finder'
 import { useFolders } from '@/shared/hooks/use-folders'
 import { useNotes } from '@/shared/hooks/use-notes'
 import { usePdfEmbed } from './use-pdf-embed'
@@ -12,17 +12,17 @@ import { resolveUrl } from '@/features/editor/native/utils/resolve-url'
 
 export function useEmbedLookup(selfId) {
     const pdf = usePdfEmbed()
-    const listMediaUris = useMediaUris()
+    const loadMediaFinder = useMediaFinder()
     const { notes } = useNotes()
     const { activeRepository } = useFolders()
 
     const mediaCacheRef = useRef(new Map())
     const localCacheRef = useRef(new Map())
 
-    const onResolveMedia = useStableCallback((names) => resolveEmbedMedia({
+    const onResolveMedia = useStableCallback((names, notePath) => resolveEmbedMedia({
         names,
         pdf,
-        listMediaUris,
+        loadMediaFinder: () => loadMediaFinder(notePath || selfId),
         resolveUrl,
         cache: mediaCacheRef.current
     }))

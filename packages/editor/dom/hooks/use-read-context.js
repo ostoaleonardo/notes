@@ -12,7 +12,7 @@ export const useReadContext = (parsed, services, linkVersion) => {
     const [state, setState] = useState({ parsed: null, context: EMPTY_CONTEXT })
     const cacheRef = useRef({ version: linkVersion, ...createReadCache() })
     const servicesRef = useLatestRef(services)
-    const needsResolution = !!parsed && (parsed.targets.length > 0 || parsed.localUrls.length > 0)
+    const needsResolution = !!parsed && (parsed.targets.length > 0 || parsed.mediaNames.length > 0 || parsed.localUrls.length > 0)
 
     useEffect(() => {
         if (!needsResolution) return undefined

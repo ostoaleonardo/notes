@@ -1,12 +1,14 @@
 import { escapeHtml } from '@notes/shared/utils/wiki-links'
 import { buildFileLinkUrl } from '@notes/shared/utils/file-links'
+import { parseImageAlias } from './image-size'
 import { buildIconMarkup } from '../../dom/utils/icon-mask'
 
 import { OPEN_IN_NEW_FILLED_ICON_PATH } from '@notes/shared/constants/icon-paths'
-import { FILE_LINK_CLASS } from '@notes/shared/constants/file-links'
+import { FILE_LINK_CLASS, FILE_MISSING_CLASS } from '@notes/shared/constants/file-links'
 import { WIKI_LINK_SCHEME, WIKI_LINK_ANCHOR_SEPARATOR } from '@notes/shared/constants/wiki-links'
 import { fillTemplate } from '@notes/shared/utils/fill-template'
 import {
+    EMBED_ATTRIBUTE_TEMPLATE,
     EMBED_AUDIO_TEMPLATE,
     EMBED_BLOCK_TEMPLATE,
     EMBED_HEAD_TEMPLATE,
@@ -15,7 +17,7 @@ import {
     EMBED_OPEN_LINK_TEMPLATE,
     EMBED_PDF_TEMPLATE,
     EMBED_VIDEO_TEMPLATE,
-    EMBED_WIDTH_TEMPLATE
+    FILE_MISSING_TEMPLATE
 } from '@notes/editor/shared/constants/embed-html'
 import { FILE_KINDS } from '@notes/shared/constants/file-types'
 import {
@@ -24,15 +26,14 @@ import {
     EMBED_OPEN_ICON_SIZE,
     EMBED_PDF_CLASS,
     EMBED_PLAYER_PRELOAD,
-    EMBED_TITLE_CLASS,
-    EMBED_WIDTH_PATTERN
+    EMBED_TITLE_CLASS
 } from '@notes/shared/constants/embeds'
 
-const buildWidth = (width) => (
-    width && EMBED_WIDTH_PATTERN.test(width) ? fillTemplate(EMBED_WIDTH_TEMPLATE, { width }) : ''
-)
+const buildSize = (alias) => Object.entries(parseImageAlias(alias).size ?? {})
+    .map(([name, value]) => fillTemplate(EMBED_ATTRIBUTE_TEMPLATE, { name, value }))
+    .join('')
 
-export const buildMediaHtml = ({ name, kind, page }, width, url, { markdownImage = false } = {}) => {
+export const buildMediaHtml = ({ name, kind, page }, alias, url, { markdownImage = false } = {}) => {
     const src = escapeHtml(url)
 
     if (kind === FILE_KINDS.PDF) {
@@ -50,15 +51,20 @@ export const buildMediaHtml = ({ name, kind, page }, width, url, { markdownImage
     }
 
     if (kind === FILE_KINDS.VIDEO) {
-        return fillTemplate(EMBED_VIDEO_TEMPLATE, { preload: EMBED_PLAYER_PRELOAD, src, width: buildWidth(width) })
+        return fillTemplate(EMBED_VIDEO_TEMPLATE, { preload: EMBED_PLAYER_PRELOAD, src, size: buildSize(alias) })
     }
 
-    const sized = buildWidth(width)
+    const sized = buildSize(alias)
 
     if (markdownImage && !sized) return fillTemplate(EMBED_MARKDOWN_IMAGE_TEMPLATE, { name, url })
 
-    return fillTemplate(EMBED_IMAGE_TEMPLATE, { src, alt: escapeHtml(name), width: sized })
+    return fillTemplate(EMBED_IMAGE_TEMPLATE, { src, alt: escapeHtml(name), size: sized })
 }
+
+export const buildMissingFileHtml = (name) => fillTemplate(FILE_MISSING_TEMPLATE, {
+    classes: `${FILE_LINK_CLASS} ${FILE_MISSING_CLASS}`,
+    name: escapeHtml(name)
+})
 
 const buildOpenLink = (path, anchor) => {
     const suffix = anchor ? `${WIKI_LINK_ANCHOR_SEPARATOR}${encodeURIComponent(anchor)}` : ''

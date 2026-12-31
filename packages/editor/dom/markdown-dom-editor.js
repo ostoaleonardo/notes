@@ -15,6 +15,7 @@ import { useVirtualRead } from './hooks/use-virtual-read'
 import { useReadContext } from './hooks/use-read-context'
 import { PERF_MARK_READ_COMPLETE, PERF_MARK_READ_PAINTED } from '@notes/editor/shared/constants/perf-marks'
 import { linksReset } from './link-resolution'
+import { renderNoteEmbeds } from './note-embed-resolution'
 import { useCodeLanguages } from './hooks/use-code-languages'
 import { runAction } from './markdown-dom-commands'
 import { buildEditorExtensions, buildUpdateListener } from './markdown-dom-editor-extensions'
@@ -117,6 +118,14 @@ export default function MarkdownDomEditor({
     const onResolveMediaRef = useLatestRef(onResolveMedia)
     const onSearchNotesRef = useLatestRef(onSearchNotes)
 
+    const readServices = useMemo(() => ({
+        resolveLinks: onResolveLinkDetails,
+        resolveMedia: onResolveMedia,
+        resolveLocalUrls: onResolveLocalUrls,
+        loadEmbeds: onLoadEmbeds
+    }), [onResolveLinkDetails, onResolveMedia, onResolveLocalUrls, onLoadEmbeds])
+    const onRenderNoteEmbedsRef = useLatestRef((targets) => renderNoteEmbeds(targets, readServices))
+
     const [metaLines, setMetaLines] = useState(NO_META_LINES)
     useDOMImperativeHandle(ref, () => ({ setMetaLines }), [])
 
@@ -160,6 +169,7 @@ export default function MarkdownDomEditor({
                 onLoadBlocksRef,
                 onResolveLinksRef,
                 onResolveMediaRef,
+                onRenderNoteEmbedsRef,
                 onSearchNotesRef,
                 updateListener: buildUpdateListener({
                     onChangeRef,
@@ -266,12 +276,6 @@ export default function MarkdownDomEditor({
         () => (isReading && languagesReady ? parseReadMarkdown(readValue) : null),
         [isReading, languagesReady, readValue]
     )
-    const readServices = useMemo(() => ({
-        resolveLinks: onResolveLinkDetails,
-        resolveMedia: onResolveMedia,
-        resolveLocalUrls: onResolveLocalUrls,
-        loadEmbeds: onLoadEmbeds
-    }), [onResolveLinkDetails, onResolveMedia, onResolveLocalUrls, onLoadEmbeds])
     const readContext = useReadContext(parsed, readServices, linkVersion)
     const reader = useMemo(
         () => (parsed && readContext ? createReadRenderer(parsed, readContext) : null),

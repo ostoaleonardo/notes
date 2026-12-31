@@ -31,6 +31,7 @@ import { decorateCustomTasks, findCustomTaskRanges, customTasksTheme } from './c
 import { findWikiLinkRanges, decorateWikiLinks, wikiLinksTheme } from './wiki-links'
 import { linksReset, linksResolved, resolvedLinksField } from '@notes/editor/dom/link-resolution'
 import { mediaResolved, resolvedMediaField } from '@notes/editor/dom/media-resolution'
+import { noteEmbedField, noteEmbedsResolved } from '@notes/editor/dom/note-embed-resolution'
 
 import { getBoundaryEdit } from '@notes/editor/dom/utils/table-boundary'
 
@@ -41,9 +42,12 @@ import { LEZER_NODES } from '@notes/editor/dom/constants/lezer-nodes'
 const codeRangeNodeNames = new Set(CODE_RANGE_NODE_NAMES)
 const NO_RESOLVED_LINKS = new Map()
 const NO_RESOLVED_MEDIA = new Map()
+const NO_NOTE_EMBEDS = new Map()
 
 const isLinkResolutionChange = (tr) => (
-    tr.effects.some((effect) => effect.is(linksResolved) || effect.is(linksReset) || effect.is(mediaResolved))
+    tr.effects.some((effect) => (
+        [linksResolved, linksReset, mediaResolved, noteEmbedsResolved].some((type) => effect.is(type))
+    ))
 )
 
 const NODE_HANDLERS = new Map([
@@ -67,6 +71,7 @@ const collectDecorationRanges = (state, from, to) => {
     const localSelection = { from: selection.from + offset, to: selection.to + offset }
     const mediaMap = state.field(resolvedMediaField, false) ?? NO_RESOLVED_MEDIA
     const resolvedLinks = state.field(resolvedLinksField, false) ?? NO_RESOLVED_LINKS
+    const noteEmbeds = state.field(noteEmbedField, false) ?? NO_NOTE_EMBEDS
     const tableLabels = state.facet(tableLabelsFacet)
     const codeRanges = []
     const text = doc.sliceString(from, to)
@@ -90,7 +95,7 @@ const collectDecorationRanges = (state, from, to) => {
             const handler = NODE_HANDLERS.get(node.name)
             if (!handler) return
 
-            if (handler(node, { doc, selection, ranges, mediaMap, tableLabels })) return false
+            if (handler(node, { doc, selection, ranges, mediaMap, resolvedLinks, tableLabels })) return false
         }
     })
 
@@ -100,7 +105,7 @@ const collectDecorationRanges = (state, from, to) => {
     decorateBlockIds(localSource)
     decorateCustomTasks({ ...localSource, customTaskRanges })
     decorateExtraMarks(localSource)
-    decorateWikiLinks({ ...localSource, wikiLinkRanges, resolvedLinks, mediaMap })
+    decorateWikiLinks({ ...localSource, wikiLinkRanges, resolvedLinks, mediaMap, noteEmbeds })
 
     return from === 0 ? ranges : ranges.concat(textRanges.map((range) => shiftRange(range, from)))
 }

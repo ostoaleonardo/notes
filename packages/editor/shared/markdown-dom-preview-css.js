@@ -5,11 +5,12 @@ import { fillTemplate } from '@notes/shared/utils/fill-template'
 import { PREVIEW_CALLOUT_TEMPLATE, PREVIEW_CSS_TEMPLATE, PREVIEW_HEADING_SIZE_TEMPLATE } from '@notes/editor/shared/constants/preview-css'
 import { TRANSPARENT } from '@notes/shared/constants/themes'
 import { CALLOUT_COLORS, CALLOUT_TITLE_CLASS, CALLOUT_TYPE_CLASS_PREFIX } from '@notes/editor/dom/constants/callouts'
-import { ATTACH_FILE_ICON_PATH } from '@notes/shared/constants/icon-paths'
+import { ATTACH_FILE_ICON_PATH, HIDE_IMAGE_ICON_PATH } from '@notes/shared/constants/icon-paths'
 import { HEADING_SCALE } from '@notes/shared/constants/headings'
 import { buildIconMaskUrl } from '@notes/editor/dom/utils/icon-mask'
 
 const ATTACH_FILE_MASK = buildIconMaskUrl(ATTACH_FILE_ICON_PATH)
+const HIDE_IMAGE_MASK = buildIconMaskUrl(HIDE_IMAGE_ICON_PATH)
 
 const buildHeadingSizeCss = (fontSize) => HEADING_SCALE
     .map((scale, index) => fillTemplate(PREVIEW_HEADING_SIZE_TEMPLATE, { level: index + 1, size: fontSize * scale }))
@@ -54,6 +55,7 @@ export const buildPreviewCss = ({ colors, dark, typography }) => {
         headingSizes: buildHeadingSizeCss(fontSize),
         calloutCss: buildCalloutCss(),
         attachFileMask: ATTACH_FILE_MASK,
+        missingFileMask: HIDE_IMAGE_MASK,
         syntaxCss: buildPreviewSyntaxCss({ colors, dark })
     })
 }

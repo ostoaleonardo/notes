@@ -12,11 +12,11 @@ jest.mock('../media-size', () => ({
 }))
 
 const setup = () => {
-    const listMediaUris = jest.fn(async () => URIS)
+    const loadMediaFinder = jest.fn(async () => (name) => URIS.get(name))
     const resolveUrl = jest.fn(async (uri) => `data:${uri}`)
     const cache = new Map()
 
-    return { listMediaUris, resolveUrl, cache }
+    return { loadMediaFinder, resolveUrl, cache }
 }
 
 describe('resolve embed media', () => {
@@ -31,21 +31,21 @@ describe('resolve embed media', () => {
         })
     })
 
-    test('answers null for unknown files and media above the size limit', async () => {
+    test('tells a missing file apart from media above the size limit', async () => {
         const deps = setup()
 
         const result = await resolveEmbedMedia({ names: ['nope.png', 'big.mp4'], pdf: false, ...deps })
 
-        expect(result).toEqual({ 'nope.png': null, 'big.mp4': null })
+        expect(result).toEqual({ 'nope.png': null, 'big.mp4': '' })
     })
 
-    test('answers null for pdfs unless the pdf preview is on', async () => {
+    test('leaves pdfs unembedded unless the pdf preview is on', async () => {
         const deps = setup()
 
         const off = await resolveEmbedMedia({ names: ['doc.pdf'], pdf: false, ...deps })
         const on = await resolveEmbedMedia({ names: ['doc.pdf'], pdf: true, ...deps })
 
-        expect(off).toEqual({ 'doc.pdf': null })
+        expect(off).toEqual({ 'doc.pdf': '' })
         expect(on).toEqual({ 'doc.pdf': 'data:file:///doc.pdf' })
     })
 
@@ -55,7 +55,7 @@ describe('resolve embed media', () => {
         await resolveEmbedMedia({ names: ['pic.png'], pdf: false, ...deps })
         await resolveEmbedMedia({ names: ['pic.png'], pdf: false, ...deps })
 
-        expect(deps.listMediaUris).toHaveBeenCalledTimes(1)
+        expect(deps.resolveUrl).toHaveBeenCalledTimes(1)
         expect(deps.resolveUrl).toHaveBeenCalledTimes(1)
     })
 })

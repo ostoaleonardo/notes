@@ -2,6 +2,7 @@ import { Decoration } from '@codemirror/view'
 
 import { decorateHtml } from './html'
 import { TableWidget } from './table-widget'
+import { hasCellReferences, NO_CELL_REFERENCES } from './table-cell'
 
 import { getTableLength, parseTable } from '@notes/editor/dom/utils/markdown-table'
 
@@ -19,16 +20,17 @@ import { LEZER_NODES } from '@notes/editor/dom/constants/lezer-nodes'
 import { buildBorder } from '@notes/editor/dom/css-values'
 
 export const decorateTable = (node, context) => {
-    const { doc, ranges, tableLabels } = context
+    const { doc, ranges, tableLabels, mediaMap, resolvedLinks } = context
     const raw = doc.sliceString(node.from, node.to)
     const to = node.from + getTableLength(raw)
     const source = raw.slice(0, to - node.from)
     const isTopLevel = node.node.parent?.name === LEZER_NODES.DOCUMENT && doc.lineAt(node.from).from === node.from
 
     if (!isTopLevel || !parseTable(source)) return decorateHtml(node, context)
-    ranges.push(
-        Decoration.replace({ widget: new TableWidget(source, tableLabels), block: true }).range(node.from, to)
-    )
+    const references = hasCellReferences(source) ? { mediaMap, resolvedLinks } : NO_CELL_REFERENCES
+    const widget = new TableWidget(source, tableLabels, references)
+
+    ranges.push(Decoration.replace({ widget, block: true }).range(node.from, to))
     return true
 }
 
@@ -56,6 +58,10 @@ export const tableTheme = ({ colors, typography }) => {
             overflowWrap: 'break-word'
         },
         [`th.${TABLE_CLASSES.CELL}`]: { fontWeight: 'bold' },
+        [`.${TABLE_CLASSES.CELL} img, .${TABLE_CLASSES.CELL} video`]: {
+            maxWidth: `${TABLE_CELL_MAX_WIDTH}px`,
+            borderRadius: `${RADIUS.sm}px`
+        },
         [`.${TABLE_CLASSES.CELL}:focus`]: { boxShadow: `inset 0 0 0 2px ${accent}` },
         [`.${TABLE_CLASSES.CELL} a`]: { color: colors.accentText },
         [`.${TABLE_CLASSES.CELL} code`]: {

@@ -7,6 +7,7 @@ import { buildEditorHighlighting } from '../syntax-highlighting/syntax-highlight
 import { liveFormatting, tableLabelsFacet } from '../live-formatting/live-formatting'
 import { linkResolution } from '../link-resolution'
 import { mediaResolution } from '../media-resolution'
+import { noteEmbedResolution } from '../note-embed-resolution'
 import { wikiLinkFormatFacet } from '../wiki-link-completion'
 import { knownTagsFacet } from '../tag-completion'
 import { useCompartment } from './use-compartment'
@@ -61,7 +62,7 @@ export const useEditorCompartments = (viewRef, {
 
     const liveFormattingExtension = useCompartment(
         viewRef,
-        () => (mode === EDITOR_MODES.LIVE ? [liveFormatting, linkResolution, mediaResolution] : []),
+        () => (mode === EDITOR_MODES.LIVE ? [liveFormatting, linkResolution, mediaResolution, noteEmbedResolution] : []),
         [mode]
     )
 

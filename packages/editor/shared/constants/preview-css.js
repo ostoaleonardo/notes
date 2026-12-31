@@ -14,7 +14,7 @@ import {
     EMBED_TITLE_CLASS,
     EMBED_OPEN_CLASS
 } from '@notes/shared/constants/embeds'
-import { FILE_LINK_CLASS } from '@notes/shared/constants/file-links'
+import { FILE_LINK_CLASS, FILE_MISSING_CLASS } from '@notes/shared/constants/file-links'
 import { BLOCK_HIGHLIGHT_CLASS } from '@notes/shared/constants/block-refs'
 import {
     BACKLINKS_CLASS,
@@ -67,6 +67,10 @@ export const PREVIEW_CSS_TEMPLATE = `
         content: ''; display: inline-block; width: 1em; height: 1em; margin-right: 2px; vertical-align: -0.2em;
         background-color: currentColor; opacity: ${OPACITY.secondary}; -webkit-mask: {attachFileMask} center / contain no-repeat;
         mask: {attachFileMask} center / contain no-repeat;
+    }
+    .markdown-preview .${FILE_MISSING_CLASS}::before {
+        -webkit-mask: {missingFileMask} center / contain no-repeat;
+        mask: {missingFileMask} center / contain no-repeat;
     }
     .markdown-preview .wiki-link-broken {
         color: {textColor}; opacity: ${OPACITY.secondary}; text-decoration: underline dashed;
@@ -122,6 +126,7 @@ export const PREVIEW_CSS_TEMPLATE = `
         font-size: ${CUSTOM_TASK_GLYPH_SIZE}; line-height: ${CUSTOM_TASK_BOX_SIZE}; color: {background};
     }
     .markdown-preview img { max-width: 100%; object-fit: contain; border-radius: 8px; }
+    .markdown-preview img[height] { object-fit: fill; }
     .markdown-preview a.${EMBED_PDF_CLASS}:not(.${FILE_LINK_CLASS}) {
         display: block; padding: 0; border: 1px solid {textColor5}; border-radius: 8px; overflow: hidden;
     }

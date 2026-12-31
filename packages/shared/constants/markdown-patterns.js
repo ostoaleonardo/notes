@@ -65,6 +65,7 @@ export const MARKDOWN_FILE_NAME_PATTERN = /^(.+)\.(md|markdown)$/i
 export const TEMPLATE_FILE_EXTENSION_PATTERN = /\.(md|markdown|txt)$/i
 export const TABLE_LEADING_PIPE_PATTERN = /^\|/
 export const TABLE_TRAILING_PIPE_PATTERN = /(?<!\\)\|$/
+export const TABLE_ESCAPED_PIPE_PATTERN = /\\\|/g
 export const TABLE_UNESCAPED_PIPE_PATTERN = /(?<!\\)\|/g
 export const CHECKED_TASK_PATTERN = /\[[xX]\]/
 export const LINE_BREAK_PATTERN = /\r\n?|\n/g

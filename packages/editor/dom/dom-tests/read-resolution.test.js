@@ -44,10 +44,10 @@ describe('read resolution of embeds', () => {
         expect(html).toContain('width="200"')
     })
 
-    test('falls back to a file link when the media has no url', async () => {
+    test('shows a missing file chip when the media does not exist', async () => {
         const { html } = await render('![[other.png]]')
 
-        expect(html).toContain('class="file-link"')
+        expect(html).toContain('class="file-link file-missing"')
     })
 
     test('renders an embedded note with its title and open link', async () => {
@@ -154,5 +154,26 @@ describe('read resolution of local links', () => {
         })
 
         expect(html).not.toContain('<a')
+    })
+})
+
+describe('read resolution of images', () => {
+    test('resolves a note that only has markdown images', async () => {
+        const { html } = await render('![x](pic.png)')
+
+        expect(html).toContain('src="data:pic"')
+    })
+
+    test('asks for the images of an embedded note from its own path', async () => {
+        const services = buildServices()
+        services.loadEmbeds = jest.fn(async () => ({
+            Child: { path: 'b/Child.md', title: 'Child', anchor: '', text: '![x](pic.png)' }
+        }))
+        services.resolveMedia = jest.fn(async (names, notePath) => ({ 'pic.png': `data:${notePath}` }))
+
+        const { html } = await render('![y](pic.png)\n\n![[Child]]', services)
+
+        expect(html).toContain('src="data:"')
+        expect(html).toContain('src="data:b/Child.md"')
     })
 })

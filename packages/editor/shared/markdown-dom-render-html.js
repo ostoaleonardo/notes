@@ -30,6 +30,7 @@ import { MARKDOWN_IT_TOKENS } from '@notes/editor/shared/constants/markdown-it-t
 import {
     BLOCKED_LINK_PROTOCOL_PATTERN
 } from '@notes/shared/constants/html-sanitize'
+import { HOST_NOTE_PATH } from '@notes/shared/constants/embeds'
 
 const md = new MarkdownIt({
     html: true,
@@ -134,8 +135,15 @@ export const renderMarkdownHtml = (text) => (
     sanitizeHtml(renderMarkdownRaw(text, { tags: true }))
 )
 
-export const renderInlineHtml = (text) => (
-    sanitizeHtml(md.renderInline(text || '', { tags: true }))
+export const renderInlineHtml = (text, { wikiResolved, embedMedia } = {}) => (
+    sanitizeHtml(md.renderInline(text || '', {
+        tags: true,
+        wikiTargets: new Set(),
+        embedTargets: new Set(),
+        mediaNames: new Set(),
+        wikiResolved,
+        embedMedia
+    }))
 )
 
 const EMPTY_READ_CONTEXT = { details: new Map(), media: new Map(), local: new Map(), embeds: new Map() }
@@ -184,7 +192,8 @@ export const createReadRenderer = (parsed, context = EMPTY_READ_CONTEXT) => {
 
     Object.assign(parsed.env, {
         wikiResolved: context.details,
-        embedMedia: context.media,
+        mediaByNote: context.media,
+        embedMedia: context.media?.get(HOST_NOTE_PATH),
         localMedia: context.local,
         embedLoaded: context.embeds,
         embedStack: [],

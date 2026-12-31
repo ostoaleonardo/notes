@@ -39,7 +39,7 @@ export const getAliases = (note) => {
     return (Array.isArray(aliases) ? aliases : [aliases]).filter((alias) => typeof alias === 'string')
 }
 
-const splitAnchor = (text) => {
+export const splitAnchor = (text) => {
     const index = text.indexOf(WIKI_LINK_ANCHOR_SEPARATOR)
     if (index === -1) return null
     return { target: text.slice(0, index), anchor: text.slice(index + 1) }

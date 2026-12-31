@@ -16,6 +16,7 @@ import {
 } from './wiki-link-completion'
 import { linkResolverFacet } from './link-resolution'
 import { mediaResolverFacet } from './media-resolution'
+import { noteEmbedRendererFacet } from './note-embed-resolution'
 import { tagCompletionSource } from './tag-completion'
 import { inlineTagExtensions } from './inline-tag-highlight'
 import { filePressFacet } from './live-formatting/file-press'
@@ -67,6 +68,7 @@ export const buildEditorExtensions = ({
     onLoadBlocksRef,
     onResolveLinksRef,
     onResolveMediaRef,
+    onRenderNoteEmbedsRef,
     onSearchNotesRef,
     updateListener
 }) => [
@@ -87,6 +89,7 @@ export const buildEditorExtensions = ({
         blockLoaderFacet.of(onLoadBlocksRef),
         linkResolverFacet.of(onResolveLinksRef),
         mediaResolverFacet.of(onResolveMediaRef),
+        noteEmbedRendererFacet.of(onRenderNoteEmbedsRef),
         noteSearchFacet.of(onSearchNotesRef),
         autocompletion({ override: [wikiLinkCompletionSource, blockCompletionSource, tagCompletionSource] }),
         closeBrackets(),

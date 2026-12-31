@@ -1,9 +1,12 @@
 import { isFileLinkTarget } from '@notes/shared/utils/file-links'
 import { extractLocalUrls } from '@notes/editor/shared/utils/local-images'
-import { buildEmbedBlockHtml, buildMediaHtml } from '@notes/editor/shared/utils/embed-html'
+import { buildEmbedBlockHtml, buildMediaHtml, buildMissingFileHtml } from '@notes/editor/shared/utils/embed-html'
 import { parseEmbedMedia } from '@notes/editor/shared/utils/embed-media'
+import { parseImageAlias } from '@notes/editor/shared/utils/image-size'
+import { getRelativeImagePath } from '@notes/editor/shared/utils/relative-image'
 import { missingWikiLinkDetails, renderWikiLink } from '@notes/shared/utils/wiki-links'
 
+import { MARKDOWN_IT_TOKENS } from '@notes/editor/shared/constants/markdown-it-tokens'
 import { EMBED_MAX_DEPTH } from '@notes/shared/constants/embeds'
 import { LOCAL_URL_PATTERN } from '@notes/editor/dom/constants/local-urls'
 import {
@@ -145,7 +148,12 @@ const renderMediaToken = (tokens, idx, options, env) => {
     const { media, alias } = tokens[idx].meta
     const url = env.embedMedia?.get(media.name)
 
-    return url ? buildMediaHtml(media, alias, url) : renderLinkFallback(env, tokens[idx].meta)
+    if (url) return buildMediaHtml(media, alias, url)
+    if (url === null) return buildMissingFileHtml(media.name)
+
+    const label = parseImageAlias(alias).label || undefined
+
+    return renderLinkFallback(env, { ...tokens[idx].meta, alias: label })
 }
 
 const collectLocalUrls = (state) => {
@@ -159,6 +167,10 @@ const collectLocalUrls = (state) => {
 
         for (const child of block.children) {
             const src = child.type === IMAGE_TOKEN ? child.attrGet('src') : null
+
+            const path = getRelativeImagePath(src)
+
+            if (path) state.env.mediaNames?.add(path)
 
             if (src && LOCAL_URL_PATTERN.test(src)) localUrls.add(src)
             else if (child.type === HTML_INLINE_TOKEN) extractLocalUrls(child.content).forEach((url) => localUrls.add(url))
@@ -178,11 +190,27 @@ const createImageRule = (defaultRule) => (state, silent) => {
     }
 }
 
+const applyImageSize = (token) => {
+    const { label, size } = parseImageAlias(token.content)
+
+    if (!size) return
+
+    const text = new token.constructor(MARKDOWN_IT_TOKENS.TEXT, '', 0)
+    text.content = label
+    token.children = [text]
+    Object.entries(size).forEach(([name, value]) => token.attrSet(name, value))
+}
+
 const createImageRenderer = (defaultImage) => (tokens, idx, options, env, self) => {
     const src = tokens[idx].attrGet('src')
-    const resolved = env.localMedia?.get(src)
+    const path = getRelativeImagePath(src)
+    const resolved = env.localMedia?.get(src) ?? env.embedMedia?.get(path)
+
+    if (path && resolved === null) return buildMissingFileHtml(path)
 
     if (resolved) tokens[idx].attrSet('src', resolved)
+
+    applyImageSize(tokens[idx])
 
     return defaultImage(tokens, idx, options, env, self)
 }
@@ -190,7 +218,8 @@ const createImageRenderer = (defaultImage) => (tokens, idx, options, env, self) 
 const inheritContext = (child, parent, path) => {
     child.wikiResolved = parent.wikiResolved
     child.localMedia = parent.localMedia
-    child.embedMedia = parent.embedMedia
+    child.mediaByNote = parent.mediaByNote
+    child.embedMedia = parent.mediaByNote?.get(path)
     child.embedLoaded = parent.embedLoaded
     child.embedStack = [...parent.embedStack, path]
     child.embedDepth = parent.embedDepth + 1

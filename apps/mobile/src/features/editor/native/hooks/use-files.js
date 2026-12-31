@@ -6,13 +6,13 @@ import * as Print from 'expo-print'
 import { useNotes } from '@/shared/hooks/use-notes'
 import { useFolders } from '@/shared/hooks/use-folders'
 import { linkIndex } from '@/shared/utils/link-index'
-import { useMediaUris } from './use-media-uris'
+import { useMediaFinder } from './use-media-finder'
 import { useDomFonts } from './use-dom-fonts'
 import { useHeadingFont } from '@/shared/hooks/use-heading-font'
 import { showSnackbar } from '@/ui/snackbar/snackbar-host'
 import { buildFileContent } from '@/shared/utils/note-operations'
 import { getExportMarkdown, getNoteAsHtml } from '@/features/editor/native/utils/export-html'
-import { extractEmbedImageNames } from '@/features/editor/native/utils/embeds'
+import { loadExportImages } from '@/features/editor/native/utils/export-images'
 import { extractLocalUrls } from '@notes/editor/shared/utils/local-images'
 import { resolveUrl } from '@/features/editor/native/utils/resolve-url'
 import { pickExportFonts } from '@/features/editor/native/utils/export-fonts'
@@ -34,7 +34,7 @@ export function useFiles() {
     const { t } = useTranslation()
     const { getNote, notes } = useNotes()
     const { activeRepository } = useFolders()
-    const listMediaUris = useMediaUris()
+    const loadMediaFinder = useMediaFinder()
     const { fontKey, fontFamily: headingFont } = useHeadingFont()
     const domFonts = useDomFonts()
 
@@ -42,18 +42,16 @@ export function useFiles() {
         const body = await noteBodies.get(note)
         const sources = await linkIndex.collectEmbeds(body, notes, activeRepository.id, note.path)
 
-        const names = extractEmbedImageNames(body)
-        const uris = names.length ? await listMediaUris() : new Map()
-        const images = new Map()
-
-        await Promise.all(names.map(async (name) => {
-            if (uris.has(name)) images.set(name, await resolveUrl(uris.get(name)))
-        }))
+        const images = await loadExportImages({
+            notes: [{ path: note.path, text: body }, ...sources.values()],
+            loadMediaFinder,
+            resolveUrl
+        })
 
         const context = {
             sources,
             body,
-            getMediaUrl: (name) => images.get(name)
+            getMediaUrl: (name, notePath) => images.get(notePath)?.get(name)
         }
         const localUrls = extractLocalUrls(getExportMarkdown(note, context))
             .filter((url) => EXPORT_LOCAL_IMAGE_URL_PATTERN.test(url))
