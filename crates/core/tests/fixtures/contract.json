@@ -459,7 +459,7 @@
     ],
     "parsing": {
         "alpha": {
-            "parsed": "ParsedNote { tags: [Tag { name: \"project\", inline: false }, Tag { name: \"area/work\", inline: false }, Tag { name: \"inline\", inline: true }], links: [Link { text: \"Beta\", name: \"beta\", anchor_name: None }, Link { text: \"Beta\", name: \"beta\", anchor_name: None }, Link { text: \"Gamma#Heading\", name: \"gamma#heading\", anchor_name: Some(\"gamma\") }, Link { text: \"Beta\", name: \"beta\", anchor_name: None }], markdown_links: [], properties: [Property { key: \"aliases\", value: \"[\\\"A\\\"]\" }, Property { key: \"status\", value: \"\\\"draft\\\"\" }, Property { key: \"priority\", value: \"2\" }], frontmatter: Some(\"tags:\\n  - project\\n  - area/work\\naliases:\\n  - A\\nstatus: draft\\npriority: 2\"), invalid_frontmatter: false, content: \"tags:\\n  - project\\n  - area/work\\naliases:\\n  - A\\nstatus: draft\\npriority: 2\\nIntro with #inline and a [[Beta]] link,\\na [[Beta|aliased]] one, a [[Gamma#Heading]] anchor,\\nan embed ![[Beta]] and a [markdown](Beta.md) link.\\n\\n```\\n#not-a-tag [[Not a link]]\\n```\\n\" }",
+            "parsed": "ParsedNote { tags: [Tag { name: \"project\", inline: false }, Tag { name: \"area/work\", inline: false }, Tag { name: \"inline\", inline: true }], links: [Link { text: \"Beta\", name: \"beta\", anchor_name: None }, Link { text: \"Beta\", name: \"beta\", anchor_name: None }, Link { text: \"Gamma#Heading\", name: \"gamma#heading\", anchor_name: Some(\"gamma\") }, Link { text: \"Beta\", name: \"beta\", anchor_name: None }], markdown_links: [], file_refs: [], properties: [Property { key: \"aliases\", value: \"[\\\"A\\\"]\" }, Property { key: \"status\", value: \"\\\"draft\\\"\" }, Property { key: \"priority\", value: \"2\" }], frontmatter: Some(\"tags:\\n  - project\\n  - area/work\\naliases:\\n  - A\\nstatus: draft\\npriority: 2\"), invalid_frontmatter: false, content: \"tags:\\n  - project\\n  - area/work\\naliases:\\n  - A\\nstatus: draft\\npriority: 2\\nIntro with #inline and a [[Beta]] link,\\na [[Beta|aliased]] one, a [[Gamma#Heading]] anchor,\\nan embed ![[Beta]] and a [markdown](Beta.md) link.\\n\\n```\\n#not-a-tag [[Not a link]]\\n```\\n\" }",
             "inline_tags": [
                 "inline"
             ],
@@ -487,7 +487,7 @@
             }
         },
         "unicode": {
-            "parsed": "ParsedNote { tags: [Tag { name: \"é\", inline: false }, Tag { name: \"日本\", inline: false }], links: [Link { text: \"Beta\", name: \"beta\", anchor_name: None }], markdown_links: [], properties: [], frontmatter: Some(\"tags: [é, 日本]\"), invalid_frontmatter: false, content: \"tags: [é, 日本]\\nUnicode título [[Beta]]\\n\" }",
+            "parsed": "ParsedNote { tags: [Tag { name: \"é\", inline: false }, Tag { name: \"日本\", inline: false }], links: [Link { text: \"Beta\", name: \"beta\", anchor_name: None }], markdown_links: [], file_refs: [], properties: [], frontmatter: Some(\"tags: [é, 日本]\"), invalid_frontmatter: false, content: \"tags: [é, 日本]\\nUnicode título [[Beta]]\\n\" }",
             "inline_tags": [],
             "wiki_links": [
                 "Beta"
@@ -504,7 +504,7 @@
             }
         },
         "invalid": {
-            "parsed": "ParsedNote { tags: [], links: [], markdown_links: [], properties: [], frontmatter: Some(\"tags: [unclosed\"), invalid_frontmatter: true, content: \"tags: [unclosed\\nBroken frontmatter\\n\" }",
+            "parsed": "ParsedNote { tags: [], links: [], markdown_links: [], file_refs: [], properties: [], frontmatter: Some(\"tags: [unclosed\"), invalid_frontmatter: true, content: \"tags: [unclosed\\nBroken frontmatter\\n\" }",
             "inline_tags": [],
             "wiki_links": [],
             "decomposed": {
@@ -516,7 +516,7 @@
             }
         },
         "empty": {
-            "parsed": "ParsedNote { tags: [], links: [], markdown_links: [], properties: [], frontmatter: None, invalid_frontmatter: false, content: \"\" }",
+            "parsed": "ParsedNote { tags: [], links: [], markdown_links: [], file_refs: [], properties: [], frontmatter: None, invalid_frontmatter: false, content: \"\" }",
             "inline_tags": [],
             "wiki_links": [],
             "decomposed": {

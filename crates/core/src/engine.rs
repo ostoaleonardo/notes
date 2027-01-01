@@ -53,6 +53,18 @@ impl Engine {
 			.write(folder_path, &[], filenames, &self.sort_keys)
 	}
 
+	pub fn attachments_of(&self, folder_path: &str) -> Result<Vec<String>> {
+		self.open()?.attachments(folder_path)
+	}
+
+	pub(crate) fn sync_attachments(&self, folder_path: &str, filenames: &[String]) -> Result<()> {
+		if self.attachments_of(folder_path)? == filenames {
+			return Ok(());
+		}
+
+		self.open()?.replace_attachments(folder_path, filenames)
+	}
+
 	pub(crate) fn created_of(&self, folder_path: &str, filename: &str) -> Result<Option<i64>> {
 		self.open()?.created_of(folder_path, filename)
 	}

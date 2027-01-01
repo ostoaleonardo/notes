@@ -1,4 +1,5 @@
 use crate::constants::NOTE_PATH_SEPARATOR;
+use crate::syntax::constants::{HTML_SYNTAX, MARKDOWN_SYNTAX, WIKI_SYNTAX};
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -20,6 +21,30 @@ pub struct Link {
 	pub anchor_name: Option<String>,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum FileRefSyntax {
+	Wiki,
+	Markdown,
+	Html,
+}
+
+impl FileRefSyntax {
+	pub fn as_str(self) -> &'static str {
+		match self {
+			Self::Wiki => WIKI_SYNTAX,
+			Self::Markdown => MARKDOWN_SYNTAX,
+			Self::Html => HTML_SYNTAX,
+		}
+	}
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct FileRef {
+	pub syntax: FileRefSyntax,
+	pub target: String,
+	pub name: String,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub struct NoteRef {
 	pub folder_path: String,
@@ -31,6 +56,7 @@ pub struct ParsedNote {
 	pub tags: Vec<Tag>,
 	pub links: Vec<Link>,
 	pub markdown_links: Vec<String>,
+	pub file_refs: Vec<FileRef>,
 	pub properties: Vec<Property>,
 	pub frontmatter: Option<String>,
 	pub invalid_frontmatter: bool,

@@ -1,0 +1,17 @@
+[
+	{ "name": "inline image", "text": "![a](img/pic.png)", "files": ["pic.png"] },
+	{ "name": "image with title", "text": "![a](pic.png \"A title\")", "files": ["pic.png"] },
+	{ "name": "angle brackets and spaces", "text": "![a](<img dir/my pic.png>)", "files": ["my pic.png"] },
+	{ "name": "percent encoding", "text": "![a](my%20pic.png)", "files": ["my pic.png"] },
+	{ "name": "parentheses in the name", "text": "![a](pic(1).png)", "files": ["pic(1).png"] },
+	{ "name": "size alias", "text": "![a|60](pic.png)", "files": ["pic.png"] },
+	{ "name": "linked image", "text": "[![a](pic.png)](https://example.com)", "files": ["pic.png"] },
+	{ "name": "reference image", "text": "![a][one]\n\n[one]: img/ref.png", "files": ["ref.png"] },
+	{ "name": "image in a table", "text": "| x |\n| - |\n| ![a](pic.png) |", "files": ["pic.png"] },
+	{ "name": "wiki embed with size in a table", "text": "| x |\n| - |\n| ![[img/pic.png\\|60]] |", "files": ["pic.png"] },
+	{ "name": "html image", "text": "<img src=\"img/pic.png\" width=\"60\">", "files": ["pic.png"], "inView": false },
+	{ "name": "remote image", "text": "![a](https://example.com/pic.png)", "files": [] },
+	{ "name": "fenced code", "text": "```\n![a](pic.png)\n![[pic.png]]\n```", "files": [] },
+	{ "name": "inline code", "text": "`![a](pic.png)`", "files": [] },
+	{ "name": "note links", "text": "[[Note]] [other](wikilink://Other)", "files": [] }
+]

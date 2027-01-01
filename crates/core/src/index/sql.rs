@@ -1,4 +1,4 @@
-pub const SCHEMA_VERSION: i64 = 1;
+pub const SCHEMA_VERSION: i64 = 2;
 pub const LOCALE_META_KEY: &str = "collation_locale";
 
 pub const PRAGMAS: [&str; 3] = [
@@ -31,6 +31,8 @@ pub fn write_version() -> String {
 
 pub const DROP_ORDER: &[&str] = &[
 	"DROP TABLE IF EXISTS note_fts",
+	"DROP TABLE IF EXISTS attachments",
+	"DROP TABLE IF EXISTS file_refs",
 	"DROP TABLE IF EXISTS properties",
 	"DROP TABLE IF EXISTS markdown_links",
 	"DROP TABLE IF EXISTS links",
@@ -81,6 +83,20 @@ pub const SCHEMA: &[&str] = &[
 		target TEXT NOT NULL,
 		PRIMARY KEY(note_id, position)
 	) WITHOUT ROWID",
+	"CREATE TABLE file_refs(
+		note_id INTEGER NOT NULL REFERENCES notes(note_id) ON DELETE CASCADE,
+		position INTEGER NOT NULL,
+		syntax TEXT NOT NULL,
+		target TEXT NOT NULL,
+		name TEXT NOT NULL,
+		PRIMARY KEY(note_id, position)
+	) WITHOUT ROWID",
+	"CREATE TABLE attachments(
+		folder_id INTEGER NOT NULL REFERENCES folders(folder_id) ON DELETE CASCADE,
+		filename TEXT NOT NULL,
+		name TEXT NOT NULL,
+		PRIMARY KEY(folder_id, filename)
+	) WITHOUT ROWID",
 	"CREATE TABLE properties(
 		note_id INTEGER NOT NULL REFERENCES notes(note_id) ON DELETE CASCADE,
 		position INTEGER NOT NULL,
@@ -96,6 +112,8 @@ pub const SCHEMA: &[&str] = &[
 	"CREATE INDEX links_name ON links(name)",
 	"CREATE INDEX links_anchor_name ON links(anchor_name)",
 	"CREATE INDEX markdown_links_target ON markdown_links(target)",
+	"CREATE INDEX file_refs_name ON file_refs(name)",
+	"CREATE INDEX attachments_name ON attachments(name)",
 ];
 
 pub const INSERT_ROOT_FOLDER: &str = "INSERT INTO folders(parent_id, name) VALUES(NULL, '')";
@@ -158,6 +176,13 @@ pub const INSERT_LINK: &str =
 	"INSERT INTO links(note_id, position, text, name, anchor_name) VALUES(?1,?2,?3,?4,?5)";
 pub const INSERT_MARKDOWN_LINK: &str =
 	"INSERT INTO markdown_links(note_id, position, target) VALUES(?1,?2,?3)";
+pub const INSERT_FILE_REF: &str =
+	"INSERT INTO file_refs(note_id, position, syntax, target, name) VALUES(?1,?2,?3,?4,?5)";
+pub const INSERT_ATTACHMENT: &str =
+	"INSERT INTO attachments(folder_id, filename, name) VALUES(?1,?2,?3)";
+pub const SELECT_ATTACHMENTS: &str =
+	"SELECT filename FROM attachments WHERE folder_id = ?1 ORDER BY filename";
+pub const DELETE_ATTACHMENTS: &str = "DELETE FROM attachments WHERE folder_id = ?1";
 pub const INSERT_PROPERTY: &str =
 	"INSERT INTO properties(note_id, position, key, value) VALUES(?1,?2,?3,?4)";
 pub const INSERT_FTS: &str = "INSERT INTO note_fts(rowid, title, content) VALUES(?1,?2,?3)";

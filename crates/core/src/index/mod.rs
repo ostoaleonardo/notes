@@ -1,3 +1,4 @@
+mod attachment_rows;
 mod candidates;
 mod connection_rows;
 mod constants;
@@ -42,6 +43,19 @@ impl Index {
 
 	pub fn metas(&self, folder_path: &str) -> Result<HashMap<String, FileMeta>> {
 		reader::metas(&self.connection, folder_path)
+	}
+
+	pub fn attachments(&self, folder_path: &str) -> Result<Vec<String>> {
+		attachment_rows::list(&self.connection, folder_path)
+	}
+
+	pub fn replace_attachments(&mut self, folder_path: &str, filenames: &[String]) -> Result<()> {
+		let transaction = self.immediate()?;
+		attachment_rows::replace(&transaction, folder_path, filenames)?;
+		transaction.commit()?;
+		self.record_change();
+
+		Ok(())
 	}
 
 	pub fn indexed_notes(&self) -> Result<IndexedNotes> {

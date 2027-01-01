@@ -3,6 +3,7 @@ mod blocks;
 mod code;
 mod compose;
 pub(crate) mod constants;
+mod file_refs;
 mod footnotes;
 mod frontmatter;
 mod lines;
@@ -59,6 +60,7 @@ pub fn parse_note(text: &str) -> ParsedNote {
 		tags: note_tags,
 		links: links.wiki,
 		markdown_links: links.markdown,
+		file_refs: file_refs::extract(split.body),
 		properties: frontmatter::properties(&metadata.mapping),
 		frontmatter: split.raw.map(str::to_string),
 		invalid_frontmatter: metadata.invalid,

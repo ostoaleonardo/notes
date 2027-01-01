@@ -2,7 +2,7 @@ use super::{folders, sql};
 use crate::collation::SortKeys;
 use crate::convert::count_i64;
 use crate::error::Result;
-use crate::model::{IndexedNote, Link, Property, Tag};
+use crate::model::{FileRef, IndexedNote, Link, Property, Tag};
 use rusqlite::{Transaction, params};
 
 pub fn write_batch(
@@ -134,6 +134,7 @@ fn insert(
 		&parsed.markdown_links,
 	)?;
 	insert_properties(transaction, note_id, &parsed.properties)?;
+	insert_file_refs(transaction, note_id, &parsed.file_refs)?;
 
 	transaction
 		.prepare_cached(sql::INSERT_FTS)?
@@ -151,6 +152,26 @@ fn insert_tags(transaction: &Transaction<'_>, note_id: i64, tags: &[Tag]) -> Res
 			count_i64(position),
 			tag.name,
 			i64::from(tag.inline)
+		])?;
+	}
+
+	Ok(())
+}
+
+fn insert_file_refs(
+	transaction: &Transaction<'_>,
+	note_id: i64,
+	references: &[FileRef],
+) -> Result<()> {
+	let mut prepared = transaction.prepare_cached(sql::INSERT_FILE_REF)?;
+
+	for (position, reference) in references.iter().enumerate() {
+		prepared.execute(params![
+			note_id,
+			count_i64(position),
+			reference.syntax.as_str(),
+			reference.target,
+			reference.name
 		])?;
 	}
 

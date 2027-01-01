@@ -1,5 +1,6 @@
 use super::constants::{HIDDEN_PREFIX, NOTE_EXTENSION};
 use super::{CreationSource, NoteReader, NoteSource};
+use crate::attachments::{file_kind, is_attachment_entry};
 use crate::convert::{millis_i64, size_i64};
 use crate::error::Result;
 use crate::model::{FileStamp, NoteFile, SourceFile};
@@ -55,6 +56,19 @@ impl NoteSource for FsSource {
 			.into_par_iter()
 			.filter_map(|name| self.describe(name))
 			.collect())
+	}
+
+	fn attachments(&self) -> Result<Vec<String>> {
+		let mut names: Vec<String> = fs::read_dir(&self.root)?
+			.filter_map(|entry| entry.ok())
+			.filter(|entry| entry.file_type().is_ok_and(|kind| !kind.is_dir()))
+			.filter_map(|entry| entry.file_name().into_string().ok())
+			.filter(|name| file_kind(name).is_some() && is_attachment_entry(name, false))
+			.collect();
+
+		names.sort();
+
+		Ok(names)
 	}
 
 	fn created(&self, files: &[&SourceFile]) -> Result<Vec<Option<i64>>> {

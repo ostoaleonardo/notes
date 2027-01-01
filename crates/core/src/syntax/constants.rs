@@ -56,3 +56,7 @@ pub const BLOCK_COLUMNS_VERSION: u64 = 3;
 pub const FOOTNOTE_LABEL_PREFIX: char = '^';
 pub const HOISTED_SEPARATOR: &str = "\n\n";
 pub const REFERENCE_SEPARATOR: &str = " ";
+pub const REFERENCE_HINTS: [&str; 2] = ["](", "]:"];
+pub const WIKI_SYNTAX: &str = "wiki";
+pub const MARKDOWN_SYNTAX: &str = "markdown";
+pub const HTML_SYNTAX: &str = "html";

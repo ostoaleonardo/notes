@@ -42,6 +42,13 @@ pub static WIKI_LINK: LazyLock<Regex> =
 pub static MARKDOWN_LINK: LazyLock<Regex> =
 	LazyLock::new(|| compile(r"\[([^\]]*)\]\(wikilink://([^)]+)\)"));
 
+pub static URL_SCHEME: LazyLock<Regex> =
+	LazyLock::new(|| compile(r"^(?:[a-zA-Z][a-zA-Z0-9+.-]+:|//)"));
+
+pub static HTML_SOURCE: LazyLock<Regex> = LazyLock::new(|| {
+	compile(r#"(?i)<(?:img|audio|video|source)\b[^>]*?\ssrc\s*=\s*(?:"([^"]*)"|'([^']*)')"#)
+});
+
 pub static YAML_NON_STRING: LazyLock<Regex> = LazyLock::new(|| {
 	compile(concat!(
 		r"^(?:~|null|Null|NULL|true|True|TRUE|false|False|FALSE",
@@ -57,7 +64,8 @@ pub const HEADING_TEXT_GROUP: usize = 2;
 pub const BLOCK_TRAILING_ID_GROUP: usize = 2;
 pub const BLOCK_STANDALONE_ID_GROUP: usize = 1;
 
-pub static EMBED: LazyLock<Regex> = LazyLock::new(|| compile(r"!\[\[([^\]|]+?)(?:\\?\|([^\]]+))?\]\]"));
+pub static EMBED: LazyLock<Regex> =
+	LazyLock::new(|| compile(r"!\[\[([^\]|]+?)(?:\\?\|([^\]]+))?\]\]"));
 
 pub static TABLE_DELIMITER: LazyLock<Regex> =
 	LazyLock::new(|| compile(r"^[ \t>]*\|?[ \t]*:?-+:?[ \t]*(?:\|[ \t]*:?-+:?[ \t]*)*\|?[ \t]*$"));

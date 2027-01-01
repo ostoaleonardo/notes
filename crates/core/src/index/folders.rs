@@ -70,6 +70,7 @@ pub fn delete(connection: &Connection, path: &str) -> Result<()> {
 
 	if segments(path).next().is_none() {
 		connection.execute(sql::DELETE_NOTES_BY_FOLDER, [folder_id])?;
+		connection.execute(sql::DELETE_ATTACHMENTS, [folder_id])?;
 		connection.execute(sql::DELETE_CHILD_FOLDERS, [folder_id])?;
 	} else {
 		connection.execute(sql::DELETE_FOLDER, [folder_id])?;
