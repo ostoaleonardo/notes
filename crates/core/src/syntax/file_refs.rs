@@ -14,6 +14,7 @@ pub struct LocatedFileRef {
 	pub reference: FileRef,
 	pub path: String,
 	pub span: Option<Range<usize>>,
+	pub embedded: bool,
 }
 
 pub fn extract(body: &str) -> Vec<FileRef> {
@@ -36,6 +37,23 @@ pub fn locate(body: &str) -> Vec<LocatedFileRef> {
 	references
 }
 
+pub fn replace_spans(body: &str, mut edits: Vec<(Range<usize>, String)>) -> Option<String> {
+	if edits.is_empty() {
+		return None;
+	}
+
+	edits.sort_by_key(|(span, _)| span.start);
+	edits.dedup_by_key(|(span, _)| span.start);
+
+	let mut result = body.to_string();
+
+	for (span, text) in edits.into_iter().rev() {
+		result.replace_range(span, &text);
+	}
+
+	Some(result)
+}
+
 pub fn table_ranges(body: &str) -> Vec<Range<usize>> {
 	Parser::new_ext(body, Options::ENABLE_TABLES)
 		.into_offset_iter()
@@ -53,6 +71,7 @@ fn markdown_references(body: &str) -> Vec<LocatedFileRef> {
 	let mut references = Vec::new();
 
 	while let Some((event, range)) = events.next() {
+		let embedded = matches!(event, Event::Start(Tag::Image { .. }));
 		let Event::Start(
 			Tag::Image {
 				link_type,
@@ -82,7 +101,12 @@ fn markdown_references(body: &str) -> Vec<LocatedFileRef> {
 		};
 		let span = scope.and_then(|scope| written_span(body, scope, opening, &dest_url));
 
-		references.extend(url_reference(FileRefSyntax::Markdown, &dest_url, span));
+		references.extend(url_reference(
+			FileRefSyntax::Markdown,
+			&dest_url,
+			span,
+			embedded,
+		));
 	}
 
 	references
@@ -107,13 +131,14 @@ fn scan_segment(segment: &str, offset: usize, references: &mut Vec<LocatedFileRe
 			found.as_str(),
 			path.to_string(),
 			Some(start..start + path.len()),
+			true,
 		)
 	}));
 	references.extend(HTML_SOURCE.captures_iter(segment).filter_map(|captures| {
 		let source = captures.iter().skip(1).flatten().next()?;
 		let span = offset + source.start()..offset + source.end();
 
-		url_reference(FileRefSyntax::Html, source.as_str(), Some(span))
+		url_reference(FileRefSyntax::Html, source.as_str(), Some(span), true)
 	}));
 }
 
@@ -121,6 +146,7 @@ fn url_reference(
 	syntax: FileRefSyntax,
 	url: &str,
 	span: Option<Range<usize>>,
+	embedded: bool,
 ) -> Option<LocatedFileRef> {
 	if URL_SCHEME.is_match(url) {
 		return None;
@@ -129,7 +155,7 @@ fn url_reference(
 	let written = without_anchor(url);
 	let span = span.map(|span| span.start..span.start + written.len());
 
-	located(syntax, url, percent::decode(written), span)
+	located(syntax, url, percent::decode(written), span, embedded)
 }
 
 fn located(
@@ -137,6 +163,7 @@ fn located(
 	target: &str,
 	path: String,
 	span: Option<Range<usize>>,
+	embedded: bool,
 ) -> Option<LocatedFileRef> {
 	let filename = path.trim().rsplit(PATH_SEPARATOR).next()?;
 
@@ -152,6 +179,7 @@ fn located(
 		reference,
 		path,
 		span,
+		embedded,
 	})
 }
 

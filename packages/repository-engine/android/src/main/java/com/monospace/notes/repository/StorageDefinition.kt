@@ -85,6 +85,17 @@ internal fun ModuleDefinitionBuilder.defineStorage(runtime: RepositoryRuntime) =
         }
     }
 
+    AsyncFunction("localizeImages") Coroutine { repositoryId: String, notePath: String, body: String ->
+        withContext(Dispatchers.IO) {
+            engine(repositoryId).localizeImages(rootOf(repositoryId), notePath, body).let {
+                mapOf(
+                    LocalizedBodyKeys.TEXT to it.text,
+                    LocalizedBodyKeys.URIS to it.uris
+                )
+            }
+        }
+    }
+
     AsyncFunction("planFileRetargets") Coroutine { repositoryId: String, from: String, to: String ->
         withContext(Dispatchers.IO) {
             engine(repositoryId).planFileRetargets(rootOf(repositoryId), from, to).map {

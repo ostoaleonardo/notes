@@ -6,6 +6,9 @@ import * as Print from 'expo-print'
 import { useFiles } from '../use-files'
 import { showSnackbar } from '@/ui/snackbar/snackbar-host'
 import { EXPORT_FORMATS } from '@/features/editor/native/constants/export'
+import { getNoteAsHtml } from '@/features/editor/native/utils/export-html'
+import { resolveUrl } from '@/features/editor/native/utils/resolve-url'
+import RepositoryEngine from '@notes/repository-engine'
 
 const mockNote = {
     path: 'repo/Note.md',
@@ -123,6 +126,22 @@ describe('export file', () => {
             type: 'text/html',
             data: '<html>note</html>'
         }])
+    })
+
+    test('inlines the files the core points the images at', async () => {
+        RepositoryEngine.localizeImages.mockResolvedValueOnce({
+            text: '![a](file:///a.png "t")',
+            uris: ['file:///a.png']
+        })
+        resolveUrl.mockResolvedValueOnce('data:a')
+        const { exportFile } = await setup()
+
+        await exportFile(mockNote.path, EXPORT_FORMATS.HTML)
+
+        expect(getNoteAsHtml).toHaveBeenCalledWith(mockNote, expect.objectContaining({
+            body: '![a](file:///a.png "t")',
+            imageUrls: new Map([['file:///a.png', 'data:a']])
+        }))
     })
 
     test('exports the note as a pdf printed from its html', async () => {

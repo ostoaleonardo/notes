@@ -95,3 +95,13 @@ fn leaves_code_and_remote_addresses_alone() {
 
 	assert_eq!(retarget(body, "Note.md", "trips", "travel"), None);
 }
+
+#[test]
+fn rewrites_once_a_definition_shared_by_two_images() {
+	let body = "![a][map] ![b][map]\n\n[map]: trips/img/map.png";
+
+	assert_eq!(
+		retarget(body, "Note.md", "trips", "travel").as_deref(),
+		Some("![a][map] ![b][map]\n\n[map]: travel/img/map.png")
+	);
+}

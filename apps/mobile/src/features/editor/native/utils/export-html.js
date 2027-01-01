@@ -2,7 +2,6 @@ import { fontFacesCss } from '@notes/editor/shared/markdown-dom-fonts'
 import { buildPreviewCss } from '@notes/editor/shared/markdown-dom-preview-css'
 import { renderMarkdownRaw } from '@notes/editor/shared/markdown-dom-render-html'
 import { resolveEmbeds } from '@/features/editor/native/utils/embeds'
-import { replaceLocalImageUrls } from '@notes/editor/shared/utils/local-images'
 import { sanitizeHtml } from '@/features/editor/native/utils/sanitize-html'
 import { escapeHtml, unwrapWikiLinks } from '@notes/shared/utils/wiki-links'
 import { bodyOf } from '@notes/shared/utils/note-body-of'
@@ -50,8 +49,11 @@ export const getNoteAsHtml = (
         }
     })
 
-    const markdown = replaceLocalImageUrls(getExportMarkdown(note, context), imageUrls)
-    const body = renderMarkdownRaw(`# ${note.title}\n\n${markdown}`, { sanitizeHtml })
+    const markdown = getExportMarkdown(note, context)
+    const body = renderMarkdownRaw(
+        `# ${note.title}\n\n${markdown}`,
+        { sanitizeHtml, localMedia: imageUrls }
+    )
 
     return fillTemplate(EXPORT_DOCUMENT_TEMPLATE, {
         policy: EXPORT_CONTENT_SECURITY_POLICY,

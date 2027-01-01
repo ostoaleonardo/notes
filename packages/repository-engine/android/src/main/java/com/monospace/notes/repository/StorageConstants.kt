@@ -66,3 +66,8 @@ object RetargetKeys {
     const val TEXT = "text"
     const val MODIFIED = "modified"
 }
+
+object LocalizedBodyKeys {
+    const val TEXT = "text"
+    const val URIS = "uris"
+}

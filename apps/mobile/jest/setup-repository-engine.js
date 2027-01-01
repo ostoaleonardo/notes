@@ -210,6 +210,7 @@ jest.mock('@notes/repository-engine', () => {
                 }
             },
             refreshAttachments: jest.fn(async () => { }),
+            localizeImages: jest.fn(async (_repositoryId, _notePath, body) => ({ text: body, uris: [] })),
             planFileRetargets: jest.fn(async () => []),
             resolveFiles: jest.fn(async (id, notePath, references) => references.map(() => null)),
             resolveAttachmentTarget: jest.fn(),

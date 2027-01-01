@@ -22,6 +22,12 @@ pub struct FileRow {
 }
 
 #[derive(uniffi::Record)]
+pub struct LocalizedBodyRecord {
+	pub text: String,
+	pub uris: Vec<String>,
+}
+
+#[derive(uniffi::Record)]
 pub struct RetargetRecord {
 	pub path: String,
 	pub text: String,
@@ -112,6 +118,20 @@ impl Engine {
 		Ok(self
 			.inner
 			.resolve_files(&root_path, &note_path, &references)?)
+	}
+
+	pub fn localize_images(
+		&self,
+		root_path: String,
+		note_path: String,
+		body: String,
+	) -> Result<LocalizedBodyRecord, EngineError> {
+		let found = self.inner.localize_images(&root_path, &note_path, &body)?;
+
+		Ok(LocalizedBodyRecord {
+			text: found.text,
+			uris: found.uris,
+		})
 	}
 
 	pub fn plan_file_retargets(

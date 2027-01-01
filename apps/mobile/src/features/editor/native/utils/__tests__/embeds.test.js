@@ -235,19 +235,6 @@ describe('heading embeds', () => {
     })
 })
 
-describe('markdown images with a relative path', () => {
-    const value = '![x|80](files/a%20b.png) ![y](https://a.dev/c.png)'
-
-    test('are listed as images to load for the export', () => {
-        expect(extractEmbedImageNames(value)).toEqual(['files/a b.png'])
-    })
-
-    test('point to the loaded file and leave remote urls alone', () => {
-        expect(resolveEmbeds(value, { notes, getMediaUrl: () => 'data:a' }))
-            .toBe('![x|80](data:a) ![y](https://a.dev/c.png)')
-    })
-})
-
 describe('embeds in a table', () => {
     test('keep the size written after an escaped pipe', () => {
         const value = '| ![[a.png\\|40]] |'

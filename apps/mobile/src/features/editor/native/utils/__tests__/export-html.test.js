@@ -6,7 +6,9 @@ jest.mock('@notes/editor/shared/markdown-dom-preview-css', () => ({
 }))
 
 jest.mock('@notes/editor/shared/markdown-dom-render-html', () => ({
-    renderMarkdownRaw: (text) => text
+    renderMarkdownRaw: (text, { localMedia }) => (
+        [...(localMedia ?? [])].reduce((html, [url, data]) => html.replace(url, data), text)
+    )
 }))
 
 const notes = [

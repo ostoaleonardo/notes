@@ -100,3 +100,27 @@ fn plans_the_notes_a_folder_rename_would_break() {
 	assert_eq!(plan[0].path, "Plan.md");
 	assert_eq!(plan[0].text, "---\ntag: a\n---\n![a](travel/map.png)\n");
 }
+
+#[test]
+fn points_the_images_of_a_body_at_their_files() {
+	let repository = TempDir::new().unwrap();
+	let database = TempDir::new().unwrap();
+	let engine = Engine::new(database.path().join("index.db"), "en").unwrap();
+	let root = repository.path().to_str().unwrap();
+
+	fs::create_dir_all(repository.path().join("a")).unwrap();
+	fs::write(repository.path().join("a/my pic.png"), "x").unwrap();
+	fs::write(repository.path().join("a/doc.pdf"), "x").unwrap();
+	engine.refresh_attachments(root).unwrap();
+
+	let body =
+		"![t](<my pic.png> \"Title\") <img src=\"my%20pic.png\"> [p](my%20pic.png) [d](doc.pdf)";
+	let found = engine.localize_images(root, "a/Note.md", body).unwrap();
+	let uri = &found.uris[0];
+
+	assert!(uri.ends_with("/a/my%20pic.png"));
+	assert_eq!(
+		found.text,
+		format!("![t](<{uri}> \"Title\") <img src=\"{uri}\"> [p](my%20pic.png) [d](doc.pdf)")
+	);
+}

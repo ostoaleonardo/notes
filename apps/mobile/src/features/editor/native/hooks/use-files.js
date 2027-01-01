@@ -5,6 +5,7 @@ import * as Print from 'expo-print'
 
 import { useNotes } from '@/shared/hooks/use-notes'
 import { useFolders } from '@/shared/hooks/use-folders'
+import { useFileStorage } from '@/shared/hooks/use-file-storage'
 import { linkIndex } from '@/shared/utils/link-index'
 import { useFileFinder } from './use-file-finder'
 import { useDomFonts } from './use-dom-fonts'
@@ -35,6 +36,7 @@ export function useFiles() {
     const { getNote, notes } = useNotes()
     const { activeRepository } = useFolders()
     const findFiles = useFileFinder()
+    const { localizeImages } = useFileStorage()
     const { fontKey, fontFamily: headingFont } = useHeadingFont()
     const domFonts = useDomFonts()
 
@@ -42,21 +44,27 @@ export function useFiles() {
         const body = await noteBodies.get(note)
         const sources = await linkIndex.collectEmbeds(body, notes, activeRepository.id, note.path)
 
-        const images = await loadExportImages({
+        const loaded = await loadExportImages({
             notes: [{ path: note.path, text: body }, ...sources.values()],
             findFiles,
+            localizeImages: (notePath, text) => localizeImages(activeRepository.id, notePath, text),
             resolveUrl
         })
 
         const context = {
-            sources,
-            body,
-            getMediaUrl: (name, notePath) => images.get(notePath)?.get(name)
+            sources: new Map([...sources].map(([target, source]) => (
+                [target, { ...source, text: loaded.get(source.path).text }]
+            ))),
+            body: loaded.get(note.path).text,
+            getMediaUrl: (name, notePath) => loaded.get(notePath)?.images.get(name)
         }
-        const localUrls = extractLocalUrls(getExportMarkdown(note, context))
-            .filter((url) => EXPORT_LOCAL_IMAGE_URL_PATTERN.test(url))
+        const localUrls = new Set([
+            ...[...loaded.values()].flatMap(({ uris }) => uris),
+            ...extractLocalUrls(getExportMarkdown(note, context))
+                .filter((url) => EXPORT_LOCAL_IMAGE_URL_PATTERN.test(url))
+        ])
         const imageUrls = new Map(await Promise.all(
-            localUrls.map(async (url) => [url, await resolveUrl(url)])
+            [...localUrls].map(async (url) => [url, await resolveUrl(url)])
         ))
 
         return getNoteAsHtml(note, { ...context, imageUrls, headingFont, fonts: pickExportFonts(domFonts, fontKey) })

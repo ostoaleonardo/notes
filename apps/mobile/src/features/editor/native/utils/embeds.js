@@ -2,25 +2,13 @@ import { mapOutsideCode } from '@notes/shared/utils/outside-code'
 import { isFileLinkTarget } from '@notes/shared/utils/file-links'
 import { buildEmbedBlockHtml, buildMediaHtml } from '@notes/editor/shared/utils/embed-html'
 import { parseEmbedMedia } from '@notes/editor/shared/utils/embed-media'
-import { getRelativeImagePath } from '@notes/editor/shared/utils/relative-image'
 
 import { FILE_KINDS } from '@notes/shared/constants/file-types'
-import { PREVIEW_IMAGE_PATTERN } from '@notes/shared/constants/markdown-patterns'
 import { EMBED_PATTERN, EMBED_MAX_DEPTH, MARKDOWN_IMAGE_OPENING } from '@notes/shared/constants/embeds'
-
-const resolveRelativeImages = (value, getMediaUrl, notePath) => value.replace(
-    PREVIEW_IMAGE_PATTERN,
-    (match, alt, url) => {
-        const path = getRelativeImagePath(url)
-        const resolved = path && getMediaUrl(path, notePath)
-
-        return resolved ? `![${alt}](${resolved})` : match
-    }
-)
 
 const replaceEmbeds = (value, context, notePath, depth, visited) => mapOutsideCode(
     value,
-    (segment) => resolveRelativeImages(segment, context.getMediaUrl, notePath).replace(
+    (segment) => segment.replace(
         EMBED_PATTERN,
         (match, linkText, alias) => {
             const target = linkText.trim()
@@ -79,11 +67,6 @@ const extractEmbedNames = (value, accepts) => {
         for (const match of segment.matchAll(EMBED_PATTERN)) {
             const { name, kind } = parseEmbedMedia(match[1].trim())
             if (accepts(kind)) names.add(name)
-        }
-
-        for (const match of segment.matchAll(PREVIEW_IMAGE_PATTERN)) {
-            const path = getRelativeImagePath(match[2])
-            if (path && accepts(FILE_KINDS.IMAGE)) names.add(path)
         }
 
         return segment

@@ -1,4 +1,5 @@
 use crate::attachments;
+use crate::attachments::constants::kind;
 use crate::change_cache::ChangeCache;
 use crate::collation::SortKeys;
 use crate::connections::ConnectionState;
@@ -12,14 +13,15 @@ use crate::links::{
 	outgoing_links, retarget_body,
 };
 use crate::model::{
-	BatchStats, IndexedNote, IndexedNotes, NoteFile, NoteInput, NoteRef, QueryResult,
-	ReconcilePlan, Retarget, ScannedFile, Value, note_path,
+	BatchStats, FileRefSyntax, IndexedNote, IndexedNotes, LocalizedBody, NoteFile, NoteInput,
+	NoteRef, QueryResult, ReconcilePlan, Retarget, ScannedFile, Value, note_path,
 };
 use crate::pool::{Lease, Pool};
 use crate::reconcile;
 use crate::search::{self, BodyCache, Combined, SearchRequest, SearchSession, Warmup};
 use crate::source::NoteReader;
-use crate::syntax::{body_of, parse_note};
+use crate::syntax::file_refs::locate;
+use crate::syntax::{body_of, parse_note, replace_spans};
 use rayon::prelude::*;
 use std::collections::{BTreeMap, HashSet};
 use std::path::PathBuf;
@@ -93,6 +95,39 @@ impl Engine {
 					.map(|path| attachments::file_uri_in(root_path, path)))
 			})
 			.collect()
+	}
+
+	pub fn localize_images(
+		&self,
+		root_path: &str,
+		note_path: &str,
+		body: &str,
+	) -> Result<LocalizedBody> {
+		let index = self.open()?;
+		let mut edits = Vec::new();
+		let mut uris = Vec::new();
+
+		for found in locate(body) {
+			let is_image = found.embedded
+				&& found.reference.syntax != FileRefSyntax::Wiki
+				&& attachments::file_kind(&found.reference.name) == Some(kind::IMAGE);
+			let Some(span) = found.span.filter(|_| is_image) else {
+				continue;
+			};
+			let candidates = index.attachments_named(&file_name_of(&found.path))?;
+
+			if let Some(path) = find_file(note_path, &found.path, &candidates) {
+				let uri = attachments::file_uri_in(root_path, path);
+
+				uris.push(uri.clone());
+				edits.push((span, uri));
+			}
+		}
+
+		Ok(LocalizedBody {
+			text: replace_spans(body, edits).unwrap_or_else(|| body.to_string()),
+			uris,
+		})
 	}
 
 	pub fn plan_file_retargets(

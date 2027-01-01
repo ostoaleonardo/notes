@@ -44,6 +44,7 @@ export const REPOSITORY_ENGINE_METHODS = [
     'noteReadProblem',
     'outgoingLinks',
     'openReadDocument',
+    'localizeImages',
     'planFileRetargets',
     'openRepository',
     'parseSearchQuery',

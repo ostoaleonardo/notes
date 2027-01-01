@@ -4,7 +4,7 @@ use super::constants::{
 use super::files::{file_name_of, find_file, sort_by_depth};
 use crate::model::FileRefSyntax;
 use crate::state::paths::rewrite_path;
-use crate::syntax::file_refs::locate;
+use crate::syntax::file_refs::{locate, replace_spans};
 
 pub struct Move<'a> {
 	pub from: &'a str,
@@ -65,19 +65,7 @@ pub fn retarget_body(
 		edits.push((span, if encoded { escape_url(&next) } else { next }));
 	}
 
-	if edits.is_empty() {
-		return None;
-	}
-
-	edits.sort_by_key(|(span, _)| span.start);
-
-	let mut result = body.to_string();
-
-	for (span, text) in edits.into_iter().rev() {
-		result.replace_range(span, &text);
-	}
-
-	Some(result)
+	replace_spans(body, edits)
 }
 
 fn folder_of(path: &str) -> &str {

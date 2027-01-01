@@ -53,6 +53,12 @@ pub struct FileReferrer {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LocalizedBody {
+	pub text: String,
+	pub uris: Vec<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Retarget {
 	pub path: String,
 	pub text: String,

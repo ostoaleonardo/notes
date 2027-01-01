@@ -109,6 +109,10 @@ export const resolveFiles = (repositoryId, notePath, references) => (
     repositoryEngine.resolveFiles(repositoryId, notePath, references)
 )
 
+export const localizeImages = (repositoryId, notePath, body) => (
+    repositoryEngine.localizeImages(repositoryId, notePath, body)
+)
+
 export const planFileRetargets = (repositoryId, from, to) => (
     repositoryEngine.planFileRetargets(repositoryId, from, to)
 )

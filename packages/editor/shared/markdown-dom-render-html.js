@@ -129,7 +129,17 @@ md.core.ruler.push('inline_tags', (state) => {
     })
 })
 
-export const renderMarkdownRaw = (text, env = {}) => md.render(text || '', env)
+export const renderMarkdownRaw = (text, env = {}) => {
+    const { validateLink } = md
+
+    md.validateLink = (url) => !!env.localMedia?.has(url) || validateLink(url)
+
+    try {
+        return md.render(text || '', env)
+    } finally {
+        md.validateLink = validateLink
+    }
+}
 
 export const renderMarkdownHtml = (text) => (
     sanitizeHtml(renderMarkdownRaw(text, { tags: true }))

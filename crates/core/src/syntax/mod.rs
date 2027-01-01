@@ -4,7 +4,7 @@ mod code;
 mod compose;
 pub(crate) mod constants;
 pub(crate) mod file_refs;
-pub(crate) use file_refs::table_ranges;
+pub(crate) use file_refs::{replace_spans, table_ranges};
 mod footnotes;
 mod frontmatter;
 mod lines;
