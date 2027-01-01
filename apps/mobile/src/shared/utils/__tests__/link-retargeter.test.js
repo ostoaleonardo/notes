@@ -1,4 +1,4 @@
-import { createFileRetargeter } from '../file-retargeter'
+import { createLinkRetargeter } from '../link-retargeter'
 
 const CHANGES = [
     { path: 'Plan.md', text: 'plan', modified: 1 },
@@ -7,7 +7,7 @@ const CHANGES = [
 
 const setup = ({ update = true, stamps = (files) => files.map(() => ({ updatedAt: 9 })) } = {}) => {
     const fileStorage = {
-        planFileRetargets: jest.fn(async () => CHANGES),
+        planRetargets: jest.fn(async () => CHANGES),
         saveNoteFiles: jest.fn(async ({ files }) => stamps(files))
     }
     const confirm = jest.fn(async () => update)
@@ -19,7 +19,7 @@ const setup = ({ update = true, stamps = (files) => files.map(() => ({ updatedAt
         confirm,
         reportFailure,
         publish,
-        retargeter: createFileRetargeter({
+        retargeter: createLinkRetargeter({
             fileStorage,
             confirm,
             reportFailure,
@@ -28,7 +28,7 @@ const setup = ({ update = true, stamps = (files) => files.map(() => ({ updatedAt
     }
 }
 
-describe('links to files after a move', () => {
+describe('links after a move', () => {
     test('saves each note in its folder against the version that was read', async () => {
         const { retargeter, fileStorage } = setup()
 
@@ -76,7 +76,7 @@ describe('links to files after a move', () => {
 
     test('lets the move go on when the plan cannot be made', async () => {
         const { retargeter, fileStorage } = setup()
-        fileStorage.planFileRetargets.mockRejectedValue(new Error('no index'))
+        fileStorage.planRetargets.mockRejectedValue(new Error('no index'))
 
         expect(await retargeter.plan('repo', 'a', 'b')).toEqual([])
     })

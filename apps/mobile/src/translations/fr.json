@@ -479,8 +479,8 @@
 				"message": "Il n'existe aucune note intitulée « {{title}} ». Voulez-vous la créer ?"
 			},
 			"files": {
-				"message_one": "{{count}} note a des liens vers des fichiers qui ne fonctionneront plus. La mettre à jour ?",
-				"message_other": "{{count}} notes ont des liens vers des fichiers qui ne fonctionneront plus. Les mettre à jour ?",
+				"message_one": "{{count}} note a des liens à mettre à jour. La mettre à jour ?",
+				"message_other": "{{count}} notes ont des liens à mettre à jour. Les mettre à jour ?",
 				"failed": "Impossible de mettre à jour certains liens : {{names}}"
 			}
 		},

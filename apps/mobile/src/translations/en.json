@@ -479,8 +479,8 @@
 				"message": "There's no note titled \"{{title}}\". Do you want to create it?"
 			},
 			"files": {
-				"message_one": "{{count}} note has file links that will break. Update it?",
-				"message_other": "{{count}} notes have file links that will break. Update them?",
+				"message_one": "{{count}} note has links that need updating. Update it?",
+				"message_other": "{{count}} notes have links that need updating. Update them?",
 				"failed": "Some links could not be updated: {{names}}"
 			}
 		},

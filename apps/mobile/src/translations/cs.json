@@ -495,10 +495,10 @@
 				"message": "Neexistuje žádná poznámka s názvem „{{title}}“. Chceš ji vytvořit?"
 			},
 			"files": {
-				"message_one": "{{count}} poznámka má odkazy na soubory, které přestanou fungovat. Aktualizovat ji?",
-				"message_few": "{{count}} poznámky mají odkazy na soubory, které přestanou fungovat. Aktualizovat je?",
-				"message_many": "{{count}} poznámky má odkazy na soubory, které přestanou fungovat. Aktualizovat je?",
-				"message_other": "{{count}} poznámek má odkazy na soubory, které přestanou fungovat. Aktualizovat je?",
+				"message_one": "{{count}} poznámka má odkazy, které je potřeba aktualizovat. Aktualizovat ji?",
+				"message_few": "{{count}} poznámky mají odkazy, které je potřeba aktualizovat. Aktualizovat je?",
+				"message_many": "{{count}} poznámky má odkazy, které je potřeba aktualizovat. Aktualizovat je?",
+				"message_other": "{{count}} poznámek má odkazy, které je potřeba aktualizovat. Aktualizovat je?",
 				"failed": "Některé odkazy se nepodařilo aktualizovat: {{names}}"
 			}
 		},

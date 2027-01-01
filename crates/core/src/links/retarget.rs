@@ -1,10 +1,17 @@
 use super::constants::{
-	ABSOLUTE_PREFIX, ANGLE_OPEN, CURRENT_SEGMENT, PARENT_SEGMENT, PATH_SEPARATOR, URL_ESCAPES,
+	ABSOLUTE_PREFIX, ANCHOR_SEPARATOR, ANGLE_OPEN, CURRENT_SEGMENT, PARENT_SEGMENT, PATH_SEPARATOR,
+	URL_ESCAPES,
 };
 use super::files::{file_name_of, find_file, sort_by_depth};
+use super::index::parse_link_text;
+use crate::attachments::is_file_link_target;
 use crate::model::FileRefSyntax;
 use crate::state::paths::rewrite_path;
+use crate::syntax::code_segments;
 use crate::syntax::file_refs::{locate, replace_spans};
+use crate::syntax::normalize;
+use crate::syntax::patterns::{WIKI_LINK, WIKI_LINK_TARGET_GROUP};
+use std::ops::Range;
 
 pub struct Move<'a> {
 	pub from: &'a str,
@@ -24,7 +31,7 @@ pub fn retarget_body(
 	named: &dyn Fn(&str) -> Vec<String>,
 ) -> Option<String> {
 	let next_note = change.apply(note_path);
-	let mut edits = Vec::new();
+	let mut edits = folder_link_edits(body, change);
 
 	for found in locate(body) {
 		let Some(span) = found.span else {
@@ -66,6 +73,50 @@ pub fn retarget_body(
 	}
 
 	replace_spans(body, edits)
+}
+
+pub fn moves_folder_link(link_text: &str, change: &Move<'_>) -> bool {
+	moved_prefix(link_text, change).is_some()
+}
+
+fn moved_prefix(link_text: &str, change: &Move<'_>) -> Option<Range<usize>> {
+	let target = link_text
+		.split_once(ANCHOR_SEPARATOR)
+		.map_or(link_text, |(target, _)| target);
+
+	if is_file_link_target(target) {
+		return None;
+	}
+
+	let folder = parse_link_text(target).path;
+	let depth = change.from.split(PATH_SEPARATOR).count();
+	let end = folder
+		.match_indices(PATH_SEPARATOR)
+		.map(|(position, _)| position)
+		.chain([folder.len()])
+		.nth(depth - 1)?;
+	let start = link_text.len() - link_text.trim_start().len();
+
+	(normalize(&folder[..end]) == normalize(change.from)).then_some(start..start + end)
+}
+
+fn folder_link_edits(body: &str, change: &Move<'_>) -> Vec<(Range<usize>, String)> {
+	let code: Vec<Range<usize>> = code_segments(body)
+		.into_iter()
+		.map(|segment| segment.start..segment.end)
+		.collect();
+
+	WIKI_LINK
+		.captures_iter(body)
+		.filter_map(|captures| captures.get(WIKI_LINK_TARGET_GROUP))
+		.filter(|target| !code.iter().any(|segment| segment.contains(&target.start())))
+		.filter_map(|target| {
+			let prefix = moved_prefix(target.as_str(), change)?;
+			let span = target.start() + prefix.start..target.start() + prefix.end;
+
+			Some((span, change.to.to_string()))
+		})
+		.collect()
 }
 
 fn folder_of(path: &str) -> &str {

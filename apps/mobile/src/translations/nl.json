@@ -479,8 +479,8 @@
 				"message": "Er is geen notitie met de titel \"{{title}}\". Wil je die maken?"
 			},
 			"files": {
-				"message_one": "{{count}} notitie heeft bestandslinks die niet meer zullen werken. Bijwerken?",
-				"message_other": "{{count}} notities hebben bestandslinks die niet meer zullen werken. Bijwerken?",
+				"message_one": "{{count}} notitie heeft links die moeten worden bijgewerkt. Bijwerken?",
+				"message_other": "{{count}} notities hebben links die moeten worden bijgewerkt. Bijwerken?",
 				"failed": "Sommige links konden niet worden bijgewerkt: {{names}}"
 			}
 		},

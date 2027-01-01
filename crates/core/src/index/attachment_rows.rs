@@ -35,9 +35,8 @@ pub fn named(connection: &Connection, name: &str) -> Result<Vec<String>> {
 	Ok(found)
 }
 
-pub fn referrers(connection: &Connection) -> Result<Vec<FileReferrer>> {
-	let mut prepared =
-		connection.prepare_cached(&sql::with_folder_paths(sql::SELECT_FILE_REF_NAMES))?;
+pub fn referrers(connection: &Connection, statement: &str) -> Result<Vec<FileReferrer>> {
+	let mut prepared = connection.prepare_cached(&sql::with_folder_paths(statement))?;
 	let found = prepared
 		.query_map([], |row| {
 			let folder: String = row.get(sql::file_ref_column::FOLDER)?;

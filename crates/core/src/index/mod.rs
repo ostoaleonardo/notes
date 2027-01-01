@@ -56,7 +56,11 @@ impl Index {
 	}
 
 	pub fn file_referrers(&self) -> Result<Vec<FileReferrer>> {
-		attachment_rows::referrers(&self.connection)
+		attachment_rows::referrers(&self.connection, sql::SELECT_FILE_REF_NAMES)
+	}
+
+	pub fn folder_links(&self) -> Result<Vec<FileReferrer>> {
+		attachment_rows::referrers(&self.connection, sql::SELECT_FOLDER_LINKS)
 	}
 
 	pub fn replace_attachments(&mut self, files: &[(String, String)]) -> Result<()> {

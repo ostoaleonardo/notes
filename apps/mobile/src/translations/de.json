@@ -479,8 +479,8 @@
 				"message": "Es gibt keine Notiz mit dem Titel „{{title}}“. Möchtest du sie erstellen?"
 			},
 			"files": {
-				"message_one": "{{count}} Notiz hat Dateilinks, die nicht mehr funktionieren werden. Aktualisieren?",
-				"message_other": "{{count}} Notizen haben Dateilinks, die nicht mehr funktionieren werden. Aktualisieren?",
+				"message_one": "{{count}} Notiz hat Links, die aktualisiert werden müssen. Aktualisieren?",
+				"message_other": "{{count}} Notizen haben Links, die aktualisiert werden müssen. Aktualisieren?",
 				"failed": "Einige Links konnten nicht aktualisiert werden: {{names}}"
 			}
 		},

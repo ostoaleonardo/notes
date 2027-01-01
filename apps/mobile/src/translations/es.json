@@ -479,8 +479,8 @@
 				"message": "No existe una nota titulada \"{{title}}\". ¿Quiere crearla?"
 			},
 			"files": {
-				"message_one": "{{count}} nota tiene enlaces a archivos que dejarán de funcionar. ¿Actualizarla?",
-				"message_other": "{{count}} notas tienen enlaces a archivos que dejarán de funcionar. ¿Actualizarlas?",
+				"message_one": "{{count}} nota tiene enlaces que hay que actualizar. ¿Actualizarla?",
+				"message_other": "{{count}} notas tienen enlaces que hay que actualizar. ¿Actualizarlas?",
 				"failed": "No se pudieron actualizar algunos enlaces: {{names}}"
 			}
 		},

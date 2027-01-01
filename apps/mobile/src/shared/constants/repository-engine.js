@@ -45,7 +45,7 @@ export const REPOSITORY_ENGINE_METHODS = [
     'outgoingLinks',
     'openReadDocument',
     'localizeImages',
-    'planFileRetargets',
+    'planRetargets',
     'openRepository',
     'parseSearchQuery',
     'pathFromTreeUri',

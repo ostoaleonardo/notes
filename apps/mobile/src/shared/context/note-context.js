@@ -20,6 +20,7 @@ import { noteBodies } from '@/shared/utils/note-body'
 import { getFolderPathByNote } from '@/shared/utils/note-path'
 import { entryInfo } from '@/shared/utils/file-storage/entries'
 import { isTemplatePath } from '@/shared/utils/template-path'
+import { hasVanishedPaths } from '@/shared/utils/folder-paths'
 import { mergeLoadedNotes } from '@/shared/utils/merge-loaded-notes'
 import { applyRewrittenNotes } from '@/shared/utils/apply-rewritten-notes'
 import { subscribeRewrittenNotes } from '@/shared/utils/link-update-channel'
@@ -90,6 +91,7 @@ export const NoteProvider = ({ children }) => {
         }
     }), [indexedSource])
     const isListInStepRef = useRef(false)
+    const folderPathsRef = useRef([])
 
     const readStartSnapshot = async (repository) => {
         try {
@@ -177,6 +179,10 @@ export const NoteProvider = ({ children }) => {
         const isRepositorySwitch = previousRepositoryIdRef.current !== activeRepository.id
         previousRepositoryIdRef.current = activeRepository.id
         if (scanningFolders && !isRepositorySwitch) return
+
+        const folderPaths = folders.map((folder) => folder.path)
+        if (hasVanishedPaths(folderPathsRef.current, folderPaths)) isListInStepRef.current = false
+        folderPathsRef.current = folderPaths
 
         noteBodies.bind(activeRepository.id)
 

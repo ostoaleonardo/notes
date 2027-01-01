@@ -479,8 +479,8 @@
 				"message": "\"{{title}}\" başlıklı bir not yok. Oluşturmak istiyor musun?"
 			},
 			"files": {
-				"message_one": "{{count}} notun dosya bağlantıları bozulacak. Güncellensin mi?",
-				"message_other": "{{count}} notun dosya bağlantıları bozulacak. Güncellensin mi?",
+				"message_one": "{{count}} notun bağlantılarının güncellenmesi gerekiyor. Güncellensin mi?",
+				"message_other": "{{count}} notun bağlantılarının güncellenmesi gerekiyor. Güncellensin mi?",
 				"failed": "Bazı bağlantılar güncellenemedi: {{names}}"
 			}
 		},

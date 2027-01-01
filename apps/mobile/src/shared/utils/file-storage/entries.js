@@ -113,8 +113,8 @@ export const localizeImages = (repositoryId, notePath, body) => (
     repositoryEngine.localizeImages(repositoryId, notePath, body)
 )
 
-export const planFileRetargets = (repositoryId, from, to) => (
-    repositoryEngine.planFileRetargets(repositoryId, from, to)
+export const planRetargets = (repositoryId, from, to) => (
+    repositoryEngine.planRetargets(repositoryId, from, to)
 )
 
 export const importImageFile = async ({ repositoryId, folderPath, sourceUri, mimeType }) => {

@@ -5,7 +5,7 @@ import { joinPath } from '@/shared/utils/note-path'
 import { sanitizeFilename } from '@/shared/utils/note-filename'
 import { createMissingFolders } from '@/shared/utils/create-missing-folders'
 import { withBusy } from '@/shared/utils/with-busy'
-import { createFileRetargeter } from '@/shared/utils/file-retargeter'
+import { createLinkRetargeter } from '@/shared/utils/link-retargeter'
 import { linkUpdateChannel } from '@/shared/utils/link-update-channel'
 import { logError } from '@notes/shared/utils/log-error'
 import { FREE_SUBFOLDERS_PER_REPOSITORY } from '@/shared/constants/default-values'
@@ -23,7 +23,7 @@ export function useSubfolders({
     scanFolderEntries
 }) {
     const { createFolder, renameFolder: renameFolderFiles } = fileStorage
-    const retargeter = useMemo(() => createFileRetargeter({
+    const retargeter = useMemo(() => createLinkRetargeter({
         fileStorage,
         ...linkUpdateChannel
     }), [fileStorage])

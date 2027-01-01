@@ -41,3 +41,9 @@ export const getDescendantFolders = (folders, path) => (
 )
 
 export const findFolder = (folders, path) => folders.find((folder) => folder.path === path)
+
+export const hasVanishedPaths = (previous, next) => {
+    const present = new Set(next)
+
+    return previous.some((path) => !present.has(path))
+}

@@ -18,5 +18,5 @@ pub use mentions::{find_mentions, link_mentions, mention_names};
 pub use outgoing::{OutgoingLink, outgoing_links};
 pub use overlay::{apply_overlay, link_names};
 pub use rename::rename_links;
-pub use retarget::{Move, retarget_body};
+pub use retarget::{Move, moves_folder_link, retarget_body};
 pub use scan::wiki_targets;

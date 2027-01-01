@@ -9,7 +9,7 @@ import { NoteContext } from '@/shared/context/note-context'
 import { SETTING_KEYS } from '@/shared/constants/setting-keys'
 import { historySettingsFrom } from '@/shared/utils/history-settings'
 import { createNoteActions } from '@/shared/utils/note-actions'
-import { createFileRetargeter } from '@/shared/utils/file-retargeter'
+import { createLinkRetargeter } from '@/shared/utils/link-retargeter'
 import { linkUpdateChannel } from '@/shared/utils/link-update-channel'
 import { createLinkPropagation } from '@/shared/utils/note-link-propagation'
 import { createNoteSaveQueue } from '@/shared/utils/note-save-queue'
@@ -23,7 +23,7 @@ const buildActions = ({ latestRef, setNotes, fileStorage, saveQueue }) => {
         fileStorage,
         saveQueue,
         links,
-        retargeter: createFileRetargeter({
+        retargeter: createLinkRetargeter({
             fileStorage,
             ...linkUpdateChannel
         })

@@ -479,8 +479,8 @@
 				"message": "Det finns ingen anteckning med titeln \"{{title}}\". Vill du skapa den?"
 			},
 			"files": {
-				"message_one": "{{count}} anteckning har fillänkar som slutar fungera. Uppdatera den?",
-				"message_other": "{{count}} anteckningar har fillänkar som slutar fungera. Uppdatera dem?",
+				"message_one": "{{count}} anteckning har länkar som behöver uppdateras. Uppdatera den?",
+				"message_other": "{{count}} anteckningar har länkar som behöver uppdateras. Uppdatera dem?",
 				"failed": "Vissa länkar kunde inte uppdateras: {{names}}"
 			}
 		},

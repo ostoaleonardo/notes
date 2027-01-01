@@ -134,7 +134,7 @@ impl Engine {
 		})
 	}
 
-	pub fn plan_file_retargets(
+	pub fn plan_retargets(
 		&self,
 		root_path: String,
 		from: String,
@@ -144,7 +144,7 @@ impl Engine {
 
 		Ok(self
 			.inner
-			.plan_file_retargets(&root_path, &from, &to, &reader)?
+			.plan_retargets(&root_path, &from, &to, &reader)?
 			.into_iter()
 			.map(|found| RetargetRecord {
 				path: found.path,

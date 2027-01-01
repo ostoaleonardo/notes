@@ -10,7 +10,7 @@ use crate::index::{Candidate, Facets, Index};
 use crate::links::{
 	Candidate as LinkCandidate, LinkCatalog, LinkNote, Move, OutgoingLink, ResolvedLink,
 	file_name_of, find_backlinks, find_file, find_mentions, link_names, mention_names,
-	outgoing_links, retarget_body,
+	moves_folder_link, outgoing_links, retarget_body,
 };
 use crate::model::{
 	BatchStats, FileRefSyntax, IndexedNote, IndexedNotes, LocalizedBody, NoteFile, NoteInput,
@@ -130,7 +130,7 @@ impl Engine {
 		})
 	}
 
-	pub fn plan_file_retargets(
+	pub fn plan_retargets(
 		&self,
 		root_path: &str,
 		from: &str,
@@ -151,6 +151,12 @@ impl Engine {
 			.file_referrers()?
 			.into_iter()
 			.filter(|found| change.apply(&found.path) != found.path || moved.contains(&found.name))
+			.chain(
+				index
+					.folder_links()?
+					.into_iter()
+					.filter(|found| moves_folder_link(&found.name, &change)),
+			)
 			.map(|found| (found.path, found.modified))
 			.collect();
 		let paths: Vec<String> = referrers.keys().cloned().collect();

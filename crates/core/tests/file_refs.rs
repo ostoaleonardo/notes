@@ -93,7 +93,7 @@ fn plans_the_notes_a_folder_rename_would_break() {
 		.unwrap();
 
 	let plan = engine
-		.plan_file_retargets(root, "trips", "travel", &RootReader::new(repository.path()))
+		.plan_retargets(root, "trips", "travel", &RootReader::new(repository.path()))
 		.unwrap();
 
 	assert_eq!(plan.len(), 1);
@@ -123,4 +123,30 @@ fn points_the_images_of_a_body_at_their_files() {
 		found.text,
 		format!("![t](<{uri}> \"Title\") <img src=\"{uri}\"> [p](my%20pic.png) [d](doc.pdf)")
 	);
+}
+
+#[test]
+fn plans_the_note_links_a_folder_rename_would_send_elsewhere() {
+	let repository = TempDir::new().unwrap();
+	let database = TempDir::new().unwrap();
+	let engine = Engine::new(database.path().join("index.db"), "en").unwrap();
+	let root = repository.path().to_str().unwrap();
+
+	fs::create_dir_all(repository.path().join("trips")).unwrap();
+	fs::write(repository.path().join("trips/Day.md"), "x\n").unwrap();
+	fs::write(repository.path().join("Plan.md"), "[[trips/Day]]\n").unwrap();
+
+	engine
+		.sync("", &FsSource::new(repository.path()), &|_, _| {})
+		.unwrap();
+	engine
+		.sync("trips", &FsSource::new(repository.path()), &|_, _| {})
+		.unwrap();
+
+	let plan = engine
+		.plan_retargets(root, "trips", "travel", &RootReader::new(repository.path()))
+		.unwrap();
+
+	assert_eq!(plan.len(), 1);
+	assert_eq!(plan[0].text, "[[travel/Day]]\n");
 }

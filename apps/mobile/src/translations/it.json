@@ -479,8 +479,8 @@
 				"message": "Non esiste alcuna nota intitolata \"{{title}}\". Vuoi crearla?"
 			},
 			"files": {
-				"message_one": "{{count}} nota ha collegamenti a file che smetteranno di funzionare. Aggiornarla?",
-				"message_other": "{{count}} note hanno collegamenti a file che smetteranno di funzionare. Aggiornarle?",
+				"message_one": "{{count}} nota ha collegamenti da aggiornare. Aggiornarla?",
+				"message_other": "{{count}} note hanno collegamenti da aggiornare. Aggiornarle?",
 				"failed": "Impossibile aggiornare alcuni link: {{names}}"
 			}
 		},

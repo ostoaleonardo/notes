@@ -105,3 +105,15 @@ fn rewrites_once_a_definition_shared_by_two_images() {
 		Some("![a][map] ![b][map]\n\n[map]: travel/img/map.png")
 	);
 }
+
+#[test]
+fn rewrites_the_note_links_that_name_a_renamed_folder() {
+	let body = "[[Trips/Plan]] ![[trips/img/Day#A/B|x]] [[trips/Plan\\|y]] [[other/Plan]] [[Plan]] `[[trips/Plan]]`";
+
+	assert_eq!(
+		retarget(body, "Note.md", "trips", "travel").as_deref(),
+		Some(
+			"[[travel/Plan]] ![[travel/img/Day#A/B|x]] [[travel/Plan\\|y]] [[other/Plan]] [[Plan]] `[[trips/Plan]]`"
+		)
+	);
+}

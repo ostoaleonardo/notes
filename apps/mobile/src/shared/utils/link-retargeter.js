@@ -6,10 +6,10 @@ import { LOG_MESSAGES } from '@notes/shared/constants/log-messages'
 
 const toFilename = (path) => path.slice(path.lastIndexOf('/') + 1)
 
-export const createFileRetargeter = ({ fileStorage, confirm, reportFailure, publish }) => {
+export const createLinkRetargeter = ({ fileStorage, confirm, reportFailure, publish }) => {
     const plan = async (repositoryId, from, to) => {
         try {
-            return await fileStorage.planFileRetargets(repositoryId, from, to)
+            return await fileStorage.planRetargets(repositoryId, from, to)
         } catch (error) {
             logError(LOG_MESSAGES.ERROR_UPDATING_FILE_LINKS, error)
             return []
