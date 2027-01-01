@@ -22,10 +22,6 @@ pub trait CreationSource: Send + Sync {
 pub trait NoteSource: NoteReader {
 	fn scan(&self) -> Result<Vec<SourceFile>>;
 
-	fn attachments(&self) -> Result<Vec<String>> {
-		Ok(Vec::new())
-	}
-
 	fn created(&self, files: &[&SourceFile]) -> Result<Vec<Option<i64>>> {
 		Ok(vec![None; files.len()])
 	}

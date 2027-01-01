@@ -1,5 +1,4 @@
 use engine::engine::Engine;
-use engine::source::FsSource;
 use engine::syntax::parse_note;
 use serde_json::Value;
 use std::fs;
@@ -29,21 +28,45 @@ fn finds_the_files_each_case_refers_to() {
 }
 
 #[test]
-fn keeps_the_attachments_of_a_folder_in_step_with_the_disk() {
-	let folder = TempDir::new().unwrap();
+fn resolves_references_against_the_files_on_disk() {
+	let repository = TempDir::new().unwrap();
 	let database = TempDir::new().unwrap();
 	let engine = Engine::new(database.path().join("index.db"), "en").unwrap();
-	let source = FsSource::new(folder.path());
-	let sync = || engine.sync("media", &source, &|_, _| {}).unwrap();
+	let root = repository.path().to_str().unwrap();
 
-	for name in ["b.png", "a.pdf", ".hidden.png", "note.md", "other.bin"] {
-		fs::write(folder.path().join(name), "x").unwrap();
+	fs::create_dir_all(repository.path().join("trips/img")).unwrap();
+
+	for path in [
+		"a.png",
+		"trips/a.png",
+		"trips/img/My Map.png",
+		"trips/.hidden.png",
+	] {
+		fs::write(repository.path().join(path), "x").unwrap();
 	}
 
-	sync();
-	assert_eq!(engine.attachments_of("media").unwrap(), ["a.pdf", "b.png"]);
+	let resolve = || {
+		let references = ["a.png", "img/my map.png", ".hidden.png"].map(String::from);
 
-	fs::remove_file(folder.path().join("a.pdf")).unwrap();
-	sync();
-	assert_eq!(engine.attachments_of("media").unwrap(), ["b.png"]);
+		engine
+			.resolve_files(root, "trips/Note.md", &references)
+			.unwrap()
+			.into_iter()
+			.map(|uri| uri.map(|uri| uri.split_once(root).unwrap().1.to_string()))
+			.collect::<Vec<_>>()
+	};
+
+	engine.refresh_attachments(root).unwrap();
+	assert_eq!(
+		resolve(),
+		[
+			Some("/trips/a.png".to_string()),
+			Some("/trips/img/My%20Map.png".to_string()),
+			None
+		]
+	);
+
+	fs::remove_dir_all(repository.path().join("trips")).unwrap();
+	engine.refresh_attachments(root).unwrap();
+	assert_eq!(resolve(), [Some("/a.png".to_string()), None, None]);
 }

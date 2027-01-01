@@ -78,8 +78,8 @@ jest.mock('@/shared/hooks/use-folders', () => ({
 jest.mock('@/shared/utils/link-index', () => ({
     linkIndex: { collectEmbeds: jest.fn(async () => new Map()) }
 }))
-jest.mock('../use-media-finder', () => ({
-    useMediaFinder: () => async () => () => undefined
+jest.mock('../use-file-finder', () => ({
+    useFileFinder: () => async () => []
 }))
 jest.mock('@/features/editor/native/utils/resolve-url', () => ({
     resolveUrl: jest.fn()

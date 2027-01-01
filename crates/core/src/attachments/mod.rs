@@ -1,13 +1,12 @@
-mod constants;
+pub(crate) mod constants;
 
 use crate::collation::SortKeys;
 use crate::repository::{FsRepository, RepositoryOps};
 use constants::{
 	ANCHOR_SEPARATOR, CURRENT_DIRECTORY, DEFAULT_FOLDER, EXTENSION_SEPARATOR, FILE_ID_PREFIX,
 	FILE_TYPES, FILE_URI_PREFIX, FOLDER_SEPARATOR, HIDDEN_PREFIX, INVALID_FOLDER_CHARS,
-	NOTE_EXTENSION, PARENT_DIRECTORY, ROOT_PATH, SAME_FOLDER_PATH, URI_UNRESERVED, kind, location,
+	NOTE_EXTENSION, PARENT_DIRECTORY, ROOT_PATH, SAME_FOLDER_PATH, URI_UNRESERVED, location,
 };
-use std::collections::HashSet;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Location {
@@ -112,7 +111,7 @@ pub fn encode_path(setting: &AttachmentSetting) -> String {
 	}
 }
 
-fn join_path(folder: &str, name: &str) -> String {
+pub(crate) fn join_path(folder: &str, name: &str) -> String {
 	if folder.is_empty() {
 		name.to_string()
 	} else {
@@ -149,12 +148,11 @@ fn file_uri(path: &str) -> String {
 	format!("{FILE_URI_PREFIX}{encoded}")
 }
 
-fn join(folder: &str, name: &str) -> String {
-	if folder.is_empty() {
-		name.to_string()
-	} else {
-		format!("{folder}{FOLDER_SEPARATOR}{name}")
-	}
+pub(crate) fn file_uri_in(root_path: &str, path: &str) -> String {
+	file_uri(&join_path(
+		root_path.trim_end_matches(FOLDER_SEPARATOR),
+		path,
+	))
 }
 
 fn walk(repository: &FsRepository, root: &str, folder: &str, found: &mut Vec<AttachmentEntry>) {
@@ -164,10 +162,10 @@ fn walk(repository: &FsRepository, root: &str, folder: &str, found: &mut Vec<Att
 		}
 
 		if entry.is_dir {
-			walk(repository, root, &join(folder, &entry.name), found);
+			walk(repository, root, &join_path(folder, &entry.name), found);
 		} else {
 			found.push(AttachmentEntry {
-				uri: file_uri(&join(root, &join(folder, &entry.name))),
+				uri: file_uri(&join_path(root, &join_path(folder, &entry.name))),
 				folder: folder.to_string(),
 				filename: entry.name,
 			});
@@ -230,17 +228,6 @@ pub fn file_rows(entries: &[AttachmentEntry], sort_keys: &SortKeys) -> Vec<FileR
 
 	keyed.sort_by(|a, b| a.0.cmp(&b.0).then_with(|| a.1.cmp(&b.1)));
 	keyed.into_iter().map(|(_, _, row)| row).collect()
-}
-
-pub fn media_entries(entries: &[AttachmentEntry]) -> Vec<AttachmentEntry> {
-	let mut seen = HashSet::new();
-
-	entries
-		.iter()
-		.filter(|entry| file_kind(&entry.filename).is_some_and(|found| found != kind::TEXT))
-		.filter(|entry| seen.insert(entry.filename.as_str()))
-		.cloned()
-		.collect()
 }
 
 pub fn find_file_index<'a>(

@@ -8,9 +8,8 @@ export const useAttachmentFiles = () => {
     const { activeRepository } = useFolders()
     const { scanAttachments } = useFileStorage()
 
-    return useCallback(async () => {
-        const { files } = await getAttachmentListing(activeRepository.id, scanAttachments)
-
-        return files
-    }, [activeRepository, scanAttachments])
+    return useCallback(
+        () => getAttachmentListing(activeRepository.id, scanAttachments),
+        [activeRepository, scanAttachments]
+    )
 }

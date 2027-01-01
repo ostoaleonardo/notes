@@ -1,3 +1,4 @@
+use crate::attachments;
 use crate::change_cache::ChangeCache;
 use crate::collation::SortKeys;
 use crate::connections::ConnectionState;
@@ -6,8 +7,8 @@ use crate::convert::{count_u32, millis_u64};
 use crate::error::Result;
 use crate::index::{Candidate, Facets, Index};
 use crate::links::{
-	Candidate as LinkCandidate, LinkCatalog, LinkNote, OutgoingLink, ResolvedLink, find_backlinks,
-	find_mentions, link_names, mention_names, outgoing_links,
+	Candidate as LinkCandidate, LinkCatalog, LinkNote, OutgoingLink, ResolvedLink, file_name_of,
+	find_backlinks, find_file, find_mentions, link_names, mention_names, outgoing_links,
 };
 use crate::model::{
 	BatchStats, IndexedNote, IndexedNotes, NoteFile, NoteInput, NoteRef, QueryResult,
@@ -53,16 +54,44 @@ impl Engine {
 			.write(folder_path, &[], filenames, &self.sort_keys)
 	}
 
-	pub fn attachments_of(&self, folder_path: &str) -> Result<Vec<String>> {
-		self.open()?.attachments(folder_path)
-	}
+	pub fn refresh_attachments(&self, root_path: &str) -> Result<()> {
+		let mut found: Vec<(String, String)> = attachments::list_entries(root_path)
+			.into_iter()
+			.filter(|entry| attachments::file_kind(&entry.filename).is_some())
+			.map(|entry| (entry.folder, entry.filename))
+			.collect();
+		let mut paths: Vec<String> = found
+			.iter()
+			.map(|(folder, filename)| attachments::join_path(folder, filename))
+			.collect();
 
-	pub(crate) fn sync_attachments(&self, folder_path: &str, filenames: &[String]) -> Result<()> {
-		if self.attachments_of(folder_path)? == filenames {
+		paths.sort();
+		found.sort();
+
+		if self.open()?.attachment_paths()? == paths {
 			return Ok(());
 		}
 
-		self.open()?.replace_attachments(folder_path, filenames)
+		self.open()?.replace_attachments(&found)
+	}
+
+	pub fn resolve_files(
+		&self,
+		root_path: &str,
+		note_path: &str,
+		references: &[String],
+	) -> Result<Vec<Option<String>>> {
+		let index = self.open()?;
+
+		references
+			.iter()
+			.map(|reference| {
+				let candidates = index.attachments_named(&file_name_of(reference))?;
+
+				Ok(find_file(note_path, reference, &candidates)
+					.map(|path| attachments::file_uri_in(root_path, path)))
+			})
+			.collect()
 	}
 
 	pub(crate) fn created_of(&self, folder_path: &str, filename: &str) -> Result<Option<i64>> {

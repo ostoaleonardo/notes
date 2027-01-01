@@ -1,3 +1,4 @@
+use crate::Engine;
 use crate::records::EngineError;
 use engine::attachments::{AttachmentEntry, AttachmentSetting, FileRow, Location};
 
@@ -24,12 +25,6 @@ pub struct FileRow {
 pub struct AttachmentSettingRecord {
 	pub location: String,
 	pub folder_name: String,
-}
-
-#[derive(uniffi::Record)]
-pub struct AttachmentListing {
-	pub files: Vec<FileRow>,
-	pub media: Vec<AttachmentEntry>,
 }
 
 fn setting(location: &str, folder_name: String) -> AttachmentSetting {
@@ -72,14 +67,11 @@ pub fn resolve_attachment_target(
 pub fn list_attachments(
 	root_path: String,
 	locale_tag: String,
-) -> Result<AttachmentListing, EngineError> {
+) -> Result<Vec<FileRow>, EngineError> {
 	let keys = engine::collation::SortKeys::new(&locale_tag)?;
 	let entries = engine::attachments::list_entries(&root_path);
 
-	Ok(AttachmentListing {
-		files: engine::attachments::file_rows(&entries, &keys),
-		media: engine::attachments::media_entries(&entries),
-	})
+	Ok(engine::attachments::file_rows(&entries, &keys))
 }
 
 #[uniffi::export]
@@ -96,4 +88,22 @@ pub fn find_attachment_index(
 		&target,
 	)
 	.and_then(|index| u32::try_from(index).ok())
+}
+
+#[uniffi::export]
+impl Engine {
+	pub fn refresh_attachments(&self, root_path: String) -> Result<(), EngineError> {
+		Ok(self.inner.refresh_attachments(&root_path)?)
+	}
+
+	pub fn resolve_files(
+		&self,
+		root_path: String,
+		note_path: String,
+		references: Vec<String>,
+	) -> Result<Vec<Option<String>>, EngineError> {
+		Ok(self
+			.inner
+			.resolve_files(&root_path, &note_path, &references)?)
+	}
 }

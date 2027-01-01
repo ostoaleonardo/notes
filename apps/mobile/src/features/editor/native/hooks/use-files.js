@@ -6,7 +6,7 @@ import * as Print from 'expo-print'
 import { useNotes } from '@/shared/hooks/use-notes'
 import { useFolders } from '@/shared/hooks/use-folders'
 import { linkIndex } from '@/shared/utils/link-index'
-import { useMediaFinder } from './use-media-finder'
+import { useFileFinder } from './use-file-finder'
 import { useDomFonts } from './use-dom-fonts'
 import { useHeadingFont } from '@/shared/hooks/use-heading-font'
 import { showSnackbar } from '@/ui/snackbar/snackbar-host'
@@ -34,7 +34,7 @@ export function useFiles() {
     const { t } = useTranslation()
     const { getNote, notes } = useNotes()
     const { activeRepository } = useFolders()
-    const loadMediaFinder = useMediaFinder()
+    const findFiles = useFileFinder()
     const { fontKey, fontFamily: headingFont } = useHeadingFont()
     const domFonts = useDomFonts()
 
@@ -44,7 +44,7 @@ export function useFiles() {
 
         const images = await loadExportImages({
             notes: [{ path: note.path, text: body }, ...sources.values()],
-            loadMediaFinder,
+            findFiles,
             resolveUrl
         })
 

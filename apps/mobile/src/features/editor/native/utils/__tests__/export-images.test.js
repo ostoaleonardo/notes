@@ -1,6 +1,6 @@
 import { loadExportImages } from '../export-images'
 
-const loadMediaFinder = async (notePath) => (name) => `${notePath}:${name}`
+const findFiles = async (notePath, names) => names.map((name) => `${notePath}:${name}`)
 const resolveUrl = async (uri) => `data:${uri}`
 
 describe('images of an export', () => {
@@ -10,7 +10,7 @@ describe('images of an export', () => {
                 { path: 'a/Host.md', text: '![x](pic.png)' },
                 { path: 'b/Child.md', text: '![[pic.png|40]]' }
             ],
-            loadMediaFinder,
+            findFiles,
             resolveUrl
         })
 

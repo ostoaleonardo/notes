@@ -180,8 +180,25 @@ pub const INSERT_FILE_REF: &str =
 	"INSERT INTO file_refs(note_id, position, syntax, target, name) VALUES(?1,?2,?3,?4,?5)";
 pub const INSERT_ATTACHMENT: &str =
 	"INSERT INTO attachments(folder_id, filename, name) VALUES(?1,?2,?3)";
-pub const SELECT_ATTACHMENTS: &str =
-	"SELECT filename FROM attachments WHERE folder_id = ?1 ORDER BY filename";
+pub const SELECT_ATTACHMENTS: &str = "SELECT p.path, a.filename
+	FROM attachments a JOIN folder_paths p ON p.folder_id = a.folder_id";
+pub const SELECT_ATTACHMENTS_BY_NAME: &str = "SELECT p.path, a.filename
+	FROM attachments a JOIN folder_paths p ON p.folder_id = a.folder_id
+	WHERE a.name = ?1";
+pub const DELETE_ALL_ATTACHMENTS: &str = "DELETE FROM attachments";
+
+pub mod attachment_column {
+	pub const FOLDER: usize = 0;
+	pub const FILENAME: usize = 1;
+}
+
+pub fn file_path(folder: &str, filename: &str) -> String {
+	if folder.is_empty() {
+		filename.to_string()
+	} else {
+		format!("{folder}{FOLDER_PATH_SEPARATOR}{filename}")
+	}
+}
 pub const DELETE_ATTACHMENTS: &str = "DELETE FROM attachments WHERE folder_id = ?1";
 pub const INSERT_PROPERTY: &str =
 	"INSERT INTO properties(note_id, position, key, value) VALUES(?1,?2,?3,?4)";

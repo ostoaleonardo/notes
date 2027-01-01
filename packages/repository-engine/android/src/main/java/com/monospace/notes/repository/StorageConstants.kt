@@ -47,8 +47,6 @@ internal object AttachmentKeys {
     const val EXTENSION = "extension"
     const val KIND = "kind"
     const val MIME_TYPE = "mimeType"
-    const val MEDIA_FILENAMES = "mediaFilenames"
-    const val MEDIA_URIS = "mediaUris"
     const val LOCATION = "location"
     const val FOLDER_NAME = "folderName"
 }

@@ -206,11 +206,11 @@ jest.mock('@notes/repository-engine', () => {
                         uri: fileUri,
                         filename: name,
                         folder
-                    })),
-                    mediaFilenames: found.map((file) => file.name),
-                    mediaUris: found.map((file) => file.uri)
+                    }))
                 }
             },
+            refreshAttachments: jest.fn(async () => { }),
+            resolveFiles: jest.fn(async (id, notePath, references) => references.map(() => null)),
             resolveAttachmentTarget: jest.fn(),
             findAttachmentIndex: jest.fn(),
             formatDate: (moment, language, pattern, fallback) => {

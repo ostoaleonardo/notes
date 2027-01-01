@@ -1,4 +1,4 @@
-import { getAttachmentListing, invalidateMediaIndex } from '../media-index'
+import { getAttachmentIndex, getAttachmentListing, invalidateMediaIndex } from '../media-index'
 
 const buildScan = () => jest.fn(async (uri) => ({ files: [{ filename: 'photo.png', uri: `${uri}/photo.png`, folder: '' }] }))
 
@@ -40,5 +40,17 @@ describe('media index', () => {
         await getAttachmentListing('other', scan)
 
         expect(scan).toHaveBeenCalledTimes(2)
+    })
+
+    test('refreshes the resolution index apart from the listing', async () => {
+        const scan = buildScan()
+        const refresh = jest.fn(async () => { })
+
+        await getAttachmentListing('root', scan)
+        await getAttachmentIndex('root', refresh)
+        await getAttachmentIndex('root', refresh)
+
+        expect(scan).toHaveBeenCalledTimes(1)
+        expect(refresh).toHaveBeenCalledTimes(1)
     })
 })

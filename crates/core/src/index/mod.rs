@@ -45,13 +45,17 @@ impl Index {
 		reader::metas(&self.connection, folder_path)
 	}
 
-	pub fn attachments(&self, folder_path: &str) -> Result<Vec<String>> {
-		attachment_rows::list(&self.connection, folder_path)
+	pub fn attachment_paths(&self) -> Result<Vec<String>> {
+		attachment_rows::all(&self.connection)
 	}
 
-	pub fn replace_attachments(&mut self, folder_path: &str, filenames: &[String]) -> Result<()> {
+	pub fn attachments_named(&self, name: &str) -> Result<Vec<String>> {
+		attachment_rows::named(&self.connection, name)
+	}
+
+	pub fn replace_attachments(&mut self, files: &[(String, String)]) -> Result<()> {
 		let transaction = self.immediate()?;
-		attachment_rows::replace(&transaction, folder_path, filenames)?;
+		attachment_rows::replace_all(&transaction, files)?;
 		transaction.commit()?;
 		self.record_change();
 

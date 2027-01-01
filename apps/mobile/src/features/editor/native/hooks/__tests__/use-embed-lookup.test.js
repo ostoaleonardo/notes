@@ -1,10 +1,10 @@
 import { renderHook } from '@testing-library/react-native'
 import { useEmbedLookup } from '../use-embed-lookup'
 
-const mockLoadMediaFinder = jest.fn(async () => () => undefined)
+const mockFindFiles = jest.fn(async () => [])
 
-jest.mock('../use-media-finder', () => ({
-    useMediaFinder: () => mockLoadMediaFinder
+jest.mock('../use-file-finder', () => ({
+    useFileFinder: () => mockFindFiles
 }))
 jest.mock('../use-pdf-embed', () => ({
     usePdfEmbed: () => false
@@ -30,6 +30,10 @@ describe('media lookup from the editor', () => {
         await result.current.onResolveMedia(['x.png'], '')
         await result.current.onResolveMedia(['x.png'], 'b/Child.md')
 
-        expect(mockLoadMediaFinder.mock.calls).toEqual([['a/Open.md'], ['a/Open.md'], ['b/Child.md']])
+        expect(mockFindFiles.mock.calls.map(([path]) => path)).toEqual([
+            'a/Open.md',
+            'a/Open.md',
+            'b/Child.md'
+        ])
     })
 })

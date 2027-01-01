@@ -12,11 +12,11 @@ jest.mock('../media-size', () => ({
 }))
 
 const setup = () => {
-    const loadMediaFinder = jest.fn(async () => (name) => URIS.get(name))
+    const findFiles = jest.fn(async (names) => names.map((name) => URIS.get(name) ?? null))
     const resolveUrl = jest.fn(async (uri) => `data:${uri}`)
     const cache = new Map()
 
-    return { loadMediaFinder, resolveUrl, cache }
+    return { findFiles, resolveUrl, cache }
 }
 
 describe('resolve embed media', () => {

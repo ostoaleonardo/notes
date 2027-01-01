@@ -1,31 +1,51 @@
 use super::{folders, sql};
 use crate::error::Result;
 use crate::syntax::normalize;
-use rusqlite::{Connection, params};
+use rusqlite::{Connection, Params, params};
 
-pub fn list(connection: &Connection, folder_path: &str) -> Result<Vec<String>> {
-	let Some(folder_id) = folders::find(connection, folder_path)? else {
-		return Ok(Vec::new());
-	};
+fn paths(connection: &Connection, statement: &str, params: impl Params) -> Result<Vec<String>> {
+	let mut prepared = connection.prepare_cached(&sql::with_folder_paths(statement))?;
+	let found = prepared
+		.query_map(params, |row| {
+			let folder: String = row.get(sql::attachment_column::FOLDER)?;
+			let filename: String = row.get(sql::attachment_column::FILENAME)?;
 
-	let filenames = connection
-		.prepare_cached(sql::SELECT_ATTACHMENTS)?
-		.query_map([folder_id], |row| row.get(sql::FIRST_COLUMN))?
+			Ok(sql::file_path(&folder, &filename))
+		})?
 		.collect::<rusqlite::Result<Vec<String>>>()?;
 
-	Ok(filenames)
+	Ok(found)
 }
 
-pub fn replace(connection: &Connection, folder_path: &str, filenames: &[String]) -> Result<()> {
-	let folder_id = folders::ensure(connection, folder_path)?;
+pub fn all(connection: &Connection) -> Result<Vec<String>> {
+	let mut found = paths(connection, sql::SELECT_ATTACHMENTS, [])?;
 
-	connection
-		.prepare_cached(sql::DELETE_ATTACHMENTS)?
-		.execute([folder_id])?;
+	found.sort();
+
+	Ok(found)
+}
+
+pub fn named(connection: &Connection, name: &str) -> Result<Vec<String>> {
+	let mut found = paths(connection, sql::SELECT_ATTACHMENTS_BY_NAME, [name])?;
+
+	found.sort_by_key(|path| {
+		(
+			path.matches(sql::FOLDER_PATH_SEPARATOR).count(),
+			path.clone(),
+		)
+	});
+
+	Ok(found)
+}
+
+pub fn replace_all(connection: &Connection, files: &[(String, String)]) -> Result<()> {
+	connection.execute(sql::DELETE_ALL_ATTACHMENTS, [])?;
 
 	let mut prepared = connection.prepare_cached(sql::INSERT_ATTACHMENT)?;
 
-	for filename in filenames {
+	for (folder, filename) in files {
+		let folder_id = folders::ensure(connection, folder)?;
+
 		prepared.execute(params![folder_id, filename, normalize(filename)])?;
 	}
 

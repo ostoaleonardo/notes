@@ -1,7 +1,7 @@
 use engine::attachments::{
 	AttachmentEntry, AttachmentSetting, Location, decode_path, encode_path, file_kind, file_rows,
-	find_file_index, is_attachment_entry, is_file_link_target, list_entries, media_entries,
-	resolve_target, sanitize_folder_name,
+	find_file_index, is_attachment_entry, is_file_link_target, list_entries, resolve_target,
+	sanitize_folder_name,
 };
 use engine::collation::SortKeys;
 
@@ -238,56 +238,6 @@ mod rows {
 		let rows = file_rows(&[entry("zeta.png", ""), entry("Árbol.png", "")], &keys());
 
 		assert_eq!(rows[0].name, "Árbol");
-	}
-}
-
-mod media {
-	use super::*;
-
-	fn entries() -> Vec<AttachmentEntry> {
-		vec![
-			entry("pasted.png", ""),
-			entry("doc.pdf", ""),
-			entry("notes.txt", ""),
-			entry("deep.JPG", "files"),
-			entry("song.mp3", "files"),
-			entry("pasted.png", "files"),
-		]
-	}
-
-	#[test]
-	fn keeps_the_first_uri_for_a_repeated_filename() {
-		let found = media_entries(&entries());
-
-		let pasted: Vec<&AttachmentEntry> = found
-			.iter()
-			.filter(|found| found.filename == "pasted.png")
-			.collect();
-
-		assert_eq!(pasted.len(), 1);
-		assert_eq!(pasted[0].uri, "root/pasted.png");
-	}
-
-	#[test]
-	fn includes_images_pdf_and_audio() {
-		let names: Vec<String> = media_entries(&entries())
-			.into_iter()
-			.map(|found| found.filename)
-			.collect();
-
-		assert!(names.contains(&"deep.JPG".to_string()));
-		assert!(names.contains(&"doc.pdf".to_string()));
-		assert!(names.contains(&"song.mp3".to_string()));
-	}
-
-	#[test]
-	fn skips_files_that_cannot_be_previewed() {
-		let names: Vec<String> = media_entries(&entries())
-			.into_iter()
-			.map(|found| found.filename)
-			.collect();
-
-		assert!(!names.contains(&"notes.txt".to_string()));
 	}
 }
 

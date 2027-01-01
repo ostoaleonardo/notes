@@ -54,6 +54,8 @@ export const REPOSITORY_ENGINE_METHODS = [
     'scanNoteBlocks',
     'listHeadings',
     'readNoteRange',
+    'refreshAttachments',
+    'resolveFiles',
     'removeFolder',
     'removeRepositoryIndex',
     'adjacentDailyTitle',

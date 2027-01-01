@@ -56,10 +56,10 @@ internal fun ModuleDefinitionBuilder.defineStorage(runtime: RepositoryRuntime) =
 
     AsyncFunction("listAttachments") Coroutine { repositoryId: String ->
         withContext(Dispatchers.IO) {
-            val listing = listAttachments(rootOf(repositoryId), localeTag())
+            val files = listAttachments(rootOf(repositoryId), localeTag())
 
             mapOf(
-                AttachmentKeys.FILES to listing.files.map {
+                AttachmentKeys.FILES to files.map {
                     mapOf(
                         AttachmentKeys.ID to it.id,
                         AttachmentKeys.URI to it.uri,
@@ -70,10 +70,18 @@ internal fun ModuleDefinitionBuilder.defineStorage(runtime: RepositoryRuntime) =
                         AttachmentKeys.KIND to it.kind,
                         AttachmentKeys.MIME_TYPE to it.mimeType
                     )
-                },
-                AttachmentKeys.MEDIA_FILENAMES to listing.media.map { it.filename },
-                AttachmentKeys.MEDIA_URIS to listing.media.map { it.uri }
+                }
             )
+        }
+    }
+
+    AsyncFunction("refreshAttachments") Coroutine { repositoryId: String ->
+        withContext(Dispatchers.IO) { engine(repositoryId).refreshAttachments(rootOf(repositoryId)) }
+    }
+
+    AsyncFunction("resolveFiles") Coroutine { repositoryId: String, notePath: String, references: List<String> ->
+        withContext(Dispatchers.IO) {
+            engine(repositoryId).resolveFiles(rootOf(repositoryId), notePath, references)
         }
     }
 

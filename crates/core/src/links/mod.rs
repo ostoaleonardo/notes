@@ -1,6 +1,7 @@
 mod backlinks;
 mod catalog;
 mod constants;
+mod files;
 mod index;
 mod mentions;
 mod outgoing;
@@ -10,6 +11,7 @@ mod scan;
 
 pub use backlinks::{Candidate, find_backlinks};
 pub use catalog::LinkCatalog;
+pub use files::{file_name_of, find_file};
 pub use index::{FolderPathByNote, LinkNote, NoteIndex, Resolution, ResolvedLink, parse_link_text};
 pub use mentions::{find_mentions, link_mentions, mention_names};
 pub use outgoing::{OutgoingLink, outgoing_links};

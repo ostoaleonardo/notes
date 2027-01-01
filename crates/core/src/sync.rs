@@ -26,10 +26,7 @@ impl Engine {
 			.iter()
 			.map(|&position| &scanned[position as usize])
 			.collect();
-		let attachments = source.attachments()?;
 		let scan_ms = elapsed_ms(scan_start);
-
-		self.sync_attachments(folder_path, &attachments)?;
 
 		if !plan.removed.is_empty() {
 			self.remove(folder_path, &plan.removed)?;

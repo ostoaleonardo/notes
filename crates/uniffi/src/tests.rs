@@ -150,7 +150,7 @@ fn unknown_connection_names_are_rejected_as_invalid_queries() {
 }
 
 #[test]
-fn attachment_listing_returns_files_and_media_without_notes() {
+fn attachment_listing_returns_the_files_that_are_not_notes() {
 	let folder = tempfile::tempdir().unwrap();
 
 	for name in ["photo.png", "list.txt", "note.md"] {
@@ -158,19 +158,9 @@ fn attachment_listing_returns_files_and_media_without_notes() {
 	}
 
 	let listing = list_attachments(folder.path().display().to_string(), "en".to_string()).unwrap();
-	let files: Vec<&str> = listing
-		.files
-		.iter()
-		.map(|file| file.filename.as_str())
-		.collect();
-	let media: Vec<&str> = listing
-		.media
-		.iter()
-		.map(|entry| entry.filename.as_str())
-		.collect();
+	let files: Vec<&str> = listing.iter().map(|file| file.filename.as_str()).collect();
 
 	assert_eq!(files, ["list.txt", "photo.png"]);
-	assert_eq!(media, ["photo.png"]);
 }
 
 #[test]
