@@ -8,33 +8,8 @@ import { useSettings } from './use-settings'
 import { NoteContext } from '@/shared/context/note-context'
 import { SETTING_KEYS } from '@/shared/constants/setting-keys'
 import { historySettingsFrom } from '@/shared/utils/history-settings'
-import { createNoteActions } from '@/shared/utils/note-actions'
-import { createLinkRetargeter } from '@/shared/utils/link-retargeter'
-import { linkUpdateChannel } from '@/shared/utils/link-update-channel'
-import { createLinkPropagation } from '@/shared/utils/note-link-propagation'
+import { buildNoteActions } from '@/shared/utils/build-note-actions'
 import { createNoteSaveQueue } from '@/shared/utils/note-save-queue'
-
-const buildActions = ({ latestRef, setNotes, fileStorage, saveQueue }) => {
-    const latest = () => latestRef.current
-    const links = createLinkPropagation({ latest, setNotes, fileStorage })
-    const noteActions = createNoteActions({
-        latest,
-        setNotes,
-        fileStorage,
-        saveQueue,
-        links,
-        retargeter: createLinkRetargeter({
-            fileStorage,
-            ...linkUpdateChannel
-        })
-    })
-
-    return {
-        ...noteActions,
-        propagateWikiLinkRename: links.propagateWikiLinkRename,
-        propagateHeadingRename: links.propagateHeadingRename
-    }
-}
 
 export function useNotesController() {
     const fileStorage = useFileStorage()
@@ -47,7 +22,8 @@ export function useNotesController() {
         notesByPath,
         folderPathByNote,
         setNotes,
-        loading
+        loading,
+        findNote
     } = useContext(NoteContext)
 
     const [saveQueue] = useState(createNoteSaveQueue)
@@ -62,7 +38,7 @@ export function useNotesController() {
     })
 
     const actions = useMemo(
-        () => buildActions({ latestRef, setNotes, fileStorage, saveQueue }),
+        () => buildNoteActions({ latestRef, setNotes, fileStorage, saveQueue }),
         [fileStorage, latestRef, saveQueue, setNotes]
     )
 
@@ -70,11 +46,13 @@ export function useNotesController() {
         notes,
         folderPathByNote,
         loading,
+        findNote,
         ...actions
     }), [
         notes,
         folderPathByNote,
         loading,
+        findNote,
         actions
     ])
 

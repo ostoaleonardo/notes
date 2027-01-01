@@ -3,15 +3,14 @@ import { repositoryEngine } from '@/shared/utils/repository-engine'
 import { bootMark } from '@/shared/utils/boot-mark'
 
 import { BOOT_MARKS } from '@/shared/constants/boot-marks'
+import { COUNTED_INDEX_CHANGES } from '@/shared/constants/repository-index'
 import { LOG_MESSAGES } from '@notes/shared/constants/log-messages'
 import { logError } from '@notes/shared/utils/log-error'
 
-const COUNTED_CHANGES = ['added', 'updated', 'removed']
-
 const hasChanges = (stats) => (
     !stats ||
-    COUNTED_CHANGES.some((name) => typeof stats[name] !== 'number') ||
-    COUNTED_CHANGES.some((name) => stats[name] > 0)
+    COUNTED_INDEX_CHANGES.some((name) => typeof stats[name] !== 'number') ||
+    COUNTED_INDEX_CHANGES.some((name) => stats[name] > 0)
 )
 
 export const createRepositoryIndexSync = (fs) => {
@@ -39,7 +38,7 @@ export const createRepositoryIndexSync = (fs) => {
     let queued = null
     let latestTree = []
 
-    return (tree) => {
+    const sync = (tree) => {
         latestTree = tree
 
         if (!queued) {
@@ -52,6 +51,14 @@ export const createRepositoryIndexSync = (fs) => {
 
         return queued
     }
+
+    sync.folder = (folder) => {
+        last = last.then(() => syncTree([folder]))
+
+        return last
+    }
+
+    return sync
 }
 
 export const syncRepositoryIndex = createRepositoryIndexSync(repositoryEngine)

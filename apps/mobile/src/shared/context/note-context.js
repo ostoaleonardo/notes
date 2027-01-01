@@ -31,6 +31,7 @@ import { removeLegacySnapshots } from '@/shared/utils/file-storage/native-index'
 import { syncRepositoryIndex } from '@/shared/utils/repository-index'
 import { nativeSearch } from '@/shared/utils/native-search'
 import { indexCoverage } from '@/shared/utils/index-coverage'
+import { findUnlistedNote } from '@/shared/utils/find-unlisted-note'
 
 import { BOOT_MARKS } from '@/shared/constants/boot-marks'
 import { INDEXING_COMPLETE, INDEXING_NOTICE_MIN_FILES, INDEXING_STARTED } from '@/shared/constants/indexing'
@@ -229,12 +230,30 @@ export const NoteProvider = ({ children }) => {
 
     const loading = loadedRepositoryId !== activeRepository?.id
 
+    const notesByPath = useMemo(() => new Map(notes.map((note) => [note.path, note])), [notes])
+
     const clear = useCallback(() => {
         setNotes([])
     }, [])
 
+    const latestRef = useLatestRef({ notesByPath, activeRepository })
+
+    const findNote = useCallback(async (path) => {
+        const { notesByPath: listed, activeRepository: repository } = latestRef.current
+        if (listed.has(path)) return listed.get(path)
+
+        const found = await findUnlistedNote(repository, path)
+
+        if (found && latestRef.current.activeRepository.id === repository.id) {
+            setNotes((current) => (
+                current.some((note) => note.path === path) ? current : [...current, found]
+            ))
+        }
+
+        return found
+    }, [latestRef])
+
     const tags = useStableList(useMemo(() => collectTags(notes), [notes]))
-    const notesByPath = useMemo(() => new Map(notes.map((note) => [note.path, note])), [notes])
 
     const folderPathByNote = useStableMap(useMemo(() => getFolderPathByNote(notes), [notes]))
 
@@ -245,14 +264,16 @@ export const NoteProvider = ({ children }) => {
         setNotes,
         tags,
         loading,
-        clear
+        clear,
+        findNote
     }), [
         notes,
         notesByPath,
         folderPathByNote,
         tags,
         loading,
-        clear
+        clear,
+        findNote
     ])
 
     return (

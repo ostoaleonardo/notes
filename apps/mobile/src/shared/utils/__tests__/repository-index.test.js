@@ -117,4 +117,19 @@ describe('repository index sync', () => {
 
         expect(await createRepositoryIndexSync(fs)([root])).toBe(true)
     })
+
+    test('indexes a single folder after the sync in progress', async () => {
+        const fs = buildFs()
+        const sync = createRepositoryIndexSync(fs)
+
+        await Promise.all([
+            sync([root]),
+            sync.folder(child)
+        ])
+
+        expect(fs.indexRepository.mock.calls).toEqual([
+            ['root', ''],
+            ['root', 'child']
+        ])
+    })
 })

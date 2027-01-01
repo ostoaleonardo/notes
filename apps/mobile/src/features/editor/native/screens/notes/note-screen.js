@@ -18,6 +18,7 @@ import { useFolders } from '@/shared/hooks/use-folders'
 import { useRedirectWhenMissing } from '@/shared/hooks/use-redirect-when-missing'
 import { useExternalNoteSync } from '@/features/editor/native/hooks/use-external-note-sync'
 import { noteBodies } from '@/shared/utils/note-body'
+import { openListedNote } from '@/features/editor/native/utils/open-listed-note'
 import { prefetchReadIndex } from '@/features/editor/native/utils/read-index-cache'
 import { useFileStorage } from '@/shared/hooks/use-file-storage'
 import { loadFailureKey } from '@/shared/utils/load-failure-key'
@@ -44,6 +45,7 @@ export const NoteScreen = () => {
         notes,
         folderPathByNote,
         getNote,
+        findNote,
         updateNote,
         propagateHeadingRename,
         loading: notesLoading
@@ -82,11 +84,10 @@ export const NoteScreen = () => {
 
     const loadNote = useEffectEvent(async () => {
         const path = pathRef.current
-        const stored = getNote(path)
-        let body
+        let opened
 
         try {
-            body = await noteBodies.open(stored)
+            opened = await openListedNote(findNote, path)
         } catch (error) {
             if (pathRef.current !== path) return
 
@@ -97,6 +98,8 @@ export const NoteScreen = () => {
         }
 
         if (pathRef.current !== path) return
+
+        const { stored, body } = opened
 
         noteBodies.pin(stored, body)
 
@@ -218,7 +221,8 @@ export const NoteScreen = () => {
         notes,
         loading: notesLoading || repositoriesLoading,
         pathRef,
-        runExclusive
+        runExclusive,
+        isActive: () => !loading
     })
 
     const { onTitleBlur, onRestoreVersion } = useTitleCommit({
