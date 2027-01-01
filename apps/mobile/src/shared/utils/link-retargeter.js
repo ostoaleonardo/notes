@@ -1,10 +1,9 @@
 import { parentFolderPath } from '@/shared/utils/folder-paths'
+import { splitPath } from '@/shared/utils/note-path'
 import { pushToMap } from '@notes/shared/utils/push-to-map'
 import { logError } from '@notes/shared/utils/log-error'
 
 import { LOG_MESSAGES } from '@notes/shared/constants/log-messages'
-
-const toFilename = (path) => path.slice(path.lastIndexOf('/') + 1)
 
 export const createLinkRetargeter = ({ fileStorage, confirm, reportFailure, publish }) => {
     const plan = async (repositoryId, from, to) => {
@@ -22,7 +21,7 @@ export const createLinkRetargeter = ({ fileStorage, confirm, reportFailure, publ
                 repositoryId,
                 folderPath,
                 files: changes.map(({ path, text, modified }) => ({
-                    filename: toFilename(path),
+                    filename: splitPath(path).filename,
                     content: text,
                     expectedModified: modified
                 }))
