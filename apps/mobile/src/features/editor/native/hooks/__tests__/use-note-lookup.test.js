@@ -1,6 +1,7 @@
-import { renderHook } from '@testing-library/react-native'
+import { act, renderHook } from '@testing-library/react-native'
 
 import { useNoteLookup } from '../use-note-lookup'
+import { invalidateMediaIndex } from '@/shared/utils/media-index'
 
 jest.mock('@/shared/utils/link-index', () => require('../../../../../../jest/fake-link-index'))
 
@@ -67,5 +68,34 @@ describe('note lookup', () => {
         await rerender()
 
         expect(result.current.linkVersion).toBeGreaterThan(first)
+    })
+
+    test('changes the version when the attachments may have changed', async () => {
+        const { result } = await renderHook(() => useNoteLookup('r/Alpha.md'))
+        const first = result.current.linkVersion
+
+        await act(async () => invalidateMediaIndex())
+
+        expect(result.current.linkVersion).toBeGreaterThan(first)
+    })
+
+    test('changes the version when another note is saved', async () => {
+        const { result, rerender } = await renderHook(() => useNoteLookup('r/Alpha.md'))
+        const first = result.current.linkVersion
+
+        mockNotes = [mockNotes[0], { ...mockNotes[1], updatedAt: 2 }]
+        await rerender()
+
+        expect(result.current.linkVersion).toBeGreaterThan(first)
+    })
+
+    test('keeps the version when only the open note is saved', async () => {
+        const { result, rerender } = await renderHook(() => useNoteLookup('r/Alpha.md'))
+        const first = result.current.linkVersion
+
+        mockNotes = [{ ...mockNotes[0], updatedAt: 2 }, mockNotes[1]]
+        await rerender()
+
+        expect(result.current.linkVersion).toBe(first)
     })
 })
