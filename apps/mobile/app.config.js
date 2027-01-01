@@ -98,6 +98,7 @@ export default {
         android: {
           enableMinifyInReleaseBuilds: true,
           enableShrinkResourcesInReleaseBuilds: true,
+          extraProguardRules: '-keepnames class * extends expo.modules.kotlin.exception.CodedException',
           kotlinVersion: '2.2.0'
         }
       }
