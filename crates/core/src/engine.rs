@@ -7,12 +7,13 @@ use crate::convert::{count_u32, millis_u64};
 use crate::error::Result;
 use crate::index::{Candidate, Facets, Index};
 use crate::links::{
-	Candidate as LinkCandidate, LinkCatalog, LinkNote, OutgoingLink, ResolvedLink, file_name_of,
-	find_backlinks, find_file, find_mentions, link_names, mention_names, outgoing_links,
+	Candidate as LinkCandidate, LinkCatalog, LinkNote, Move, OutgoingLink, ResolvedLink,
+	file_name_of, find_backlinks, find_file, find_mentions, link_names, mention_names,
+	outgoing_links, retarget_body,
 };
 use crate::model::{
 	BatchStats, IndexedNote, IndexedNotes, NoteFile, NoteInput, NoteRef, QueryResult,
-	ReconcilePlan, ScannedFile, Value, note_path,
+	ReconcilePlan, Retarget, ScannedFile, Value, note_path,
 };
 use crate::pool::{Lease, Pool};
 use crate::reconcile;
@@ -20,7 +21,7 @@ use crate::search::{self, BodyCache, Combined, SearchRequest, SearchSession, War
 use crate::source::NoteReader;
 use crate::syntax::{body_of, parse_note};
 use rayon::prelude::*;
-use std::collections::HashSet;
+use std::collections::{BTreeMap, HashSet};
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 use std::time::Instant;
@@ -92,6 +93,52 @@ impl Engine {
 					.map(|path| attachments::file_uri_in(root_path, path)))
 			})
 			.collect()
+	}
+
+	pub fn plan_file_retargets(
+		&self,
+		root_path: &str,
+		from: &str,
+		to: &str,
+		reader: &dyn NoteReader,
+	) -> Result<Vec<Retarget>> {
+		self.refresh_attachments(root_path)?;
+
+		let change = Move { from, to };
+		let index = self.open()?;
+		let moved: HashSet<String> = index
+			.attachment_paths()?
+			.iter()
+			.filter(|path| change.apply(path) != **path)
+			.map(|path| file_name_of(path))
+			.collect();
+		let referrers: BTreeMap<String, i64> = index
+			.file_referrers()?
+			.into_iter()
+			.filter(|found| change.apply(&found.path) != found.path || moved.contains(&found.name))
+			.map(|found| (found.path, found.modified))
+			.collect();
+		let paths: Vec<String> = referrers.keys().cloned().collect();
+
+		let files: Vec<NoteFile> = paths.iter().map(|path| note_file(path)).collect();
+		let texts = reader.read(&files.iter().collect::<Vec<_>>())?;
+		let named = |name: &str| index.attachments_named(name).unwrap_or_default();
+
+		Ok(paths
+			.into_iter()
+			.zip(texts)
+			.filter_map(|(path, text)| {
+				let text = text?;
+				let body = body_of(&text);
+				let next = retarget_body(body, &path, &change, &named)?;
+
+				Some(Retarget {
+					text: [&text[..text.len() - body.len()], &next].concat(),
+					modified: referrers[&path],
+					path: change.apply(&path),
+				})
+			})
+			.collect())
 	}
 
 	pub(crate) fn created_of(&self, folder_path: &str, filename: &str) -> Result<Option<i64>> {

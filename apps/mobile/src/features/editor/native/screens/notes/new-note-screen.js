@@ -4,7 +4,7 @@ import { useFocusEffect, useLocalSearchParams } from 'expo-router'
 
 import { useLatestRef } from '@notes/shared/hooks/use-latest-ref'
 import { NoteEditorScreen } from '@/features/editor/native/screens/notes/note-editor-screen'
-import { RenameLinksDialog } from '@/features/editor/native/screens/notes/rename-links-dialog'
+import { RenameLinksDialog } from '@/shared/components/rename-links-dialog'
 
 import { useAutosave } from '@/shared/hooks/use-autosave'
 import { useNoteDraft } from '@/shared/hooks/use-note-draft'

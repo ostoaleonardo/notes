@@ -233,7 +233,7 @@
 			},
 			"auto_update": {
 				"title": "Automaticky aktualizovat interní odkazy",
-				"description": "Vypni, pokud chceš, aby se tě aplikace zeptala před aktualizací odkazů po přejmenování poznámky."
+				"description": "Vypni, pokud chceš, aby se tě aplikace zeptala před aktualizací odkazů po přejmenování nebo přesunutí."
 			}
 		},
 		"history": {
@@ -493,6 +493,13 @@
 			"missing": {
 				"title": "Poznámka nenalezena",
 				"message": "Neexistuje žádná poznámka s názvem „{{title}}“. Chceš ji vytvořit?"
+			},
+			"files": {
+				"message_one": "{{count}} poznámka má odkazy na soubory, které přestanou fungovat. Aktualizovat ji?",
+				"message_few": "{{count}} poznámky mají odkazy na soubory, které přestanou fungovat. Aktualizovat je?",
+				"message_many": "{{count}} poznámky má odkazy na soubory, které přestanou fungovat. Aktualizovat je?",
+				"message_other": "{{count}} poznámek má odkazy na soubory, které přestanou fungovat. Aktualizovat je?",
+				"failed": "Některé odkazy se nepodařilo aktualizovat: {{names}}"
 			}
 		},
 		"orphans": {

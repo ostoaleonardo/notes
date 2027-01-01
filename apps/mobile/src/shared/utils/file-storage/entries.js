@@ -109,6 +109,10 @@ export const resolveFiles = (repositoryId, notePath, references) => (
     repositoryEngine.resolveFiles(repositoryId, notePath, references)
 )
 
+export const planFileRetargets = (repositoryId, from, to) => (
+    repositoryEngine.planFileRetargets(repositoryId, from, to)
+)
+
 export const importImageFile = async ({ repositoryId, folderPath, sourceUri, mimeType }) => {
     const file = await repositoryEngine.importAttachment(sourceUri, repositoryId, folderPath, mimeType ?? null)
     invalidateMediaIndex()

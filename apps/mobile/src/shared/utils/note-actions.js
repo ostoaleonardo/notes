@@ -1,5 +1,7 @@
 import { ROOT_FOLDER_PATH } from '@/shared/utils/folder-paths'
 import { deleteNoteFiles } from '@/shared/utils/delete-note-files'
+import { joinPath } from '@/shared/utils/note-path'
+import { toRewritten } from '@/shared/utils/apply-rewritten-notes'
 import { getVersionLocation } from '@/shared/utils/note-version-location'
 import {
     createNote,
@@ -9,7 +11,7 @@ import {
     withOptimisticUpdate
 } from '@/shared/utils/note-operations'
 
-export const createNoteActions = ({ latest, setNotes, fileStorage, saveQueue, links }) => {
+export const createNoteActions = ({ latest, setNotes, fileStorage, saveQueue, links, retargeter }) => {
     const saveNote = async (note, folderPath = ROOT_FOLDER_PATH) => {
         const location = getVersionLocation(latest().folders, folderPath)
         const { record, result } = await createNote({ note, folderPath, location }, fileStorage)
@@ -108,12 +110,21 @@ export const createNoteActions = ({ latest, setNotes, fileStorage, saveQueue, li
         const note = notesByPath.get(path)
         if (!note || note.folderPath === destinationPath) return null
 
+        const location = getVersionLocation(folders, destinationPath)
+        const changes = location
+            ? await retargeter.plan(location.repositoryId, path, joinPath(destinationPath, note.filename))
+            : []
         const moved = await persistNoteMove({ note, destinationPath, folders }, fileStorage)
 
         await links.propagateNoteMove(note, destinationPath)
-        setNotes((prev) => prev.map((n) => (n.path === path ? { ...n, ...moved } : n)))
 
-        return moved
+        const saved = location ? await retargeter.apply(location.repositoryId, changes) : new Map()
+        const rewritten = saved.get(moved.path)
+        const next = rewritten ? toRewritten(moved, rewritten) : moved
+
+        setNotes((prev) => prev.map((n) => (n.path === path ? { ...n, ...next } : n)))
+
+        return next
     }
 
     const getNote = (path) => latest().notesByPath.get(path) || {}

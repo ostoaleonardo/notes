@@ -60,3 +60,9 @@ internal object LinkKeys {
     const val PATH = "path"
     const val TITLE = "title"
 }
+
+object RetargetKeys {
+    const val PATH = "path"
+    const val TEXT = "text"
+    const val MODIFIED = "modified"
+}

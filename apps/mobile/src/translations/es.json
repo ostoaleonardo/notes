@@ -270,7 +270,7 @@
 			},
 			"auto_update": {
 				"title": "Actualizar enlaces internos automáticamente",
-				"description": "Desactívalo para que se te pregunte antes de actualizar los enlaces al renombrar una nota."
+				"description": "Desactívalo para que se te pregunte antes de actualizar los enlaces al renombrar o mover."
 			}
 		},
 		"widgets": {
@@ -477,6 +477,11 @@
 			"missing": {
 				"title": "Nota no encontrada",
 				"message": "No existe una nota titulada \"{{title}}\". ¿Quiere crearla?"
+			},
+			"files": {
+				"message_one": "{{count}} nota tiene enlaces a archivos que dejarán de funcionar. ¿Actualizarla?",
+				"message_other": "{{count}} notas tienen enlaces a archivos que dejarán de funcionar. ¿Actualizarlas?",
+				"failed": "No se pudieron actualizar algunos enlaces: {{names}}"
 			}
 		},
 		"orphans": {

@@ -21,6 +21,8 @@ import { getFolderPathByNote } from '@/shared/utils/note-path'
 import { entryInfo } from '@/shared/utils/file-storage/entries'
 import { isTemplatePath } from '@/shared/utils/template-path'
 import { mergeLoadedNotes } from '@/shared/utils/merge-loaded-notes'
+import { applyRewrittenNotes } from '@/shared/utils/apply-rewritten-notes'
+import { subscribeRewrittenNotes } from '@/shared/utils/link-update-channel'
 import { getIndexingStatus, setIndexingStatus } from '@/shared/utils/indexing-status'
 import { loadNotesFromIndex } from '@/shared/utils/index-notes'
 import { trackIndexProgress } from '@/shared/utils/index-progress'
@@ -184,6 +186,10 @@ export const NoteProvider = ({ children }) => {
     useEffect(() => {
         removeLegacySnapshots()
     }, [])
+
+    useEffect(() => subscribeRewrittenNotes((saved) => {
+        setNotes((current) => applyRewrittenNotes(current, saved))
+    }), [])
 
     useEffect(() => {
         reloadForTree()

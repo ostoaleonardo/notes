@@ -1,5 +1,7 @@
 use super::{folders, sql};
 use crate::error::Result;
+use crate::links::sort_by_depth;
+use crate::model::FileReferrer;
 use crate::syntax::normalize;
 use rusqlite::{Connection, Params, params};
 
@@ -28,12 +30,27 @@ pub fn all(connection: &Connection) -> Result<Vec<String>> {
 pub fn named(connection: &Connection, name: &str) -> Result<Vec<String>> {
 	let mut found = paths(connection, sql::SELECT_ATTACHMENTS_BY_NAME, [name])?;
 
-	found.sort_by_key(|path| {
-		(
-			path.matches(sql::FOLDER_PATH_SEPARATOR).count(),
-			path.clone(),
-		)
-	});
+	sort_by_depth(&mut found);
+
+	Ok(found)
+}
+
+pub fn referrers(connection: &Connection) -> Result<Vec<FileReferrer>> {
+	let mut prepared =
+		connection.prepare_cached(&sql::with_folder_paths(sql::SELECT_FILE_REF_NAMES))?;
+	let found = prepared
+		.query_map([], |row| {
+			let folder: String = row.get(sql::file_ref_column::FOLDER)?;
+			let filename: String = row.get(sql::file_ref_column::FILENAME)?;
+			let name: String = row.get(sql::file_ref_column::NAME)?;
+
+			Ok(FileReferrer {
+				path: sql::file_path(&folder, &filename),
+				name,
+				modified: row.get(sql::file_ref_column::MODIFIED)?,
+			})
+		})?
+		.collect::<rusqlite::Result<Vec<_>>>()?;
 
 	Ok(found)
 }

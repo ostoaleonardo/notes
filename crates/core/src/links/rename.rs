@@ -1,10 +1,11 @@
 use super::constants::{
-	ALIAS_SEPARATOR, ANCHOR_LABEL_SEPARATOR, ANCHOR_SEPARATOR, LINK_CLOSE, LINK_OPEN,
-	PATH_SEPARATOR,
+	ALIAS_SEPARATOR, ANCHOR_LABEL_SEPARATOR, ANCHOR_SEPARATOR, ESCAPED_ALIAS_SEPARATOR, LINK_CLOSE,
+	LINK_OPEN, PATH_SEPARATOR,
 };
 use super::index::{FolderPathByNote, NoteIndex, parse_link_text};
 use crate::syntax::normalize;
 use crate::syntax::patterns::{WIKI_LINK, WIKI_LINK_ALIAS_GROUP, WIKI_LINK_SEPARATOR_GROUP};
+use crate::syntax::table_ranges;
 
 pub fn rename_links(
 	content: &str,
@@ -31,6 +32,12 @@ pub fn rename_links(
 		format!("{folder}{PATH_SEPARATOR}{new_title}")
 	} else {
 		new_title.to_string()
+	};
+
+	let tables = if ambiguous {
+		table_ranges(content)
+	} else {
+		Vec::new()
 	};
 
 	WIKI_LINK
@@ -79,7 +86,14 @@ pub fn rename_links(
 				format!("{new_title}{ANCHOR_LABEL_SEPARATOR}{}", resolution.anchor)
 			};
 
-			format!("{LINK_OPEN}{qualified}{suffix}{ALIAS_SEPARATOR}{label}{LINK_CLOSE}")
+			let start = captures.get(0).map_or(0, |found| found.start());
+			let pipe = if tables.iter().any(|table| table.contains(&start)) {
+				ESCAPED_ALIAS_SEPARATOR.to_string()
+			} else {
+				ALIAS_SEPARATOR.to_string()
+			};
+
+			format!("{LINK_OPEN}{qualified}{suffix}{pipe}{label}{LINK_CLOSE}")
 		})
 		.into_owned()
 }

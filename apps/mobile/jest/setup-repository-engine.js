@@ -210,6 +210,7 @@ jest.mock('@notes/repository-engine', () => {
                 }
             },
             refreshAttachments: jest.fn(async () => { }),
+            planFileRetargets: jest.fn(async () => []),
             resolveFiles: jest.fn(async (id, notePath, references) => references.map(() => null)),
             resolveAttachmentTarget: jest.fn(),
             findAttachmentIndex: jest.fn(),

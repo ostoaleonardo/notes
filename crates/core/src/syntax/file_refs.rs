@@ -1,70 +1,157 @@
 use super::code::code_segments;
-use super::constants::{ANCHOR_SEPARATOR, PATH_SEPARATOR, REFERENCE_HINTS};
+use super::constants::{
+	ANCHOR_SEPARATOR, DEFINITION_OPEN, INLINE_TARGET_OPEN, PATH_SEPARATOR, REFERENCE_HINTS,
+};
 use super::link_name::normalize;
 use super::patterns::{HTML_SOURCE, URL_SCHEME, WIKI_LINK, WIKI_LINK_TARGET_GROUP};
 use crate::attachments::file_kind;
 use crate::model::{FileRef, FileRefSyntax};
 use crate::source::percent;
-use pulldown_cmark::{Event, Options, Parser, Tag};
+use pulldown_cmark::{Event, LinkType, Options, Parser, Tag};
+use std::ops::Range;
+
+pub struct LocatedFileRef {
+	pub reference: FileRef,
+	pub path: String,
+	pub span: Option<Range<usize>>,
+}
 
 pub fn extract(body: &str) -> Vec<FileRef> {
+	locate(body)
+		.into_iter()
+		.map(|found| found.reference)
+		.collect()
+}
+
+pub fn locate(body: &str) -> Vec<LocatedFileRef> {
 	let mut references = markdown_references(body);
 	let mut cursor = 0;
 
 	for code in code_segments(body) {
-		scan_segment(&body[cursor..code.start], &mut references);
+		scan_segment(&body[cursor..code.start], cursor, &mut references);
 		cursor = code.end;
 	}
 
-	scan_segment(&body[cursor..], &mut references);
+	scan_segment(&body[cursor..], cursor, &mut references);
 	references
 }
 
-fn markdown_references(body: &str) -> Vec<FileRef> {
+pub fn table_ranges(body: &str) -> Vec<Range<usize>> {
+	Parser::new_ext(body, Options::ENABLE_TABLES)
+		.into_offset_iter()
+		.filter_map(|(event, range)| matches!(event, Event::Start(Tag::Table(_))).then_some(range))
+		.collect()
+}
+
+fn markdown_references(body: &str) -> Vec<LocatedFileRef> {
 	if !REFERENCE_HINTS.iter().any(|hint| body.contains(hint)) {
 		return Vec::new();
 	}
 
-	Parser::new_ext(body, Options::ENABLE_TABLES | Options::ENABLE_FOOTNOTES)
-		.filter_map(|event| match event {
-			Event::Start(Tag::Image { dest_url, .. } | Tag::Link { dest_url, .. }) => {
-				url_reference(FileRefSyntax::Markdown, &dest_url)
+	let options = Options::ENABLE_TABLES | Options::ENABLE_FOOTNOTES;
+	let mut events = Parser::new_ext(body, options).into_offset_iter();
+	let mut references = Vec::new();
+
+	while let Some((event, range)) = events.next() {
+		let Event::Start(
+			Tag::Image {
+				link_type,
+				dest_url,
+				id,
+				..
 			}
-			_ => None,
-		})
-		.collect()
+			| Tag::Link {
+				link_type,
+				dest_url,
+				id,
+				..
+			},
+		) = event
+		else {
+			continue;
+		};
+		let (scope, opening) = match link_type {
+			LinkType::Inline => (Some(range), INLINE_TARGET_OPEN),
+			_ => (
+				events
+					.reference_definitions()
+					.get(&id)
+					.map(|definition| definition.span.clone()),
+				DEFINITION_OPEN,
+			),
+		};
+		let span = scope.and_then(|scope| written_span(body, scope, opening, &dest_url));
+
+		references.extend(url_reference(FileRefSyntax::Markdown, &dest_url, span));
+	}
+
+	references
 }
 
-fn scan_segment(segment: &str, references: &mut Vec<FileRef>) {
-	references.extend(WIKI_LINK.captures_iter(segment).filter_map(|captures| {
-		let target = &captures[WIKI_LINK_TARGET_GROUP];
+fn written_span(body: &str, scope: Range<usize>, opening: &str, url: &str) -> Option<Range<usize>> {
+	let text = &body[scope.clone()];
+	let from = text.rfind(opening)? + opening.len();
+	let start = scope.start + from + text[from..].find(url)?;
 
-		reference(FileRefSyntax::Wiki, target, without_anchor(target))
+	Some(start..start + url.len())
+}
+
+fn scan_segment(segment: &str, offset: usize, references: &mut Vec<LocatedFileRef>) {
+	references.extend(WIKI_LINK.captures_iter(segment).filter_map(|captures| {
+		let found = captures.get(WIKI_LINK_TARGET_GROUP)?;
+		let path = without_anchor(found.as_str()).trim();
+		let start = offset + found.start() + found.as_str().find(path)?;
+
+		located(
+			FileRefSyntax::Wiki,
+			found.as_str(),
+			path.to_string(),
+			Some(start..start + path.len()),
+		)
 	}));
 	references.extend(HTML_SOURCE.captures_iter(segment).filter_map(|captures| {
 		let source = captures.iter().skip(1).flatten().next()?;
+		let span = offset + source.start()..offset + source.end();
 
-		url_reference(FileRefSyntax::Html, source.as_str())
+		url_reference(FileRefSyntax::Html, source.as_str(), Some(span))
 	}));
 }
 
-fn url_reference(syntax: FileRefSyntax, url: &str) -> Option<FileRef> {
+fn url_reference(
+	syntax: FileRefSyntax,
+	url: &str,
+	span: Option<Range<usize>>,
+) -> Option<LocatedFileRef> {
 	if URL_SCHEME.is_match(url) {
 		return None;
 	}
 
-	reference(syntax, url, &percent::decode(without_anchor(url)))
+	let written = without_anchor(url);
+	let span = span.map(|span| span.start..span.start + written.len());
+
+	located(syntax, url, percent::decode(written), span)
 }
 
-fn reference(syntax: FileRefSyntax, target: &str, path: &str) -> Option<FileRef> {
+fn located(
+	syntax: FileRefSyntax,
+	target: &str,
+	path: String,
+	span: Option<Range<usize>>,
+) -> Option<LocatedFileRef> {
 	let filename = path.trim().rsplit(PATH_SEPARATOR).next()?;
 
 	file_kind(filename)?;
 
-	Some(FileRef {
+	let reference = FileRef {
 		syntax,
 		target: target.to_string(),
 		name: normalize(filename),
+	};
+
+	Some(LocatedFileRef {
+		reference,
+		path,
+		span,
 	})
 }
 

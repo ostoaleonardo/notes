@@ -18,6 +18,7 @@ import { UtilsProvider } from '@/shared/context/utils-context'
 import { WidgetsProvider } from '@/shared/context/widgets-provider'
 import { ShareIntentHandler } from '@/features/share/screens/share/share-intent-handler'
 import { GlobalSnackbarHost } from '@/ui/snackbar/snackbar-host'
+import { LinkUpdatePromptHost } from '@/shared/components/link-update-prompt-host'
 
 export default function Providers({ children }) {
     return (
@@ -51,6 +52,7 @@ export default function Providers({ children }) {
                                         </DailyNoteSettingsProvider>
                                     </DrawerStateProvider>
                                 </PinnedProvider>
+                                <LinkUpdatePromptHost />
                                 <GlobalSnackbarHost />
                             </ThemeProvider>
                         </HeadingFontProvider>

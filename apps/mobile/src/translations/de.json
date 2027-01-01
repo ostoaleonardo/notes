@@ -233,7 +233,7 @@
 			},
 			"auto_update": {
 				"title": "Interne Links automatisch aktualisieren",
-				"description": "Deaktivieren, um vor dem Aktualisieren der Links nach dem Umbenennen einer Notiz gefragt zu werden."
+				"description": "Deaktivieren, um vor dem Aktualisieren der Links nach dem Umbenennen oder Verschieben gefragt zu werden."
 			}
 		},
 		"history": {
@@ -477,6 +477,11 @@
 			"missing": {
 				"title": "Notiz nicht gefunden",
 				"message": "Es gibt keine Notiz mit dem Titel „{{title}}“. Möchtest du sie erstellen?"
+			},
+			"files": {
+				"message_one": "{{count}} Notiz hat Dateilinks, die nicht mehr funktionieren werden. Aktualisieren?",
+				"message_other": "{{count}} Notizen haben Dateilinks, die nicht mehr funktionieren werden. Aktualisieren?",
+				"failed": "Einige Links konnten nicht aktualisiert werden: {{names}}"
 			}
 		},
 		"orphans": {

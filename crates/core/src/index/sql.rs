@@ -185,7 +185,17 @@ pub const SELECT_ATTACHMENTS: &str = "SELECT p.path, a.filename
 pub const SELECT_ATTACHMENTS_BY_NAME: &str = "SELECT p.path, a.filename
 	FROM attachments a JOIN folder_paths p ON p.folder_id = a.folder_id
 	WHERE a.name = ?1";
+pub const SELECT_FILE_REF_NAMES: &str = "SELECT p.path, n.filename, r.name, n.modified
+	FROM file_refs r JOIN notes n ON n.note_id = r.note_id
+	JOIN folder_paths p ON p.folder_id = n.folder_id";
 pub const DELETE_ALL_ATTACHMENTS: &str = "DELETE FROM attachments";
+
+pub mod file_ref_column {
+	pub const FOLDER: usize = 0;
+	pub const FILENAME: usize = 1;
+	pub const NAME: usize = 2;
+	pub const MODIFIED: usize = 3;
+}
 
 pub mod attachment_column {
 	pub const FOLDER: usize = 0;

@@ -7,14 +7,16 @@ mod mentions;
 mod outgoing;
 mod overlay;
 mod rename;
+mod retarget;
 mod scan;
 
 pub use backlinks::{Candidate, find_backlinks};
 pub use catalog::LinkCatalog;
-pub use files::{file_name_of, find_file};
+pub use files::{file_name_of, find_file, sort_by_depth};
 pub use index::{FolderPathByNote, LinkNote, NoteIndex, Resolution, ResolvedLink, parse_link_text};
 pub use mentions::{find_mentions, link_mentions, mention_names};
 pub use outgoing::{OutgoingLink, outgoing_links};
 pub use overlay::{apply_overlay, link_names};
 pub use rename::rename_links;
+pub use retarget::{Move, retarget_body};
 pub use scan::wiki_targets;

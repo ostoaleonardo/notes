@@ -14,3 +14,7 @@ pub const REGEX_SPECIAL_CHARS: &str = r".*+?^${}()|[]\";
 pub const MISSING_KEY_PREFIX: &str = "missing:";
 pub const CURRENT_SEGMENT: &str = ".";
 pub const PARENT_SEGMENT: &str = "..";
+pub const ABSOLUTE_PREFIX: char = '/';
+pub const ANGLE_OPEN: char = '<';
+pub const URL_ESCAPES: [(char, &str); 4] = [('%', "%25"), (' ', "%20"), ('(', "%28"), (')', "%29")];
+pub const ESCAPED_ALIAS_SEPARATOR: &str = "\\|";

@@ -85,6 +85,18 @@ internal fun ModuleDefinitionBuilder.defineStorage(runtime: RepositoryRuntime) =
         }
     }
 
+    AsyncFunction("planFileRetargets") Coroutine { repositoryId: String, from: String, to: String ->
+        withContext(Dispatchers.IO) {
+            engine(repositoryId).planFileRetargets(rootOf(repositoryId), from, to).map {
+                mapOf(
+                    RetargetKeys.PATH to it.path,
+                    RetargetKeys.TEXT to it.text,
+                    RetargetKeys.MODIFIED to it.modified.toDouble()
+                )
+            }
+        }
+    }
+
     AsyncFunction("listFolder") Coroutine { repositoryId: String, folderPath: String ->
         withContext(Dispatchers.IO) { toColumns(listDirectory(rootFile(rootOf(repositoryId), folderPath))) }
     }

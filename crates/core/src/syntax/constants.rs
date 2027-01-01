@@ -60,3 +60,5 @@ pub const REFERENCE_HINTS: [&str; 2] = ["](", "]:"];
 pub const WIKI_SYNTAX: &str = "wiki";
 pub const MARKDOWN_SYNTAX: &str = "markdown";
 pub const HTML_SYNTAX: &str = "html";
+pub const INLINE_TARGET_OPEN: &str = "](";
+pub const DEFINITION_OPEN: &str = "]:";

@@ -233,7 +233,7 @@
 			},
 			"auto_update": {
 				"title": "Mettre à jour automatiquement les liens internes",
-				"description": "Désactivez pour qu'on vous demande avant de mettre à jour les liens après le renommage d'une note."
+				"description": "Désactivez pour qu'on vous demande avant de mettre à jour les liens après un renommage ou un déplacement."
 			}
 		},
 		"history": {
@@ -477,6 +477,11 @@
 			"missing": {
 				"title": "Note introuvable",
 				"message": "Il n'existe aucune note intitulée « {{title}} ». Voulez-vous la créer ?"
+			},
+			"files": {
+				"message_one": "{{count}} note a des liens vers des fichiers qui ne fonctionneront plus. La mettre à jour ?",
+				"message_other": "{{count}} notes ont des liens vers des fichiers qui ne fonctionneront plus. Les mettre à jour ?",
+				"failed": "Impossible de mettre à jour certains liens : {{names}}"
 			}
 		},
 		"orphans": {

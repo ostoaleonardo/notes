@@ -270,7 +270,7 @@
 			},
 			"auto_update": {
 				"title": "Automatically update internal links",
-				"description": "Turn off to be asked before updating links after renaming a note."
+				"description": "Turn off to be asked before updating links after renaming or moving."
 			}
 		},
 		"widgets": {
@@ -477,6 +477,11 @@
 			"missing": {
 				"title": "Note not found",
 				"message": "There's no note titled \"{{title}}\". Do you want to create it?"
+			},
+			"files": {
+				"message_one": "{{count}} note has file links that will break. Update it?",
+				"message_other": "{{count}} notes have file links that will break. Update them?",
+				"failed": "Some links could not be updated: {{names}}"
 			}
 		},
 		"orphans": {

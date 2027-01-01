@@ -14,7 +14,9 @@ mod writer;
 use crate::collation::SortKeys;
 use crate::connections::NoteRecord;
 use crate::error::Result;
-use crate::model::{FileMeta, IndexedNote, IndexedNotes, NoteRef, QueryResult, Value};
+use crate::model::{
+	FileMeta, FileReferrer, IndexedNote, IndexedNotes, NoteRef, QueryResult, Value,
+};
 use rusqlite::{Connection, TransactionBehavior};
 use std::collections::HashMap;
 use std::path::Path;
@@ -51,6 +53,10 @@ impl Index {
 
 	pub fn attachments_named(&self, name: &str) -> Result<Vec<String>> {
 		attachment_rows::named(&self.connection, name)
+	}
+
+	pub fn file_referrers(&self) -> Result<Vec<FileReferrer>> {
+		attachment_rows::referrers(&self.connection)
 	}
 
 	pub fn replace_attachments(&mut self, files: &[(String, String)]) -> Result<()> {

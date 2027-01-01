@@ -1,4 +1,5 @@
 use engine::engine::Engine;
+use engine::source::{FsSource, RootReader};
 use engine::syntax::parse_note;
 use serde_json::Value;
 use std::fs;
@@ -69,4 +70,33 @@ fn resolves_references_against_the_files_on_disk() {
 	fs::remove_dir_all(repository.path().join("trips")).unwrap();
 	engine.refresh_attachments(root).unwrap();
 	assert_eq!(resolve(), [Some("/a.png".to_string()), None, None]);
+}
+
+#[test]
+fn plans_the_notes_a_folder_rename_would_break() {
+	let repository = TempDir::new().unwrap();
+	let database = TempDir::new().unwrap();
+	let engine = Engine::new(database.path().join("index.db"), "en").unwrap();
+	let root = repository.path().to_str().unwrap();
+
+	fs::create_dir_all(repository.path().join("trips")).unwrap();
+	fs::write(repository.path().join("trips/map.png"), "x").unwrap();
+	fs::write(
+		repository.path().join("Plan.md"),
+		"---\ntag: a\n---\n![a](trips/map.png)\n",
+	)
+	.unwrap();
+	fs::write(repository.path().join("Other.md"), "![a](map.png)\n").unwrap();
+
+	engine
+		.sync("", &FsSource::new(repository.path()), &|_, _| {})
+		.unwrap();
+
+	let plan = engine
+		.plan_file_retargets(root, "trips", "travel", &RootReader::new(repository.path()))
+		.unwrap();
+
+	assert_eq!(plan.len(), 1);
+	assert_eq!(plan[0].path, "Plan.md");
+	assert_eq!(plan[0].text, "---\ntag: a\n---\n![a](travel/map.png)\n");
 }

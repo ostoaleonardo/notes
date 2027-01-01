@@ -491,3 +491,39 @@ fn finds_backlinks_written_inside_tables() {
 
 	assert_eq!(found, ["table"]);
 }
+
+#[test]
+fn escapes_the_alias_pipe_it_adds_inside_a_table() {
+	let target = LinkNote {
+		path: "a/Old.md".into(),
+		title: "Old".into(),
+		aliases: Vec::new(),
+	};
+	let namesake = LinkNote {
+		path: "b/New.md".into(),
+		title: "New".into(),
+		aliases: Vec::new(),
+	};
+	let notes = vec![target, namesake];
+	let folders: FolderPathByNote = [
+		("a/Old.md".to_string(), "a".to_string()),
+		("b/New.md".to_string(), "b".to_string()),
+	]
+	.into_iter()
+	.collect();
+	let index = NoteIndex::new(&notes);
+
+	let renamed = rename_links(
+		"[[Old]]\n\n| t |\n| - |\n| [[Old]] |\n",
+		"a/Old.md",
+		"New",
+		&index,
+		&folders,
+		&folders,
+	);
+
+	assert_eq!(
+		renamed,
+		"[[a/New|New]]\n\n| t |\n| - |\n| [[a/New\\|New]] |\n"
+	);
+}

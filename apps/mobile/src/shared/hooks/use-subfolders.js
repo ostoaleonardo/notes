@@ -1,10 +1,12 @@
-import { useCallback } from 'react'
+import { useCallback, useMemo } from 'react'
 
 import { ROOT_FOLDER_PATH, parentFolderPath } from '@/shared/utils/folder-paths'
 import { joinPath } from '@/shared/utils/note-path'
 import { sanitizeFilename } from '@/shared/utils/note-filename'
 import { createMissingFolders } from '@/shared/utils/create-missing-folders'
 import { withBusy } from '@/shared/utils/with-busy'
+import { createFileRetargeter } from '@/shared/utils/file-retargeter'
+import { linkUpdateChannel } from '@/shared/utils/link-update-channel'
 import { logError } from '@notes/shared/utils/log-error'
 import { FREE_SUBFOLDERS_PER_REPOSITORY } from '@/shared/constants/default-values'
 import { REPOSITORY_RESULTS } from '@/shared/constants/repository-results'
@@ -21,6 +23,10 @@ export function useSubfolders({
     scanFolderEntries
 }) {
     const { createFolder, renameFolder: renameFolderFiles } = fileStorage
+    const retargeter = useMemo(() => createFileRetargeter({
+        fileStorage,
+        ...linkUpdateChannel
+    }), [fileStorage])
 
     const canAddSubfolder = useCallback((parentPath) => {
         if (pro) return true
@@ -104,11 +110,17 @@ export function useSubfolders({
         return withBusy(busyRef, async () => {
             try {
                 const sanitized = sanitizeFilename(name, '')
+                const changes = await retargeter.plan(
+                    activeRepository.id,
+                    path,
+                    joinPath(folder.parentPath, sanitized)
+                )
                 const renamed = await renameFolderFiles({
                     repositoryId: activeRepository.id,
                     folderPath: path,
                     newName: sanitized
                 })
+                await retargeter.apply(activeRepository.id, changes)
 
                 await persistFolderEntries({
                     ...folderEntries,
@@ -132,7 +144,8 @@ export function useSubfolders({
         persistFolderEntries,
         renameFolderFiles,
         scanFolderEntries,
-        busyRef
+        busyRef,
+        retargeter
     ])
 
     return { addSubfolder, ensureSubfolders, renameFolder }

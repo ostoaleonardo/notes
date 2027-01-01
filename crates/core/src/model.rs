@@ -45,6 +45,20 @@ pub struct FileRef {
 	pub name: String,
 }
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct FileReferrer {
+	pub path: String,
+	pub name: String,
+	pub modified: i64,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Retarget {
+	pub path: String,
+	pub text: String,
+	pub modified: i64,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub struct NoteRef {
 	pub folder_path: String,

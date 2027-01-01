@@ -233,7 +233,7 @@
 			},
 			"auto_update": {
 				"title": "Aggiorna automaticamente i link interni",
-				"description": "Disattiva per ricevere una richiesta prima di aggiornare i link dopo aver rinominato una nota."
+				"description": "Disattiva per ricevere una richiesta prima di aggiornare i link dopo aver rinominato o spostato."
 			}
 		},
 		"history": {
@@ -477,6 +477,11 @@
 			"missing": {
 				"title": "Nota non trovata",
 				"message": "Non esiste alcuna nota intitolata \"{{title}}\". Vuoi crearla?"
+			},
+			"files": {
+				"message_one": "{{count}} nota ha collegamenti a file che smetteranno di funzionare. Aggiornarla?",
+				"message_other": "{{count}} note hanno collegamenti a file che smetteranno di funzionare. Aggiornarle?",
+				"failed": "Impossibile aggiornare alcuni link: {{names}}"
 			}
 		},
 		"orphans": {

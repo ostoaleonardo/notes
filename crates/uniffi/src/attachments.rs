@@ -22,6 +22,13 @@ pub struct FileRow {
 }
 
 #[derive(uniffi::Record)]
+pub struct RetargetRecord {
+	pub path: String,
+	pub text: String,
+	pub modified: i64,
+}
+
+#[derive(uniffi::Record)]
 pub struct AttachmentSettingRecord {
 	pub location: String,
 	pub folder_name: String,
@@ -105,5 +112,25 @@ impl Engine {
 		Ok(self
 			.inner
 			.resolve_files(&root_path, &note_path, &references)?)
+	}
+
+	pub fn plan_file_retargets(
+		&self,
+		root_path: String,
+		from: String,
+		to: String,
+	) -> Result<Vec<RetargetRecord>, EngineError> {
+		let reader = engine::source::RootReader::new(&root_path);
+
+		Ok(self
+			.inner
+			.plan_file_retargets(&root_path, &from, &to, &reader)?
+			.into_iter()
+			.map(|found| RetargetRecord {
+				path: found.path,
+				text: found.text,
+				modified: found.modified,
+			})
+			.collect())
 	}
 }

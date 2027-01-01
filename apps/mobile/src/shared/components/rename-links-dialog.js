@@ -13,6 +13,7 @@ export const RenameLinksDialog = ({
     visible,
     busy = false,
     linksCount,
+    messageKey = 'message.wiki_links.rename.message',
     onDismiss,
     onConfirmOnce,
     onConfirmAlways
@@ -51,7 +52,7 @@ export const RenameLinksDialog = ({
             )}
         >
             <DialogText tone='secondary'>
-                {t('message.wiki_links.rename.message', { count: linksCount })}
+                {t(messageKey, { count: linksCount })}
             </DialogText>
         </Dialog>
     )

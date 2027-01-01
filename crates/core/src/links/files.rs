@@ -58,6 +58,10 @@ fn find_ignoring_case<'a>(
 		})
 }
 
+pub fn sort_by_depth(paths: &mut [String]) {
+	paths.sort_by_cached_key(|path| (path.matches(PATH_SEPARATOR).count(), path.clone()));
+}
+
 fn clean_path(path: &str) -> String {
 	let mut segments: Vec<&str> = Vec::new();
 

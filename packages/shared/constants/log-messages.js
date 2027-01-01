@@ -32,6 +32,7 @@ export const LOG_MESSAGES = {
     ERROR_REFRESHING_SEARCH_INDEX: 'error refreshing the search index coverage',
     ERROR_DELETING_NATIVE_INDEX: 'error deleting native folder index',
     ERROR_READING_STORED_PRO_PURCHASE: 'error reading stored pro purchase',
+    ERROR_UPDATING_FILE_LINKS: 'Error updating file links',
     ERROR_RENAMING_REPOSITORY_FOLDER: 'error renaming folder folder',
     ERROR_RESOLVING_EMBEDDED_IMAGES: 'error resolving embedded images',
     ERROR_RESTORING_PURCHASES: 'error restoring purchases',

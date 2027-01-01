@@ -233,7 +233,7 @@
 			},
 			"auto_update": {
 				"title": "İç bağlantıları otomatik güncelle",
-				"description": "Bir notu yeniden adlandırdıktan sonra bağlantıları güncellemeden önce sorulmasını istiyorsan kapat."
+				"description": "Yeniden adlandırma veya taşıma sonrasında bağlantıları güncellemeden önce sorulmasını istiyorsan kapat."
 			}
 		},
 		"history": {
@@ -477,6 +477,11 @@
 			"missing": {
 				"title": "Not bulunamadı",
 				"message": "\"{{title}}\" başlıklı bir not yok. Oluşturmak istiyor musun?"
+			},
+			"files": {
+				"message_one": "{{count}} notun dosya bağlantıları bozulacak. Güncellensin mi?",
+				"message_other": "{{count}} notun dosya bağlantıları bozulacak. Güncellensin mi?",
+				"failed": "Bazı bağlantılar güncellenemedi: {{names}}"
 			}
 		},
 		"orphans": {

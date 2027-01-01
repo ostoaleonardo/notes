@@ -233,7 +233,7 @@
 			},
 			"auto_update": {
 				"title": "Uppdatera interna länkar automatiskt",
-				"description": "Stäng av för att bli tillfrågad innan länkar uppdateras efter att en anteckning döpts om."
+				"description": "Stäng av för att bli tillfrågad innan länkar uppdateras efter namnbyte eller flytt."
 			}
 		},
 		"history": {
@@ -477,6 +477,11 @@
 			"missing": {
 				"title": "Anteckningen hittades inte",
 				"message": "Det finns ingen anteckning med titeln \"{{title}}\". Vill du skapa den?"
+			},
+			"files": {
+				"message_one": "{{count}} anteckning har fillänkar som slutar fungera. Uppdatera den?",
+				"message_other": "{{count}} anteckningar har fillänkar som slutar fungera. Uppdatera dem?",
+				"failed": "Vissa länkar kunde inte uppdateras: {{names}}"
 			}
 		},
 		"orphans": {
