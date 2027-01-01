@@ -444,3 +444,50 @@ fn does_not_rewrite_links_that_matched_through_an_alias() {
 		"[[Sync]] and [[Retro]]"
 	);
 }
+
+#[test]
+fn renames_links_inside_tables_without_dropping_the_escaped_pipe() {
+	let notes = [LinkNote {
+		path: "plan".to_string(),
+		title: "Plan".to_string(),
+		aliases: Vec::new(),
+	}];
+	let folders = FolderPathByNote::new();
+	let index = NoteIndex::new(&notes);
+
+	let renamed = rename_links(
+		"| [[Plan\\|alias]] | ![[Plan\\|60]] |",
+		"plan",
+		"Roadmap",
+		&index,
+		&folders,
+		&folders,
+	);
+
+	assert_eq!(renamed, "| [[Roadmap\\|alias]] | ![[Roadmap\\|60]] |");
+}
+
+#[test]
+fn finds_backlinks_written_inside_tables() {
+	let notes = [
+		LinkNote {
+			path: "plan".to_string(),
+			title: "Plan".to_string(),
+			aliases: Vec::new(),
+		},
+		LinkNote {
+			path: "table".to_string(),
+			title: "Table".to_string(),
+			aliases: Vec::new(),
+		},
+	];
+	let folders = FolderPathByNote::new();
+	let candidates = [Candidate {
+		path: "table",
+		body: "| [[Plan\\|alias]] |",
+	}];
+
+	let found = find_backlinks("plan", &NoteIndex::new(&notes), &folders, &candidates);
+
+	assert_eq!(found, ["table"]);
+}

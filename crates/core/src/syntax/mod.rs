@@ -2,7 +2,7 @@ mod block_columns;
 mod blocks;
 mod code;
 mod compose;
-mod constants;
+pub(crate) mod constants;
 mod footnotes;
 mod frontmatter;
 mod lines;

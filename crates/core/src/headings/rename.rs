@@ -1,10 +1,8 @@
-use super::constants::{
-	ALIAS_SEPARATOR, ANCHOR_SEPARATOR, BLOCK_ANCHOR_PREFIX, LINK_CLOSE, LINK_OPEN,
-};
+use super::constants::{ANCHOR_SEPARATOR, BLOCK_ANCHOR_PREFIX, LINK_CLOSE, LINK_OPEN};
 use super::{find_headings, heading_key};
 use crate::links::{FolderPathByNote, NoteIndex};
 use crate::syntax::map_outside_code;
-use crate::syntax::patterns::WIKI_LINK;
+use crate::syntax::patterns::{WIKI_LINK, WIKI_LINK_ALIAS_GROUP, WIKI_LINK_SEPARATOR_GROUP};
 use std::collections::HashMap;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -72,12 +70,16 @@ pub fn rename_heading_links(
 
 				let link = format!("{}{ANCHOR_SEPARATOR}{renamed}", resolution.target);
 
-				match captures.get(2) {
-					Some(alias) => format!(
-						"{LINK_OPEN}{link}{ALIAS_SEPARATOR}{}{LINK_CLOSE}",
+				match (
+					captures.get(WIKI_LINK_SEPARATOR_GROUP),
+					captures.get(WIKI_LINK_ALIAS_GROUP),
+				) {
+					(Some(separator), Some(alias)) => format!(
+						"{LINK_OPEN}{link}{}{}{LINK_CLOSE}",
+						separator.as_str(),
 						alias.as_str()
 					),
-					None => format!("{LINK_OPEN}{link}{LINK_CLOSE}"),
+					_ => format!("{LINK_OPEN}{link}{LINK_CLOSE}"),
 				}
 			})
 			.into_owned()

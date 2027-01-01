@@ -1,4 +1,5 @@
 use super::constants::{ALIAS_SEPARATOR, LINK_CLOSE, LINK_OPEN};
+use crate::syntax::constants::BACKSLASH;
 
 pub fn wiki_targets(body: &str) -> Vec<&str> {
 	let bytes = body.as_bytes();
@@ -31,9 +32,14 @@ fn match_target<'a>(body: &'a str, bytes: &[u8], start: usize) -> Option<(&'a st
 		return None;
 	}
 
-	let target = &body[start..cursor];
+	let mut target = &body[start..cursor];
 
 	if bytes[cursor] == ALIAS_SEPARATOR as u8 {
+		target = target
+			.strip_suffix(BACKSLASH)
+			.filter(|unescaped| !unescaped.is_empty())
+			.unwrap_or(target);
+
 		let label_start = cursor + 1;
 		cursor = label_start;
 

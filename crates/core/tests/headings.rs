@@ -102,6 +102,14 @@ mod links {
 	}
 
 	#[test]
+	fn keeps_the_escaped_pipe_of_links_inside_tables() {
+		assert_eq!(
+			rewrite("| [[Plan#Old\\|alias]] |", "other"),
+			"| [[Plan#New\\|alias]] |"
+		);
+	}
+
+	#[test]
 	fn leaves_same_note_links_to_other_headings_and_blocks_untouched() {
 		let content = "[[#Other]] [[#^old]]";
 

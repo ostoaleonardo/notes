@@ -1,6 +1,6 @@
 export const WIKI_LINK_SCHEME = 'wikilink://'
 export const WIKI_LINK_MISSING_PREFIX = 'missing/'
-export const WIKI_LINK_PATTERN = /\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g
+export const WIKI_LINK_PATTERN = /\[\[([^\]|]+?)(?:\\?\|([^\]]+))?\]\]/g
 export const WIKI_LINK_OPENING = '[['
 export const WIKI_LINK_ANCHOR_SEPARATOR = '#'
 export const WIKI_LINK_ANCHOR_LABEL_SEPARATOR = ' > '

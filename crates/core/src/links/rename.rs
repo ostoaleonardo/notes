@@ -4,7 +4,7 @@ use super::constants::{
 };
 use super::index::{FolderPathByNote, NoteIndex, parse_link_text};
 use crate::syntax::normalize;
-use crate::syntax::patterns::WIKI_LINK;
+use crate::syntax::patterns::{WIKI_LINK, WIKI_LINK_ALIAS_GROUP, WIKI_LINK_SEPARATOR_GROUP};
 
 pub fn rename_links(
 	content: &str,
@@ -37,7 +37,14 @@ pub fn rename_links(
 		.replace_all(content, |captures: &regex::Captures<'_>| {
 			let whole = &captures[0];
 			let link_text = &captures[1];
-			let alias = captures.get(2).map(|alias| alias.as_str());
+			let alias = captures
+				.get(WIKI_LINK_ALIAS_GROUP)
+				.map(|alias| alias.as_str());
+			let separator = captures
+				.get(WIKI_LINK_SEPARATOR_GROUP)
+				.map_or(ALIAS_SEPARATOR.to_string(), |found| {
+					found.as_str().to_string()
+				});
 			let resolution = index.resolve(link_text, resolve_folders, None);
 
 			let Some(position) = resolution.note else {
@@ -59,9 +66,7 @@ pub fn rename_links(
 			};
 
 			if let Some(alias) = alias {
-				return format!(
-					"{LINK_OPEN}{qualified}{suffix}{ALIAS_SEPARATOR}{alias}{LINK_CLOSE}"
-				);
+				return format!("{LINK_OPEN}{qualified}{suffix}{separator}{alias}{LINK_CLOSE}");
 			}
 
 			if !ambiguous {
