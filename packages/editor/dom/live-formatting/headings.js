@@ -6,11 +6,6 @@ import { ATX_HEADING_LEVELS, SETEXT_HEADING_LEVELS } from '@notes/editor/dom/con
 import { HEADING_SCALE } from '@notes/shared/constants/headings'
 import { LEZER_NODES } from '@notes/editor/dom/constants/lezer-nodes'
 
-export const headingNodeNames = [
-    ...Object.keys(ATX_HEADING_LEVELS),
-    ...Object.keys(SETEXT_HEADING_LEVELS)
-]
-
 export const decorateHeading = (node, { doc, selection, ranges }) => {
     if (isRangeSelected(selection, node.from, node.to)) return true
 

@@ -3,11 +3,12 @@ import { WidgetType } from '@codemirror/view'
 import { bindTableDrag } from './table-drag'
 import { buildElement, buildSvg, placeCaretAtEnd } from './table-dom'
 import { closeTableMenu, openTableMenu } from './table-menu'
-import { NO_CELL_REFERENCES, renderTableCell } from './table-cell'
+import { renderTableCell } from './table-cell'
 
 import { keepFocus } from '@notes/editor/dom/utils/keep-focus'
 import {
     applyTableAction,
+    getTableShape,
     moveTableItem,
     parseTable,
     serializeTable,
@@ -19,12 +20,11 @@ import { KEYBOARD_KEYS } from '@notes/editor/dom/constants/keyboard-keys'
 import { DRAG_INDICATOR_ICON_PATH, TABLE_MENU_ICON_PATHS } from '@notes/shared/constants/icon-paths'
 import { TABLE_AXES } from '@notes/editor/shared/constants/table'
 import {
+    NO_CELL_REFERENCES,
     TABLE_CLASSES,
     TABLE_MENU_ICON_SIZE,
     TABLE_SCROLL_END_TOLERANCE
 } from '@notes/editor/dom/constants/table-widget'
-
-const getShape = (table) => `${table.rows.length}x${table.aligns.length}:${table.aligns.join(',')}`
 
 export class TableWidget extends WidgetType {
     constructor(source, labels, references = NO_CELL_REFERENCES) {
@@ -55,7 +55,7 @@ export class TableWidget extends WidgetType {
 
     updateDOM(wrap, view) {
         const table = parseTable(this.source)
-        if (!table || wrap.shape !== getShape(table)) return false
+        if (!table || wrap.shape !== getTableShape(table)) return false
 
         wrap.source = this.source
         wrap.labels = this.labels
@@ -85,7 +85,7 @@ export class TableWidget extends WidgetType {
     build(view, wrap, table) {
         wrap.source = this.source
         wrap.table = table
-        wrap.shape = getShape(table)
+        wrap.shape = getTableShape(table)
         wrap.cells = []
 
         const scroll = buildElement('div', TABLE_CLASSES.SCROLL, wrap)

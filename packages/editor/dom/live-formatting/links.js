@@ -2,10 +2,8 @@ import { Decoration } from '@codemirror/view'
 
 import { collectMarks, isRangeSelected } from './utils'
 
-import { IMAGE_NODE_NAMES, LINK_NODE_NAMES } from '@notes/editor/dom/constants/markdown-live-formatting'
+import { IMAGE_NODE_NAMES } from '@notes/editor/dom/constants/markdown-live-formatting'
 import { LEZER_NODES } from '@notes/editor/dom/constants/lezer-nodes'
-
-export const linkNodeNames = LINK_NODE_NAMES
 
 export const decorateLink = (node, { selection, ranges }) => {
     if (isRangeSelected(selection, node.from, node.to)) return true

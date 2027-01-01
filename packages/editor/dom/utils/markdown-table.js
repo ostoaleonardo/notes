@@ -206,3 +206,5 @@ export const applyTableAction = (table, axis, index, action) => {
                 : table
     }
 }
+
+export const getTableShape = (table) => `${table.rows.length}x${table.aligns.length}:${table.aligns.join(',')}`

@@ -18,6 +18,7 @@ import { fillTemplate } from '@notes/shared/utils/fill-template'
 import { findInlineTags } from '@notes/shared/utils/inline-tags'
 import { sanitizeHtml } from '@notes/shared/utils/sanitize-html'
 import { replaceLocalImageUrls } from '@notes/editor/shared/utils/local-images'
+import { resolveHtmlImages } from '@notes/editor/shared/utils/relative-image'
 
 import { TAG_LINK_SCHEME } from '@notes/shared/constants/tags'
 import { WIKI_LINK_SCHEME } from '@notes/shared/constants/wiki-links'
@@ -31,6 +32,7 @@ import {
     BLOCKED_LINK_PROTOCOL_PATTERN
 } from '@notes/shared/constants/html-sanitize'
 import { HOST_NOTE_PATH } from '@notes/shared/constants/embeds'
+import { EMPTY_READ_CONTEXT, EMPTY_READER } from '@notes/editor/shared/constants/read-context'
 
 const md = new MarkdownIt({
     html: true,
@@ -76,7 +78,8 @@ md.renderer.rules.table_close = (tokens, idx, options, env, self) => fillTemplat
 
 const renderHtmlToken = (tokens, idx, options, env) => {
     const { content } = tokens[idx]
-    const resolved = env.localMedia?.size ? replaceLocalImageUrls(content, env.localMedia) : content
+    const local = env.localMedia?.size ? replaceLocalImageUrls(content, env.localMedia) : content
+    const resolved = resolveHtmlImages(local, env.embedMedia)
 
     return env.sanitizeHtml ? env.sanitizeHtml(resolved) : resolved
 }
@@ -156,8 +159,6 @@ export const renderInlineHtml = (text, { wikiResolved, embedMedia } = {}) => (
     }))
 )
 
-const EMPTY_READ_CONTEXT = { details: new Map(), media: new Map(), local: new Map(), embeds: new Map() }
-
 const createReadEnv = () => ({
     tags: true,
     segments: true,
@@ -194,8 +195,6 @@ export const parseReadMarkdown = (text) => {
 
     return lastParsed.parsed
 }
-
-const EMPTY_READER = { count: 0, render: () => '' }
 
 export const createReadRenderer = (parsed, context = EMPTY_READ_CONTEXT) => {
     if (!parsed) return EMPTY_READER

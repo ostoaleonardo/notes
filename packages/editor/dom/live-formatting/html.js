@@ -2,33 +2,18 @@ import { Decoration } from '@codemirror/view'
 
 import { isRangeSelected } from './utils'
 import { HtmlWidget } from './widgets'
-import { renderMarkdownHtml } from '@notes/editor/shared/markdown-dom-render-html'
+import { renderMarkdownHtmlCached } from '@notes/editor/dom/utils/html-render-cache'
+import { resolveHtmlImages } from '@notes/editor/shared/utils/relative-image'
 
-import { HTML_BLOCK_NODE_NAMES, HTML_NODE_NAMES, HTML_RENDER_CACHE_LIMIT } from '@notes/editor/dom/constants/markdown-live-formatting'
+import { HTML_BLOCK_NODE_NAMES } from '@notes/editor/dom/constants/markdown-live-formatting'
 import { OPACITY, INLINE_CODE_STYLE, MONOSPACE_FONT_FAMILY } from '@notes/shared/constants/theme'
 import { buildBorder } from '@notes/editor/dom/css-values'
 
-const BLOCK_NODE_NAMES = new Set(HTML_BLOCK_NODE_NAMES)
-const htmlCache = new Map()
-
-const renderMarkdownHtmlCached = (source) => {
-    if (htmlCache.has(source)) return htmlCache.get(source)
-
-    const html = renderMarkdownHtml(source)
-
-    if (htmlCache.size >= HTML_RENDER_CACHE_LIMIT) htmlCache.delete(htmlCache.keys().next().value)
-    htmlCache.set(source, html)
-
-    return html
-}
-
-export const htmlNodeNames = HTML_NODE_NAMES
-
-export const decorateHtml = (node, { doc, selection, ranges }) => {
+export const decorateHtml = (node, { doc, selection, ranges, mediaMap }) => {
     if (isRangeSelected(selection, node.from, node.to)) return true
 
-    if (BLOCK_NODE_NAMES.has(node.name)) {
-        const html = renderMarkdownHtmlCached(doc.sliceString(node.from, node.to))
+    if (HTML_BLOCK_NODE_NAMES.includes(node.name)) {
+        const html = resolveHtmlImages(renderMarkdownHtmlCached(doc.sliceString(node.from, node.to)), mediaMap)
         const widget = new HtmlWidget(html, 'cm-live-block')
         ranges.push(Decoration.replace({ widget, block: true }).range(node.from, node.to))
         return true

@@ -2,11 +2,12 @@ import { Decoration } from '@codemirror/view'
 
 import { decorateHtml } from './html'
 import { TableWidget } from './table-widget'
-import { hasCellReferences, NO_CELL_REFERENCES } from './table-cell'
+import { hasCellReferences } from './table-cell'
 
 import { getTableLength, parseTable } from '@notes/editor/dom/utils/markdown-table'
 
 import {
+    NO_CELL_REFERENCES,
     TABLE_BLEED,
     TABLE_CELL_MAX_WIDTH,
     TABLE_CELL_MIN_WIDTH,

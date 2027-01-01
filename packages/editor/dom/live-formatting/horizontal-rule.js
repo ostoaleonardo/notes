@@ -2,10 +2,7 @@ import { Decoration } from '@codemirror/view'
 
 import { isRangeSelected } from './utils'
 
-import { HORIZONTAL_RULE_NODE_NAMES } from '@notes/editor/dom/constants/markdown-live-formatting'
 import { buildBorder } from '@notes/editor/dom/css-values'
-
-export const horizontalRuleNodeNames = HORIZONTAL_RULE_NODE_NAMES
 
 export const decorateHorizontalRule = (node, { selection, ranges }) => {
     if (isRangeSelected(selection, node.from, node.to)) return true

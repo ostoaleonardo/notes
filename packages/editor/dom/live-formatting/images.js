@@ -4,13 +4,11 @@ import { collectMarks, isRangeSelected } from './utils'
 import { ImageWidget, MissingFileWidget } from './widgets'
 
 import { parseImageAlias } from '@notes/editor/shared/utils/image-size'
-import { getRelativeImagePath } from '@notes/editor/shared/utils/relative-image'
+import { findHtmlImagePaths, getRelativeImagePath } from '@notes/editor/shared/utils/relative-image'
 
-import { IMAGE_NODE_NAMES } from '@notes/editor/dom/constants/markdown-live-formatting'
+import { HTML_SOURCE_NODE_NAMES, IMAGE_NODE_NAMES } from '@notes/editor/dom/constants/markdown-live-formatting'
 import { LEZER_NODES } from '@notes/editor/dom/constants/lezer-nodes'
 import { ANGLE_URL_PATTERN, EMBED_LIVE_MEDIA_CLASS, EMBED_LIVE_PDF_CLASS } from '@notes/shared/constants/embeds'
-
-export const imageNodeNames = IMAGE_NODE_NAMES
 
 const getImageUrl = (node, doc) => {
     const urlNode = node.getChild(LEZER_NODES.URL)
@@ -23,6 +21,11 @@ export const findRelativeImagePaths = (tree, doc) => {
 
     tree.iterate({
         enter: (node) => {
+            if (HTML_SOURCE_NODE_NAMES.includes(node.name)) {
+                names.push(...findHtmlImagePaths(doc.sliceString(node.from, node.to)))
+                return
+            }
+
             if (!IMAGE_NODE_NAMES.includes(node.name)) return
 
             const path = getRelativeImagePath(getImageUrl(node.node, doc))

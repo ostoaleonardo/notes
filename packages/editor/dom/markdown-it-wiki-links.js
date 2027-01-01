@@ -3,7 +3,7 @@ import { extractLocalUrls } from '@notes/editor/shared/utils/local-images'
 import { buildEmbedBlockHtml, buildMediaHtml, buildMissingFileHtml } from '@notes/editor/shared/utils/embed-html'
 import { parseEmbedMedia } from '@notes/editor/shared/utils/embed-media'
 import { parseImageAlias } from '@notes/editor/shared/utils/image-size'
-import { getRelativeImagePath } from '@notes/editor/shared/utils/relative-image'
+import { findHtmlImagePaths, getRelativeImagePath } from '@notes/editor/shared/utils/relative-image'
 import { missingWikiLinkDetails, renderWikiLink } from '@notes/shared/utils/wiki-links'
 
 import { MARKDOWN_IT_TOKENS } from '@notes/editor/shared/constants/markdown-it-tokens'
@@ -157,12 +157,17 @@ const renderMediaToken = (tokens, idx, options, env) => {
 }
 
 const collectLocalUrls = (state) => {
-    const { localUrls } = state.env
+    const { localUrls, mediaNames } = state.env
 
     if (!localUrls) return
 
+    const collectHtml = (html) => {
+        extractLocalUrls(html).forEach((url) => localUrls.add(url))
+        findHtmlImagePaths(html).forEach((path) => mediaNames?.add(path))
+    }
+
     for (const block of state.tokens) {
-        if (block.type === HTML_BLOCK_TOKEN) extractLocalUrls(block.content).forEach((url) => localUrls.add(url))
+        if (block.type === HTML_BLOCK_TOKEN) collectHtml(block.content)
         if (block.type !== INLINE_TOKEN) continue
 
         for (const child of block.children) {
@@ -170,10 +175,10 @@ const collectLocalUrls = (state) => {
 
             const path = getRelativeImagePath(src)
 
-            if (path) state.env.mediaNames?.add(path)
+            if (path) mediaNames?.add(path)
 
             if (src && LOCAL_URL_PATTERN.test(src)) localUrls.add(src)
-            else if (child.type === HTML_INLINE_TOKEN) extractLocalUrls(child.content).forEach((url) => localUrls.add(url))
+            else if (child.type === HTML_INLINE_TOKEN) collectHtml(child.content)
         }
     }
 }

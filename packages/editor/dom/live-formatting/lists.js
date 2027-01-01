@@ -3,11 +3,8 @@ import { Decoration } from '@codemirror/view'
 import { isRangeSelected } from './utils'
 import { CheckboxWidget } from './widgets'
 
-import { LIST_NODE_NAMES } from '@notes/editor/dom/constants/markdown-live-formatting'
 import { CHECKED_TASK_PATTERN } from '@notes/shared/constants/markdown-patterns'
 import { LEZER_NODES } from '@notes/editor/dom/constants/lezer-nodes'
-
-export const listNodeNames = LIST_NODE_NAMES
 
 export const decorateList = (node, { doc, selection, ranges }) => {
     if (node.name === LEZER_NODES.TASK_MARKER) {

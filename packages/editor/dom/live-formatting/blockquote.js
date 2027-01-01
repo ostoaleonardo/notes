@@ -2,7 +2,6 @@ import { Decoration } from '@codemirror/view'
 
 import { getCalloutType } from '@notes/editor/dom/utils/callouts'
 
-import { BLOCKQUOTE_NODE_NAMES } from '@notes/editor/dom/constants/markdown-live-formatting'
 import {
     CALLOUT_COLORS,
     CALLOUT_LIVE_CLASS,
@@ -13,8 +12,6 @@ import {
 import { TRANSPARENT } from '@notes/shared/constants/themes'
 import { OPACITY } from '@notes/shared/constants/theme'
 import { LEZER_NODES } from '@notes/editor/dom/constants/lezer-nodes'
-
-export const blockquoteNodeNames = BLOCKQUOTE_NODE_NAMES
 
 const findCallout = (node, doc) => {
     const line = doc.lineAt(node.from)

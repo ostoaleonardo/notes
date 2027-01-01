@@ -6,19 +6,15 @@ import { applyZones, changedZones, selectionZones } from './decoration-zones'
 import { decorationWindowController } from './decoration-window-controller'
 import { becameParsed, decorationWindowField, isWindowMove } from './decoration-window'
 import { overlapsAny, shiftRange } from './utils'
-import { inlineMarkNodeNames, decorateInlineMark, inlineMarksTheme } from './inline-marks'
-import { headingNodeNames, decorateHeading, headingsTheme } from './headings'
-import { linkNodeNames, decorateLink, linksTheme } from './links'
-import { imageNodeNames, decorateImage, imagesTheme } from './images'
-import { listNodeNames, decorateList, listsTheme } from './lists'
-import { blockquoteNodeNames, decorateBlockquote, blockquoteTheme } from './blockquote'
-import { codeBlockNodeNames, decorateCodeBlock, codeBlocksTheme } from './code-blocks'
-import {
-    horizontalRuleNodeNames,
-    decorateHorizontalRule,
-    horizontalRuleTheme
-} from './horizontal-rule'
-import { htmlNodeNames, decorateHtml, htmlTheme } from './html'
+import { decorateInlineMark, inlineMarksTheme } from './inline-marks'
+import { decorateHeading, headingsTheme } from './headings'
+import { decorateLink, linksTheme } from './links'
+import { decorateImage, imagesTheme } from './images'
+import { decorateList, listsTheme } from './lists'
+import { decorateBlockquote, blockquoteTheme } from './blockquote'
+import { decorateCodeBlock, codeBlocksTheme } from './code-blocks'
+import { decorateHorizontalRule, horizontalRuleTheme } from './horizontal-rule'
+import { decorateHtml, htmlTheme } from './html'
 import { decorateTable, tableTheme } from './table'
 import { tableLabelsFacet } from './table-labels'
 import { TableWidget } from './table-widget'
@@ -35,14 +31,23 @@ import { noteEmbedField, noteEmbedsResolved } from '@notes/editor/dom/note-embed
 
 import { getBoundaryEdit } from '@notes/editor/dom/utils/table-boundary'
 
-import { CODE_RANGE_NODE_NAMES } from '@notes/editor/dom/constants/markdown-live-formatting'
+import {
+    CODE_RANGE_NODE_NAMES,
+    INLINE_MARK_NODE_NAMES,
+    HEADING_NODE_NAMES,
+    LINK_NODE_NAMES,
+    IMAGE_NODE_NAMES,
+    LIST_NODE_NAMES,
+    BLOCKQUOTE_NODE_NAMES,
+    CODE_BLOCK_NODE_NAMES,
+    HORIZONTAL_RULE_NODE_NAMES,
+    HTML_NODE_NAMES,
+    NO_NOTE_EMBEDS,
+    NO_RESOLVED_LINKS,
+    NO_RESOLVED_MEDIA
+} from '@notes/editor/dom/constants/markdown-live-formatting'
 import { TABLE_BOUNDARY_INPUT_EVENTS, TABLE_END_LINE } from '@notes/editor/shared/constants/table'
 import { LEZER_NODES } from '@notes/editor/dom/constants/lezer-nodes'
-
-const codeRangeNodeNames = new Set(CODE_RANGE_NODE_NAMES)
-const NO_RESOLVED_LINKS = new Map()
-const NO_RESOLVED_MEDIA = new Map()
-const NO_NOTE_EMBEDS = new Map()
 
 const isLinkResolutionChange = (tr) => (
     tr.effects.some((effect) => (
@@ -51,15 +56,15 @@ const isLinkResolutionChange = (tr) => (
 )
 
 const NODE_HANDLERS = new Map([
-    ...inlineMarkNodeNames.map((name) => [name, decorateInlineMark]),
-    ...headingNodeNames.map((name) => [name, decorateHeading]),
-    ...linkNodeNames.map((name) => [name, decorateLink]),
-    ...imageNodeNames.map((name) => [name, decorateImage]),
-    ...listNodeNames.map((name) => [name, decorateList]),
-    ...blockquoteNodeNames.map((name) => [name, decorateBlockquote]),
-    ...codeBlockNodeNames.map((name) => [name, decorateCodeBlock]),
-    ...horizontalRuleNodeNames.map((name) => [name, decorateHorizontalRule]),
-    ...htmlNodeNames.map((name) => [name, decorateHtml]),
+    ...INLINE_MARK_NODE_NAMES.map((name) => [name, decorateInlineMark]),
+    ...HEADING_NODE_NAMES.map((name) => [name, decorateHeading]),
+    ...LINK_NODE_NAMES.map((name) => [name, decorateLink]),
+    ...IMAGE_NODE_NAMES.map((name) => [name, decorateImage]),
+    ...LIST_NODE_NAMES.map((name) => [name, decorateList]),
+    ...BLOCKQUOTE_NODE_NAMES.map((name) => [name, decorateBlockquote]),
+    ...CODE_BLOCK_NODE_NAMES.map((name) => [name, decorateCodeBlock]),
+    ...HORIZONTAL_RULE_NODE_NAMES.map((name) => [name, decorateHorizontalRule]),
+    ...HTML_NODE_NAMES.map((name) => [name, decorateHtml]),
     [LEZER_NODES.TABLE, decorateTable]
 ])
 
@@ -84,11 +89,11 @@ const collectDecorationRanges = (state, from, to) => {
         from,
         to,
         enter: (node) => {
-            if (codeRangeNodeNames.has(node.name)) {
+            if (CODE_RANGE_NODE_NAMES.includes(node.name)) {
                 codeRanges.push({ from: node.from + offset, to: node.to + offset })
             }
 
-            const isLink = linkNodeNames.includes(node.name)
+            const isLink = LINK_NODE_NAMES.includes(node.name)
             if (isLink && overlapsAny(node.from + offset, node.to + offset, wikiLinkRanges)) return
             if (isLink && overlapsAny(node.from + offset, node.to + offset, customTaskRanges)) return
 

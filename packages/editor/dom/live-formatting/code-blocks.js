@@ -4,7 +4,6 @@ import { isRangeSelected } from './utils'
 import { getCodeLanguageLabel } from '@notes/editor/dom/syntax-highlighting/code-languages'
 
 import {
-    CODE_BLOCK_NODE_NAMES,
     CODE_LABEL_CLASS,
     CODE_LABEL_PLACEHOLDER,
     CODE_FIRST_LINE_CLASS,
@@ -16,8 +15,6 @@ import {
 } from '@notes/editor/dom/constants/markdown-live-formatting'
 import { OPACITY, RADIUS, MONOSPACE_FONT_FAMILY } from '@notes/shared/constants/theme'
 import { LEZER_NODES } from '@notes/editor/dom/constants/lezer-nodes'
-
-export const codeBlockNodeNames = CODE_BLOCK_NODE_NAMES
 
 class CodeLabelWidget extends WidgetType {
     constructor(label) {

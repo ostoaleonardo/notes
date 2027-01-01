@@ -7,6 +7,9 @@ export const HTML_PDF_PATTERN = /(<a[^>]*\bdata-pdf=["'])((?:file|content):\/\/[
 export const HTML_MEDIA_PATTERN = /(<(?:audio|video)[^>]*\bsrc=["'])((?:file|content):\/\/[^"']+)(["'])/g
 export const HTML_IMAGE_PATTERN = /(<img[^>]*\bsrc=["'])((?:file|content):\/\/[^"']+)(["'])/g
 
+export const HTML_IMG_TAG_PATTERN = /<img\b[^>]*>/gi
+export const HTML_SRC_ATTRIBUTE_PATTERN = /(\ssrc\s*=\s*)(["'])(.*?)\2/i
+
 export const TAG_SEPARATOR_PATTERN = /[,\s]+/
 export const LEADING_HASH_PATTERN = /^#/
 export const INLINE_TAG_PATTERN = /(^|\s)#([^\s!-,.:-@[-^`{-~]+)/g

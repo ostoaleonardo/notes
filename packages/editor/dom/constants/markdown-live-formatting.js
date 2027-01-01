@@ -19,6 +19,11 @@ export const SETEXT_HEADING_LEVELS = {
     SetextHeading2: 2
 }
 
+export const INLINE_MARK_NODE_NAMES = Object.keys(INLINE_MARK_NODE_TYPES)
+export const HEADING_NODE_NAMES = [
+    ...Object.keys(ATX_HEADING_LEVELS),
+    ...Object.keys(SETEXT_HEADING_LEVELS)
+]
 export const LINK_NODE_NAMES = ['Link', 'Autolink']
 export const IMAGE_NODE_NAMES = ['Image']
 export const LIST_NODE_NAMES = ['ListMark', 'TaskMarker']
@@ -27,6 +32,7 @@ export const CODE_BLOCK_NODE_NAMES = ['FencedCode']
 export const HORIZONTAL_RULE_NODE_NAMES = ['HorizontalRule']
 export const HTML_BLOCK_NODE_NAMES = ['Table', 'HTMLBlock']
 export const HTML_NODE_NAMES = ['Table', 'HTMLBlock', 'HTMLTag']
+export const HTML_SOURCE_NODE_NAMES = ['HTMLBlock', 'HTMLTag']
 export const CODE_RANGE_NODE_NAMES = ['FencedCode', 'InlineCode']
 
 export const MATH_DELIMITER = '$'
@@ -48,3 +54,7 @@ export const CODE_HIDDEN_CLASS = 'cm-live-codeblock-hidden'
 export const CODE_OPEN_LINE_CLASS = 'cm-live-codeblock-open'
 export const CODE_CLOSE_LINE_CLASS = 'cm-live-codeblock-close'
 export const CODE_LABEL_PLACEHOLDER = '\u200b'
+
+export const NO_RESOLVED_LINKS = new Map()
+export const NO_RESOLVED_MEDIA = new Map()
+export const NO_NOTE_EMBEDS = new Map()

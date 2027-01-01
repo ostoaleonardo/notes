@@ -1,15 +1,12 @@
 import { renderInlineHtml } from '@notes/editor/shared/markdown-dom-render-html'
 import { missingWikiLinkDetails, splitAnchor } from '@notes/shared/utils/wiki-links'
 
-import { MARKDOWN_IMAGE_OPENING } from '@notes/shared/constants/embeds'
-import { WIKI_LINK_OPENING } from '@notes/shared/constants/wiki-links'
+import { CELL_REFERENCE_OPENINGS } from '@notes/editor/dom/constants/table-widget'
 import { TABLE_ESCAPED_PIPE_PATTERN } from '@notes/shared/constants/markdown-patterns'
 import { TABLE_PIPE } from '@notes/editor/shared/constants/table'
 
-export const NO_CELL_REFERENCES = { mediaMap: new Map(), resolvedLinks: new Map() }
-
 export const hasCellReferences = (source) => (
-    source.includes(WIKI_LINK_OPENING) || source.includes(MARKDOWN_IMAGE_OPENING)
+    CELL_REFERENCE_OPENINGS.some((opening) => source.includes(opening))
 )
 
 const toLinkDetails = (linkText, resolvedLinks) => {

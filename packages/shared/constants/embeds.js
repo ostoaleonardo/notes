@@ -29,3 +29,4 @@ export const EMBED_PDF_ESTIMATED_HEIGHT = 320
 export const EMBED_OPEN_CLASS = 'embed-open'
 export const EMBED_OPEN_ICON_SIZE = '1em'
 export const MARKDOWN_IMAGE_OPENING = '!['
+export const HTML_IMAGE_OPENING = '<img'

@@ -5,8 +5,6 @@ import { collectMarks, isRangeSelected } from './utils'
 import { INLINE_MARK_NODE_TYPES } from '@notes/editor/dom/constants/markdown-live-formatting'
 import { INLINE_CODE_STYLE, MONOSPACE_FONT_FAMILY } from '@notes/shared/constants/theme'
 
-export const inlineMarkNodeNames = Object.keys(INLINE_MARK_NODE_TYPES)
-
 export const decorateInlineMark = (node, { selection, ranges }) => {
     if (isRangeSelected(selection, node.from, node.to)) return true
 

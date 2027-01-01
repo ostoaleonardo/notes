@@ -1,3 +1,6 @@
+import { HTML_IMAGE_OPENING, MARKDOWN_IMAGE_OPENING } from '@notes/shared/constants/embeds'
+import { WIKI_LINK_OPENING } from '@notes/shared/constants/wiki-links'
+
 export const TABLE_CLASSES = {
     WRAP: 'cm-table-wrap',
     SCROLL: 'cm-table-scroll',
@@ -33,3 +36,6 @@ export const TABLE_CELL_MIN_WIDTH = 96
 export const TABLE_CELL_MAX_WIDTH = 320
 export const PREVIEW_TABLE_OPEN_TEMPLATE = '<div class="{className}">{table}'
 export const PREVIEW_TABLE_CLOSE_TEMPLATE = '{table}</div>'
+
+export const NO_CELL_REFERENCES = { mediaMap: new Map(), resolvedLinks: new Map() }
+export const CELL_REFERENCE_OPENINGS = [WIKI_LINK_OPENING, MARKDOWN_IMAGE_OPENING, HTML_IMAGE_OPENING]

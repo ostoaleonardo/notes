@@ -2,8 +2,6 @@ import { syntaxTree } from '@codemirror/language'
 
 import { CODE_RANGE_NODE_NAMES } from '@notes/editor/dom/constants/markdown-live-formatting'
 
-const codeRangeNodeNames = new Set(CODE_RANGE_NODE_NAMES)
-
 export const collectMarks = (node) => {
     const marks = []
     let child = node.firstChild
@@ -29,7 +27,7 @@ export const collectCodeRanges = (state, offset = 0, from = 0, to = state.doc.le
         from,
         to,
         enter: (node) => {
-            if (codeRangeNodeNames.has(node.name)) {
+            if (CODE_RANGE_NODE_NAMES.includes(node.name)) {
                 ranges.push({ from: node.from + offset, to: node.to + offset })
             }
         }
